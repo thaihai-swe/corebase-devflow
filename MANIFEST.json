@@ -1,0 +1,936 @@
+{
+  "generated": "2026-10-26",
+  "source": "user-provided ai-softwarengineer-specharness.zip plus exact-matching recovered tests/pyproject; docs added",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "100d772f261c5dcbce0e8f0f39808d37c1cbea7e1e6ef5ecf089bee09231f342",
+      "bytes": 8277
+    },
+    {
+      "path": "README.md",
+      "sha256": "790e202091f840f389d4895e93866405b6ccedd8729092aabfd4caf030c9f747",
+      "bytes": 2196
+    },
+    {
+      "path": "context/README.md",
+      "sha256": "5a36b9941735cf7c8e098448df3ac34402f80732543aaef7107103056ca78e78",
+      "bytes": 619
+    },
+    {
+      "path": "docs/01-product/product-overview.md",
+      "sha256": "ec8a13d06d0b9e7e8dd530bc6e2a81498e47eedf1c14b18f97a188bd99bf7be7",
+      "bytes": 1827
+    },
+    {
+      "path": "docs/01-product/purpose-and-vision.md",
+      "sha256": "ba54ae7672bee3a7c66af9d7f4f437f095489d3b53eb5c4f2fec261476ea72e3",
+      "bytes": 1064
+    },
+    {
+      "path": "docs/01-product/scope-and-boundaries.md",
+      "sha256": "2e13945d66a49f62484d067e6e52e2fd955cfafc5978fabd6699d2b5c6bb8d32",
+      "bytes": 1463
+    },
+    {
+      "path": "docs/01-product/use-cases.md",
+      "sha256": "c5cb7939a28d24e834f6d95df5e537594f0508e1234db0a4a83a6fcd481e577b",
+      "bytes": 1485
+    },
+    {
+      "path": "docs/02-requirements/non-functional-requirements.md",
+      "sha256": "54f48520a364a981bf5c0527316f4215f46be4e3e4f893a79aae3080ee39f5f9",
+      "bytes": 1282
+    },
+    {
+      "path": "docs/02-requirements/product-requirements.md",
+      "sha256": "8ebb1c49e4efff76423d6798a17a7ac89e2d9bf54e1da93745dca23fe420e91d",
+      "bytes": 1794
+    },
+    {
+      "path": "docs/02-requirements/software-requirements.md",
+      "sha256": "08b20646501e2867ad4ac5a537552f70a988478161006981171167a4584b05e7",
+      "bytes": 1591
+    },
+    {
+      "path": "docs/03-architecture/architecture-overview.md",
+      "sha256": "f318d57c98a002f1f45cd09e38a6c3b383afa26163f0c230f7fa2efa709e611f",
+      "bytes": 1419
+    },
+    {
+      "path": "docs/03-architecture/component-architecture.md",
+      "sha256": "53cf6547858c3d8836ab5da964c2a85ddc81e8ea7cecee6300e024c8a65ea0bf",
+      "bytes": 1200
+    },
+    {
+      "path": "docs/03-architecture/data-and-control-flows.md",
+      "sha256": "247291d7e7d1bcda4d8a8db5d26ba159fe30fceb6a5c3a7e664db74ab82844d1",
+      "bytes": 1173
+    },
+    {
+      "path": "docs/03-architecture/decisions/ADR-001-boundaries.md",
+      "sha256": "47867837fbb725f0572593cc0ce6c039086378609b43eda03ed05f73a9fb7110",
+      "bytes": 645
+    },
+    {
+      "path": "docs/03-architecture/decisions/ADR-002-file-state.md",
+      "sha256": "5ff29034a8233073646d6091cdd75e020f7e44a655aea823788a3cc0f6cd3cf9",
+      "bytes": 673
+    },
+    {
+      "path": "docs/03-architecture/decisions/ADR-003-skills.md",
+      "sha256": "ccc80b0a8ced473577c8a0b9b60f1bb36636cf4b0ce783d133751237f19feb98",
+      "bytes": 420
+    },
+    {
+      "path": "docs/03-architecture/diagrams/README.md",
+      "sha256": "43934a5833fcf61a90d3726b1c010d00d189ae10a38a365884e388d18cbbcaa4",
+      "bytes": 740
+    },
+    {
+      "path": "docs/03-architecture/diagrams/component-architecture.source.md",
+      "sha256": "85e83f6336bd5c46898fbd6eab650f1f205e5af1625146fd76461a964d0bb528",
+      "bytes": 481
+    },
+    {
+      "path": "docs/03-architecture/diagrams/context-evidence-flow.source.md",
+      "sha256": "363cc4f9c2bbc38b10a3c1d0ee2543daa3d53d314d39433cb1df1b5e79986134",
+      "bytes": 744
+    },
+    {
+      "path": "docs/03-architecture/diagrams/end-to-end-sdlc.source.md",
+      "sha256": "2f40465ed80e190f0fa4cb9d0bdeb209f80dc8f894f121fd86abb582dc9ed28c",
+      "bytes": 460
+    },
+    {
+      "path": "docs/03-architecture/diagrams/lifecycle-state-machine.source.md",
+      "sha256": "c0b55c98cf0e196dfeeb3c882dd90749c49db96da9431292b52dff1a220ebba1",
+      "bytes": 723
+    },
+    {
+      "path": "docs/03-architecture/diagrams/system-context.source.md",
+      "sha256": "7e7cb67e285849014f842b8c4dfbfbfdefb60ea0e9f0e6e6528be610ccd28357",
+      "bytes": 404
+    },
+    {
+      "path": "docs/03-architecture/trust-boundaries.md",
+      "sha256": "ea1bc9c8be923a768bba0507dac4f496147320d74440ee6c0706f9798e239647",
+      "bytes": 1147
+    },
+    {
+      "path": "docs/04-design/README.md",
+      "sha256": "bd70d143097f11002bad995f67c2e267072823c46321dbea3dc185eca8f47bfe",
+      "bytes": 969
+    },
+    {
+      "path": "docs/04-design/artifact-and-traceability.md",
+      "sha256": "b5fc28f1884665d730afc56f3a5ce876bfb4f2a042733a363601439ce6754c5c",
+      "bytes": 1762
+    },
+    {
+      "path": "docs/04-design/context-engineering.md",
+      "sha256": "38a04cfca1ef28dcd695d7eae30bd039bfeed927de1ab85651bbfac675113794",
+      "bytes": 1781
+    },
+    {
+      "path": "docs/04-design/host-integration.md",
+      "sha256": "d921ce38ca5fbb0f19b1f389a5b90a1ae1a9db8af570bfef04e806dfc2c899e7",
+      "bytes": 1658
+    },
+    {
+      "path": "docs/04-design/knowledge-management.md",
+      "sha256": "a71ce6ac95f9e269a6504463e8098702074d9adf0ada08f3d7e8872a7e237a35",
+      "bytes": 1682
+    },
+    {
+      "path": "docs/04-design/persistence-and-recovery.md",
+      "sha256": "52cbbb33e7c473b3d1efcbc1d3dd01499584de98ea0b4cac4418da7f73e34334",
+      "bytes": 1718
+    },
+    {
+      "path": "docs/04-design/skills-system.md",
+      "sha256": "56271f7fc4968eb562edfc6ed95a9663bc3b32f3995db33d4cef8dcf0786f1bc",
+      "bytes": 1784
+    },
+    {
+      "path": "docs/04-design/verification-and-approvals.md",
+      "sha256": "a6f18261ded2827bc2be9bc3f326c55fb84d64bd7e0cd65c55a00e69ab612f2b",
+      "bytes": 1817
+    },
+    {
+      "path": "docs/04-design/workflow-and-state.md",
+      "sha256": "e756eb05d807fa72274ba822f61ab5ef2a39212426bd9bd0a91c08a882d72abc",
+      "bytes": 1896
+    },
+    {
+      "path": "docs/05-workflows/brownfield-development.md",
+      "sha256": "b6b7731a576cbbcc2f1b79469ea352fd5dd171ab858b4c9ac0ea46ff71f5d149",
+      "bytes": 809
+    },
+    {
+      "path": "docs/05-workflows/change-impact-and-rework.md",
+      "sha256": "449cf96319e7d9b71fb4f868e7ca082ae04e382ff5a76cdb22abeceb76297dd5",
+      "bytes": 822
+    },
+    {
+      "path": "docs/05-workflows/end-to-end-sdlc.md",
+      "sha256": "1a986019b68e5c9cd648c4ff9444a0e7641a89407ebe58c2ec84e589ce1e5e44",
+      "bytes": 1670
+    },
+    {
+      "path": "docs/05-workflows/greenfield-development.md",
+      "sha256": "ce50da3d525588d8388ec7f39ec9b074e7ae7a8b56807d3d4c0211028564107b",
+      "bytes": 1043
+    },
+    {
+      "path": "docs/05-workflows/milestone-driven-development.md",
+      "sha256": "2196b620d9a8c3e62f1874d8d3a22a5515cb1384508358283534845270fbd647",
+      "bytes": 1155
+    },
+    {
+      "path": "docs/05-workflows/skill-handoffs.md",
+      "sha256": "4002756673432f13001424d2f81f9c0e7c56e32fbc053616fad250361eb3b114",
+      "bytes": 1026
+    },
+    {
+      "path": "docs/06-guides/cli-reference.md",
+      "sha256": "790b913660b1da04691c71fdf9ca7b6b4d8b32d38ac42278f4ffb6f451876502",
+      "bytes": 1586
+    },
+    {
+      "path": "docs/06-guides/configuration.md",
+      "sha256": "d364ea6b59f0595fb277e8f67004cd4e74d5bcd9a66f42275acf0c8bea174938",
+      "bytes": 1018
+    },
+    {
+      "path": "docs/06-guides/development-guidelines.md",
+      "sha256": "1a0ac12a17d544801e7e59effb6aa9aefad657462eec5e1adaaa07437b756a65",
+      "bytes": 948
+    },
+    {
+      "path": "docs/06-guides/getting-started.md",
+      "sha256": "99a8cf2bea894921209c3703371acf54b60b514cf8dc9661c94ba21aac895b02",
+      "bytes": 1030
+    },
+    {
+      "path": "docs/06-guides/installation.md",
+      "sha256": "d47c93b3794baa6d10f68b4079d755ac0035e725ca22003877363905a221ee31",
+      "bytes": 1313
+    },
+    {
+      "path": "docs/06-guides/project-integration.md",
+      "sha256": "c2e4ab5f3a90c010e24a9491ae317706824221b14e31ee937a65ba049a48f475",
+      "bytes": 983
+    },
+    {
+      "path": "docs/06-guides/skill-usage.md",
+      "sha256": "0f34bf74ef07012a275921fc7e1acae0302197d421d0e86dc41a383b27c641c2",
+      "bytes": 767
+    },
+    {
+      "path": "docs/06-guides/troubleshooting.md",
+      "sha256": "2f7ce4fa73baadb4c65515dd7425aca2d87e20ad23823338cb90852bef75814c",
+      "bytes": 1205
+    },
+    {
+      "path": "docs/07-quality/acceptance-criteria.md",
+      "sha256": "e8f385c530e3fda0a7c821fbbff776b2d4bcda2a074b44535e4b32283e9765ac",
+      "bytes": 876
+    },
+    {
+      "path": "docs/07-quality/reliability-and-recovery.md",
+      "sha256": "7d3716734f600bf4227fd06424bbe60ddba471e7efbf59726c2d32719981b146",
+      "bytes": 1009
+    },
+    {
+      "path": "docs/07-quality/security-model.md",
+      "sha256": "94053efaa50dc4c23bf7a90880491d594580cb962a4006e177264185925a7e09",
+      "bytes": 1503
+    },
+    {
+      "path": "docs/07-quality/testing-strategy.md",
+      "sha256": "2bc51f80609af357fd141aa11f630074892a4702091f64a8fe9d57fa060cbcc7",
+      "bytes": 1266
+    },
+    {
+      "path": "docs/07-quality/validation-report.md",
+      "sha256": "709b04df248155bb3e716e8ee7acf6e97e7a87b6c53994f11a272b4a7a49aefe",
+      "bytes": 1446
+    },
+    {
+      "path": "docs/08-release-operations/compatibility.md",
+      "sha256": "0b023234444735ff8d229cad279f63a53719d94c68d1d1f17a42750878cd426c",
+      "bytes": 689
+    },
+    {
+      "path": "docs/08-release-operations/maintenance.md",
+      "sha256": "9b28b9fb5c2593998b865595de587ff75de62f4784ddfb293c82c2e5e5525cd2",
+      "bytes": 976
+    },
+    {
+      "path": "docs/08-release-operations/milestone-maturity-plan.md",
+      "sha256": "9944eb2a80bad68aecb8238b763da6b902da1e23975bd7cfe05f79e16c033d39",
+      "bytes": 1176
+    },
+    {
+      "path": "docs/08-release-operations/release-process.md",
+      "sha256": "8298a83483a4c3103a9a620097655bbbde7f4c122fa68493af06943a29834d50",
+      "bytes": 853
+    },
+    {
+      "path": "docs/08-release-operations/release-readiness.md",
+      "sha256": "0806c4064838b0d9427c327cf674e44ca9827f344df49e2132e2f19e23edcdbd",
+      "bytes": 995
+    },
+    {
+      "path": "docs/DOCUMENTATION_AUDIT.md",
+      "sha256": "bd0f2b9a101c871e47bcedf09a207128ba19789a0ff5425c63e24d6b5f87ccfd",
+      "bytes": 2021
+    },
+    {
+      "path": "docs/LINK_VALIDATION.md",
+      "sha256": "12e5fe2c04791eebe17c0cae9749add93eb114b0097f0f44f8ccf79f6f8f8117",
+      "bytes": 125
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "f40b0b8bc44a9066f50ca180f8b12ad7daef99a62ea4e3c4dff21f162e07e5e9",
+      "bytes": 1822
+    },
+    {
+      "path": "docs/reference-legacy/ARCHITECTURE_AND_BOUNDARIES.md",
+      "sha256": "db787e1bb67d1a8823c3622f6ec137f054fe27f7089104bfd0f7660e37615298",
+      "bytes": 2418
+    },
+    {
+      "path": "docs/reference-legacy/CONTRACTS.md",
+      "sha256": "af91c375fa3856081839ac268f1f9f32ae167ecc8e0f16d7f93b70e605a11c05",
+      "bytes": 1921
+    },
+    {
+      "path": "docs/reference-legacy/INDEPENDENT_ARCHITECTURE.md",
+      "sha256": "e74a5f5a350c40f256fe4ff02a6cef6f455be17c20d5622cba07a24510f505d5",
+      "bytes": 1820
+    },
+    {
+      "path": "docs/reference-legacy/PRODUCT_ARCHITECTURE.md",
+      "sha256": "bed4a79e3e3f9dd823cf37400230c2298e88b42030567e96ccf8f34f2e7fad04",
+      "bytes": 3573
+    },
+    {
+      "path": "docs/reference-legacy/REFERENCE_WORKFLOW.md",
+      "sha256": "843606ac7829fd43717037954d1371fee20270f1a8f7d2ab6296423f5bf60f47",
+      "bytes": 1191
+    },
+    {
+      "path": "docs/reference-legacy/USAGE.md",
+      "sha256": "86bd603660569d446128f8d0a78c470a0241c8ca40ad0f81b57adf21bbfce7e1",
+      "bytes": 1059
+    },
+    {
+      "path": "examples/reproducible-pilot/README.md",
+      "sha256": "a3567ca2248a55a67451771a73864811596b6ed39ab7a1b16f8b91e8e80b3525",
+      "bytes": 1004
+    },
+    {
+      "path": "examples/reproducible-pilot/pilot-results.json",
+      "sha256": "9eef4eb00a25e6d3188af840c9babc23f693ce5812e3bcb274258a6a986a31ae",
+      "bytes": 2725
+    },
+    {
+      "path": "harness/README.md",
+      "sha256": "7f2dde0604ab4f01ac34b1b416bdc907c8298ad40834117cf67b96c9608d0ad1",
+      "bytes": 446
+    },
+    {
+      "path": "knowledge/README.md",
+      "sha256": "60f3a1b3a870e8b11b4ba0925a6742dae935034a492de78bb7f62fa54c4d627f",
+      "bytes": 343
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "f9596692bbc9174ce252c395312e0063c446e1f1eb9d433494648f611c4655d0",
+      "bytes": 364
+    },
+    {
+      "path": "shared/approval-and-gates.md",
+      "sha256": "38e3e687810edc1a6ca9596e8122044484850462556adb1f01e9a1944de4e1bc",
+      "bytes": 803
+    },
+    {
+      "path": "shared/artifact-contracts.md",
+      "sha256": "abce65a2e5a03bb3ceeaaa7a4f03d44f4b43a300b25defd8ba2c3b93b498dc25",
+      "bytes": 2025
+    },
+    {
+      "path": "shared/change-impact-rules.md",
+      "sha256": "4ca3191c6ad1d3be9f25a755fac8a8c07c0e71c99c4732be4d0abde7f50f1cbc",
+      "bytes": 607
+    },
+    {
+      "path": "shared/definitions-of-ready-and-done.md",
+      "sha256": "4893dac259db2bf90ff371fd473b1c3ea31c37ce6952326e03e754a04d146395",
+      "bytes": 783
+    },
+    {
+      "path": "shared/requirement-identifiers.md",
+      "sha256": "b6fc2039113a5641808cfd3797e42a896e1740359e5eb17cf591c79dfae9ab11",
+      "bytes": 719
+    },
+    {
+      "path": "shared/traceability-rules.md",
+      "sha256": "6ae3f6083846876f7802f38d1efdf6ee440d2d5931191f0a493241bfd789eb5c",
+      "bytes": 811
+    },
+    {
+      "path": "shared/workflow-and-handoffs.md",
+      "sha256": "674bca93baaca7133ef0085c9222ec32534c3eb668601662b511782c36eb5d71",
+      "bytes": 1153
+    },
+    {
+      "path": "skills/specharness-architecture/SKILL.md",
+      "sha256": "ac2cf445e5eac05c231cc4afac4766a136cf1fa2b626ca4e3e430a83fd0c08d5",
+      "bytes": 3929
+    },
+    {
+      "path": "skills/specharness-architecture/examples/example-handoff.md",
+      "sha256": "2b3f975d16bbf3bbb2efdfc77b9dc2dbc73b5d0dd82be8b59f57568f30368e9f",
+      "bytes": 468
+    },
+    {
+      "path": "skills/specharness-architecture/references/procedure.md",
+      "sha256": "375c860cb92d160327db66509064ec2027b23faeac33b50534a2eedfedcf8e3a",
+      "bytes": 794
+    },
+    {
+      "path": "skills/specharness-architecture/references/quality-checklist.md",
+      "sha256": "524eb2c6272e6eb5d5973cc909be4805a1bc0a306fffcc857600c8aa55f3e245",
+      "bytes": 530
+    },
+    {
+      "path": "skills/specharness-architecture/templates/architecture-report.md",
+      "sha256": "e6dbc6e956314019e4d38f5f77ede194611dbaffb47270b32bdee50d999db815",
+      "bytes": 751
+    },
+    {
+      "path": "skills/specharness-decision/SKILL.md",
+      "sha256": "0290ac38f02d27718ea2c4908805cbfb9150e57e2609ef07bba1b79c8a0db224",
+      "bytes": 3692
+    },
+    {
+      "path": "skills/specharness-decision/examples/example-handoff.md",
+      "sha256": "9c5ac35f2b35d21241c64a3bda1e20252414584e4d81ae186851ce85d9c452a1",
+      "bytes": 475
+    },
+    {
+      "path": "skills/specharness-decision/references/procedure.md",
+      "sha256": "7e3382e7ecd5747977217ce9936430fa3d525322bbbbdb2793dda4579cf49ec8",
+      "bytes": 792
+    },
+    {
+      "path": "skills/specharness-decision/references/quality-checklist.md",
+      "sha256": "8ca099fec9524610a855f217c680379e561bb3c3a49bc313039dafca290869e1",
+      "bytes": 521
+    },
+    {
+      "path": "skills/specharness-decision/templates/architecture-decision.md",
+      "sha256": "2708f6b4d538c0b71776126b7b55ac72f3712fafe1d49523d27f24b13468cc72",
+      "bytes": 756
+    },
+    {
+      "path": "skills/specharness-design/SKILL.md",
+      "sha256": "09d91f170d6ad6a0351d06be359a0adf30e1b76c279772db8d807d77cee3d33e",
+      "bytes": 3902
+    },
+    {
+      "path": "skills/specharness-design/examples/example-handoff.md",
+      "sha256": "a5de7d9f5a388bb1042b17acd884cdc9f1cbfdb2517b10b3eefc2329865be92c",
+      "bytes": 476
+    },
+    {
+      "path": "skills/specharness-design/references/procedure.md",
+      "sha256": "94ba33de5e00aa073d87a8903f740ce0d5029ea3e91002d6008a0b22e5001f42",
+      "bytes": 849
+    },
+    {
+      "path": "skills/specharness-design/references/quality-checklist.md",
+      "sha256": "3024e6c61e666582f559fef0a608d2bdcbb287a56e61ce68dd60b0355c2a6211",
+      "bytes": 530
+    },
+    {
+      "path": "skills/specharness-design/templates/component-technical-design.md",
+      "sha256": "a68f1b39bebf16d7c1cd157ed78b2f34a75907ab4fc6fd705483a5a96053ec3d",
+      "bytes": 752
+    },
+    {
+      "path": "skills/specharness-discover/SKILL.md",
+      "sha256": "f0ba04b289a4edb01ef3e1ee07cc53b5e9a8e5ca6eb6acf1cebaf097882035ed",
+      "bytes": 3873
+    },
+    {
+      "path": "skills/specharness-discover/examples/example-handoff.md",
+      "sha256": "44ba2be2f42b5e7a94a40e97213e66b82599a60500ffcb44d75365c98e0e24a7",
+      "bytes": 458
+    },
+    {
+      "path": "skills/specharness-discover/references/procedure.md",
+      "sha256": "685de0d92ff403ca77a91932e97a47a9440468e6861ea6d1646d84e0881f946d",
+      "bytes": 804
+    },
+    {
+      "path": "skills/specharness-discover/references/quality-checklist.md",
+      "sha256": "ace9daf259be9bb55d9744b3534623a683872b241b5ef57bb0213e88fb446867",
+      "bytes": 541
+    },
+    {
+      "path": "skills/specharness-discover/templates/discovery-report.md",
+      "sha256": "a8453fb9493887595d5f6d102394b7de606fe7ccfb3038e64562890534164783",
+      "bytes": 744
+    },
+    {
+      "path": "skills/specharness-implement/SKILL.md",
+      "sha256": "c8527e46d778583c8f26d0141160960d5d2b7ec4870c2d37cf9dd9c7f144c7f4",
+      "bytes": 3815
+    },
+    {
+      "path": "skills/specharness-implement/examples/example-handoff.md",
+      "sha256": "99e0c6d8df58e85df241ca7c153ce309c1caf4c2a07d457d3e44c3cc9163c07a",
+      "bytes": 469
+    },
+    {
+      "path": "skills/specharness-implement/references/procedure.md",
+      "sha256": "7d5eabd60ce3b5c8726b33eb5af20a288aed6e884e43180d84fdbd271b38caf8",
+      "bytes": 823
+    },
+    {
+      "path": "skills/specharness-implement/references/quality-checklist.md",
+      "sha256": "bb85df259f9624b7b93e7c432da722f25ec15297755780f457e150422b319ebb",
+      "bytes": 543
+    },
+    {
+      "path": "skills/specharness-implement/templates/implementation-record.md",
+      "sha256": "037ef4c68ba467122385762c60454b6965ff0401592e7107f92fd354acaf756c",
+      "bytes": 750
+    },
+    {
+      "path": "skills/specharness-init/SKILL.md",
+      "sha256": "23a766039102e8856356af86e4f39d971d63d0183cbcdcda5e3daf07d6aaa10e",
+      "bytes": 3850
+    },
+    {
+      "path": "skills/specharness-init/examples/example-handoff.md",
+      "sha256": "dde894356905dc4824317e6298ad062e05845dfb058ef6ba8df5060fb926c93e",
+      "bytes": 452
+    },
+    {
+      "path": "skills/specharness-init/references/procedure.md",
+      "sha256": "cd8619df301fa9e50a03f761a5a3578ae376e2902b93ff5015bb7c2c97d0c3ca",
+      "bytes": 828
+    },
+    {
+      "path": "skills/specharness-init/references/quality-checklist.md",
+      "sha256": "50da8c73866b2c73cf27b8cf9e38f6496729aa9d0447c4ad671a8d03093b18d8",
+      "bytes": 546
+    },
+    {
+      "path": "skills/specharness-init/templates/project-profile.md",
+      "sha256": "e051d01a563b8c631c3847edf2498d257d02e320204b5173b18f88648ab318e5",
+      "bytes": 739
+    },
+    {
+      "path": "skills/specharness-knowledge/SKILL.md",
+      "sha256": "f76c4037a726f63176f23f003776bea845bd808d6acd299aced1456b980e82d5",
+      "bytes": 3805
+    },
+    {
+      "path": "skills/specharness-knowledge/examples/example-handoff.md",
+      "sha256": "54740f4b2b585fe302c91cac449689a59a53fdfbe24cfb9aa253c200f07be166",
+      "bytes": 471
+    },
+    {
+      "path": "skills/specharness-knowledge/references/procedure.md",
+      "sha256": "9b93629aa8e0f88230b72cd678aa79a2a07015085f7036b154d2baa75f958a6c",
+      "bytes": 818
+    },
+    {
+      "path": "skills/specharness-knowledge/references/quality-checklist.md",
+      "sha256": "4408b13aa7af1a95ea0423a516e34f625072816ed1d0e70bfc72d722ac07ada9",
+      "bytes": 535
+    },
+    {
+      "path": "skills/specharness-knowledge/templates/knowledge-record.md",
+      "sha256": "9e4c6b76dd03486e8c441916fa28dbd56a58e285db4a34782d5022d92d36fecc",
+      "bytes": 757
+    },
+    {
+      "path": "skills/specharness-maintain/SKILL.md",
+      "sha256": "ceb47f378eec1b11a2e24a9cf8153cc2533bcda6f8f61aad79bfbe3fc2ae145d",
+      "bytes": 3822
+    },
+    {
+      "path": "skills/specharness-maintain/examples/example-handoff.md",
+      "sha256": "43ffa99a7545a2c448da199dfabf9842e2424606e6d7040629e3a51fb359daab",
+      "bytes": 464
+    },
+    {
+      "path": "skills/specharness-maintain/references/procedure.md",
+      "sha256": "b326dfce1e05d4c312441deebc11cc5d68ecac954146203dcc05b8295cfd3133",
+      "bytes": 808
+    },
+    {
+      "path": "skills/specharness-maintain/references/quality-checklist.md",
+      "sha256": "d4818bb151e3f090798ca30c4ec38bde96f90c417e5a9c9ac612f0bb18f21348",
+      "bytes": 529
+    },
+    {
+      "path": "skills/specharness-maintain/templates/harness-diagnostics.md",
+      "sha256": "60698010b9ba7f00572044d2193140f511b878fdf0a5343ae15364a892968ef9",
+      "bytes": 747
+    },
+    {
+      "path": "skills/specharness-milestone/SKILL.md",
+      "sha256": "8f2c862c5947af366d57e7cdaad1ce227f859a74e2676640ca577057b97b84cb",
+      "bytes": 3851
+    },
+    {
+      "path": "skills/specharness-milestone/examples/example-handoff.md",
+      "sha256": "603c44813719f3b71698ecc0f2ce3fc9cade7b685a75820d997dba9b1fabd78c",
+      "bytes": 471
+    },
+    {
+      "path": "skills/specharness-milestone/references/procedure.md",
+      "sha256": "2f67621b676c111ecc13f0e54d58975382dded0b6377444fc32ebc5b34a5cec4",
+      "bytes": 831
+    },
+    {
+      "path": "skills/specharness-milestone/references/quality-checklist.md",
+      "sha256": "005758e1be186e7d8139e2f473f2904b3c9221a4ad7b0ada07348b3ed44f22b3",
+      "bytes": 533
+    },
+    {
+      "path": "skills/specharness-milestone/templates/milestone-step.md",
+      "sha256": "27bd17c141710b9652074da691afabdc090c0bad56af4a808634a5fe03ba71e7",
+      "bytes": 759
+    },
+    {
+      "path": "skills/specharness-product/SKILL.md",
+      "sha256": "4915bb00a7183cad3268aff5dac37cbc9be411fe8c526743e2e685442218ec69",
+      "bytes": 3863
+    },
+    {
+      "path": "skills/specharness-product/examples/example-handoff.md",
+      "sha256": "6468fbd9f2b98923784e767687af0184a279020186e6cfa664b75c1df4f86539",
+      "bytes": 457
+    },
+    {
+      "path": "skills/specharness-product/references/procedure.md",
+      "sha256": "eacea1d9909889f573f7a4f7a5eb84307a7cab2aa56b2a8fadd18d5aaff5d9be",
+      "bytes": 822
+    },
+    {
+      "path": "skills/specharness-product/references/quality-checklist.md",
+      "sha256": "9ada4274487db0ad1b670f133eb16ca3ec9ae3830d84740389f8617493dcf37e",
+      "bytes": 551
+    },
+    {
+      "path": "skills/specharness-product/templates/product-baseline.md",
+      "sha256": "12461457477ee05974ff0604779d80572128daebdc0ef89f6e071becfeffb5d2",
+      "bytes": 743
+    },
+    {
+      "path": "skills/specharness-release/SKILL.md",
+      "sha256": "6412511ed0c1540086a7a5f2202da82444e20d10ed19599c0c99f4a25b4292e2",
+      "bytes": 3760
+    },
+    {
+      "path": "skills/specharness-release/examples/example-handoff.md",
+      "sha256": "3be955f4a07fc0a4d5a39d8eb92040d36c45f110c93f664f000f9d6f8d6b3423",
+      "bytes": 459
+    },
+    {
+      "path": "skills/specharness-release/references/procedure.md",
+      "sha256": "c35d4f14e53d3011530bf98559f74614ec6f82b5b2e326a71a4e2e04b21c793c",
+      "bytes": 808
+    },
+    {
+      "path": "skills/specharness-release/references/quality-checklist.md",
+      "sha256": "09ca93d4a2a076bde85c0b76b433fc34e5be8aefa2e6dcdb704abe03b83aba52",
+      "bytes": 518
+    },
+    {
+      "path": "skills/specharness-release/templates/release-readiness.md",
+      "sha256": "46921b37cc8dd7781585c149153093830b1f2db9c2c6de9e03838a999065cf8e",
+      "bytes": 744
+    },
+    {
+      "path": "skills/specharness-roadmap/SKILL.md",
+      "sha256": "453afd9ffea66f99a8d9cfcccfbbefcc116a5bfb20ec5c9cb4d36ad431f6ebfc",
+      "bytes": 3803
+    },
+    {
+      "path": "skills/specharness-roadmap/examples/example-handoff.md",
+      "sha256": "3768ffbb326f31bcfc6fecaee813a18d9da552c146fbd6792a0c5a86ed489fbb",
+      "bytes": 457
+    },
+    {
+      "path": "skills/specharness-roadmap/references/procedure.md",
+      "sha256": "0a84a4ba4e0ba08daef4092878c58d683fd272442e4821e850c33f81ee833b6f",
+      "bytes": 803
+    },
+    {
+      "path": "skills/specharness-roadmap/references/quality-checklist.md",
+      "sha256": "9cda3a98e86f8965016eedfc73defbc9bfe4b51d4ab328d1798840ded8d8b123",
+      "bytes": 518
+    },
+    {
+      "path": "skills/specharness-roadmap/templates/delivery-roadmap.md",
+      "sha256": "68c9a02fb2fe7ee1683dc5059451ca31c24ec13dac592f308d05038fef7db166",
+      "bytes": 743
+    },
+    {
+      "path": "skills/specharness-specify/SKILL.md",
+      "sha256": "e0a7b7fad6fd32c533a73fd8eb7a93faa8446696229f8b28a1778fd85846bbc4",
+      "bytes": 4072
+    },
+    {
+      "path": "skills/specharness-specify/examples/example-handoff.md",
+      "sha256": "a64a9c18e8a7a8dbe5dc3bbfab1467ed4850c2cdfc2f7acf1bd84897fdac088f",
+      "bytes": 476
+    },
+    {
+      "path": "skills/specharness-specify/references/procedure.md",
+      "sha256": "6ce024dfc35c72749756f33357b4c3af143445fcdd829f54b63b4c228bde2ae3",
+      "bytes": 835
+    },
+    {
+      "path": "skills/specharness-specify/references/quality-checklist.md",
+      "sha256": "4dbac2f5e80e508403b00d6d46d4201f97e86c3410a8ba3c2be0391597f714f5",
+      "bytes": 549
+    },
+    {
+      "path": "skills/specharness-specify/templates/feature-specification.md",
+      "sha256": "6add33160027c0b9b5f029bd5d5f2af6dde5426adfd2e419a65e52223d62c270",
+      "bytes": 757
+    },
+    {
+      "path": "skills/specharness-tasks/SKILL.md",
+      "sha256": "a68b8e5c314ee8eee66608f7f2107864aaebb39960ab7fcc28df5387c2ad77eb",
+      "bytes": 3708
+    },
+    {
+      "path": "skills/specharness-tasks/examples/example-handoff.md",
+      "sha256": "feb0a55a92a31cf2e5850113e7dba98fec77d01609556030ab1006f58bd37c02",
+      "bytes": 468
+    },
+    {
+      "path": "skills/specharness-tasks/references/procedure.md",
+      "sha256": "0e30276075c6956c5266ac8f1f2b3c9a955d630ea8da7104a19ab55bd81a97b7",
+      "bytes": 804
+    },
+    {
+      "path": "skills/specharness-tasks/references/quality-checklist.md",
+      "sha256": "71832f415e7f3f662b2353be98f1edbb6df6618d195be8ace723dae02e5a7e1d",
+      "bytes": 534
+    },
+    {
+      "path": "skills/specharness-tasks/templates/engineering-task-plan.md",
+      "sha256": "e5af8080b6f7e83abe37131aa9b35574145f7a4db1f781b2e77cb102fac9c8db",
+      "bytes": 749
+    },
+    {
+      "path": "skills/specharness-tests/SKILL.md",
+      "sha256": "38a3f0be9a110b751804cb966009f488a2dfb3c89b7803f70e61662cf1a2d714",
+      "bytes": 3768
+    },
+    {
+      "path": "skills/specharness-tests/examples/example-handoff.md",
+      "sha256": "315c605111c41e5d146a1062bc09d5d73b2634dd80e5875d21844b416f07b937",
+      "bytes": 459
+    },
+    {
+      "path": "skills/specharness-tests/references/procedure.md",
+      "sha256": "75e1b38bb803bfd72d3f43036bae3f631109ec0fd950f399f54684a8405b2f4a",
+      "bytes": 816
+    },
+    {
+      "path": "skills/specharness-tests/references/quality-checklist.md",
+      "sha256": "2324ccc009c3d6ea8fc9645dfb100342009cdc9fb4113e161580ddeaf97d97b7",
+      "bytes": 513
+    },
+    {
+      "path": "skills/specharness-tests/templates/acceptance-test-plan.md",
+      "sha256": "ffa44ca65e831612626f4dc1b2ae0c5b72bebb238ca787d886bb4c5e90d78df7",
+      "bytes": 741
+    },
+    {
+      "path": "skills/specharness-verify/SKILL.md",
+      "sha256": "21e81cf9064b003fff7379ae5fa4be7c322bcb6daa39c7f084a1ce4bda311194",
+      "bytes": 3907
+    },
+    {
+      "path": "skills/specharness-verify/examples/example-handoff.md",
+      "sha256": "15a4530ae7f1b81dd6dd5657dcd2bdeb2c25fcbee590df8f7ad50ca1d32be893",
+      "bytes": 458
+    },
+    {
+      "path": "skills/specharness-verify/references/procedure.md",
+      "sha256": "ec8e3f350dfa1aef6da6657151df00aeac514ffddc0aa8465b483b9edb168f33",
+      "bytes": 857
+    },
+    {
+      "path": "skills/specharness-verify/references/quality-checklist.md",
+      "sha256": "8b3afc7e43682d701b2094e13726f191d681c4647dd6b755a17bf500ea73c654",
+      "bytes": 544
+    },
+    {
+      "path": "skills/specharness-verify/templates/acceptance-review.md",
+      "sha256": "9b831fcafb9f1566406f7b012c3f496680dd51c2c08709cd9f49df54f51593c9",
+      "bytes": 743
+    },
+    {
+      "path": "specharness/__init__.py",
+      "sha256": "d70dcf4f3a1d4ea2e0168b09c7bb1880cd60a9fa7c595fd65c8d1084abaed79b",
+      "bytes": 67
+    },
+    {
+      "path": "specharness/__main__.py",
+      "sha256": "7f4d0c2ef40a0385f4ee9775198f0fa3701940da0be175c9e1c0a0d5da7ef5e1",
+      "bytes": 6434
+    },
+    {
+      "path": "specharness/assurance.py",
+      "sha256": "be0626114c7f33273732f717cb95a468871d50d183c9a403e71cd5e0cca0e807",
+      "bytes": 2710
+    },
+    {
+      "path": "specharness/benchmark.py",
+      "sha256": "c78ddc8915506e90731a9fe5a7585d3dbc2f35c6fc388c37f36389170259263e",
+      "bytes": 945
+    },
+    {
+      "path": "specharness/context_engine.py",
+      "sha256": "9959d855f9605d5688a8a4a835da0a1ab9d97b784a0dad8b7763c6ae0b0be5ea",
+      "bytes": 2902
+    },
+    {
+      "path": "specharness/engine.py",
+      "sha256": "d81a07eea350150ca317380a0f7ae1002aff34dc8fcb0f197eb44fc3e88e2237",
+      "bytes": 13800
+    },
+    {
+      "path": "specharness/governance.py",
+      "sha256": "24d5c1c884e7438cf9170e314761ce7a3a928b3ed01050ea0591ddeac929651f",
+      "bytes": 619
+    },
+    {
+      "path": "specharness/host.py",
+      "sha256": "470d34865e93dc38743e6d7b84596215aad602de177cf69c12a695a8de2679ed",
+      "bytes": 553
+    },
+    {
+      "path": "specharness/knowledge_engine.py",
+      "sha256": "aa9d919ce1ad69b77fae93374694bb75bff72b09c4ba171c9231f12a77fd33f5",
+      "bytes": 1007
+    },
+    {
+      "path": "specharness/registry.py",
+      "sha256": "91d6ef7c82b7a6d4329f78310b91443eba360005c6abe1c40226912d84cec474",
+      "bytes": 1122
+    },
+    {
+      "path": "specharness/session.py",
+      "sha256": "e555649ca208964bd83bcd0195e303f60f499703057519ad5eb14cafe24c89af",
+      "bytes": 1083
+    },
+    {
+      "path": "specharness/skill_installer.py",
+      "sha256": "27eaf4ebb9a7d631d027202f291ae7c464096f3dc24c5fb5c0cc486caf69a216",
+      "bytes": 2845
+    },
+    {
+      "path": "specharness/workflow.py",
+      "sha256": "b2b97e3ab4ca61d49c81c5f94d5b754aca5e62ccf13a98a53263aba43696bab3",
+      "bytes": 2546
+    },
+    {
+      "path": "templates/architecture/system-architecture.md",
+      "sha256": "019da72b96a919cdaa5dbd316e4032b518ee6729dd96c593e2d08ae9e755a60b",
+      "bytes": 297
+    },
+    {
+      "path": "templates/design/technical-design.md",
+      "sha256": "9ebe9b45cbeedd80f72cbfc34ff675e2e5d419a8211b6e7ac20e60f15fa94377",
+      "bytes": 448
+    },
+    {
+      "path": "templates/milestone/development-step.md",
+      "sha256": "366288706cbe0d4473bf6fbb169b07c554015504df59328f2b72ddcfb1c1964d",
+      "bytes": 327
+    },
+    {
+      "path": "templates/milestone/milestone-requirements.md",
+      "sha256": "bbe75ddce10b9c231b59bdc6a5cd56d704428ecd9d1cc12e9ab0b87e514fa473",
+      "bytes": 334
+    },
+    {
+      "path": "templates/milestone/roadmap.md",
+      "sha256": "918240a85cfc5deb51f561c0a3fa8d4f21724109aac934967cbcb29b05d39ee5",
+      "bytes": 118
+    },
+    {
+      "path": "templates/product/product-requirements.md",
+      "sha256": "a966ce71225fd828f55bc11b1a9144c4a568e8333cb789dffe74607a5b7d1509",
+      "bytes": 337
+    },
+    {
+      "path": "templates/release/release-readiness.md",
+      "sha256": "a2ac6a671e691b222a0f8aec236693d82aa0bcc0bc811d288f2a0734896fe68d",
+      "bytes": 390
+    },
+    {
+      "path": "templates/requirements/feature-specification.md",
+      "sha256": "ac56588912207583aa71b602934d46c0b9ea123433b60df80ad08a7c45c5f8bd",
+      "bytes": 525
+    },
+    {
+      "path": "templates/testing/test-scenarios.md",
+      "sha256": "63be361c1b5e7aabdce36467f3cf1f4ac6db259f8df930fd4b4cdedfdb3c6939",
+      "bytes": 378
+    },
+    {
+      "path": "templates/testing/verification-report.md",
+      "sha256": "0bfeb4462a8d59a0a46a765b69b76fccaa46415e42fcd96f1d93a8cc7618568a",
+      "bytes": 374
+    },
+    {
+      "path": "tests/test_assurance.py",
+      "sha256": "d4b4e2f1b0023986f98aed59090c2db023ee5f4a215c2a0d338fd26d2606542a",
+      "bytes": 2237
+    },
+    {
+      "path": "tests/test_engine.py",
+      "sha256": "2813fbe7e25caea302cae84529bf4d20d5f741d2f6fa956e57878ea78c75fb64",
+      "bytes": 2884
+    },
+    {
+      "path": "tests/test_final_independent.py",
+      "sha256": "6c57435fd06a39265ab009db3adb7c7802ba2a8d8f24697a90eff587421858fb",
+      "bytes": 1765
+    },
+    {
+      "path": "tests/test_full_platform.py",
+      "sha256": "c3b2ef23361361524eec3649076d048e143aab2861a3fdd3ca2cc1cf6b709ff8",
+      "bytes": 2310
+    },
+    {
+      "path": "tests/test_remaining_upgrades.py",
+      "sha256": "a2d00660b46f8c71f08ab8086689431c04ec4047344505caf406fa8f82d6ed7c",
+      "bytes": 2592
+    },
+    {
+      "path": "tests/test_skill_packs.py",
+      "sha256": "c160cbc1483739ada27c91f2ed2db341a23cc3dcfc7fd79463b333b3c5954d9d",
+      "bytes": 1900
+    }
+  ]
+}

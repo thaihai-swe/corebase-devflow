@@ -1,32 +1,41 @@
-# AI Software Engineering Delivery Kit
+# CoreBase SpecHarness
 
-**Independent AI software engineering harness — integrated source distribution.**
+**Repository-native AI software engineering harness — documented development/pilot candidate.**
 
-AI Software Engineering Delivery Kit combines 16 skill packages with task-aware context compilation, project-local lifecycle state, requirement traceability, evidence checks and persistent knowledge. This is our own architecture, not a fork or compatibility layer for the earlier reference repository.
+SpecHarness combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
 
-## Components
-- `skills/`: sixteen `specharness-*` skill packages with `SKILL.md`, `references/`, `templates/`, `examples/`.
-- `specharness/`: Python implementation of context, workflow, traceability, local check execution, knowledge, and skill installation.
-- `shared/`: common governance, identity, artifact and handoff standards.
-- `templates/`: reusable project-level engineering artifacts.
-- `docs/`: product scope, architecture, contracts, SDLC roadmap and supported commands.
-- `tests/`: automated contract, behavior and assurance tests.
-- `examples/`: illustrative project material.
+## Start here
 
-## Quickstart
+- [Product purpose and boundaries](docs/01-product/product-overview.md)
+- [Architecture and components](docs/03-architecture/architecture-overview.md)
+- [End-to-end engineering workflow](docs/05-workflows/end-to-end-sdlc.md)
+- [Getting started](docs/06-guides/getting-started.md)
+- [Source-aligned technical designs](docs/04-design/README.md)
+- [Documentation navigation](docs/README.md)
+- [Validation evidence](docs/07-quality/validation-report.md)
+- [Release readiness](docs/08-release-operations/release-readiness.md)
 
-Requires Python 3.11+. From the unpacked repository:
+## Quick verification
+
+Requires Python 3.11+ (validated in this environment with Python 3.13).
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -q
 python -m specharness skills
 python -m specharness benchmark
-python -m specharness demo --root /tmp/corebase-demo
-python -m specharness compile --root /tmp/corebase-demo --task M04-S01 --skill specharness-specify
+python -m specharness demo --root /tmp/spec-harness-demo
 ```
 
-Read `docs/INDEPENDENT_ARCHITECTURE.md`, `docs/PRODUCT_SCOPE.md`, and `docs/M0_TO_M10_PLAN.md` before extending the platform.
+The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](docs/06-guides/cli-reference.md).
 
-## Safety and maturity
+## Layout
 
-This is a **fully packaged standalone development candidate**, not a certified production release. Local checks execute trusted commands and are not sandboxed. Review identities are self-declared. Host adapters are plans, not tested integrations. Significant M8–M10 acceptance work remains. Do not treat recorded provenance as a cryptographic CI attestation.
+- `skills/`: sixteen skills, each with `SKILL.md`, `references/`, `templates/`, `examples/`.
+- `specharness/`: local Python implementation and CLI.
+- `shared/` and `templates/`: intended cross-skill standards and reusable artifacts.
+- `docs/01..08/`: canonical documentation; older drafts under `docs/reference-legacy/`.
+- `tests/`: recovered matching regression tests (see [provenance](docs/DOCUMENTATION_AUDIT.md)).
+
+## Readiness
+
+36 recovered regression tests and local smoke test passed, but **unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
