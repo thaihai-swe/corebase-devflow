@@ -1,7 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
 from .engine import load,within,digest,ContractError,SKILLS
-import re
 
 SKILL_CONTEXT={
 'product-init':('project','config'),'product-discover':('source','architecture','project'),

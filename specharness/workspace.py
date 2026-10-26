@@ -1,17 +1,17 @@
 """Conservative project-aware scaffolding. Existing documents are always adopter-owned."""
 from __future__ import annotations
 from pathlib import Path
-import json,os,tempfile,hashlib
-from .engine import within,ContractError,init,load,locked,save
+import hashlib
+from .engine import within,ContractError,load,locked,save
 
-FOLDERS=('docs/00-project','docs/01-product','docs/02-requirements/feature-specifications','docs/02-requirements/milestone-requirements','docs/03-architecture/decisions','docs/04-design/component-designs','docs/05-delivery/development-steps','artifacts','docs/06-quality/test-specifications','docs/06-quality/verification-reports','docs/07-release-operations','docs/08-visualizations','docs/00-project/memory')
+FOLDERS=('docs/00-project','docs/00-project/providers','docs/01-product','docs/02-requirements/feature-specifications','docs/02-requirements/milestone-requirements','docs/03-architecture/decisions','docs/04-design/component-designs','docs/05-delivery/development-steps','artifacts','docs/06-quality/test-specifications','docs/06-quality/verification-reports','docs/07-release-operations','docs/08-visualizations','docs/00-project/memory')
 SEEDS={
  'docs/README.md':'# Engineering Documentation\n\nArtifacts here are developer-owned. Draft scaffolds are NOT_STARTED and are not approved requirements.\n',
  'docs/00-project/memory/README.md':'# Project Memory\n\nDurable, source-linked learnings and architectural findings belong here. Do not store session caches or inferred approvals.\n',
  'docs/01-product/product-definition.md':'# Product Definition\n\nStatus: NOT_STARTED\n\n## Problem and Users\n\n## Goals and Non-goals\n\n## Scope\n\n## Open Questions\n',
 }
 
-FOUNDATION_NAMES=('project-context.md','glossary.md','code-design.md','engineering-conventions.md')
+FOUNDATION_NAMES=('project-context.md','glossary.md','code-design.md','engineering-conventions.md','tool-providers.md')
 
 def foundation_templates()->dict:
     """Read project-owned defaults from distribution or installed runtime."""

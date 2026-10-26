@@ -1,16 +1,26 @@
 import argparse,json,sys
 from pathlib import Path
 from .engine import init, add_source, add_task, context, evidence, gate, accept, demo, link, invalidate, acknowledge_change, run_check, ContractError
+from .host import DEFAULT_HOST_ROOT
 
 def main():
     p=argparse.ArgumentParser(description='CoreBase DevFlow local reference engine')
     sub=p.add_subparsers(dest='action',required=True)
-    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews','workspace-plan','workspace-apply','workspace-validate','artifact-register','artifact-show','artifact-status','doctor','workflow-plan','context-explain','confirm-check','checks','skill-begin','skill-finish','install-plan','install-apply','install-validate','install-uninstall']:
+    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','approve','audit','delta','migration-scan','host-plan','require-reviews','workspace-plan','workspace-apply','workspace-validate','artifact-register','artifact-show','artifact-status','doctor','workflow-plan','context-explain','confirm-check','checks','skill-begin','skill-finish','install-plan','install-apply','install-validate','install-uninstall','provider-list','provider-check','provider-run','visualize','product-page','docs']:
         q=sub.add_parser(name);q.add_argument('--root',default='.')
+        if name in {'provider-check','provider-run'}:
+            q.add_argument('--provider',required=True)
+        if name=='provider-run':
+            q.add_argument('--action','--provider-action',dest='provider_action',required=True)
+            q.add_argument('--timeout',type=int,default=60)
+            q.add_argument('argv',nargs=argparse.REMAINDER)
+        if name in {'visualize','product-page','docs'}:
+            q.add_argument('--port',type=int,default=8080)
+            q.add_argument('--no-browser',action='store_true')
         if name in {'artifact-register','artifact-show','artifact-status'}:
             q.add_argument('--kind',default='');q.add_argument('--id',required=True);q.add_argument('--parent',default='');q.add_argument('--status',default='NOT_STARTED')
         if name.startswith('install-'):
-            q.add_argument('--host',required=True,choices=['codex','claude','cursor'])
+            q.add_argument('--host',default=DEFAULT_HOST_ROOT)
         if name=='skill-begin':
             q.add_argument('--skill',required=True);q.add_argument('--id',required=True);q.add_argument('--actor',default='developer')
         if name=='skill-finish':
@@ -46,7 +56,7 @@ def main():
             q.add_argument('--id',required=True);q.add_argument('--stage',required=True);q.add_argument('--actor',required=True);q.add_argument('--role',required=True);q.add_argument('--rationale',required=True)
         if name=='delta':
             q.add_argument('--task',required=True);q.add_argument('--skill',required=True);q.add_argument('--budget',type=int,default=20000)
-        if name=='host-plan':q.add_argument('--host',required=True)
+        if name=='host-plan':q.add_argument('--host',default=DEFAULT_HOST_ROOT)
         if name=='require-reviews':q.add_argument('--id',required=True);q.add_argument('--stage',action='append',required=True)
         if name in ['gate','accept']: q.add_argument('--id',required=True);q.add_argument('--scope',default='step')
     a=p.parse_args();r=Path(a.root)
@@ -143,10 +153,19 @@ def main():
         elif a.action=='host-plan':
             from .host import plan
             result=plan(r,a.host)
-        elif a.action=='benchmark':
-            from .benchmark import smoke
-            import tempfile
-            with tempfile.TemporaryDirectory() as directory:result=smoke(Path(directory),sys.executable)
+        elif a.action=='provider-list':
+            from .providers import list_providers
+            result=list_providers(r)
+        elif a.action=='provider-check':
+            from .providers import check_provider
+            result=check_provider(r,a.provider)
+        elif a.action=='provider-run':
+            from .providers import run_provider
+            extra=a.argv[1:] if a.argv[:1]==['--'] else a.argv
+            result=run_provider(r,a.provider,a.provider_action,extra,a.timeout)
+        elif a.action in {'visualize','product-page','docs'}:
+            from .visualizer import serve
+            return serve(r,a.port,not a.no_browser)
         else: result=demo(r)
         print(json.dumps(result,indent=2));return 0 if result.get('status') not in {'BLOCKED','CONTEXT_INCOMPLETE'} else 2
     except (ContractError,OSError,ValueError) as e:

@@ -6,27 +6,29 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 
 ## Start here
 
-- [Complete expected target repository structure](Expected%20Target%20Repository%20Structure.md)
+- [Complete expected target repository structure](<engineer-docs/workflows/Expected Target Repository Structure.md>)
 
-- [Product purpose and boundaries](engineer-docs/01-product/product-overview.md)
-- [Architecture and components](engineer-docs/03-architecture/architecture-overview.md)
-- [End-to-end engineering workflow](engineer-docs/05-workflows/end-to-end-sdlc.md)
-- [Getting started](engineer-docs/06-guides/getting-started.md)
-- [Source-aligned technical designs](engineer-docs/04-design/README.md)
+- [Product purpose and boundaries](engineer-docs/product/product-overview.md)
+- [Architecture and components](engineer-docs/architecture/architecture-overview.md)
+- [Primary development workflows](engineer-docs/workflows/three-primary-workflows.md)
+- [Skill catalogue (16 skills)](engineer-docs/guides/skill-catalogue.md)
+- [Getting started](engineer-docs/guides/getting-started.md)
+- [Subsystem technical designs](engineer-docs/design/subsystem-designs.md)
 - [Documentation navigation](engineer-docs/README.md)
-- [Validation evidence](engineer-docs/07-quality/validation-report.md)
-- [Release readiness](engineer-docs/08-release-operations/release-readiness.md)
+- [Validation evidence](engineer-docs/release-operations/release-evidence.md)
+- [Release readiness](engineer-docs/release-operations/release-readiness.md)
 
 ## Install into another repository
 
-From inside the target repository, install the complete kit. Only `--host` is required; defaults are `--target . --apply --init`:
+From inside the target repository, install the complete kit. The host root defaults to `.agents`; set it to another repository directory when needed:
 
 ```bash
-bash /absolute/path/to/devflow/install.sh --host codex
+bash /absolute/path/to/devflow/install.sh
+# Use --host .gemini to install under another host root.
 ./.devflow/devflow doctor --root .
 ```
 
-Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/06-guides/installation.md) for upgrades, multiple hosts and removal.
+Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/guides/installation.md) for upgrades, multiple hosts and removal.
 
 ## Quick verification
 
@@ -35,18 +37,17 @@ Requires Python 3.9+. Python 3.9 syntax compatibility is checked; execution on a
 ```bash
 python -m unittest discover -s tests -q
 python -m specharness skills
-python -m specharness benchmark
 python -m specharness demo --root /tmp/spec-harness-demo
 ```
 
-The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](engineer-docs/06-guides/cli-reference.md).
+The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](engineer-docs/guides/cli-reference.md).
 
 ## Layout
 
 - `skills/`: sixteen skills, each with `SKILL.md`, `references/`, `templates/`, `examples/`.
 - `specharness/`: local Python implementation and CLI.
 - `shared/`: cross-skill standards. Each artifact template is owned by one skill under `skills/<skill>/templates/`.
-- `docs/01..08/`: canonical documentation; older drafts under `docs/reference-legacy/`.
+- `engineer-docs/`: canonical engineering documentation (product, requirements, architecture, design, workflows, guides, quality, release-operations).
 
 ## Readiness
 

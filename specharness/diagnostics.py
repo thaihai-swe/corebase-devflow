@@ -2,7 +2,6 @@ from __future__ import annotations
 """Local diagnostic scan; never claims host adapter or security attestation."""
 from pathlib import Path
 from .engine import load,within,SKILLS
-from .artifacts import TYPES
 from .workspace import validate
 
 def doctor(root:Path,kit:Path|None=None)->dict:

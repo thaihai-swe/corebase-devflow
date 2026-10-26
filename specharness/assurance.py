@@ -5,7 +5,6 @@ These are local governance controls, not an OS security boundary.
 from __future__ import annotations
 from pathlib import Path
 from datetime import datetime, timezone
-import hashlib, json, re
 from .engine import load, save, locked, within, digest, ContractError, gate
 
 APPROVAL_ROLES={'owner','reviewer','security','release_manager'}

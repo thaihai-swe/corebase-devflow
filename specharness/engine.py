@@ -1,7 +1,6 @@
 from __future__ import annotations
 from pathlib import Path
-from dataclasses import dataclass, asdict
-import hashlib, json, re, tempfile, os, fcntl, subprocess, time, functools, shlex
+import hashlib, json, re, tempfile, os, fcntl, subprocess, time, functools
 from contextlib import contextmanager
 
 SKILLS = ('product-init', 'product-discover', 'product-define', 'architecture-design', 'planning-roadmap', 'planning-milestone', 'engineering-specify', 'engineering-design', 'engineering-tests', 'development-tasks', 'development-implement', 'quality-verify', 'quality-release', 'architecture-decision', 'system-knowledge', 'system-maintain')

@@ -9,8 +9,8 @@ import os
 import tempfile
 import shutil
 from pathlib import Path
-from .engine import ContractError
-from .host import HOSTS
+from .engine import ContractError, SKILLS
+from .host import DEFAULT_HOST_ROOT, LEGACY_HOST_ROOTS, normalize_root, skills_path
 
 MANIFEST = '.devflow/devflow-installations.json'
 
@@ -30,12 +30,11 @@ def _safe_path(root: Path, relative: str) -> Path:
     return p
 
 def _source_assets(source: Path, host: str) -> dict[str, Path]:
-    base = HOSTS.get(host)
-    if not base:
-        raise ContractError('Unsupported host: ' + host)
+    host = normalize_root(host)
+    base = skills_path(host)
     skills = sorted(x for x in (source / 'skills').glob('devflow-*') if x.is_dir())
-    if len(skills) != 16 or any(not (x / 'SKILL.md').is_file() for x in skills):
-        raise ContractError('Expected 16 complete DevFlow skill packages')
+    if len(skills) != len(SKILLS) or any(not (x / 'SKILL.md').is_file() for x in skills):
+        raise ContractError(f'Expected {len(SKILLS)} complete DevFlow skill packages')
     root = Path(base).parent
     assets: dict[str, Path] = {}
     for skill in skills:
@@ -55,12 +54,30 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     assets[(runtime / 'workspace-assets' / 'AGENTS.md').as_posix()] = source / 'AGENTS.md'
     for file in (source / 'workspace-assets' / 'project-foundation').glob('*.md'):
         assets[(runtime / 'workspace-assets' / 'project-foundation' / file.name).as_posix()] = file
-    # Entry point is relocatable, has no pip dependency, and uses the target's python3.
+    # Entry point is relocatable, has no pip dependency, and resolves a compatible Python 3.9+ runtime.
     script = ("#!/usr/bin/env bash\n"
               "set -euo pipefail\n"
               "HERE=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\n"
               "export PYTHONPATH=\"$HERE/devflow-runtime${PYTHONPATH:+:$PYTHONPATH}\"\n"
-              "exec \"${PYTHON:-python3}\" -m specharness \"$@\"\n")
+              "resolve_py() {\n"
+              "  if [[ -n \"${PYTHON:-}\" ]] && \"$PYTHON\" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,9) else 1)' 2>/dev/null; then\n"
+              "    echo \"$PYTHON\"; return 0\n"
+              "  fi\n"
+              "  for cand in python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 python3; do\n"
+              "    if command -v \"$cand\" >/dev/null 2>&1 && \"$cand\" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,9) else 1)' 2>/dev/null; then\n"
+              "      echo \"$cand\"; return 0\n"
+              "    fi\n"
+              "  done\n"
+              "  for uv_cand in uv \"$HOME/.local/bin/uv\" \"$HOME/.cargo/bin/uv\" /opt/homebrew/bin/uv /usr/local/bin/uv; do\n"
+              "    if command -v \"$uv_cand\" >/dev/null 2>&1 || [[ -x \"$uv_cand\" ]]; then\n"
+              "      local uv_py; uv_py=\"$(\"$uv_cand\" python find \">=3.9\" 2>/dev/null || true)\"\n"
+              "      if [[ -n \"$uv_py\" && -x \"$uv_py\" ]]; then echo \"$uv_py\"; return 0; fi\n"
+              "    fi\n"
+              "  done\n"
+              "  echo \"python3\"\n"
+              "}\n"
+              "PY=\"$(resolve_py)\"\n"
+              "exec \"$PY\" -m specharness \"$@\"\n")
     assets[(Path('.devflow') / 'devflow').as_posix()] = script.encode('utf-8')
     return assets
 
@@ -71,9 +88,17 @@ def _read_manifest(project: Path) -> dict:
     data = json.loads(path.read_text(encoding='utf-8'))
     if data.get('schema') != 1 or not isinstance(data.get('hosts'), dict):
         raise ContractError('Invalid DevFlow installation manifest')
+    hosts = {}
+    for key, record in data['hosts'].items():
+        normalized = LEGACY_HOST_ROOTS.get(key, key)
+        if normalized in hosts and hosts[normalized] != record:
+            raise ContractError('Conflicting legacy and directory host records: ' + normalized)
+        hosts[normalized] = record
+    data['hosts'] = hosts
     return data
 
-def plan(source: Path, project: Path, host: str) -> dict:
+def plan(source: Path, project: Path, host: str = DEFAULT_HOST_ROOT) -> dict:
+    host = normalize_root(host)
     source = source.resolve()
     project = project.resolve()
     assets = _source_assets(source, host)
@@ -96,7 +121,7 @@ def plan(source: Path, project: Path, host: str) -> dict:
         if action == 'conflict':
             conflicts.append(relative)
     return {'status':'BLOCKED' if conflicts else 'READY', 'host':host,
-            'destination':HOSTS[host], 'skill_count':16, 'files':len(assets),
+            'destination':skills_path(host), 'skill_count':16, 'files':len(assets),
             'actions':actions, 'conflicts':conflicts, 'project_owned_policy':'create-once; never tracked or overwritten by installer',
             'runtime':'Python harness installed at .devflow/devflow-runtime; artifact templates live in their owning skills',
             'host_activation':'Requires validation in the actual coding host'}
@@ -143,7 +168,8 @@ def migrate_legacy(project: Path) -> dict:
     shutil.move(str(old), str(archive))
     return {'status': 'MIGRATED', 'archived_to': '.devflow/legacy-specharness-backup'}
 
-def apply(source: Path, project: Path, host: str) -> dict:
+def apply(source: Path, project: Path, host: str = DEFAULT_HOST_ROOT) -> dict:
+    host = normalize_root(host)
     project = project.resolve()
     result = plan(source, project, host)
     if result['conflicts']:
@@ -181,7 +207,7 @@ def apply(source: Path, project: Path, host: str) -> dict:
                 if relative == '.devflow/devflow':
                     destination.chmod(0o755)
             new[relative] = _digest(assets[relative])
-        state['hosts'][host] = {'files':new, 'destination':HOSTS[host]}
+        state['hosts'][host] = {'files':new, 'destination':skills_path(host)}
         state['ownership_policy'] = 'managed-files-only'
         for other_host, data in state['hosts'].items():
             if other_host != host:
@@ -207,10 +233,9 @@ def apply(source: Path, project: Path, host: str) -> dict:
             'unchanged':sum(a['action']=='keep' for a in result['actions']),
             'manifest':MANIFEST, 'host_activation_verified':False, 'runtime_entrypoint':'.devflow/devflow', 'legacy_migration':migration}
 
-def validate(project: Path, host: str) -> dict:
+def validate(project: Path, host: str = DEFAULT_HOST_ROOT) -> dict:
+    host = normalize_root(host)
     project = project.resolve()
-    if host not in HOSTS:
-        raise ContractError('Unsupported host: ' + host)
     records = _read_manifest(project)['hosts'].get(host, {}).get('files', {})
     problems = []
     if not records:
@@ -219,12 +244,12 @@ def validate(project: Path, host: str) -> dict:
         dest = _safe_path(project, relative)
         if dest.is_symlink() or not dest.is_file() or _digest(dest) != digest:
             problems.append('Missing/modified: ' + relative)
-    skill_files = [k for k in records if k.startswith(HOSTS[host]+'/devflow-') and k.endswith('/SKILL.md')]
-    if len(skill_files) != 16:
-        problems.append(f'Expected 16 skills, got {len(skill_files)}')
+    skill_files = [k for k in records if k.startswith(skills_path(host)+'/devflow-') and k.endswith('/SKILL.md')]
+    if len(skill_files) != len(SKILLS):
+        problems.append(f'Expected {len(SKILLS)} skills, got {len(skill_files)}')
     runtime_root = Path('.devflow') / 'devflow-runtime'
     runtime_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/specharness/') and k.endswith('.py')]
-    template_files = [k for k in records if k.startswith(HOSTS[host] + '/devflow-') and '/templates/' in k and k.endswith('.md')]
+    template_files = [k for k in records if k.startswith(skills_path(host) + '/devflow-') and '/templates/' in k and k.endswith('.md')]
     entry = Path('.devflow') / 'devflow'
     if not runtime_files or not template_files or entry.as_posix() not in records:
         problems.append('Missing installed runtime, skill-owned templates, or launcher')
@@ -232,10 +257,9 @@ def validate(project: Path, host: str) -> dict:
             'skill_count':len(skill_files), 'file_count':len(records), 'issues':problems,
             'host_activation_verified':False, 'runtime_present':bool(runtime_files), 'template_count':len(template_files)}
 
-def uninstall(project: Path, host: str) -> dict:
+def uninstall(project: Path, host: str = DEFAULT_HOST_ROOT) -> dict:
+    host = normalize_root(host)
     project = project.resolve()
-    if host not in HOSTS:
-        raise ContractError('Unsupported host: ' + host)
     state = _read_manifest(project)
     records = state['hosts'].get(host, {}).get('files', {})
     removed, preserved = [], []

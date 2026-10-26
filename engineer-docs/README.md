@@ -1,30 +1,33 @@
-# Documentation navigation and authority
+# Documentation Navigation and Authority
 
-This directory documents the **actual** source distribution supplied for the release-preparation exercise. It is not evidence of production certification.
+This directory documents the **actual** source distribution supplied for CoreBase DevFlow.
 
-| Read first | Canonical location |
-|---|---|
-| Product, audience and limits | [Product](01-product/product-overview.md) |
-| Requirements and acceptance | [Requirements](02-requirements/product-requirements.md) |
-| Boundaries and architecture | [Architecture](03-architecture/architecture-overview.md) |
-| Module-level designs | [Design index](04-design/README.md) |
-| Lifecycle and practical scenarios | [Workflows](05-workflows/end-to-end-sdlc.md) |
-| Installation and CLI | [Getting started](06-guides/getting-started.md) |
-| Testing and security | [Quality](07-quality/testing-strategy.md) |
-| Release criteria and operations | [Release](08-release-operations/release-readiness.md) |
+| Topic | Canonical Document | Primary Purpose |
+|---|---|---|
+| **Product Overview** | [Product](product/product-overview.md) | Problem statement, audience, capabilities, boundaries, and use cases |
+| **Requirements Baseline** | [Requirements](requirements/requirements-baseline.md) | Functional (PR-001..014) and non-functional (NFR-01..10) matrices |
+| **Architecture Overview** | [Architecture](architecture/architecture-overview.md) | Subsystems, data/control flows, trust boundaries, and visual diagrams |
+| **Architecture Decisions** | [Decisions](architecture/decisions.md) | ADR-001 (harness scope), ADR-002 (file state), ADR-003 (skills) |
+| **Subsystem Technical Designs** | [Subsystem Designs](design/subsystem-designs.md) | Python module designs, interfaces, persistence, and state machine |
+| **Development Workflows** | [Workflows](workflows/three-primary-workflows.md) | Feature-First, Milestone-Driven, Brownfield, SDLC, handoffs, and invalidation |
+| **Target Repository Structure** | [Target Repository Structure](<workflows/Expected Target Repository Structure.md>) | Standard directory layout and ownership rules for consuming projects |
+| **Practical Walkthrough** | [Universal Agent Harness Guide](<workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>) | Complete worked walkthrough across all 16 skills |
+| **Skill Catalogue** | [Skill Catalogue (16 skills)](guides/skill-catalogue.md) | Complete matrix of 16 skills, triggers, deliverables, and inputs |
+| **Getting Started** | [Getting Started](guides/getting-started.md) | Verification commands, target project adoption, and contributor rules |
+| **Installation** | [Installation](guides/installation.md) | `install.sh` flags, layout, safety checks, and rollback |
+| **CLI Reference** | [CLI Reference](guides/cli-reference.md) | All 24 commands and command line examples |
+| **Configuration** | [Configuration](guides/configuration.md) | `.devflow/project.json` fields, schema, and trust classes |
+| **Troubleshooting** | [Troubleshooting](guides/troubleshooting.md) | Common errors, causes, and safe resolutions |
+| **Testing Strategy** | [Testing Strategy](quality/testing-strategy.md) | Testing pyramid, acceptance criteria by scope, check semantics |
+| **Security & Reliability** | [Security & Reliability](quality/security-and-reliability.md) | Threat model, safeguards, atomic writes, and disaster recovery |
+| **Release Readiness** | [Release Readiness](release-operations/release-readiness.md) | Release gates, compatibility matrix, process, and maintenance runbook |
+| **Release Evidence** | [Release Validation Evidence](release-operations/release-evidence.md) | Executed test snapshot (36 tests pass, benchmark) |
+| **Milestone Maturity Plan** | [Milestone Maturity Plan](release-operations/milestone-maturity-plan.md) | M0 through M10 maturity roadmap |
 
-## Precedence
+## Precedence Rules
 
 1. Observed Python source and executed tests determine **current implementation claims**.
 2. `shared/` contains intended cross-skill standards; distinguish advisory prose from runtime enforcement.
 3. `skills/*/SKILL.md` and each skill's `references/`, `templates/`, `examples/` define AI procedures and artifact formats.
-4. `docs/` explains current behavior, usage and risks. Proposed capabilities are not production guarantees.
-5. Proposals are explicitly labeled **planned**. A missing or unexecuted test is `NOT_RUN`, not `PASS`.
-
-The current source package includes tests and a Python project manifest. Consult the validation report for the scope and limits of the recorded results.
-
-## Practical workflows
-
-- [Three supported entry paths](05-workflows/three-primary-workflows.md)
-- [Universal Agent Harness practical guide](<05-workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>)
-- [Skill usage and artifact responsibilities](06-guides/skill-usage-and-artifacts.md)
+4. Documentation explains current behavior, usage, and risks. Proposed capabilities are not production guarantees.
+5. Missing or unexecuted tests are recorded as `NOT_RUN`, not `PASS`.

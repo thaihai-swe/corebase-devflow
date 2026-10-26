@@ -1,0 +1,30 @@
+# Architecture Decision Records (ADRs)
+
+This document consolidates key architectural decisions made for CoreBase DevFlow.
+
+---
+
+## ADR-001: Repository-Native Harness (No Replacement Agent Loop)
+
+- **Status**: Adopted
+- **Context**: AI coding hosts (Codex, Claude Code, Cursor) already manage LLM API interaction, user prompts, shell permissions, and tool orchestration. A secondary agent loop would duplicate orchestration, add latency, and expand attack surfaces.
+- **Decision**: DevFlow operates strictly as a repository-local engineering support harness. It provides structured skill packages, context compilation, project state, and quality gates. Model execution and shell permissions remain the host's responsibility.
+- **Consequences**: Lower operational complexity and no requirement for external orchestration servers. Real host integration relies on host skill discovery mechanisms.
+
+---
+
+## ADR-002: File-Backed State and Evidence Storage
+
+- **Status**: Adopted for local baseline
+- **Context**: Engineering harnesses need durable state across coding sessions without requiring external databases or server processes.
+- **Decision**: Store harness metadata in `.devflow/project.json` using atomic file replacement (`os.replace`) and POSIX advisory locking (`fcntl.flock`). Use SHA-256 digests to bind evidence and approvals to specific source revisions.
+- **Consequences**: High inspectability, zero database overhead, and clean Git repository compatibility. POSIX locking limits cross-platform concurrency on non-POSIX systems; multi-tenant access requires external container isolation.
+
+---
+
+## ADR-003: Structured Skill Packages with Progressive Disclosure
+
+- **Status**: Adopted
+- **Context**: Monolithic system prompts overwhelm context windows and blur accountability across engineering phases.
+- **Decision**: Package 16 distinct engineering skills (`skills/devflow-*`). Each skill owns exactly one phase or capability, defines a concise `SKILL.md` entry point, and progressively discloses detailed `references/`, `templates/`, and `examples/` on demand.
+- **Consequences**: Deterministic context consumption and clear artifact ownership. Skills provide procedural instructions; executable enforcement remains in the Python harness and user CI.

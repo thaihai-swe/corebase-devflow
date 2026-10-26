@@ -1,0 +1,49 @@
+{
+  "providers": [
+    {
+      "id": "open-code-review",
+      "category": "review",
+      "executable": "ocr",
+      "description": "Deterministic code review and rule resolution with optional LLM review modes",
+      "guide": "docs/00-project/providers/open-code-review.md",
+      "actions": {
+        "run": ["ocr", "review", "--audience", "agent"],
+        "delegate-preview": ["ocr", "delegate", "preview"],
+        "delegate-rule": ["ocr", "delegate", "rule"]
+      }
+    },
+    {
+      "id": "gitnexus",
+      "category": "code-intelligence",
+      "executable": "gitnexus",
+      "description": "Git-backed code intelligence, symbol exploration, blast radius analysis, and execution flow tracing",
+      "guide": "docs/00-project/providers/gitnexus.md",
+      "actions": {
+        "refresh": ["gitnexus", "analyze"],
+        "setup": ["gitnexus", "setup"],
+        "detect-changes": ["gitnexus", "detect-changes"]
+      }
+    },
+    {
+      "id": "codebase-memory-mcp",
+      "category": "mcp",
+      "executable": "codebase-memory-mcp",
+      "description": "Model Context Protocol server for indexing repository symbols, references, and semantic memory",
+      "guide": "docs/00-project/providers/codebase-memory-mcp.md",
+      "actions": {
+        "index": ["codebase-memory-mcp", "index", "."]
+      }
+    },
+    {
+      "id": "ruff",
+      "category": "code-intelligence",
+      "executable": "ruff",
+      "description": "Extremely fast Python linter and code formatter",
+      "guide": "docs/00-project/tool-providers.md",
+      "actions": {
+        "check": ["ruff", "check", "."],
+        "format-check": ["ruff", "format", "--check", "."]
+      }
+    }
+  ]
+}
