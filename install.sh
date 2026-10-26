@@ -5,7 +5,7 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh --target PATH --host codex|claude|cursor [--dry-run|--apply|--validate|--uninstall] [--init]
 Defaults to --dry-run. --init is allowed only with --apply and runs workspace-apply after skill installation.
-Python 3.11+ is required. The installer does not install the Python runtime globally.
+Python 3.9+ is required. The full runtime, templates and skills are installed within the target host directory.
 EOF
 }
 TARGET=""; HOST=""; MODE="plan"; INIT=false
@@ -26,7 +26,7 @@ done
 [[ "$HOST" == codex || "$HOST" == claude || "$HOST" == cursor ]] || { echo 'Unsupported host' >&2; exit 2; }
 if [[ "$INIT" == true && "$MODE" != apply ]]; then echo '--init requires --apply' >&2;exit 2;fi
 PYTHON="${PYTHON:-python3}"
-"$PYTHON" -c 'import sys; assert sys.version_info >= (3,11), "Requires Python 3.11+"'
+"$PYTHON" -c 'import sys; assert sys.version_info >= (3,9), "Requires Python 3.9+"'
 PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m specharness "install-$MODE" --root "$TARGET" --host "$HOST"
 if [[ "$INIT" == true ]]; then
   PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON" -m specharness workspace-apply --root "$TARGET"

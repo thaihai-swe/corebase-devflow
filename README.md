@@ -50,3 +50,4 @@ The demonstration intentionally contains blocked checks; it does not produce a p
 ## Readiness
 
 36 recovered regression tests and local smoke test passed, but **unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
+

@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Local diagnostic scan; never claims host adapter or security attestation."""
 from pathlib import Path
 from .engine import load,within,SKILLS

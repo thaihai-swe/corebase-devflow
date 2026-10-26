@@ -1,6 +1,6 @@
 """Repository-local, manifest-owned DevFlow host integration.
 
-This installs skill assets only. Runtime installation and host activation are separate.
+Installs skills, shared assets, templates, and an isolated, repository-local Python runtime.
 """
 from __future__ import annotations
 import hashlib
@@ -13,8 +13,12 @@ from .host import HOSTS
 
 MANIFEST = '.specharness/devflow-installations.json'
 
-def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _digest(path) -> str:
+    payload = path if isinstance(path, bytes) else path.read_bytes()
+    return hashlib.sha256(payload).hexdigest()
+
+def _payload(source):
+    return source if isinstance(source, bytes) else source.read_bytes()
 
 def _safe_path(root: Path, relative: str) -> Path:
     p = root / relative
@@ -39,6 +43,21 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     for file in (source / 'shared').rglob('*'):
         if file.is_file() and not file.is_symlink():
             assets[(root / 'shared' / file.relative_to(source / 'shared')).as_posix()] = file
+    # Host-local runtime and templates: one host can be removed without breaking another.
+    runtime = root / 'devflow-runtime'
+    for file in (source / 'specharness').rglob('*.py'):
+        if file.is_file() and not file.is_symlink():
+            assets[(runtime / 'specharness' / file.relative_to(source / 'specharness')).as_posix()] = file
+    for file in (source / 'templates').rglob('*'):
+        if file.is_file() and not file.is_symlink():
+            assets[(runtime / 'templates' / file.relative_to(source / 'templates')).as_posix()] = file
+    # Entry point is relocatable, has no pip dependency, and uses the target's python3.
+    script = ("#!/usr/bin/env bash\n"
+              "set -euo pipefail\n"
+              "HERE=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\n"
+              "export PYTHONPATH=\"$HERE/devflow-runtime${PYTHONPATH:+:$PYTHONPATH}\"\n"
+              "exec \"${PYTHON:-python3}\" -m specharness \"$@\"\n")
+    assets[(root / 'devflow').as_posix()] = script.encode('utf-8')
     return assets
 
 def _read_manifest(project: Path) -> dict:
@@ -75,7 +94,7 @@ def plan(source: Path, project: Path, host: str) -> dict:
     return {'status':'BLOCKED' if conflicts else 'READY', 'host':host,
             'destination':HOSTS[host], 'skill_count':16, 'files':len(assets),
             'actions':actions, 'conflicts':conflicts,
-            'runtime':'Python DevFlow command must be installed or invoked separately',
+            'runtime':'Host-local Python harness and canonical templates included; use .<host>/devflow',
             'host_activation':'Requires validation in the actual coding host'}
 
 def _atomic_write(path: Path, payload: bytes) -> None:
@@ -110,7 +129,9 @@ def apply(source: Path, project: Path, host: str) -> dict:
                 if action['action'] == 'replace':
                     backup = project / '.specharness' / 'install-backups' / host / relative
                     _atomic_write(backup, destination.read_bytes())
-                _atomic_write(destination, assets[relative].read_bytes())
+                _atomic_write(destination, _payload(assets[relative]))
+                if relative.endswith('/devflow'):
+                    destination.chmod(0o755)
                 touched.append(relative)
             new[relative] = _digest(assets[relative])
         state['hosts'][host] = {'files':new, 'destination':HOSTS[host]}
@@ -124,7 +145,7 @@ def apply(source: Path, project: Path, host: str) -> dict:
     return {'status':'INSTALLED', 'host':host,'created':sum(a['action']=='create' for a in result['actions']),
             'replaced':sum(a['action']=='replace' for a in result['actions']),
             'unchanged':sum(a['action']=='keep' for a in result['actions']),
-            'manifest':MANIFEST, 'host_activation_verified':False}
+            'manifest':MANIFEST, 'host_activation_verified':False, 'runtime_entrypoint':str(Path(HOSTS[host]).parent / 'devflow')}
 
 def validate(project: Path, host: str) -> dict:
     project = project.resolve()
@@ -141,9 +162,15 @@ def validate(project: Path, host: str) -> dict:
     skill_files = [k for k in records if k.startswith(HOSTS[host]+'/devflow-') and k.endswith('/SKILL.md')]
     if len(skill_files) != 16:
         problems.append(f'Expected 16 skills, got {len(skill_files)}')
+    runtime_root = Path(HOSTS[host]).parent / 'devflow-runtime'
+    runtime_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/specharness/') and k.endswith('.py')]
+    template_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/templates/')]
+    entry = Path(HOSTS[host]).parent / 'devflow'
+    if not runtime_files or not template_files or entry.as_posix() not in records:
+        problems.append('Missing installed runtime, templates, or launcher')
     return {'status':'PASS' if not problems else 'BLOCKED', 'host':host,
             'skill_count':len(skill_files), 'file_count':len(records), 'issues':problems,
-            'host_activation_verified':False, 'runtime_verified':False}
+            'host_activation_verified':False, 'runtime_present':bool(runtime_files), 'template_count':len(template_files)}
 
 def uninstall(project: Path, host: str) -> dict:
     project = project.resolve()
