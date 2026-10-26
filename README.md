@@ -34,7 +34,6 @@ The demonstration intentionally contains blocked checks; it does not produce a p
 - `specharness/`: local Python implementation and CLI.
 - `shared/` and `templates/`: intended cross-skill standards and reusable artifacts.
 - `docs/01..08/`: canonical documentation; older drafts under `docs/reference-legacy/`.
-- `tests/`: recovered matching regression tests (see [provenance](docs/DOCUMENTATION_AUDIT.md)).
 
 ## Readiness
 

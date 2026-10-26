@@ -1,6 +1,6 @@
 # End-to-end SDLC workflow
 
-This is a **recommended human/AI engineering procedure**, not a fully automated product pipeline.
+This is the **comprehensive reference path**, not a mandatory sequence or a fully automated pipeline. Feature-first and brownfield changes can enter at the relevant engineering skill without a roadmap or milestone. See [three primary workflows](three-primary-workflows.md).
 
 1. **Initialize** (`devflow-product-init`): inspect repository, create local harness state and define documentation authority.
 2. **Discover** (`devflow-product-discover`): inspect code, architecture, tests, constraints and missing inputs.

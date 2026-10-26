@@ -75,4 +75,3 @@ CoreBase DevFlow is an **AI Software Engineering Harness**. Developers can enter
 - [Brownfield](brownfield-development.md)
 - [Milestone-driven](milestone-driven-development.md)
 - [Skill handoffs](skill-handoffs.md)
-- [Pending tasks](PENDING_TASKS.md)
