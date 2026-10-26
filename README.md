@@ -6,6 +6,8 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 
 ## Start here
 
+- [Complete expected target repository structure](Expected%20Target%20Repository%20Structure.md)
+
 - [Product purpose and boundaries](engineer-docs/01-product/product-overview.md)
 - [Architecture and components](engineer-docs/03-architecture/architecture-overview.md)
 - [End-to-end engineering workflow](engineer-docs/05-workflows/end-to-end-sdlc.md)
@@ -48,4 +50,4 @@ The demonstration intentionally contains blocked checks; it does not produce a p
 
 ## Readiness
 
-36 recovered regression tests and local smoke test passed, but **unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
+Earlier validation reports describe 36 regression tests and a local smoke test (test source files are not present in this distribution), but **unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.

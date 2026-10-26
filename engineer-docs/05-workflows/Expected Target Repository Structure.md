@@ -40,50 +40,50 @@ Calling `devflow-product-init` is not required for initial scaffolding.
 
 Legend:
 
-- `[I]` Installed by the DevFlow installer
-- `[S]` Initialized project-owned scaffold
-- `[G]` Generated later by a DevFlow skill
-- `[P]` Existing project-specific content, preserved during installation
+- `[I]` Installed and managed by the DevFlow installer; protected by the ownership manifest
+- `[S]` Initialized once as a **project-owned scaffold**; subsequent upgrades preserve changes
+- `[G]` Generated or updated **on demand** by a DevFlow skill, subject to review and approval
+- `[P]` Existing application content; preserved, never silently rewritten during installation
+- `[R]` Internal runtime/operational state; created as needed, **not** authoritative engineering documentation
+
+The example uses **Codex** for installed skill paths and shows both a standalone feature and a milestone-linked step. Placeholder examples are illustrative—not promises that the installer creates every file. DevFlow retains existing source-layout conventions.
 
 ```text
 your-project/
 │
-├── README.md                                      [P]
-├── AGENTS.md                                      [S]
+├── README.md                                           [P] Existing project entry point
+├── AGENTS.md                                           [S] Shared developer/agent project guidance
 │
-├── .agents/                                       [I] Codex integration
+├── .agents/                                            [I] Codex host integration (example)
 │   ├── skills/
 │   │   ├── devflow-product-init/
-│   │   │   ├── SKILL.md
-│   │   │   ├── references/
-│   │   │   └── templates/
-│   │   │
-│   │   ├── devflow-product-discover/
-│   │   ├── devflow-product-define/
-│   │   ├── devflow-architecture-design/
-│   │   ├── devflow-architecture-decision/
-│   │   ├── devflow-planning-roadmap/
-│   │   ├── devflow-planning-milestone/
-│   │   ├── devflow-engineering-specify/
-│   │   ├── devflow-engineering-design/
-│   │   ├── devflow-engineering-tests/
-│   │   ├── devflow-development-tasks/
-│   │   ├── devflow-development-implement/
-│   │   ├── devflow-quality-verify/
-│   │   ├── devflow-quality-release/
-│   │   ├── devflow-system-knowledge/
-│   │   └── devflow-system-maintain/
-│   │
-│   └── shared/                                   [I]
-│       ├── artifact-contracts.md
-│       ├── approval-and-gates.md
-│       ├── traceability-rules.md
-│       └── ... other shared DevFlow rules
+│   │   │   ├── SKILL.md                                 [I]
+│   │   │   ├── references/                              [I] When supplied by the skill
+│   │   │   └── templates/                               [I] When supplied by the skill
+│   │   ├── devflow-product-discover/                     [I]
+│   │   ├── devflow-product-define/                       [I]
+│   │   ├── devflow-architecture-design/                 [I]
+│   │   ├── devflow-architecture-decision/               [I]
+│   │   ├── devflow-planning-roadmap/                    [I]
+│   │   ├── devflow-planning-milestone/                  [I]
+│   │   ├── devflow-engineering-specify/                 [I]
+│   │   ├── devflow-engineering-design/                  [I]
+│   │   ├── devflow-engineering-tests/                   [I]
+│   │   ├── devflow-development-tasks/                   [I]
+│   │   ├── devflow-development-implement/               [I]
+│   │   ├── devflow-quality-verify/                      [I]
+│   │   ├── devflow-quality-release/                     [I]
+│   │   ├── devflow-system-knowledge/                    [I]
+│   │   └── devflow-system-maintain/                     [I]
+│   └── shared/                                         [I] If provided by host installation
+│       ├── artifact-contracts.md                        [I] Example shared guidance
+│       ├── approval-and-gates.md                        [I] Example shared guidance
+│       └── traceability-rules.md                        [I] Example shared guidance
 │
-├── .devflow/                                     [I] Internal DevFlow tooling
-│   ├── devflow                                    [I] Executable Bash launcher
-│   ├── devflow-runtime/                           [I]
-│   │   ├── specharness/                           [I] Internal Python package
+├── .devflow/                                          [I/R] DevFlow-managed operational area
+│   ├── devflow                                         [I] Local executable launcher
+│   ├── devflow-runtime/                                [I] Managed Python runtime and templates
+│   │   ├── specharness/                                [I] Internal package name, not public product name
 │   │   │   ├── __init__.py
 │   │   │   ├── __main__.py
 │   │   │   ├── engine.py
@@ -104,103 +104,120 @@ your-project/
 │   │   │   ├── host.py
 │   │   │   ├── diagnostics.py
 │   │   │   └── benchmark.py
-│   │   │
-│   │   └── workspace-assets/                      [I]
+│   │   └── workspace-assets/                           [I] Initial scaffold templates
 │   │       ├── AGENTS.md
 │   │       └── project-foundation/
 │   │           ├── project-context.md
 │   │           ├── glossary.md
 │   │           ├── code-design.md
 │   │           └── engineering-conventions.md
-│   │
-│   ├── project.json                               [I] DevFlow project state
-│   ├── devflow-installations.json                  [I] Installation ownership
-│   └── .write.lock                                [I] Created when needed
+│   ├── project.json                                    [R] Durable machine-readable DevFlow metadata
+│   ├── devflow-installations.json                      [I/R] Per-host managed-file ownership and hashes
+│   ├── install-backups/                                [R] Replaced managed files, if any
+│   ├── state/                                          [R] Internal execution/session data, if enabled
+│   │   ├── sessions/                                   [R] Transient session context
+│   │   ├── checkpoints/                                [R] Resumption/recovery state
+│   │   └── cache/                                      [R] Rebuildable cache
+│   └── .write.lock                                     [R] Temporary locking, when needed
 │
-├── docs/                                         [S] Project documentation
-│   ├── README.md                                 [S]
+├── docs/                                              [S] Durable, project-owned documentation
+│   ├── README.md                                      [S] Navigation and canonical references
 │   │
 │   ├── 00-project/
-│   │   ├── project-context.md                     [S]
-│   │   ├── glossary.md                            [S]
-│   │   ├── code-design.md                         [S]
-│   │   ├── engineering-conventions.md             [S]
-│   │   └── domains/                               [G] Optional, on demand
-│   │       └── example-domain/
-│   │           ├── glossary.md                    [G]
-│   │           └── domain-context.md              [G]
+│   │   ├── project-context.md                          [S] Project-level orientation
+│   │   ├── glossary.md                                 [S] Common vocabulary
+│   │   ├── code-design.md                              [S] Human + AI technical design standards
+│   │   ├── engineering-conventions.md                  [S] Human + AI coding conventions
+│   │   ├── domains/                                    [G] Domain context, if needed
+│   │   │   └── example-domain/
+│   │   │       ├── glossary.md                         [G]
+│   │   │       └── domain-context.md                   [G]
+│   │   └── memory/                                     [S/G] Durable, source-backed engineering memory
+│   │       ├── README.md                               [S] Memory conventions and navigation
+│   │       ├── lessons-learned.md                      [G] Verified lessons only, on demand
+│   │       └── decisions-and-findings.md               [G] Findings linked to sources, on demand
 │   │
 │   ├── 01-product/
-│   │   ├── product-definition.md                  [S]
-│   │   └── product-requirements.md                [G]
+│   │   ├── product-definition.md                       [S] NOT_STARTED starter, not approved PRD
+│   │   └── product-requirements.md                     [G] On demand
 │   │
 │   ├── 02-requirements/
-│   │   ├── software-requirements.md               [G]
-│   │   ├── non-functional-requirements.md         [G] If needed
+│   │   ├── software-requirements.md                    [G] SRS, on demand
+│   │   ├── non-functional-requirements.md              [G] If required
 │   │   ├── milestone-requirements/
-│   │   │   └── M01-core-task-management.md        [G]
-│   │   └── feature-specifications/                [S] Reserved/legacy-compatible
+│   │   │   └── M04-secure-tool-execution.md            [G] Example milestone requirements
+│   │   └── feature-specifications/                     [S/G] Optional indexes; avoid duplicate authority
 │   │
 │   ├── 03-architecture/
-│   │   ├── architecture-overview.md               [G]
-│   │   ├── component-architecture.md             [G] If needed
-│   │   ├── security-architecture.md               [G] If needed
+│   │   ├── architecture-overview.md                    [G] On demand
+│   │   ├── component-architecture.md                   [G] If required
+│   │   ├── security-architecture.md                    [G] If required
 │   │   └── decisions/
-│   │       └── ADR-001-database-selection.md      [G]
+│   │       └── ADR-001-example-decision.md             [G] Example; proposed until approved
 │   │
 │   ├── 04-design/
-│   │   └── component-designs/                     [S] For shared designs
+│   │   └── component-designs/                          [S/G] Shared, cross-feature designs
 │   │
 │   ├── 05-delivery/
-│   │   ├── roadmap.md                             [G] Optional
+│   │   ├── roadmap.md                                  [G] Optional in feature-first mode
+│   │   ├── development-backlog/                        [G] Optional cross-step backlog/index
 │   │   └── development-steps/
-│   │       └── M01-core-task-management/          [G]
-│   │           ├── M01-S01-task-records.md        [G]
-│   │           ├── M01-S02-task-api.md            [G]
-│   │           └── M01-S03-task-lifecycle.md      [G]
+│   │       └── M04-secure-tool-execution/               [G] Milestone group, on demand
+│   │           ├── M04-S01-tool-descriptor.md           [G] Development step
+│   │           └── M04-S02-preflight.md                 [G] Development step
 │   │
 │   ├── 06-quality/
-│   │   ├── test-specifications/                   [S]
-│   │   └── verification-reports/                  [S]
+│   │   ├── testing-strategy.md                         [G] Project-wide strategy
+│   │   ├── test-standards.md                           [G] Shared conventions
+│   │   ├── test-specifications/                        [S/G] Optional cross-feature assets/indexes
+│   │   └── verification-reports/                       [S/G] Optional rollups/indexes
 │   │
 │   ├── 07-release-operations/
-│   │   ├── release-readiness.md                   [G]
-│   │   ├── compatibility.md                       [G] If needed
-│   │   └── runbooks/                              [G] If needed
+│   │   ├── release-readiness.md                        [G] Only for selected release scope
+│   │   ├── compatibility.md                            [G] If required
+│   │   └── runbooks/                                   [G] If required
 │   │
 │   └── 08-visualizations/
-│       ├── system-architecture.source.md          [G]
-│       └── component-relationships.source.md      [G]
+│       ├── system-architecture.source.md               [G] Actual self-contained Mermaid source
+│       └── component-relationships.source.md           [G] One *.source.md per diagram
 │
-├── artifacts/                                    [S]
+├── artifacts/                                         [S/G] Durable per-feature/per-step deliverables
+│   ├── FEAT-001/                                      [G] Standalone feature, example
+│   │   ├── feature-specification.md                   [G] Traceable requirements + acceptance criteria
+│   │   ├── technical-design.md                        [G] Feature implementation contract
+│   │   ├── test-specification.md                      [G] AC-to-test scenarios; initially NOT_RUN
+│   │   ├── implementation-tasks.md                    [G] Dependencies and test links
+│   │   ├── implementation-record.md                   [G] Actual changes, commands, outcomes
+│   │   ├── verification-report.md                     [G] PASS/FAIL/BLOCKED/NOT_RUN + source revision
+│   │   └── evidence/                                  [G] Actual results or stable evidence references
+│   │       ├── README.md                              [G] Evidence index with provenance
+│   │       └── test-results.json                      [G] Example tool-produced output, not scaffold
 │   │
-│   ├── FEAT-001/                                 [G] Standalone feature
-│   │   ├── feature-specification.md              [G]
-│   │   ├── technical-design.md                   [G]
-│   │   ├── test-specification.md                 [G]
-│   │   ├── implementation-tasks.md               [G]
-│   │   ├── implementation-record.md              [G]
-│   │   └── verification-report.md                [G]
-│   │
-│   └── M01-S01-task-records/                     [G] Milestone-linked work
-│       ├── feature-specification.md              [G]
-│       ├── technical-design.md                   [G]
-│       ├── test-specification.md                 [G]
-│       ├── implementation-tasks.md               [G]
-│       ├── implementation-record.md              [G]
-│       └── verification-report.md                [G]
+│   └── M04-S01-tool-descriptor/                        [G] Milestone-linked development step
+│       ├── feature-specification.md                   [G]
+│       ├── technical-design.md                        [G]
+│       ├── test-specification.md                      [G]
+│       ├── implementation-tasks.md                    [G]
+│       ├── implementation-record.md                   [G]
+│       ├── verification-report.md                     [G]
+│       └── evidence/                                  [G] Evidence index, test artifacts or references
 │
-├── src/                                          [P] Example only
-└── tests/                                        [P/G] Application tests
+├── src/                                               [P] Existing application source (example)
+└── tests/                                             [P/G] Existing and later executable project tests
 ```
 
 **Notes:**
 
-1. The example uses Codex. Claude Code and Cursor use `.claude/skills/` and `.cursor/skills/`, respectively.
-2. Skills retain their actual installed files; not every skill must contain all possible subdirectories.
-3. The `specharness` directory name is currently an internal Python package name. It does not define the public DevFlow product name or project-state location.
-4. Optional and generated documents should not be created as fake completed artifacts.
-5. Some filenames above illustrate the intended final project structure rather than guaranteed automatic output from the current runtime.
+1. The example uses Codex; Claude Code and Cursor can use their own host-specific skill directories. Do not infer that all three hosts are installed simultaneously.
+2. Skills retain their actual installer-provided contents. Shared guidance files are examples, not a guarantee of separately installed files.
+3. Installer-managed files have manifest ownership and checksums. Existing project-owned documents and artifacts are create-once or reconciled, **never automatically replaced**. Conflicts block destructive writes; managed-file replacements can be backed up and rolled back.
+4. `docs/00-project/code-design.md` is project-wide and intended for **both human developers and AI agents**; it is not owned by a single skill.
+5. `docs/00-project/memory/` contains verified durable knowledge; `.devflow/state/` contains operational state. `.devflow/project.json` is persistent operational metadata, **not** a second PRD or design document.
+6. `artifacts/{work-id}/test-specification.md` is the **canonical** feature/step test plan, covering acceptance criteria, preconditions, data, actions, expected outcomes and applicable positive, negative, boundary, failure, security, integration and regression cases. `test-scenarios.md` is not a parallel canonical output.
+7. Planned tests are **NOT_RUN** until executed. A `PASS` requires real evidence and source revision linkage; generated prose or file existence is not test evidence.
+8. No full PRD, architecture, ADR, approval, completed test results or lessons-learned content is created merely by running the installer. Skill-generated files remain subject to review.
+9. Diagram sources are single self-contained `*.source.md` files with Mermaid content; do not maintain redundant `.png`, `.svg`, `.mmd` or `.drawio` source duplicates.
+10. The directory tree describes intended canonical artifact destinations; not every optional path is automatically created by the current runtime. Existing adopter layout and documents take precedence.
 
 ## 4. Folder Responsibilities
 
@@ -222,7 +239,7 @@ It must not become the canonical location for product requirements, application 
 
 Contains DevFlow's installed runtime and internal state.
 
-Examples include installation ownership, workflow state, registered artifacts, context fingerprints, and execution evidence metadata.
+Examples include installer ownership/checksums, workflow status, context fingerprints, session checkpoints, and evidence indexes. Primary test results and authoritative review records belong with the durable work artifacts.
 
 Project-owned requirements and technical designs do not belong here.
 
@@ -235,6 +252,7 @@ Contains project-wide orientation and standards applicable to humans and AI agen
 - `code-design.md` — software design and coding principles
 - `engineering-conventions.md` — repository-specific development conventions
 - `domains/` — optional domain knowledge
+- `memory/` — verified lessons and source-linked engineering findings; never a replacement for the authoritative requirements or ADRs
 
 These documents are initialized from DevFlow defaults but become project-owned.
 
@@ -274,7 +292,7 @@ Implementation tasks are not stored here by default; they belong to their featur
 
 Contains project-wide quality strategy, shared verification guidance, and any cross-feature test or verification assets.
 
-Feature-specific test specifications and verification reports belong in `artifacts/{work-id}/`.
+Feature-specific test specifications and verification reports belong in `artifacts/{work-id}/`; executed evidence is indexed under `artifacts/{work-id}/evidence/`.
 
 ### `docs/07-release-operations/`
 
@@ -290,7 +308,7 @@ DevFlow uses self-contained Mermaid `*.source.md` files as canonical diagram sou
 
 Contains engineering outputs for standalone features and milestone-linked development steps.
 
-Each unit of work receives its own artifact directory, for example:
+Each unit of work receives its own durable artifact directory, including `test-specification.md`, `implementation-record.md`, `verification-report.md` and optional `evidence/` for executed results or stable references, for example:
 
 - `artifacts/FEAT-001/`
 - `artifacts/M01-S01-task-records/`
@@ -327,11 +345,12 @@ Artifacts should be created progressively by their responsible skills, not gener
 5. Each skill owns its canonical artifact template.
 6. Detailed engineering outputs are grouped under root `artifacts/`.
 7. Development steps are nested under their parent milestone.
-8. Existing user-owned files must not be overwritten silently.
-9. No `DOCUMENTATION_MANIFEST.md` is required or generated.
-10. A generated document is not considered approved merely because it exists.
-11. The harness must distinguish actual verification evidence from AI-reported completion.
-12. The same principles apply to all three DevFlow workflows: Feature-First, Milestone-Driven, and Existing Codebase Change.
+8. Existing user-owned files must not be overwritten silently; managed installer files use a checksummed ownership manifest, conflict reporting, and safe backups/rollback.
+9. Persistent project memory and work-item evidence belong under `docs/` and `artifacts/`, while temporary sessions/checkpoints/cache belong under `.devflow/state/`.
+10. No `DOCUMENTATION_MANIFEST.md` is required or generated.
+11. A generated document is not considered approved merely because it exists.
+12. The harness must distinguish actual verification evidence from AI-reported completion.
+13. The same principles apply to all three DevFlow workflows: Feature-First, Milestone-Driven, and Existing Codebase Change.
 
 ## 7. Expected Installation Outcome
 
@@ -352,7 +371,9 @@ The project should have:
 - Four initialized project-foundation documents
 - A starter product definition
 - Root `artifacts/` directory
+- Project memory index under `docs/00-project/memory/`
+- Installer-managed ownership manifest; optional internal state directories are created as needed
 
 Actual requirements, architecture, roadmap, development steps, technical designs, source code, tests, and verification reports are created or updated later when the appropriate skills run.
 
-**Core principle:** DevFlow supplies the engineering environment; the project owns its software documentation; individual skills generate engineering deliverables; and the harness maintains operational state and verification evidence.
+**Core principle:** DevFlow supplies the engineering environment; the project owns its software documentation and durable evidence; individual skills create reviewed engineering deliverables; and `.devflow/` retains installer and operational state without becoming a competing documentation source.

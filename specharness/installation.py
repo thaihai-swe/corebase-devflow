@@ -67,7 +67,7 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
 def _read_manifest(project: Path) -> dict:
     path = project / MANIFEST
     if not path.exists():
-        return {'schema': 1, 'hosts': {}}
+        return {'schema': 1, 'hosts': {}, 'ownership_policy': 'managed-files-only'}
     data = json.loads(path.read_text(encoding='utf-8'))
     if data.get('schema') != 1 or not isinstance(data.get('hosts'), dict):
         raise ContractError('Invalid DevFlow installation manifest')
@@ -92,12 +92,12 @@ def plan(source: Path, project: Path, host: str) -> dict:
         else:
             current = _digest(dest)
             action = 'keep' if current == digest else ('replace' if previous.get(relative) == current else 'conflict')
-        actions.append({'action': action, 'path': relative})
+        actions.append({'action': action, 'path': relative, 'ownership': 'kit-managed', 'expected_sha256': digest, 'current_sha256': _digest(dest) if dest.is_file() and not dest.is_symlink() else None})
         if action == 'conflict':
             conflicts.append(relative)
     return {'status':'BLOCKED' if conflicts else 'READY', 'host':host,
             'destination':HOSTS[host], 'skill_count':16, 'files':len(assets),
-            'actions':actions, 'conflicts':conflicts,
+            'actions':actions, 'conflicts':conflicts, 'project_owned_policy':'create-once; never tracked or overwritten by installer',
             'runtime':'Python harness installed at .devflow/devflow-runtime; artifact templates live in their owning skills',
             'host_activation':'Requires validation in the actual coding host'}
 
@@ -158,12 +158,17 @@ def apply(source: Path, project: Path, host: str) -> dict:
                     current = _digest(_safe_path(project, rel))
                     if current != data['files'][rel]:
                         raise ContractError('Shared runtime changed outside ownership: ' + rel)
+    # Capture all pre-install bytes so a write/manifest failure is fully reversible.
+    state_before = (project / MANIFEST).read_bytes() if (project / MANIFEST).is_file() else None
+    originals = {}
+    for action in result['actions']:
+        if action['action'] != 'keep':
+            dest = _safe_path(project, action['path'])
+            originals[action['path']] = dest.read_bytes() if dest.is_file() else None
     migration = migrate_legacy(project)
     state = _read_manifest(project)
     old = state['hosts'].get(host, {}).get('files', {})
-    # Keep existing owned entries which were not targeted, for safe eventual removal.
     new = dict(old)
-    touched = []
     try:
         for action in result['actions']:
             relative = action['path']
@@ -173,11 +178,11 @@ def apply(source: Path, project: Path, host: str) -> dict:
                     backup = project / '.devflow' / 'install-backups' / host / relative
                     _atomic_write(backup, destination.read_bytes())
                 _atomic_write(destination, _payload(assets[relative]))
-                if relative.endswith('/devflow'):
+                if relative == '.devflow/devflow':
                     destination.chmod(0o755)
-                touched.append(relative)
             new[relative] = _digest(assets[relative])
         state['hosts'][host] = {'files':new, 'destination':HOSTS[host]}
+        state['ownership_policy'] = 'managed-files-only'
         for other_host, data in state['hosts'].items():
             if other_host != host:
                 for rel in assets:
@@ -186,10 +191,16 @@ def apply(source: Path, project: Path, host: str) -> dict:
                             data['files'][rel] = _digest(assets[rel])
         _atomic_write(project / MANIFEST, json.dumps(state, indent=2, sort_keys=True).encode())
     except Exception:
-        # Remove newly created files on failure; replacements have backups for recovery.
-        for relative in touched:
-            if relative not in old:
-                _safe_path(project, relative).unlink(missing_ok=True)
+        for relative, original in reversed(list(originals.items())):
+            destination = _safe_path(project, relative)
+            if original is None:
+                destination.unlink(missing_ok=True)
+            else:
+                _atomic_write(destination, original)
+        if state_before is None:
+            (project / MANIFEST).unlink(missing_ok=True)
+        else:
+            _atomic_write(project / MANIFEST, state_before)
         raise
     return {'status':'INSTALLED', 'host':host,'created':sum(a['action']=='create' for a in result['actions']),
             'replaced':sum(a['action']=='replace' for a in result['actions']),

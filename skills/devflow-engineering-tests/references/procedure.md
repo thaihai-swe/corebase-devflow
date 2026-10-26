@@ -15,3 +15,11 @@ For this skill, derive runnable positive, negative, boundary, concurrent, securi
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+### Scenario generation procedure
+1. Parse referenced requirement and acceptance-criteria IDs, check revisions.
+2. For each AC identify setup, action, measurable expected result, required fixtures and environment.
+3. Add risks-based negative/boundary/recovery/security/integration/regression scenarios.
+4. Assign stable TEST IDs and an AC coverage table; flag missing or untestable acceptance criteria.
+5. Write canonical `artifacts/{id}/test-specification.md` using `templates/test-specification.md`.
+6. Keep execution status NOT_RUN until a test command is actually executed; link real evidence to the verification report.

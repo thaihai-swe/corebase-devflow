@@ -11,7 +11,7 @@ Each engineering output template is owned by **exactly one** DevFlow skill. Ther
 | `milestone-requirements.md` | `devflow-planning-milestone` |
 | `product-requirements.md` | `devflow-product-define` |
 | `feature-specification.md` | `devflow-engineering-specify` |
-| `test-scenarios.md` | `devflow-engineering-tests` |
+| `test-specification.md` | `devflow-engineering-tests` |
 | `verification-report.md` | `devflow-quality-verify` |
 | `release-readiness.md` | `devflow-quality-release` |
 
