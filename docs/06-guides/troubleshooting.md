@@ -2,7 +2,7 @@
 
 | Symptom | Likely cause | Safe action |
 |---|---|---|
-| `Project not initialized` | Missing `.specharness/project.json` | Run `init` in an empty or backed-up project root |
+| `Project not initialized` | Missing `.devflow/project.json` | Run `init` in an empty or backed-up project root |
 | `CONTEXT_INCOMPLETE` | Missing/stale required source, budget too small | Inspect missing/stale fields, restore source or narrow task |
 | Gate `BLOCKED` | Missing tests, unaccepted prerequisite, invalidation, missing review | Read `problems`; do not bypass gate |
 | `Illegal transition` | State skipped or wrong progression | Inspect current state and `workflow.NEXT` |

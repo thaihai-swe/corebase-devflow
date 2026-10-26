@@ -1,6 +1,6 @@
 # Configuration reference
 
-There is currently no comprehensive typed configuration resolver. Local settings are supplied as CLI arguments and entries in `.specharness/project.json`.
+There is currently no comprehensive typed configuration resolver. Local settings are supplied as CLI arguments and entries in `.devflow/project.json`.
 
 | Field | Origin | Notes |
 |---|---|---|

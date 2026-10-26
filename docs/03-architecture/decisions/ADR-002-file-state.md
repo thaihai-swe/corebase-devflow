@@ -2,7 +2,7 @@
 
 **Status:** Adopted for local baseline.
 
-**Decision:** Store state as `.specharness/project.json` with atomic replacement and POSIX advisory write locking. Use SHA-256 digests for registered source content.
+**Decision:** Store state as `.devflow/project.json` with atomic replacement and POSIX advisory write locking. Use SHA-256 digests for registered source content.
 
 **Benefits:** Simple, inspectable, low-dependency local use.
 

@@ -38,7 +38,7 @@ def audit(root:Path)->dict:
 
 def migration_scan(root:Path)->dict:
     """Non-mutating inventory for migration. Never claims automatic compatibility."""
-    patterns=['.agents/skills','.agent/skills','skills','corebase-devflow','kit','.specharness']
+    patterns=['.agents/skills','.agent/skills','skills','corebase-devflow','kit','.devflow']
     items=[]
     for rel in patterns:
         p=within(root,rel)

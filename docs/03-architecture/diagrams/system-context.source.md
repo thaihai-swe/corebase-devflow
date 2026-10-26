@@ -7,7 +7,7 @@ flowchart TB
   Host --> CLI[DevFlow Local Python CLI]
   CLI --> Repo[(Target Project Repository)]
   Skills --> Docs[Requirements / Architecture / Tests]
-  CLI --> State[(.specharness/project.json)]
+  CLI --> State[(.devflow/project.json)]
   Host --> Tools[Host Shell / Git / CI Permissions]
   Tools --> Repo
 ```

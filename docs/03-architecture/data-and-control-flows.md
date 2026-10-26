@@ -2,7 +2,7 @@
 
 ## Context flow
 
-1. `init` creates `.specharness/project.json`.
+1. `init` creates `.devflow/project.json`.
 2. `source` registers relative source path, trust class, content digest and required task IDs.
 3. `compile` loads the selected task and skill, hashes sources and assembles mandatory then ranked optional inputs.
 4. Result reports `READY` or `CONTEXT_INCOMPLETE`; chosen context must be consumed by the AI host explicitly.

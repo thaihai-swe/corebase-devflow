@@ -13,7 +13,7 @@ SEEDS={
 }
 
 def classify(root:Path)->str:
- if (root/'.specharness/project.json').is_file():return 'managed'
+ if (root/'.devflow/project.json').is_file():return 'managed'
  meaningful=[p for p in root.iterdir() if p.name not in {'.git','.DS_Store','__MACOSX'}] if root.is_dir() else []
  return 'brownfield' if meaningful else 'greenfield'
 
@@ -37,7 +37,7 @@ def apply(root:Path)->dict:
     with f.open('x',encoding='utf-8') as out:out.write(content)
    except FileExistsError:pass
   # lock is already held: avoid recursively calling @mutation init.
-  if not (root/'.specharness/project.json').exists():
+  if not (root/'.devflow/project.json').exists():
    from .engine import SKILLS
    save(root,{'schema':2,'tasks':{},'sources':{},'evidence':{},'links':[], 'skills':['devflow-'+s for s in SKILLS]})
   db=load(root)

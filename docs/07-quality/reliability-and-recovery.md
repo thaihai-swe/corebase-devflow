@@ -1,6 +1,6 @@
 # Reliability and recovery
 
-`engine.save` uses temporary JSON, file flush, `fsync`, `os.replace` and directory sync. `engine.locked` uses `fcntl.flock` for serialized POSIX mutations. State resides in `.specharness/project.json`.
+`engine.save` uses temporary JSON, file flush, `fsync`, `os.replace` and directory sync. `engine.locked` uses `fcntl.flock` for serialized POSIX mutations. State resides in `.devflow/project.json`.
 
 ## Known reliability gaps
 
@@ -12,4 +12,4 @@
 
 ## Recovery guide
 
-Back up `.specharness/project.json` and the target project first. After an interrupted run, inspect the JSON and `audit` output, compare registered file digests, confirm tests independently, and reconstruct/reverify blocked work. Do not directly mark accepted flags in JSON to suppress inconsistent state. Restore from versioned backups if state is corrupted.
+Back up `.devflow/project.json` and the target project first. After an interrupted run, inspect the JSON and `audit` output, compare registered file digests, confirm tests independently, and reconstruct/reverify blocked work. Do not directly mark accepted flags in JSON to suppress inconsistent state. Restore from versioned backups if state is corrupted.

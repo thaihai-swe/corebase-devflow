@@ -7,11 +7,12 @@ import hashlib
 import json
 import os
 import tempfile
+import shutil
 from pathlib import Path
 from .engine import ContractError
 from .host import HOSTS
 
-MANIFEST = '.specharness/devflow-installations.json'
+MANIFEST = '.devflow/devflow-installations.json'
 
 def _digest(path) -> str:
     payload = path if isinstance(path, bytes) else path.read_bytes()
@@ -43,8 +44,8 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     for file in (source / 'shared').rglob('*'):
         if file.is_file() and not file.is_symlink():
             assets[(root / 'shared' / file.relative_to(source / 'shared')).as_posix()] = file
-    # Host-local runtime and templates: one host can be removed without breaking another.
-    runtime = root / 'devflow-runtime'
+    # Shared runtime and templates are project-owned DevFlow tooling, independent of host.
+    runtime = Path('.devflow') / 'devflow-runtime'
     for file in (source / 'specharness').rglob('*.py'):
         if file.is_file() and not file.is_symlink():
             assets[(runtime / 'specharness' / file.relative_to(source / 'specharness')).as_posix()] = file
@@ -57,7 +58,7 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
               "HERE=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\n"
               "export PYTHONPATH=\"$HERE/devflow-runtime${PYTHONPATH:+:$PYTHONPATH}\"\n"
               "exec \"${PYTHON:-python3}\" -m specharness \"$@\"\n")
-    assets[(root / 'devflow').as_posix()] = script.encode('utf-8')
+    assets[(Path('.devflow') / 'devflow').as_posix()] = script.encode('utf-8')
     return assets
 
 def _read_manifest(project: Path) -> dict:
@@ -94,7 +95,7 @@ def plan(source: Path, project: Path, host: str) -> dict:
     return {'status':'BLOCKED' if conflicts else 'READY', 'host':host,
             'destination':HOSTS[host], 'skill_count':16, 'files':len(assets),
             'actions':actions, 'conflicts':conflicts,
-            'runtime':'Host-local Python harness and canonical templates included; use .<host>/devflow',
+            'runtime':'Shared Python harness and templates installed at .devflow/devflow-runtime; use .devflow/devflow',
             'host_activation':'Requires validation in the actual coding host'}
 
 def _atomic_write(path: Path, payload: bytes) -> None:
@@ -110,12 +111,51 @@ def _atomic_write(path: Path, payload: bytes) -> None:
         if os.path.exists(temp):
             os.unlink(temp)
 
+def migrate_legacy(project: Path) -> dict:
+    """Non-destructively archive legacy .specharness and transfer canonical state.
+
+    Refuse collisions, symlinks and unexpected existing backups. This is deliberately
+    restricted to installer apply; a dry run never mutates the repository.
+    """
+    old = project / '.specharness'
+    if not old.exists() and not old.is_symlink():
+        return {'status': 'NOT_NEEDED'}
+    if old.is_symlink() or not old.is_dir():
+        raise ContractError('Unsafe legacy .specharness directory')
+    new = project / '.devflow'
+    archive = new / 'legacy-specharness-backup'
+    if archive.exists() or archive.is_symlink():
+        raise ContractError('Legacy migration backup already exists; review manually')
+    for path in old.rglob('*'):
+        if path.is_symlink():
+            raise ContractError('Legacy directory contains a symlink; manual migration required')
+    original_state = old / 'project.json'
+    new_state = new / 'project.json'
+    if original_state.exists() and new_state.exists():
+        if original_state.read_bytes() != new_state.read_bytes():
+            raise ContractError('Conflicting legacy and DevFlow project states; resolve manually')
+    new.mkdir(parents=True, exist_ok=True)
+    if original_state.is_file() and not new_state.exists():
+        _atomic_write(new_state, original_state.read_bytes())
+    shutil.move(str(old), str(archive))
+    return {'status': 'MIGRATED', 'archived_to': '.devflow/legacy-specharness-backup'}
+
 def apply(source: Path, project: Path, host: str) -> dict:
     project = project.resolve()
     result = plan(source, project, host)
     if result['conflicts']:
         raise ContractError('Refusing to overwrite unowned or modified paths: ' + ', '.join(result['conflicts'][:5]))
     assets = _source_assets(source.resolve(), host)
+    current_hosts = _read_manifest(project)['hosts']
+    for action in result['actions']:
+        if action['action'] == 'replace' and action['path'].startswith('.devflow/'):
+            rel = action['path']
+            for other, data in current_hosts.items():
+                if other != host and rel in data.get('files', {}):
+                    current = _digest(_safe_path(project, rel))
+                    if current != data['files'][rel]:
+                        raise ContractError('Shared runtime changed outside ownership: ' + rel)
+    migration = migrate_legacy(project)
     state = _read_manifest(project)
     old = state['hosts'].get(host, {}).get('files', {})
     # Keep existing owned entries which were not targeted, for safe eventual removal.
@@ -127,7 +167,7 @@ def apply(source: Path, project: Path, host: str) -> dict:
             destination = _safe_path(project, relative)
             if action['action'] != 'keep':
                 if action['action'] == 'replace':
-                    backup = project / '.specharness' / 'install-backups' / host / relative
+                    backup = project / '.devflow' / 'install-backups' / host / relative
                     _atomic_write(backup, destination.read_bytes())
                 _atomic_write(destination, _payload(assets[relative]))
                 if relative.endswith('/devflow'):
@@ -135,6 +175,12 @@ def apply(source: Path, project: Path, host: str) -> dict:
                 touched.append(relative)
             new[relative] = _digest(assets[relative])
         state['hosts'][host] = {'files':new, 'destination':HOSTS[host]}
+        for other_host, data in state['hosts'].items():
+            if other_host != host:
+                for rel in assets:
+                    if rel.startswith('.devflow/devflow-runtime/') or rel == '.devflow/devflow':
+                        if rel in data.get('files', {}):
+                            data['files'][rel] = _digest(assets[rel])
         _atomic_write(project / MANIFEST, json.dumps(state, indent=2, sort_keys=True).encode())
     except Exception:
         # Remove newly created files on failure; replacements have backups for recovery.
@@ -145,7 +191,7 @@ def apply(source: Path, project: Path, host: str) -> dict:
     return {'status':'INSTALLED', 'host':host,'created':sum(a['action']=='create' for a in result['actions']),
             'replaced':sum(a['action']=='replace' for a in result['actions']),
             'unchanged':sum(a['action']=='keep' for a in result['actions']),
-            'manifest':MANIFEST, 'host_activation_verified':False, 'runtime_entrypoint':str(Path(HOSTS[host]).parent / 'devflow')}
+            'manifest':MANIFEST, 'host_activation_verified':False, 'runtime_entrypoint':'.devflow/devflow', 'legacy_migration':migration}
 
 def validate(project: Path, host: str) -> dict:
     project = project.resolve()
@@ -162,10 +208,10 @@ def validate(project: Path, host: str) -> dict:
     skill_files = [k for k in records if k.startswith(HOSTS[host]+'/devflow-') and k.endswith('/SKILL.md')]
     if len(skill_files) != 16:
         problems.append(f'Expected 16 skills, got {len(skill_files)}')
-    runtime_root = Path(HOSTS[host]).parent / 'devflow-runtime'
+    runtime_root = Path('.devflow') / 'devflow-runtime'
     runtime_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/specharness/') and k.endswith('.py')]
     template_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/templates/')]
-    entry = Path(HOSTS[host]).parent / 'devflow'
+    entry = Path('.devflow') / 'devflow'
     if not runtime_files or not template_files or entry.as_posix() not in records:
         problems.append('Missing installed runtime, templates, or launcher')
     return {'status':'PASS' if not problems else 'BLOCKED', 'host':host,
@@ -182,6 +228,11 @@ def uninstall(project: Path, host: str) -> dict:
     for relative, digest in records.items():
         target = _safe_path(project, relative)
         if target.is_file() and not target.is_symlink() and _digest(target) == digest:
+            # Preserve assets shared by another installed host.
+            other_hosts = [h for h,v in state['hosts'].items() if h != host and relative in v.get('files', {})]
+            if other_hosts:
+                preserved.append(relative + ' (shared with ' + ', '.join(other_hosts) + ')')
+                continue
             target.unlink()
             removed.append(relative)
         else:

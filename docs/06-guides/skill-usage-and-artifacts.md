@@ -4,7 +4,7 @@
 
 | Skill | Reads (project material) | Creates / updates (canonical owned artifact) | Common handoff |
 |---|---|---|---|
-| `devflow-product-init` | Repository, manifest, project metadata; own references/templates | Docs scaffolds, `AGENTS.md`, `.specharness/project.json` and workspace inventory | Discover / Specify |
+| `devflow-product-init` | Repository, manifest, project metadata; own references/templates | Docs scaffolds, `AGENTS.md`, `.devflow/project.json` and workspace inventory | Discover / Specify |
 | `devflow-product-discover` | Code, docs, tests, change history | Discovery findings under docs | Define / Specify |
 | `devflow-product-define` | Discovery, product context, stakeholders | Product definition, requirements | Architecture / Specify |
 | `devflow-architecture-design` | Requirements, existing architecture, ADRs | Architecture overview, component boundaries, Mermaid sources | Roadmap / Design |

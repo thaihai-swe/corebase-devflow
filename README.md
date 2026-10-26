@@ -17,19 +17,18 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 
 ## Install into another repository
 
-Preview and install all 16 skills plus their shared references for a supported coding host:
+From inside the target repository, install the complete kit. Only `--host` is required; defaults are `--target . --apply --init`:
 
 ```bash
-./install.sh --target ../universal-agent-harness --host codex --dry-run
-./install.sh --target ../universal-agent-harness --host codex --apply
-./install.sh --target ../universal-agent-harness --host codex --validate
+bash /absolute/path/to/devflow/install.sh --host codex
+./.devflow/devflow doctor --root .
 ```
 
-Installation does **not** automatically initialize the target repository or install the Python runtime. See [Installation and adoption](docs/06-guides/installation.md) for upgrades, `--init`, multi-host setup, and removal.
+Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](docs/06-guides/installation.md) for upgrades, multiple hosts and removal.
 
 ## Quick verification
 
-Requires Python 3.11+ (validated in this environment with Python 3.13).
+Requires Python 3.9+. Python 3.9 syntax compatibility is checked; execution on an actual 3.9 interpreter requires separate validation.
 
 ```bash
 python -m unittest discover -s tests -q

@@ -12,7 +12,7 @@ class ContractError(ValueError): pass
 @contextmanager
 def locked(root: Path):
     # POSIX project-scoped writer lock, held across read-modify-write.
-    project = within(root, '.specharness')
+    project = within(root, '.devflow')
     project.mkdir(parents=True, exist_ok=True)
     with open(project / '.write.lock', 'a+b') as lock_file:
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
@@ -36,12 +36,12 @@ def digest(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 def load(root: Path) -> dict:
-    path=within(root,'.specharness/project.json')
+    path=within(root,'.devflow/project.json')
     if not path.exists(): raise ContractError('Project not initialized')
     return json.loads(path.read_text())
 
 def save(root: Path, value: dict):
-    dest=within(root,'.specharness/project.json')
+    dest=within(root,'.devflow/project.json')
     dest.parent.mkdir(parents=True,exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.project-', suffix='.tmp', dir=dest.parent)
     try:
@@ -57,7 +57,7 @@ def save(root: Path, value: dict):
 
 @mutation
 def init(root: Path):
-    if (root/'.specharness/project.json').exists(): raise ContractError('Already initialized')
+    if (root/'.devflow/project.json').exists(): raise ContractError('Already initialized')
     save(root, {'schema':2,'tasks':{}, 'sources':{}, 'evidence':{},'links':[], 'skills':['devflow-'+s for s in SKILLS]})
 
 @mutation

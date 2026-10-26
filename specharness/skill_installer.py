@@ -13,7 +13,7 @@ def install(source:Path, target:Path, dry_run:bool=False)->dict:
     folders=sorted(p for p in (source/'skills').glob('devflow-*') if p.is_dir())
     if len(folders)!=16 or any(not (p/'SKILL.md').is_file() for p in folders):
         raise InstallError('Expected 16 complete source skills')
-    manifest=target/'.specharness'/'skill-install-manifest.json'
+    manifest=target/'.devflow'/'skill-install-manifest.json'
     prev=json.loads(manifest.read_text()) if manifest.exists() else {'files':{}}
     entries={}; actions=[]
     for folder in folders:
@@ -30,8 +30,8 @@ def install(source:Path, target:Path, dry_run:bool=False)->dict:
             else:actions.append(('create',relative))
     if dry_run:return {'dry_run':True,'actions':actions}
     # Stage all new contents, then copy. Existing owned files are backed up beforehand.
-    (target/'.specharness').mkdir(parents=True,exist_ok=True)
-    backup=target/'.specharness'/'skill-backups'
+    (target/'.devflow').mkdir(parents=True,exist_ok=True)
+    backup=target/'.devflow'/'skill-backups'
     for op,relative in actions:
         if op=='keep':continue
         dest=target/relative;dest.parent.mkdir(parents=True,exist_ok=True)
