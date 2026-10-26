@@ -1,0 +1,3 @@
+# Change impact protocol
+
+1. Capture old and proposed new facts with source references. 2. Identify upstream decisions/requirements and downstream dependents (requirements, designs, task records, tests, evidence, gates). 3. Classify impact as non-breaking, possibly breaking, or breaking; state unknowns. 4. Mark affected artifacts STALE or IN_REVIEW without deleting prior approved records. 5. Require owner review and rerun necessary tests. 6. Restore approval only when new evidence supports the revised contract. Preserve historical rationale and do not silently migrate active execution or deployment.

@@ -1,0 +1,5 @@
+# Unified workflow and handoffs
+
+Recommended entry: init -> discover (optional) -> product -> architecture -> roadmap -> milestone -> specify -> design -> tests -> tasks -> implement -> verify -> release. **Not a strict waterfall:** the user may start from any skill whose prerequisites exist. Each skill must: (a) inspect canonical current project sources; (b) state scope and missing dependencies; (c) produce only its owned artifact; (d) report status and actual evidence; (e) hand off exact artifact paths, IDs, decisions and blockers; (f) explicitly mark downstream review needs after changes. Decision, knowledge, and maintain are supporting skills callable when needed.
+
+Greenfield: generate proposed baselines without presenting them as approved. Brownfield: preserve existing contracts, inspect code and tests, measure impact before proposing changes. No skill can grant itself execution permissions, write to unrelated files, bypass checks, fabricate results, or assert completion based on descriptions. No CLI, state database or external service is required. Actual ability to edit files or run tests depends on the host AI tool permissions.

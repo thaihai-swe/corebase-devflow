@@ -1,0 +1,12 @@
+{
+  "task": "M04-S01",
+  "skill": "specharness-specify",
+  "required_sources": [
+    "docs/requirements/M04-S01.md",
+    "docs/architecture/kernel.md"
+  ],
+  "optional_sources": [
+    "docs/decisions/ADR-001.md"
+  ],
+  "budget_chars": 15000
+}
