@@ -2,7 +2,7 @@
 
 ## UC-01 New project
 
-Engineer defines product goals with `specharness-product`, establishes architecture, creates roadmap and milestone steps, then specifies, designs, tests, implements and verifies features. Many steps are currently procedural skill usage, not automated workflow creation.
+Engineer defines product goals with `devflow-product-define`, establishes architecture, creates roadmap and milestone steps, then specifies, designs, tests, implements and verifies features. Many steps are currently procedural skill usage, not automated workflow creation.
 
 ## UC-02 Existing project change
 
@@ -10,7 +10,7 @@ Engineer runs discovery on repository and tests, registers relevant current sour
 
 ## UC-03 Start M04-S01
 
-A project with an accepted M3 identifies its next development step `M04-S01`, registers authoritative M4 requirements and kernel contracts, compiles context for `specharness-specify`, and follows specification → design → tests → tasks → implementation → verification. The runtime does **not** prove that M3 truly completed unless an applicable accepted prerequisite is registered.
+A project with an accepted M3 identifies its next development step `M04-S01`, registers authoritative M4 requirements and kernel contracts, compiles context for `devflow-engineering-specify`, and follows specification → design → tests → tasks → implementation → verification. The runtime does **not** prove that M3 truly completed unless an applicable accepted prerequisite is registered.
 
 ## UC-04 Change invalidation
 

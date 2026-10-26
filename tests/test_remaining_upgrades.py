@@ -13,18 +13,18 @@ class UpgradeTests(unittest.TestCase):
         add_source(self.root,'requirements.md','authoritative_project',['M04-S01'])
         add_task(self.root,'M04-S01',checks=['test'])
     def test_delta_first_then_unchanged(self):
-        a=compile_delta(self.root,'M04-S01','specharness-specify')
+        a=compile_delta(self.root,'M04-S01','devflow-engineering-specify')
         self.assertEqual(a['delta_status'],'CHANGED')
-        b=compile_delta(self.root,'M04-S01','specharness-specify')
+        b=compile_delta(self.root,'M04-S01','devflow-engineering-specify')
         self.assertEqual(b['delta_status'],'UNCHANGED')
     def test_delta_blocks_modified_required_source(self):
-        compile_delta(self.root,'M04-S01','specharness-specify')
+        compile_delta(self.root,'M04-S01','devflow-engineering-specify')
         (self.root/'requirements.md').write_text('Changed')
-        result=compile_delta(self.root,'M04-S01','specharness-specify')
+        result=compile_delta(self.root,'M04-S01','devflow-engineering-specify')
         self.assertEqual(result['delta_status'],'BLOCKED')
         self.assertEqual(result['status'],'CONTEXT_INCOMPLETE')
     def test_delta_required_budget(self):
-        result=compile_delta(self.root,'M04-S01','specharness-specify',budget_chars=1)
+        result=compile_delta(self.root,'M04-S01','devflow-engineering-specify',budget_chars=1)
         self.assertEqual(result['status'],'CONTEXT_INCOMPLETE')
     def test_record_approval_and_staleness(self):
         self.assertEqual(approve(self.root,'M04-S01','spec','alice','reviewer','checked')['status'],'RECORDED')

@@ -24,8 +24,8 @@ class PlatformTests(unittest.TestCase):
  def test_context_source_budget(self):
   add_task(self.root,'F01');(self.root/'req.md').write_text('important spec')
   add_source(self.root,'req.md','authoritative_project',['F01'])
-  self.assertEqual(assemble(self.root,'F01','specharness-specify',5)['status'],'CONTEXT_INCOMPLETE')
-  self.assertEqual(assemble(self.root,'F01','specharness-specify',100)['status'],'READY')
+  self.assertEqual(assemble(self.root,'F01','devflow-engineering-specify',5)['status'],'CONTEXT_INCOMPLETE')
+  self.assertEqual(assemble(self.root,'F01','devflow-engineering-specify',100)['status'],'READY')
  def test_knowledge_provenance(self):
   (self.root/'adr.md').write_text('chosen architecture')
   remember(self.root,'ADR-001','adr.md','Record decisions','architect')

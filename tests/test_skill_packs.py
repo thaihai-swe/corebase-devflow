@@ -4,7 +4,7 @@ from specharness.skill_installer import install,InstallError
 ROOT=Path(__file__).resolve().parents[1]
 class SkillPackTests(unittest.TestCase):
     def test_pack_structure_and_local_refs(self):
-        packs=sorted((ROOT/'skills').glob('specharness-*'))
+        packs=sorted((ROOT/'skills').glob('devflow-*'))
         self.assertEqual(len(packs),16)
         for p in packs:
             skill=(p/'SKILL.md').read_text()
@@ -19,17 +19,17 @@ class SkillPackTests(unittest.TestCase):
             self.assertGreater(len(p['actions']),60)
             self.assertFalse((dest/'skills').exists())
             install(ROOT,dest)
-            self.assertTrue((dest/'skills/specharness-specify/references/procedure.md').is_file())
+            self.assertTrue((dest/'skills/devflow-engineering-specify/references/procedure.md').is_file())
             again=install(ROOT,dest)
             self.assertTrue(all(op=='keep' for op,_ in again['actions']))
     def test_user_changes_protected(self):
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d);install(ROOT,dest)
-            p=dest/'skills/specharness-specify/SKILL.md';p.write_text('user change')
+            p=dest/'skills/devflow-engineering-specify/SKILL.md';p.write_text('user change')
             with self.assertRaises(InstallError):install(ROOT,dest)
     def test_preexisting_files_protected(self):
         with tempfile.TemporaryDirectory() as d:
-            dest=Path(d);p=dest/'skills/specharness-specify/SKILL.md';p.parent.mkdir(parents=True);p.write_text('owner')
+            dest=Path(d);p=dest/'skills/devflow-engineering-specify/SKILL.md';p.parent.mkdir(parents=True);p.write_text('owner')
             with self.assertRaises(InstallError):install(ROOT,dest)
             self.assertEqual(p.read_text(),'owner')
 if __name__=='__main__':unittest.main()

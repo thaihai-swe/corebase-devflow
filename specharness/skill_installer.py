@@ -10,7 +10,7 @@ def _hash(p: Path)->str:
 
 def install(source:Path, target:Path, dry_run:bool=False)->dict:
     source=source.resolve();target=target.resolve()
-    folders=sorted(p for p in (source/'skills').glob('specharness-*') if p.is_dir())
+    folders=sorted(p for p in (source/'skills').glob('devflow-*') if p.is_dir())
     if len(folders)!=16 or any(not (p/'SKILL.md').is_file() for p in folders):
         raise InstallError('Expected 16 complete source skills')
     manifest=target/'.specharness'/'skill-install-manifest.json'

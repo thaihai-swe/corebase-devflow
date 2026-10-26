@@ -1,6 +1,6 @@
 # Integrating into a project
 
-1. Choose a separate, version-controlled project; do not mix SpecHarness library files with target application code by accident.
+1. Choose a separate, version-controlled project; do not mix DevFlow library files with target application code by accident.
 2. Run `init` once against the target root.
 3. Register authoritative project requirements and architecture source documents; classify externally retrieved text as untrusted.
 4. Create milestone/step/feature work items with actual dependency IDs and required checks.

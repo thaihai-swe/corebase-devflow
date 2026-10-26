@@ -4,7 +4,7 @@ from dataclasses import dataclass, asdict
 import hashlib, json, re, tempfile, os, fcntl, subprocess, time, functools, shlex
 from contextlib import contextmanager
 
-SKILLS = tuple('init discover product architecture roadmap milestone specify design tests tasks implement verify release decision knowledge maintain'.split())
+SKILLS = ('product-init', 'product-discover', 'product-define', 'architecture-design', 'planning-roadmap', 'planning-milestone', 'engineering-specify', 'engineering-design', 'engineering-tests', 'development-tasks', 'development-implement', 'quality-verify', 'quality-release', 'architecture-decision', 'system-knowledge', 'system-maintain')
 TRUST = {'authoritative_project', 'trusted_configuration', 'source_code', 'untrusted_external'}
 
 class ContractError(ValueError): pass
@@ -58,7 +58,7 @@ def save(root: Path, value: dict):
 @mutation
 def init(root: Path):
     if (root/'.specharness/project.json').exists(): raise ContractError('Already initialized')
-    save(root, {'schema':2,'tasks':{}, 'sources':{}, 'evidence':{},'links':[], 'skills':['specharness-'+s for s in SKILLS]})
+    save(root, {'schema':2,'tasks':{}, 'sources':{}, 'evidence':{},'links':[], 'skills':['devflow-'+s for s in SKILLS]})
 
 @mutation
 def add_source(root: Path, relative: str, trust: str, required_for: list[str]):
@@ -79,7 +79,7 @@ def add_task(root: Path, task: str, scope='step', prerequisites=None, checks=Non
     save(root,db)
 
 def context(root: Path, task: str, skill: str, budget_chars=15000) -> dict:
-    if skill not in ['specharness-'+s for s in SKILLS]: raise ContractError('Unknown skill')
+    if skill not in ['devflow-'+s for s in SKILLS]: raise ContractError('Unknown skill')
     if budget_chars<1: raise ContractError('Budget must be positive')
     db=load(root)
     if task not in db['tasks']: raise ContractError('Unknown task')

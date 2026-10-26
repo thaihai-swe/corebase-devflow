@@ -1,6 +1,6 @@
 # Architecture overview
 
-SpecHarness is a **repo-local engineering assistant support layer**, not a replacement for a coding agent's model loop.
+DevFlow is a **repo-local engineering assistant support layer**, not a replacement for a coding agent's model loop.
 
 The developer/AI host invokes skills and local CLI commands. Skills provide procedures; the Python package provides local checks and bookkeeping. The authoritative repository holds source code, requirements, design and tests; `.specharness/project.json` holds harness metadata and evidence references.
 

@@ -9,13 +9,13 @@ class EngineTests(unittest.TestCase):
   p=self.root/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content)
  def test_missing_context_blocks(self):
   self.mk('a.md');add_task(self.root,'M04-S01');add_source(self.root,'a.md','authoritative_project',['M04-S01']);(self.root/'a.md').unlink()
-  self.assertEqual(context(self.root,'M04-S01','specharness-specify')['status'],'CONTEXT_INCOMPLETE')
+  self.assertEqual(context(self.root,'M04-S01','devflow-engineering-specify')['status'],'CONTEXT_INCOMPLETE')
  def test_budget_fails_required(self):
   self.mk('a.md','x'*100);add_task(self.root,'M04-S01');add_source(self.root,'a.md','authoritative_project',['M04-S01'])
-  self.assertEqual(context(self.root,'M04-S01','specharness-specify',5)['status'],'CONTEXT_INCOMPLETE')
+  self.assertEqual(context(self.root,'M04-S01','devflow-engineering-specify',5)['status'],'CONTEXT_INCOMPLETE')
  def test_change_stale(self):
   self.mk('a.md');add_task(self.root,'M04-S01',checks=['unit']);add_source(self.root,'a.md','source_code',['M04-S01']);self.mk('a.md','changed')
-  self.assertEqual(context(self.root,'M04-S01','specharness-design')['status'],'CONTEXT_INCOMPLETE')
+  self.assertEqual(context(self.root,'M04-S01','devflow-engineering-design')['status'],'CONTEXT_INCOMPLETE')
   self.assertEqual(gate(self.root,'M04-S01')['status'],'BLOCKED')
  def test_pass_evidence_constraints(self):
   add_task(self.root,'M04-S01',checks=['unit'])

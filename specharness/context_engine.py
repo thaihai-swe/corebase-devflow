@@ -4,21 +4,21 @@ from .engine import load,within,digest,ContractError,SKILLS
 import re
 
 SKILL_CONTEXT={
-'init':('project','config'),'discover':('source','architecture','project'),
-'product':('product','discovery','requirements'),'architecture':('architecture','product','decision'),
-'roadmap':('product','requirements','architecture'),'milestone':('roadmap','requirements','architecture'),
-'specify':('requirements','milestone','architecture'),'design':('requirements','architecture','decision','source'),
-'tests':('requirements','design','source'),'tasks':('design','tests','requirements'),
-'implement':('design','tasks','tests','source'),'verify':('requirements','tests','evidence','source'),
-'release':('milestone','verification','operations'),'decision':('architecture','requirements'),
-'knowledge':('project','decision'),'maintain':('config','skills')}
+'product-init':('project','config'),'product-discover':('source','architecture','project'),
+'product-define':('product','discovery','requirements'),'architecture-design':('architecture','product','decision'),
+'planning-roadmap':('product','requirements','architecture'),'planning-milestone':('roadmap','requirements','architecture'),
+'engineering-specify':('requirements','milestone','architecture'),'engineering-design':('requirements','architecture','decision','source'),
+'engineering-tests':('requirements','design','source'),'development-tasks':('design','tests','requirements'),
+'development-implement':('design','tasks','tests','source'),'quality-verify':('requirements','tests','evidence','source'),
+'quality-release':('milestone','verification','operations'),'architecture-decision':('architecture','requirements'),
+'system-knowledge':('project','decision'),'system-maintain':('config','skills')}
 
 def assemble(root:Path,task:str,skill:str,budget_chars:int=20000)->dict:
     db=load(root)
     if task not in db['tasks']:raise ContractError('Unknown work item')
-    if not skill.startswith('specharness-') or skill.removeprefix('specharness-') not in SKILLS:raise ContractError('Unknown skill')
+    if not skill.startswith('devflow-') or skill.removeprefix('devflow-') not in SKILLS:raise ContractError('Unknown skill')
     if budget_chars<1:raise ContractError('Positive budget required')
-    tags=set(SKILL_CONTEXT[skill.removeprefix('specharness-')]); mandatory=[]; optional=[]; missing=[]; stale=[]
+    tags=set(SKILL_CONTEXT[skill.removeprefix('devflow-')]); mandatory=[]; optional=[]; missing=[]; stale=[]
     for rel,meta in db.get('sources',{}).items():
         targets=set(meta.get('required_for',[]));required=task in targets or '*' in targets
         # Optional source ranking is only heuristic, never an authority decision.

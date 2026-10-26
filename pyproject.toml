@@ -2,11 +2,12 @@
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
-name = "corebase-specharness"
+name = "corebase-devflow"
 version = "0.1.0"
-description = "Repository-native engineering context and workflow harness"
+description = "CoreBase DevFlow — AI Software Engineering Harness"
 requires-python = ">=3.11"
 [project.scripts]
+devflow = "specharness.__main__:main"
 specharness = "specharness.__main__:main"
 [tool.setuptools.packages.find]
 include = ["specharness*"]

@@ -1,10 +1,10 @@
 # Product overview
 
-**CoreBase SpecHarness** is a repository-native, Python-based engineering support harness for AI coding assistants and human developers. It combines sixteen structured engineering skills, project-local records, selected context, workflow controls, source-based traceability, quality evidence and sourced knowledge.
+**CoreBase DevFlow** is a repository-native, Python-based engineering support harness for AI coding assistants and human developers. It combines sixteen structured engineering skills, project-local records, selected context, workflow controls, source-based traceability, quality evidence and sourced knowledge.
 
 ## Problem
 
-Generative assistants can produce plans and code while overlooking approved requirements, changes, relevant design constraints or whether tests actually ran. SpecHarness supplies repeatable procedures and locally checkable prerequisites. It **does not** guarantee software correctness or replace code review, CI, secure execution or host permission enforcement.
+Generative assistants can produce plans and code while overlooking approved requirements, changes, relevant design constraints or whether tests actually ran. DevFlow supplies repeatable procedures and locally checkable prerequisites. It **does not** guarantee software correctness or replace code review, CI, secure execution or host permission enforcement.
 
 ## Audience and deployment model
 
@@ -16,7 +16,7 @@ The current distribution is a local Python package and Markdown skill repository
 
 ## Main capabilities
 
-Skills: `skills/specharness-*/SKILL.md`; context: `specharness/context_engine.py`; state/evidence: `specharness/engine.py`; transitions: `specharness/workflow.py`; reviews: `specharness/assurance.py`; knowledge: `specharness/knowledge_engine.py`; session delta: `specharness/session.py`.
+Skills: `skills/devflow-*/SKILL.md`; context: `specharness/context_engine.py`; state/evidence: `specharness/engine.py`; transitions: `specharness/workflow.py`; reviews: `specharness/assurance.py`; knowledge: `specharness/knowledge_engine.py`; session delta: `specharness/session.py`.
 
 ## Meaning of current maturity
 

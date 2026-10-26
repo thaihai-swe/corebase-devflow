@@ -15,7 +15,7 @@ result = install(Path('/path/to/spec-harness'), Path('/path/to/target-project'),
 print(result)
 ```
 
-The installer writes `skills/specharness-*` in the target project; it does not automatically activate Claude or Cursor integrations. Test discovery manually in the desired host.
+The installer writes `skills/devflow-*` in the target project; it does not automatically activate Claude or Cursor integrations. Test discovery manually in the desired host.
 
 ## Upgrade safety
 

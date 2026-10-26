@@ -3,7 +3,7 @@ from pathlib import Path
 from .engine import init, add_source, add_task, context, evidence, gate, accept, demo, link, invalidate, acknowledge_change, run_check, ContractError
 
 def main():
-    p=argparse.ArgumentParser(description='CoreBase SpecHarness local reference engine')
+    p=argparse.ArgumentParser(description='CoreBase DevFlow local reference engine')
     sub=p.add_subparsers(dest='action',required=True)
     for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews']:
         q=sub.add_parser(name);q.add_argument('--root',default='.')

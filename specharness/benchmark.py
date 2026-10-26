@@ -9,7 +9,7 @@ def smoke(root:Path,python_executable:str)->dict:
     path=root/'requirements.md';path.write_text('M04-S01: Tool registration requires unique IDs and authorization.\n')
     add_task(root,'M04-S01',checks=['unit'])
     add_source(root,'requirements.md','authoritative_project',['M04-S01'])
-    context=assemble(root,'M04-S01','specharness-specify')
+    context=assemble(root,'M04-S01','devflow-engineering-specify')
     run=run_check(root,'M04-S01','unit',[python_executable,'-c','assert 1+1==2'])
     before=gate(root,'M04-S01')
     link(root,'REQ-001','M04-S01');impact=invalidate(root,'REQ-001')

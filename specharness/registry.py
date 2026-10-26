@@ -4,9 +4,9 @@ from .engine import SKILLS,ContractError
 def list_skills(repo_root:Path)->list[dict]:
     result=[]
     for name in SKILLS:
-        p=repo_root/'skills'/('specharness-'+name)/'SKILL.md'
+        p=repo_root/'skills'/('devflow-'+name)/'SKILL.md'
         if not p.is_file():raise ContractError('Missing skill entrypoint: '+str(p))
-        result.append({'name':'specharness-'+name,'file':str(p.relative_to(repo_root))})
+        result.append({'name':'devflow-'+name,'file':str(p.relative_to(repo_root))})
     return result
 
 def install_skills(repo_root:Path, project_root:Path, destination:str='.agents/skills')->dict:

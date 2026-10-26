@@ -23,3 +23,8 @@ This directory documents the **actual** source distribution supplied for the rel
 5. Proposals are explicitly labeled **planned**. A missing or unexecuted test is `NOT_RUN`, not `PASS`.
 
 The original ZIP did **not** contain `tests/` or `pyproject.toml`; exact code-matching versions were restored from the locally available prior independent candidate and rerun. See `07-quality/validation-report.md` and `DOCUMENTATION_AUDIT.md` for provenance.
+
+## Current workflow decision and pending tasks
+
+- [Three Primary Development Workflows](05-workflows/three-primary-workflows.md) — feature-first, milestone-driven and brownfield; milestone planning is optional.
+- [Pending Tasks](05-workflows/PENDING_TASKS.md) — authoritative discussion task list; implementation remains paused.

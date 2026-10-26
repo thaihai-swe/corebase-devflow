@@ -1,8 +1,8 @@
-# CoreBase SpecHarness
+# CoreBase DevFlow
 
 **Repository-native AI software engineering harness — documented development/pilot candidate.**
 
-SpecHarness combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
+DevFlow combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
 
 ## Start here
 

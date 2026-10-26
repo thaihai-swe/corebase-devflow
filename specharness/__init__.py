@@ -1,1 +1,1 @@
-"""Standalone SpecHarness engineering reference implementation."""
+"""Standalone DevFlow engineering reference implementation."""
