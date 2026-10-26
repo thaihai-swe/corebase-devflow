@@ -200,6 +200,9 @@ def invalidate(root: Path, source: str):
             if e['parent']==node and e['child'] not in reached:
                 reached.add(e['child']);todo.append(e['child'])
     for node in reached:
+        if node in db.get('artifacts',{}):
+            rec=db['artifacts'][node]
+            if rec['status'] not in {'NOT_STARTED','SUPERSEDED'}:rec['status']='STALE'
         if node in db['tasks']:
             db['tasks'][node]['invalidated']=True
             db['tasks'][node]['accepted']=False
@@ -224,6 +227,8 @@ def run_check(root: Path, target: str, check: str, argv: list[str], timeout=60):
     """
     if not argv or any(not isinstance(x,str) or not x for x in argv):raise ContractError('argv must be nonempty list of strings')
     if timeout < 1 or timeout > 600:raise ContractError('timeout out of range')
+    from .verification_config import required
+    required(root,check,argv)
     with locked(root):
         db=load(root)
         if target not in db['tasks']:raise ContractError('Unknown target')

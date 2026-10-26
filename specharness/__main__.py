@@ -5,8 +5,20 @@ from .engine import init, add_source, add_task, context, evidence, gate, accept,
 def main():
     p=argparse.ArgumentParser(description='CoreBase DevFlow local reference engine')
     sub=p.add_subparsers(dest='action',required=True)
-    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews']:
+    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews','workspace-plan','workspace-apply','workspace-validate','artifact-register','artifact-show','artifact-status','doctor','workflow-plan','context-explain','confirm-check','checks','skill-begin','skill-finish']:
         q=sub.add_parser(name);q.add_argument('--root',default='.')
+        if name in {'artifact-register','artifact-show','artifact-status'}:
+            q.add_argument('--kind',default='');q.add_argument('--id',required=True);q.add_argument('--parent',default='');q.add_argument('--status',default='NOT_STARTED')
+        if name=='skill-begin':
+            q.add_argument('--skill',required=True);q.add_argument('--id',required=True);q.add_argument('--actor',default='developer')
+        if name=='skill-finish':
+            q.add_argument('--invocation',required=True);q.add_argument('--status',required=True);q.add_argument('--artifact',action='append',default=[]);q.add_argument('--notes',default='')
+        if name=='confirm-check':
+            q.add_argument('--name',required=True);q.add_argument('--actor',required=True);q.add_argument('argv',nargs=argparse.REMAINDER)
+        if name=='workflow-plan':
+            q.add_argument('--workflow',default='feature_first');q.add_argument('--profile',default='standard');q.add_argument('--id',default='FEAT-001')
+        if name=='context-explain':
+            q.add_argument('--task',required=True);q.add_argument('--skill',required=True);q.add_argument('--budget',type=int,default=20000)
         if name=='source':
             q.add_argument('--path',required=True);q.add_argument('--trust',required=True);q.add_argument('--required-for',action='append',default=[])
         if name=='task':
@@ -37,7 +49,48 @@ def main():
         if name in ['gate','accept']: q.add_argument('--id',required=True);q.add_argument('--scope',default='step')
     a=p.parse_args();r=Path(a.root)
     try:
-        if a.action=='init': result=init(r) or {'status':'initialized'}
+        if a.action=='skill-begin':
+            from .skill_lifecycle import begin
+            result=begin(r,a.skill,a.id,a.actor)
+        elif a.action=='skill-finish':
+            from .skill_lifecycle import finish
+            result=finish(r,a.invocation,a.status,a.artifact,a.notes)
+        elif a.action=='confirm-check':
+            from .verification_config import confirm
+            result=confirm(r,a.name,a.argv[1:] if a.argv[:1]==['--'] else a.argv,a.actor)
+        elif a.action=='checks':
+            from .verification_config import inspect
+            result=inspect(r)
+        elif a.action=='workspace-plan':
+            from .workspace import plan
+            result=plan(r)
+        elif a.action=='workspace-apply':
+            from .workspace import apply
+            result=apply(r)
+        elif a.action=='workspace-validate':
+            from .workspace import validate
+            result=validate(r)
+        elif a.action=='artifact-register':
+            from .artifacts import register
+            result=register(r,a.kind,a.id,a.parent,a.status)
+        elif a.action=='artifact-show':
+            from .artifacts import inspect
+            result=inspect(r,a.id)
+        elif a.action=='artifact-status':
+            from .artifacts import update_status
+            result=update_status(r,a.id,a.status)
+        elif a.action=='workflow-plan':
+            from .workflow_profiles import plan
+            result=plan(a.workflow,a.profile,a.id)
+        elif a.action=='doctor':
+            from .diagnostics import doctor
+            result=doctor(r,Path(__file__).resolve().parent.parent)
+        elif a.action=='context-explain':
+            from .context_engine import assemble
+            c=assemble(r,a.task,a.skill,a.budget)
+            result={k:v for k,v in c.items() if k!='sources'}
+            result['selection']=[{'path':x['path'],'required':x['required'],'score':x['score'],'trust':x['trust'],'size_chars':x['size_chars']} for x in c['sources']]
+        elif a.action=='init': result=init(r) or {'status':'initialized'}
         elif a.action=='source': result=add_source(r,a.path,a.trust,a.required_for) or {'status':'added'}
         elif a.action=='task': result=add_task(r,a.id,a.scope,a.prerequisite,a.check) or {'status':'added'}
         elif a.action=='context': result=context(r,a.task,a.skill,a.budget)

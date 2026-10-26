@@ -18,7 +18,7 @@ Write implementation-ready feature behavior for one selected development step; s
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
-Read milestone step, PRD/SRS, current contracts and constraints; decompose feature groups; for each write actors, inputs/outputs, exact fields/types, invariants, allowed states, permissions, validation, errors and exceptional paths; identify source-derived versus proposed choices; make binary acceptance criteria and NFR verification; link IDs; avoid committing to code files, algorithms or libraries except externally imposed constraints.
+Read the user feature request, current contracts and applicable constraints; read a milestone step or PRD/SRS only when one exists and is relevant; decompose feature groups; for each write actors, inputs/outputs, exact fields/types, invariants, allowed states, permissions, validation, errors and exceptional paths; identify source-derived versus proposed choices; make binary acceptance criteria and NFR verification; link IDs; avoid committing to code files, algorithms or libraries except externally imposed constraints.
 
 ## Deliverables
 Detailed feature specification with fields and edge cases. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
@@ -48,3 +48,6 @@ Load progressively rather than loading every guide into the model context:
 4. `examples/example-handoff.md` is illustrative only and never satisfies an approval or test gate.
 
 When the active host cannot read these local files, report the missing resource explicitly.
+
+## Shared DevFlow execution guidance
+In the full DevFlow repository, consult `docs/06-guides/skill-execution-standard.md` and the relevant row of `docs/06-guides/skill-usage-and-artifacts.md`; if those guides are not deployed to your host, use this `SKILL.md` and its packaged references as the operative instructions. Use the existing `references/`, `templates/` and `examples/` selectively. Preserve the canonical documents and do not invent approved inputs. In feature-first work, a milestone is not a prerequisite unless the user selected a milestone-driven flow. Use the appropriate complexity and risk level, while retaining required verification.

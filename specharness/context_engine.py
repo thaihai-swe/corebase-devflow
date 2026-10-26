@@ -19,16 +19,30 @@ def assemble(root:Path,task:str,skill:str,budget_chars:int=20000)->dict:
     if not skill.startswith('devflow-') or skill.removeprefix('devflow-') not in SKILLS:raise ContractError('Unknown skill')
     if budget_chars<1:raise ContractError('Positive budget required')
     tags=set(SKILL_CONTEXT[skill.removeprefix('devflow-')]); mandatory=[]; optional=[]; missing=[]; stale=[]
-    for rel,meta in db.get('sources',{}).items():
+    # Registered artifacts are authoritative context candidates; milestone ancestry
+    # is intentionally optional for standalone feature work.
+    registered=db.get('artifacts',{})
+    required_registered={}
+    for rid,record in registered.items():
+        if rid==task or record.get('parent')==task:
+            if record.get('status') in {'APPROVED','IN_REVIEW','DRAFT'}:
+                required_registered[record['path']]=record
+    explain=[]
+    source_registry=dict(db.get('sources',{}))
+    for rel,record in required_registered.items():
+        if rel not in source_registry:
+            source_registry[rel]={'trust':'authoritative_project','sha256':record.get('sha256'),'required_for':[task]}
+    for rel,meta in source_registry.items():
         targets=set(meta.get('required_for',[]));required=task in targets or '*' in targets
         # Optional source ranking is only heuristic, never an authority decision.
         score=sum(2 for tag in tags if tag in rel.lower())+sum(1 for tag in tags if tag in meta.get('tags',[]))
         p=within(root,rel)
         if not p.is_file():
             if required:missing.append(rel)
+            explain.append({'path':rel,'decision':'MISSING','reason':'required source unavailable' if required else 'optional source unavailable'})
             continue
         content=p.read_bytes()
-        if required and digest(content)!=meta['sha256']:stale.append(rel)
+        if required and digest(content)!=meta.get('sha256'):stale.append(rel)
         entry={'path':rel,'trust':meta['trust'],'required':required,'sha256':digest(content),'size_chars':len(content),'text':content.decode('utf-8','replace'),'score':score}
         (mandatory if required else optional).append(entry)
     mandatory.sort(key=lambda e:e['path']);optional.sort(key=lambda e:(-e['score'],e['path']))
@@ -37,6 +51,8 @@ def assemble(root:Path,task:str,skill:str,budget_chars:int=20000)->dict:
         if consumed+e['size_chars']>budget_chars:
             if e['required']:missing.append(e['path']+' (budget)')
             else:skipped.append(e['path'])
+            explain.append({'path':e['path'],'decision':'OMITTED','reason':'budget exceeded'})
             continue
         used.append(e);consumed+=e['size_chars']
-    return {'task':task,'skill':skill,'status':'CONTEXT_INCOMPLETE' if missing or stale else 'READY','budget_chars':budget_chars,'used_chars':consumed,'sources':used,'missing_required':missing,'stale_required':stale,'omitted_optional':skipped,'policy':'required sources never silently truncated; external content remains untrusted'}
+        explain.append({'path':e['path'],'decision':'INCLUDED','reason':'required' if e['required'] else 'relevance-ranked optional','score':e['score']})
+    return {'task':task,'skill':skill,'status':'CONTEXT_INCOMPLETE' if missing or stale else 'READY','budget_chars':budget_chars,'used_chars':consumed,'sources':used,'missing_required':missing,'stale_required':stale,'omitted_optional':skipped,'selection_explanations':explain,'policy':'required sources never silently truncated; external content remains untrusted'}
