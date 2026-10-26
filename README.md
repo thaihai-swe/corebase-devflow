@@ -1,8 +1,8 @@
-# CoreBase SpecHarness
+# AI Software Engineering Delivery Kit
 
 **Independent AI software engineering harness — integrated source distribution.**
 
-CoreBase SpecHarness combines 16 skill packages with task-aware context compilation, project-local lifecycle state, requirement traceability, evidence checks and persistent knowledge. This is our own architecture, not a fork or compatibility layer for the earlier reference repository.
+AI Software Engineering Delivery Kit combines 16 skill packages with task-aware context compilation, project-local lifecycle state, requirement traceability, evidence checks and persistent knowledge. This is our own architecture, not a fork or compatibility layer for the earlier reference repository.
 
 ## Components
 - `skills/`: sixteen `specharness-*` skill packages with `SKILL.md`, `references/`, `templates/`, `examples/`.
