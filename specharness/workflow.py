@@ -11,6 +11,13 @@ def transition(root:Path,target:str,next_state:str,actor:str='',rationale:str=''
         item=db['tasks'][target];old=item['state']
         if next_state not in NEXT.get(old,set()):raise ContractError(f'Illegal transition: {old} -> {next_state}')
         if next_state in APPROVAL_STATES and (not actor or not rationale):raise ContractError('Approval needs named actor and rationale')
+        if next_state in APPROVAL_STATES:
+            stage='spec' if next_state=='SPEC_APPROVED' else 'design'
+            ap=db.get('approvals',{}).get(target,{}).get(stage)
+            if not ap: raise ContractError('Missing recorded '+stage+' review')
+            from .engine import within,digest
+            for rel,sha in ap.get('source_snapshot',{}).items():
+                if not within(root,rel).is_file() or digest(within(root,rel).read_bytes())!=sha: raise ContractError('Stale '+stage+' review')
         if next_state=='ACCEPTED':
             # Acceptance uses the existing evidence gate, never LLM statements.
             decision=gate(root,target)

@@ -1,31 +1,32 @@
-# CoreBase SpecHarness — Consolidated Engineering Harness Candidate
+# CoreBase SpecHarness
 
-Repository-native AI software engineering harness integrating 16 skills, task-scoped context compilation, lifecycle transitions, artifact links, change-impact propagation, sourced project knowledge, and locally executed verification checks.
+**Independent AI software engineering harness — integrated source distribution.**
 
-**Status:** tested consolidated local candidate; **not** a merged clone of the original GitHub `kit/` runtime and **not production-certified**. Review `docs/IMPLEMENTATION_AND_GAPS.md` before deployment.
+CoreBase SpecHarness combines 16 skill packages with task-aware context compilation, project-local lifecycle state, requirement traceability, evidence checks and persistent knowledge. This is our own architecture, not a fork or compatibility layer for the earlier reference repository.
 
-## Architecture
+## Components
+- `skills/`: sixteen `specharness-*` skill packages with `SKILL.md`, `references/`, `templates/`, `examples/`.
+- `specharness/`: Python implementation of context, workflow, traceability, local check execution, knowledge, and skill installation.
+- `shared/`: common governance, identity, artifact and handoff standards.
+- `templates/`: reusable project-level engineering artifacts.
+- `docs/`: product scope, architecture, contracts, SDLC roadmap and supported commands.
+- `tests/`: automated contract, behavior and assurance tests.
+- `examples/`: illustrative project material.
 
-- `skills/`: 16 `specharness-*` SDLC skill instructions.
-- `specharness/context_engine.py`: context selection, digest checks, required/optional sources, bounded assembly.
-- `specharness/workflow.py`: deterministic sequential workflow transitions and metadata-based review labels.
-- `specharness/engine.py`: project JSON store, locking, traceability links, change invalidation and local verification checks.
-- `specharness/knowledge_engine.py`: cited, digest-bound knowledge entries.
-- `specharness/registry.py`: skills listing and conservative copy installation.
-- `shared/` and `templates/`: standards and engineering document templates.
+## Quickstart
 
-## Quick start
+Requires Python 3.11+. From the unpacked repository:
 
 ```bash
 python -m unittest discover -s tests -v
 python -m specharness skills
 python -m specharness benchmark
-python -m specharness demo --root /tmp/specharness-example
-python -m specharness compile --root /tmp/specharness-example --task M04-S01 --skill specharness-specify
+python -m specharness demo --root /tmp/corebase-demo
+python -m specharness compile --root /tmp/corebase-demo --task M04-S01 --skill specharness-specify
 ```
 
-See `docs/USAGE.md` for working examples and `VALIDATION.md` for test results.
+Read `docs/INDEPENDENT_ARCHITECTURE.md`, `docs/PRODUCT_SCOPE.md`, and `docs/M0_TO_M10_PLAN.md` before extending the platform.
 
-## Security boundaries
+## Safety and maturity
 
-`run-check` executes arbitrary caller-supplied commands (without a shell) and **is not a sandbox**. Only trusted developers should supply commands. Approval actor strings are not cryptographically authenticated. A passing check only establishes the command returned zero on the declared local source snapshot; it does not attest the entire codebase or establish semantic correctness.
+This is a **fully packaged standalone development candidate**, not a certified production release. Local checks execute trusted commands and are not sandboxed. Review identities are self-declared. Host adapters are plans, not tested integrations. Significant M8–M10 acceptance work remains. Do not treat recorded provenance as a cryptographic CI attestation.

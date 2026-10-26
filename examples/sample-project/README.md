@@ -1,3 +1,0 @@
-# Example — Appointment Booking API
-
-Goal GOAL-001: reduce manual booking coordination. Requirement PRD-001: prevent double booking a time slot. Milestone M01: reservation behavior; Step M01-S01: create booking; Feature M01-S01-F01: atomic slot claim; AC M01-S01-F01-AC01: two concurrent requests for one slot yield at most one confirmed booking. Technical design must decide the transaction strategy based on the selected store. TEST-M01-S01-F01-001 executes concurrent booking requests and inspects persisted booking count. Gate status: NOT_RUN. This is an *illustrative* trace, not implemented or approved work.

@@ -75,7 +75,7 @@ def add_task(root: Path, task: str, scope='step', prerequisites=None, checks=Non
     if scope not in {'feature','step','milestone','release'}: raise ContractError('Unknown scope')
     db=load(root)
     if task in db['tasks']: raise ContractError('Duplicate task')
-    db['tasks'][task]={'scope':scope,'state':'SELECTED','prerequisites':prerequisites or [],'checks':checks or [],'accepted':False}
+    db['tasks'][task]={'scope':scope,'state':'SELECTED','prerequisites':prerequisites or [],'checks':checks or [],'accepted':False,'required_approvals':[]}
     save(root,db)
 
 def context(root: Path, task: str, skill: str, budget_chars=15000) -> dict:
@@ -128,6 +128,15 @@ def gate(root: Path, target: str) -> dict:
             problems.append('Missing independently verified passing evidence: '+check)
         elif any(db['sources'].get(rel,{}).get('sha256')!=sha or not within(root,rel).exists() or digest(within(root,rel).read_bytes())!=sha for rel,sha in e.get('source_sha256',{}).items()):
             problems.append('Check evidence refers to stale source snapshot: '+check)
+    # Review decisions are explicit, source-bound prerequisites; self-declared actors
+    # are advisory and never satisfy a host-authenticated approval policy.
+    required_stages=item.get('required_approvals',[])
+    for stage in required_stages:
+        approval=db.get('approvals',{}).get(target,{}).get(stage)
+        if not approval: problems.append('Missing required review: '+stage);continue
+        for rel,sha in approval.get('source_snapshot',{}).items():
+            p=within(root,rel)
+            if not p.is_file() or digest(p.read_bytes())!=sha: problems.append('Stale review: '+stage+' / '+rel)
     # Explicitly disallow a milestone PASS with no checks and no prerequisites.
     if not item['checks']: problems.append('No acceptance evidence checks declared')
     if item.get('invalidated'): problems.append('Task invalidated by upstream changes')
@@ -232,6 +241,7 @@ def run_check(root: Path, target: str, check: str, argv: list[str], timeout=60):
     with locked(root):
         db=load(root)
         if target not in db['tasks'] or check not in db['tasks'][target]['checks']:raise ContractError('Work item changed during execution')
+        if db['tasks'][target].get('invalidated'): raise ContractError('Work item invalidated during execution')
         after={rel:digest(within(root,rel).read_bytes()) if within(root,rel).is_file() else None for rel in sources}
         if after!=sources or any(db['sources'].get(rel,{}).get('sha256')!=sha for rel,sha in sources.items()):status='BLOCKED';output+='\nSource changed during execution'
         ev={'status':status,'command':argv,'exit_code':exit_code,'revision':'source-snapshot:'+digest(json.dumps(sources,sort_keys=True).encode()),

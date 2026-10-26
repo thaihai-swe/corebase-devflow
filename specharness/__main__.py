@@ -5,7 +5,7 @@ from .engine import init, add_source, add_task, context, evidence, gate, accept,
 def main():
     p=argparse.ArgumentParser(description='CoreBase SpecHarness local reference engine')
     sub=p.add_subparsers(dest='action',required=True)
-    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark']:
+    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews']:
         q=sub.add_parser(name);q.add_argument('--root',default='.')
         if name=='source':
             q.add_argument('--path',required=True);q.add_argument('--trust',required=True);q.add_argument('--required-for',action='append',default=[])
@@ -28,6 +28,12 @@ def main():
         if name=='remember':
             q.add_argument('--key',required=True);q.add_argument('--source',required=True);q.add_argument('--finding',required=True);q.add_argument('--actor',required=True)
         if name=='recall':q.add_argument('--key',required=True)
+        if name=='approve':
+            q.add_argument('--id',required=True);q.add_argument('--stage',required=True);q.add_argument('--actor',required=True);q.add_argument('--role',required=True);q.add_argument('--rationale',required=True)
+        if name=='delta':
+            q.add_argument('--task',required=True);q.add_argument('--skill',required=True);q.add_argument('--budget',type=int,default=20000)
+        if name=='host-plan':q.add_argument('--host',required=True)
+        if name=='require-reviews':q.add_argument('--id',required=True);q.add_argument('--stage',action='append',required=True)
         if name in ['gate','accept']: q.add_argument('--id',required=True);q.add_argument('--scope',default='step')
     a=p.parse_args();r=Path(a.root)
     try:
@@ -57,6 +63,24 @@ def main():
         elif a.action=='recall':
             from .knowledge_engine import recall
             result=recall(r,a.key)
+        elif a.action=='approve':
+            from .assurance import approve
+            result=approve(r,a.id,a.stage,a.actor,a.role,a.rationale)
+        elif a.action=='audit':
+            from .assurance import audit
+            result=audit(r)
+        elif a.action=='delta':
+            from .session import compile_delta
+            result=compile_delta(r,a.task,a.skill,a.budget)
+        elif a.action=='migration-scan':
+            from .assurance import migration_scan
+            result=migration_scan(r)
+        elif a.action=='require-reviews':
+            from .governance import require_reviews
+            result=require_reviews(r,a.id,a.stage)
+        elif a.action=='host-plan':
+            from .host import plan
+            result=plan(r,a.host)
         elif a.action=='benchmark':
             from .benchmark import smoke
             import tempfile

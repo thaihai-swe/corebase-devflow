@@ -39,3 +39,12 @@ Preferred next owner: milestone to elaborate a selected milestone. Pass exact ar
 
 ## Local harness integration (optional)
 When the project adopts the local engineering harness, consult `../../docs/CONTRACTS.md` and use context completeness/evidence gates. Do not claim the harness can control external host tools or that advisory status is approval. This skill remains usable without that engine.
+
+## Focused reference pack
+Load progressively rather than loading every guide into the model context:
+1. Read `references/procedure.md` for the stage-specific method.
+2. Use `templates/delivery-roadmap.md` as the recommended output shape; adapt to adopter conventions.
+3. Validate against `references/quality-checklist.md`.
+4. `examples/example-handoff.md` is illustrative only and never satisfies an approval or test gate.
+
+When the active host cannot read these local files, report the missing resource explicitly.
