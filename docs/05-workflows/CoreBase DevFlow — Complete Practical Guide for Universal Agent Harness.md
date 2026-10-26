@@ -10,33 +10,14 @@ I verified that our latest DevFlow ZIP contains all 16 skill packages with the n
 
 Assume the following project situation:
 
-Universal Agent Harness
-
-Example scenario
-
-Completed milestones
-
-# M0–M3
-
-Assumed complete; evidence still needs verification
-
-Current milestone
-
-# M4
-
-Secure Tool Execution
-
-Selected development step
-
-M4-S01
-
-Tool Descriptor & Registration
-
-Development goal
-
-Verified implementation
-
-From specification to accepted code
+| Item | Value |
+| --- | --- |
+| Project | Universal Agent Harness |
+| Completed milestones | M0–M3 |
+| Completed-milestone status | Assumed complete; evidence still needs verification |
+| Current milestone | M4 — Secure Tool Execution |
+| Selected development step | M4-S01 — Tool Descriptor & Registration |
+| Development goal | From specification to accepted code |
 
 We will use the existing Universal Agent Harness product documentation, requirements, architecture and technical designs rather than generating another competing set of documents.
 
@@ -44,45 +25,29 @@ Our focus is to show which DevFlow skill runs, which prompt you send, what it pr
 
 ## 2. Complete workflow map
 
+```text
 Universal Agent Harness Repository
+├── Product · Requirements · Architecture · Existing Code · Milestone Plan
+├── Phase A — Project Onboarding
+│   ├── devflow-product-init
+│   ├── devflow-product-discover
+│   ├── devflow-product-define
+│   └── devflow-architecture-design
+├── Phase B — Milestone Planning
+│   ├── devflow-planning-roadmap
+│   └── devflow-planning-milestone
+├── Phase C — M4-S01 Feature Delivery
+│   ├── devflow-engineering-specify
+│   ├── devflow-engineering-design
+│   ├── devflow-engineering-tests
+│   ├── devflow-development-tasks
+│   ├── devflow-development-implement
+│   └── devflow-quality-verify
+├── Repeat for M4-S02 through M4-S05
+└── Phase D — devflow-quality-release
+```
 
-Product · Requirements · Architecture · Existing Code · Milestone Plan
-
-Phase A — Project Onboarding
-
-devflow-product-init
-
-devflow-product-discover
-
-devflow-product-define
-
-devflow-architecture-design
-
-Phase B — Milestone Planning
-
-devflow-planning-roadmap
-
-devflow-planning-milestone
-
-Phase C — M4-S01 Feature Delivery
-
-devflow-engineering-specify
-
-devflow-engineering-design
-
-devflow-engineering-tests
-
-devflow-development-tasks
-
-devflow-development-implement
-
-devflow-quality-verify
-
-Repeat for M4-S02 through M4-S05, then verify integrated milestone acceptance
-
-Phase D — devflow-quality-release
-
-Only when the intended release scope is ready
+Run `devflow-quality-release` only when the intended release scope is ready.
 
 The other three skills—`devflow-architecture-decision`, `devflow-system-knowledge` and `devflow-system-maintain`—are invoked when their specific responsibilities are needed.
 
@@ -90,7 +55,7 @@ The other three skills—`devflow-architecture-decision`, `devflow-system-knowle
 
 First extract the DevFlow package and install its skills into your supported AI coding host, using the instructions included with the repository.
 
-Download CoreBase DevFlow
+**Download CoreBase DevFlow**
 
 Then open Universal Agent Harness as the working repository in your AI coding environment.
 
@@ -98,39 +63,37 @@ The prompts below assume the AI coding assistant can access the project files an
 
 For our example, give the agent this overarching instruction once.
 
-Reusable project instruction
+### Reusable project instruction
 
-You are working on Universal Agent Harness using the CoreBase DevFlow engineering skills.\
-\
-Treat existing approved product requirements, architecture decisions, technical designs and milestone documentation as authoritative.\
-\
-We are assuming M0–M3 are complete and intend to begin M4 — Secure Tool Execution, starting with M4-S01 — Tool Descriptor & Registration. Verify existing acceptance evidence before treating prior milestones as complete.\
-\
-Rules:\
-1\. Inspect relevant repository files before making claims.\
-2\. Reuse canonical documentation and existing requirement identifiers.\
-3\. Distinguish approved decisions, existing implementation, proposals and unknowns.\
-4\. Do not skip required specifications, reviews or verification.\
-5\. Do not generate code until we explicitly begin implementation.\
-6\. Record requirements, design, tasks, tests, source references and evidence.\
-7\. Report blockers or missing context explicitly.\
-8\. Do not claim PASS for tests that were not executed.\
-9\. Do not overwrite existing documents without checking their contents.\
-10\. Use the selected DevFlow skill for each stage and state its output and handoff.
+```text
+You are working on Universal Agent Harness using the CoreBase DevFlow engineering skills.
 
-&#x20;Copy project instruction
+Treat existing approved product requirements, architecture decisions, technical designs and milestone documentation as authoritative.
 
-# 4. Copy-ready prompts for all 16 DevFlow skills
+We are assuming M0–M3 are complete and intend to begin M4 — Secure Tool Execution, starting with M4-S01 — Tool Descriptor & Registration. Verify existing acceptance evidence before treating prior milestones as complete.
+
+Rules:
+1. Inspect relevant repository files before making claims.
+2. Reuse canonical documentation and existing requirement identifiers.
+3. Distinguish approved decisions, existing implementation, proposals and unknowns.
+4. Do not skip required specifications, reviews or verification.
+5. Do not generate code until we explicitly begin implementation.
+6. Record requirements, design, tasks, tests, source references and evidence.
+7. Report blockers or missing context explicitly.
+8. Do not claim PASS for tests that were not executed.
+9. Do not overwrite existing documents without checking their contents.
+10. Use the selected DevFlow skill for each stage and state its output and handoff.
+```
+
+> **Copy project instruction**
+
+## 4. Copy-ready prompts for all 16 DevFlow skills
 
 ## Phase A — Understand and establish the project
 
 These skills help DevFlow understand Universal Agent Harness before implementation begins.
 
-Skill 01
-
-
-
-### devflow-product-init
+### Skill 01 — `devflow-product-init`
 
 Initialize DevFlow in the existing project without overwriting documents.
 
@@ -138,11 +101,7 @@ Use the devflow-product-init skill for the existing Universal Agent Harness repo
 
 Expected output: Repository profile, authoritative document map, detected source modules and onboarding blockers.
 
-Skill 02
-
-
-
-### devflow-product-discover
+### Skill 02 — `devflow-product-discover`
 
 Investigate the real implementation and documentation baseline.
 
@@ -150,11 +109,7 @@ Use devflow-product-discover to analyze Universal Agent Harness as an existing P
 
 Expected output: Source-grounded discovery report, gap analysis and risk register.
 
-Skill 03
-
-
-
-### devflow-product-define
+### Skill 03 — `devflow-product-define`
 
 Reconcile product requirements without replacing approved scope.
 
@@ -162,11 +117,7 @@ Use devflow-product-define to review Universal Agent Harness product vision, sco
 
 Expected output: Reviewed product definition and PRD/SRS change proposal.
 
-Skill 04
-
-
-
-### devflow-architecture-design
+### Skill 04 — `devflow-architecture-design`
 
 Validate system-level architecture and M4 boundaries.
 
@@ -190,11 +141,7 @@ Our prior Universal Agent Harness planning identified these five development ste
 
 DevFlow must reconcile these names with the current project documents rather than assume they remain unchanged.
 
-Skill 05
-
-
-
-### devflow-planning-roadmap
+### Skill 05 — `devflow-planning-roadmap`
 
 Review the existing M0–M12 roadmap and its dependencies.
 
@@ -202,11 +149,7 @@ Use devflow-planning-roadmap to inspect the existing Universal Agent Harness M0�
 
 Expected output: Reconciled milestone roadmap and readiness findings.
 
-Skill 06
-
-
-
-### devflow-planning-milestone
+### Skill 06 — `devflow-planning-milestone`
 
 Prepare M4-S01 as an independently deliverable development step.
 
@@ -222,37 +165,18 @@ This is where our DevFlow engineering skills should provide the greatest benefit
 
 For M4-S01, the previously proposed feature groups are:
 
-Tool Descriptor Identity
-
-M4-S01-F01
-
-Input & Output Schemas
-
-M4-S01-F02
-
-Security Metadata
-
-M4-S01-F03
-
-Retry & Concurrency Metadata
-
-M4-S01-F04
-
-Tool Catalog
-
-M4-S01-F05
-
-Run-Scoped Tool Exposure
-
-M4-S01-F06
+| ID | Feature group |
+| --- | --- |
+| M4-S01-F01 | Tool Descriptor Identity |
+| M4-S01-F02 | Input & Output Schemas |
+| M4-S01-F03 | Security Metadata |
+| M4-S01-F04 | Retry & Concurrency Metadata |
+| M4-S01-F05 | Tool Catalog |
+| M4-S01-F06 | Run-Scoped Tool Exposure |
 
 These are starting feature groups, not evidence that their full specifications are approved.
 
-Skill 07
-
-
-
-### devflow-engineering-specify
+### Skill 07 — `devflow-engineering-specify`
 
 Produce implementation-ready detailed feature specifications.
 
@@ -260,11 +184,7 @@ Use devflow-engineering-specify to write the complete detailed feature specifica
 
 Expected output: Approved-ready feature requirements with fields, constraints, invariants and testable acceptance criteria.
 
-Skill 08
-
-
-
-### devflow-engineering-design
+### Skill 08 — `devflow-engineering-design`
 
 Convert approved specifications into exact technical contracts.
 
@@ -272,11 +192,7 @@ Use devflow-engineering-design for the approved M4-S01 feature specifications. I
 
 Expected output: M4-S01 component technical design and reviewed implementation decisions.
 
-Skill 09
-
-
-
-### devflow-engineering-tests
+### Skill 09 — `devflow-engineering-tests`
 
 Prepare complete verification coverage before implementation.
 
@@ -284,11 +200,7 @@ Use devflow-engineering-tests to design the complete test strategy and test case
 
 Expected output: Traceable unit, integration, negative and security test scenarios.
 
-Skill 10
-
-
-
-### devflow-development-tasks
+### Skill 10 — `devflow-development-tasks`
 
 Create developer-ready coding tasks with dependencies.
 
@@ -296,11 +208,7 @@ Use devflow-development-tasks to decompose the approved M4-S01 specifications, t
 
 Expected output: Ordered implementation backlog and task-to-test traceability.
 
-Skill 11
-
-
-
-### devflow-development-implement
+### Skill 11 — `devflow-development-implement`
 
 Implement approved tasks and execute the applicable tests.
 
@@ -308,11 +216,7 @@ Use devflow-development-implement to implement Universal Agent Harness M4-S01 us
 
 Expected output: Actual code changes, executed tests, and implementation evidence.
 
-Skill 12
-
-
-
-### devflow-quality-verify
+### Skill 12 — `devflow-quality-verify`
 
 Verify the implementation against requirements and evidence.
 
@@ -328,29 +232,14 @@ If `devflow-engineering-specify` creates a requirement:
 
 Its downstream evidence chain should resemble this:
 
-Requirement
-
-M4-S01-F01-R01
-
-Technical design
-
-Descriptor identifier validation
-
-Implementation task
-
-Implement descriptor ID checks
-
-Test case
-
-Reject duplicate and malformed IDs
-
-Execution evidence
-
-Observed test result + source revision
-
-Acceptance
-
-Requirement satisfied only with valid evidence
+| Artifact | Example |
+| --- | --- |
+| Requirement | `M4-S01-F01-R01` |
+| Technical design | Descriptor identifier validation |
+| Implementation task | Implement descriptor ID checks |
+| Test case | Reject duplicate and malformed IDs |
+| Execution evidence | Observed test result + source revision |
+| Acceptance | Requirement satisfied only with valid evidence |
 
 This is illustrative: the actual accepted identifier contract must come from the project's approved specification.
 
@@ -358,47 +247,31 @@ This is illustrative: the actual accepted identifier contract must come from the
 
 These four skills are not all mandatory for every feature. They support architecture decisions, knowledge continuity, maintenance and product delivery.
 
-Skill 13
+### Skill 13 — `devflow-architecture-decision`
 
-
-
-### devflow-architecture-decision
-
-When to use: A significant architectural choice needs formal justification.
+**When to use:** A significant architectural choice needs formal justification.
 
 Use devflow-architecture-decision to determine whether the M4-S01 ToolCatalog immutability model requires a new Architecture Decision Record. Inspect existing ADRs and architecture constraints. Compare relevant alternatives for registration-time mutability, runtime lookup, tool descriptor identity and run-scoped exposure. Document context, decision drivers, alternatives, consequences, security implications, affected contracts and the proposed decision. Do not mark the ADR accepted without authorized review.
 
-Skill 14
+### Skill 14 — `devflow-system-knowledge`
 
-
-
-### devflow-system-knowledge
-
-When to use: After important decisions, discoveries or verified implementation results.
+**When to use:** After important decisions, discoveries or verified implementation results.
 
 Use devflow-system-knowledge to consolidate verified knowledge from the Universal Agent Harness M4-S01 development work. Record approved descriptor contracts, architectural decisions, important implementation constraints, test findings and reusable engineering lessons. Link each knowledge entry to authoritative sources, tests or ADRs and retain source revision information. Distinguish verified facts from assumptions and proposals. Do not duplicate the normative feature specification or replace it with summarized memory.
 
-Skill 15
+### Skill 15 — `devflow-system-maintain`
 
-
-
-### devflow-system-maintain
-
-When to use: When checking DevFlow itself or improving how it supports this project.
+**When to use:** When checking DevFlow itself or improving how it supports this project.
 
 Use devflow-system-maintain to evaluate CoreBase DevFlow's performance during the Universal Agent Harness M4-S01 workflow. Review skill selection, prerequisite checking, context completeness, document quality, handoffs, traceability, approval handling, test evidence and error recovery. Identify duplicated instructions, unsupported capabilities, confusing templates and inconsistent artifact identifiers. Propose improvements to DevFlow separately from Universal Agent Harness feature changes. Do not modify project requirements or overwrite approved project artifacts.
 
-Skill 16
+### Skill 16 — `devflow-quality-release`
 
-
-
-### devflow-quality-release
-
-When to use: After the intended release scope, not merely M4-S01, is complete.
+**When to use:** After the intended release scope, not merely M4-S01, is complete.
 
 Use devflow-quality-release to evaluate Universal Agent Harness release readiness for the explicitly selected release scope. Inspect the release criteria, completed milestones, approved requirements, regression tests, security reviews, compatibility constraints, packaging, documentation, developer examples and outstanding risks. Verify whether all required evidence is current and complete. Distinguish development-step acceptance, milestone acceptance and product release approval. Produce a release-readiness report with PASS, FAIL, BLOCKED or NOT_RUN findings and a justified go/no-go recommendation. Do not declare the product production-ready because M4-S01 alone has passed.
 
-# 5. Where should DevFlow save the generated artifacts?
+## 5. Where should DevFlow save the generated artifacts?
 
 For Universal Agent Harness, I recommend keeping the existing canonical project documentation rather than creating a second directory structure just for DevFlow.
 
@@ -424,30 +297,18 @@ These are recommended project destinations, not evidence that the current DevFlo
 
 The harness's own execution state, source fingerprints, sessions and evidence indexes should remain separate from authoritative project documents.
 
-# 6. When do we move to the next skill?
+## 6. When do we move to the next skill?
 
 This is the most important operating discipline.
 
-Example acceptance flow for M4-S01
+### Example acceptance flow for M4-S01
 
-1. Specification ready
-
-   All relevant parent requirements are covered; behavior and acceptance criteria are unambiguous. Required reviews are completed.
-2. Design ready
-
-   Technical contracts match the approved specification, and architectural conflicts are resolved.
-3. Tests ready
-
-   Requirements have corresponding positive, negative and relevant security scenarios with clear expected outcomes.
-4. Tasks ready
-
-   Coding tasks have owners or execution responsibility, dependencies, requirement links and completion conditions.
-5. Implementation complete
-
-   Code has been written, appropriate tests executed, failures addressed and changes recorded.
-6. Development step accepted
-
-   DevFlow evaluates recorded evidence and required reviews. Any formal human approval remains subject to the host's actual approval mechanism.
+1. **Specification ready:** All relevant parent requirements are covered. Behavior and acceptance criteria are unambiguous. Required reviews are complete.
+2. **Design ready:** Technical contracts match the approved specification. Architectural conflicts are resolved.
+3. **Tests ready:** Requirements have corresponding positive, negative and relevant security scenarios with clear expected outcomes.
+4. **Tasks ready:** Coding tasks have owners or execution responsibility, dependencies, requirement links and completion conditions.
+5. **Implementation complete:** Code is written. Appropriate tests are executed. Failures are addressed and changes are recorded.
+6. **Development step accepted:** DevFlow evaluates recorded evidence and required reviews. Any formal human approval remains subject to the host's actual approval mechanism.
 
 If a requirement changes after technical design or coding, DevFlow should identify affected downstream artifacts and require revalidation. It should not silently continue using the old design.
 
@@ -455,25 +316,24 @@ If a requirement changes after technical design or coding, DevFlow should identi
 
 After accepting M4-S01, repeat the specification → design → tests → tasks → implement → verify cycle for the remaining steps.
 
-Generate a prompt for the next development step
+### Prompt for the next development step
 
-M4-S02 — Preflight & Principal Binding
+The remaining development steps are:
 
-M4-S03 — Mandatory Authorization Gate
-
-M4-S04 — Execution & Result Mapping
-
-M4-S05 — Conflict-Aware Dispatch
+- M4-S02 — Preflight & Principal Binding
+- M4-S03 — Mandatory Authorization Gate
+- M4-S04 — Execution & Result Mapping
+- M4-S05 — Conflict-Aware Dispatch
 
 Use CoreBase DevFlow to prepare Universal Agent Harness M4-S02 — Preflight & Principal Binding. Verify readiness against the approved M4 milestone requirements, prior accepted steps, kernel contracts, security architecture and actual implementation state. Begin with devflow-engineering-specify. Produce implementation-ready feature specifications with traceable acceptance criteria. Then, through separate reviewed handoffs, use devflow-engineering-design, devflow-engineering-tests, devflow-development-tasks, devflow-development-implement and devflow-quality-verify. Do not skip approvals, fabricate evidence or mark this step accepted without completed checks.
 
-&#x20;Copy development-step prompt
+> **Copy development-step prompt**
 
 Once all five steps are accepted, use this separate milestone verification prompt:
 
 Use devflow-quality-verify at milestone scope for Universal Agent Harness M4 — Secure Tool Execution. Verify completed M4-S01 through M4-S05 against the approved milestone requirements. Check integrated tool registration, trusted principal binding, mandatory policy authorization, denied/unknown tool behavior, approval and reauthorization, tool execution results, conflict-aware concurrency, typed events, cancellation and no-tool regression. Inspect actual integration, security and regression evidence, not only step completion statuses. Identify any missing tests, stale approvals, unresolved failures or requirement gaps. Produce the milestone acceptance report and an evidence-backed PASS, FAIL or BLOCKED recommendation.
 
-&#x20;Copy milestone verification
+> **Copy milestone verification**
 
 ## 8. What success looks like
 
