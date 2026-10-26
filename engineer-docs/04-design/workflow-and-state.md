@@ -1,12 +1,12 @@
-# Skills System — technical design
+# Workflow And State — technical design
 
 ## Authoritative code
 
-`registry.py, skill_installer.py and skills/`
+`workflow.py, governance.py and engine.gate/accept`
 
 ## Responsibilities and data flow
 
-Sixteen named skill folders discovered from an ordered constant; each SKILL.md provides procedural entry instructions; installer copies skill trees and protects files using hashes/manifest.
+State model SELECTED → SPECIFYING → SPEC_REVIEW → SPEC_APPROVED → DESIGNING → DESIGN_REVIEW → DESIGN_APPROVED → TEST_PLANNED → TASKS_READY → IMPLEMENTING → VERIFYING → ACCEPTED, with BLOCKED branches; recorded reviews gate spec/design.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-Host discovery is not validated; simple registry installation refuses existing targets; the manifest installer has more protective behavior but is separate from CLI.
+engine.accept can set ACCEPTED directly after gate PASS; therefore one cannot claim an unbypassable state-machine-only acceptance path. Gate and workflow entrypoints need reconciling for production.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ Host discovery is not validated; simple registry installation refuses existing t
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).

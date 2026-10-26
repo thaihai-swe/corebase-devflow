@@ -1,12 +1,12 @@
-# Host Integration — technical design
+# Artifact And Traceability — technical design
 
 ## Authoritative code
 
-`host.py, registry.py and skill_installer.py`
+`engine.add_task/add_source/link/invalidate`
 
 ## Responsibilities and data flow
 
-Provides predicted skill directory paths for codex/claude/cursor and a portable file copier with ownership manifest and dry-run.
+Tasks have scope, prerequisites and checks; sources record trust and digest; directed typed links connect artifacts and reject cycles; explicit invalidation propagates to reachable child nodes.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-host.plan returns ADAPTER_PLAN_ONLY; no live agent invocation, authentication or real host tests.
+Coverage completeness depends on manually registering all relevant edges/sources; no semantic discovery or canonical PRD parser.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ host.plan returns ADAPTER_PLAN_ONLY; no live agent invocation, authentication or
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).

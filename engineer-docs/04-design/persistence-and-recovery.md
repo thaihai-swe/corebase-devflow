@@ -1,12 +1,12 @@
-# Workflow And State — technical design
+# Persistence And Recovery — technical design
 
 ## Authoritative code
 
-`workflow.py, governance.py and engine.gate/accept`
+`engine.locked/load/save`
 
 ## Responsibilities and data flow
 
-State model SELECTED → SPECIFYING → SPEC_REVIEW → SPEC_APPROVED → DESIGNING → DESIGN_REVIEW → DESIGN_APPROVED → TEST_PLANNED → TASKS_READY → IMPLEMENTING → VERIFYING → ACCEPTED, with BLOCKED branches; recorded reviews gate spec/design.
+POSIX flock protects most mutators; JSON persisted by temp-file write, flush, fsync and os.replace; unknown root path and non-root paths rejected.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-engine.accept can set ACCEPTED directly after gate PASS; therefore one cannot claim an unbypassable state-machine-only acceptance path. Gate and workflow entrypoints need reconciling for production.
+There is no database recovery journal, comprehensive crash injection, Windows locking or robust collaborative writers. Not for shared production state.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ engine.accept can set ACCEPTED directly after gate PASS; therefore one cannot cl
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).

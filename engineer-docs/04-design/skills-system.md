@@ -1,12 +1,12 @@
-# Persistence And Recovery — technical design
+# Skills System — technical design
 
 ## Authoritative code
 
-`engine.locked/load/save`
+`registry.py, skill_installer.py and skills/`
 
 ## Responsibilities and data flow
 
-POSIX flock protects most mutators; JSON persisted by temp-file write, flush, fsync and os.replace; unknown root path and non-root paths rejected.
+Sixteen named skill folders discovered from an ordered constant; each SKILL.md provides procedural entry instructions; installer copies skill trees and protects files using hashes/manifest.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-There is no database recovery journal, comprehensive crash injection, Windows locking or robust collaborative writers. Not for shared production state.
+Host discovery is not validated; simple registry installation refuses existing targets; the manifest installer has more protective behavior but is separate from CLI.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ There is no database recovery journal, comprehensive crash injection, Windows lo
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).

@@ -6,14 +6,14 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 
 ## Start here
 
-- [Product purpose and boundaries](docs/01-product/product-overview.md)
-- [Architecture and components](docs/03-architecture/architecture-overview.md)
-- [End-to-end engineering workflow](docs/05-workflows/end-to-end-sdlc.md)
-- [Getting started](docs/06-guides/getting-started.md)
-- [Source-aligned technical designs](docs/04-design/README.md)
-- [Documentation navigation](docs/README.md)
-- [Validation evidence](docs/07-quality/validation-report.md)
-- [Release readiness](docs/08-release-operations/release-readiness.md)
+- [Product purpose and boundaries](engineer-docs/01-product/product-overview.md)
+- [Architecture and components](engineer-docs/03-architecture/architecture-overview.md)
+- [End-to-end engineering workflow](engineer-docs/05-workflows/end-to-end-sdlc.md)
+- [Getting started](engineer-docs/06-guides/getting-started.md)
+- [Source-aligned technical designs](engineer-docs/04-design/README.md)
+- [Documentation navigation](engineer-docs/README.md)
+- [Validation evidence](engineer-docs/07-quality/validation-report.md)
+- [Release readiness](engineer-docs/08-release-operations/release-readiness.md)
 
 ## Install into another repository
 
@@ -24,7 +24,7 @@ bash /absolute/path/to/devflow/install.sh --host codex
 ./.devflow/devflow doctor --root .
 ```
 
-Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](docs/06-guides/installation.md) for upgrades, multiple hosts and removal.
+Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/06-guides/installation.md) for upgrades, multiple hosts and removal.
 
 ## Quick verification
 
@@ -37,7 +37,7 @@ python -m specharness benchmark
 python -m specharness demo --root /tmp/spec-harness-demo
 ```
 
-The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](docs/06-guides/cli-reference.md).
+The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](engineer-docs/06-guides/cli-reference.md).
 
 ## Layout
 

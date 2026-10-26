@@ -1,12 +1,12 @@
-# Context Engineering — technical design
+# Host Integration — technical design
 
 ## Authoritative code
 
-`context_engine.py, session.py and engine.context`
+`host.py, registry.py and skill_installer.py`
 
 ## Responsibilities and data flow
 
-Registered relative paths, trust metadata and SHA-256 fingerprints; required inputs are selected before optional sources; optional ranking uses filename tags; session remembers previous context fingerprints.
+Provides predicted skill directory paths for codex/claude/cursor and a portable file copier with ownership manifest and dry-run.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-Budgets count bytes/characters rather than model tokens; no embedding retrieval, policy security filter or full-repository discovery.
+host.plan returns ADAPTER_PLAN_ONLY; no live agent invocation, authentication or real host tests.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ Budgets count bytes/characters rather than model tokens; no embedding retrieval,
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).

@@ -1,12 +1,12 @@
-# Artifact And Traceability — technical design
+# Verification And Approvals — technical design
 
 ## Authoritative code
 
-`engine.add_task/add_source/link/invalidate`
+`engine.evidence/run_check/gate, assurance.approve/audit`
 
 ## Responsibilities and data flow
 
-Tasks have scope, prerequisites and checks; sources record trust and digest; directed typed links connect artifacts and reject cycles; explicit invalidation propagates to reachable child nodes.
+Externally supplied PASS is unverified; locally executed check captures bounded combined output, exit status, source hash snapshot; gate requires verified passing checks; approvals record stage, actor, role, source snapshot.
 
 ## Input/output and state considerations
 
@@ -18,7 +18,7 @@ Public functions raise `ContractError` for invalid business inputs or return exp
 
 ## Current limitations and design follow-ups
 
-Coverage completeness depends on manually registering all relevant edges/sources; no semantic discovery or canonical PRD parser.
+Approvals are not authenticated; checks are not sandboxed; evidence binds registered sources, not all Git changes or externally signed CI.
 
 ## Acceptance tests to maintain
 
@@ -28,4 +28,4 @@ Coverage completeness depends on manually registering all relevant edges/sources
 - Concurrency or failure-injection scenario when this component mutates shared state.
 - Security boundary, including a check that advisory skill content cannot authorize a privileged action.
 
-See [source requirements](../02-requirements/software-requirements.md) and [test plan](../07-quality/testing-strategy.md).
+See [source requirements](./../02-requirements/software-requirements.md) and [test plan](./../07-quality/testing-strategy.md).
