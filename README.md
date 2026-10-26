@@ -15,6 +15,18 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 - [Validation evidence](docs/07-quality/validation-report.md)
 - [Release readiness](docs/08-release-operations/release-readiness.md)
 
+## Install into another repository
+
+Preview and install all 16 skills plus their shared references for a supported coding host:
+
+```bash
+./install.sh --target ../universal-agent-harness --host codex --dry-run
+./install.sh --target ../universal-agent-harness --host codex --apply
+./install.sh --target ../universal-agent-harness --host codex --validate
+```
+
+Installation does **not** automatically initialize the target repository or install the Python runtime. See [Installation and adoption](docs/06-guides/installation.md) for upgrades, `--init`, multi-host setup, and removal.
+
 ## Quick verification
 
 Requires Python 3.11+ (validated in this environment with Python 3.13).

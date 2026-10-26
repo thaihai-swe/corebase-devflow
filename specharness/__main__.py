@@ -5,10 +5,12 @@ from .engine import init, add_source, add_task, context, evidence, gate, accept,
 def main():
     p=argparse.ArgumentParser(description='CoreBase DevFlow local reference engine')
     sub=p.add_subparsers(dest='action',required=True)
-    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews','workspace-plan','workspace-apply','workspace-validate','artifact-register','artifact-show','artifact-status','doctor','workflow-plan','context-explain','confirm-check','checks','skill-begin','skill-finish']:
+    for name in ['init','source','task','context','evidence','gate','accept','demo','link','invalidate','acknowledge','run-check','skills','compile','transition','remember','recall','benchmark','approve','audit','delta','migration-scan','host-plan','require-reviews','workspace-plan','workspace-apply','workspace-validate','artifact-register','artifact-show','artifact-status','doctor','workflow-plan','context-explain','confirm-check','checks','skill-begin','skill-finish','install-plan','install-apply','install-validate','install-uninstall']:
         q=sub.add_parser(name);q.add_argument('--root',default='.')
         if name in {'artifact-register','artifact-show','artifact-status'}:
             q.add_argument('--kind',default='');q.add_argument('--id',required=True);q.add_argument('--parent',default='');q.add_argument('--status',default='NOT_STARTED')
+        if name.startswith('install-'):
+            q.add_argument('--host',required=True,choices=['codex','claude','cursor'])
         if name=='skill-begin':
             q.add_argument('--skill',required=True);q.add_argument('--id',required=True);q.add_argument('--actor',default='developer')
         if name=='skill-finish':
@@ -49,7 +51,14 @@ def main():
         if name in ['gate','accept']: q.add_argument('--id',required=True);q.add_argument('--scope',default='step')
     a=p.parse_args();r=Path(a.root)
     try:
-        if a.action=='skill-begin':
+        if a.action.startswith('install-'):
+            from . import installation
+            source=Path(__file__).resolve().parent.parent
+            result={'install-plan':lambda:installation.plan(source,r,a.host),
+                    'install-apply':lambda:installation.apply(source,r,a.host),
+                    'install-validate':lambda:installation.validate(r,a.host),
+                    'install-uninstall':lambda:installation.uninstall(r,a.host)}[a.action]()
+        elif a.action=='skill-begin':
             from .skill_lifecycle import begin
             result=begin(r,a.skill,a.id,a.actor)
         elif a.action=='skill-finish':
