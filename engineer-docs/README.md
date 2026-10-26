@@ -26,5 +26,5 @@ The current source package includes tests and a Python project manifest. Consult
 ## Practical workflows
 
 - [Three supported entry paths](05-workflows/three-primary-workflows.md)
-- [Universal Agent Harness practical guide](05-workflows/CoreBase%20DevFlow%20%E2%80%94%20Complete%20Practical%20Guide%20for%20Universal%20Agent%20Harness.md)
+- [Universal Agent Harness practical guide](<05-workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>)
 - [Skill usage and artifact responsibilities](06-guides/skill-usage-and-artifacts.md)

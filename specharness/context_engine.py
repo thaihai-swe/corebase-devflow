@@ -32,6 +32,30 @@ def assemble(root:Path,task:str,skill:str,budget_chars:int=20000)->dict:
     for rel,record in required_registered.items():
         if rel not in source_registry:
             source_registry[rel]={'trust':'authoritative_project','sha256':record.get('sha256'),'required_for':[task]}
+    # Project foundation is available even when no product/milestone artifacts exist.
+    # It is optional orientation, never an approved product specification.
+    foundation_by_skill={
+        'product-init': ('project-context.md','glossary.md','engineering-conventions.md'),
+        'product-discover': ('project-context.md','glossary.md'),
+        'product-define': ('project-context.md','glossary.md'),
+        'architecture-design': ('project-context.md','glossary.md','code-design.md','engineering-conventions.md'),
+        'architecture-decision': ('code-design.md','engineering-conventions.md'),
+        'planning-roadmap': ('project-context.md','glossary.md'),
+        'planning-milestone': ('project-context.md','glossary.md'),
+        'engineering-specify': ('project-context.md','glossary.md','code-design.md'),
+        'engineering-design': ('code-design.md','engineering-conventions.md','glossary.md'),
+        'engineering-tests': ('engineering-conventions.md','glossary.md'),
+        'development-tasks': ('code-design.md','engineering-conventions.md'),
+        'development-implement': ('code-design.md','engineering-conventions.md','glossary.md'),
+        'quality-verify': ('code-design.md','engineering-conventions.md'),
+        'quality-release': ('project-context.md','engineering-conventions.md'),
+        'system-knowledge': ('glossary.md','project-context.md'),
+        'system-maintain': ('project-context.md','engineering-conventions.md'),
+    }
+    for name in foundation_by_skill[skill.removeprefix('devflow-')]:
+        rel='docs/00-project/'+name
+        if rel not in source_registry and within(root,rel).is_file():
+            source_registry[rel]={'trust':'project_owned_starter','sha256':None,'required_for':[], 'tags':list(tags)}
     for rel,meta in source_registry.items():
         targets=set(meta.get('required_for',[]));required=task in targets or '*' in targets
         # Optional source ranking is only heuristic, never an authority decision.

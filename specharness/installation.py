@@ -23,7 +23,9 @@ def _payload(source):
 
 def _safe_path(root: Path, relative: str) -> Path:
     p = root / relative
-    if not p.resolve().is_relative_to(root.resolve()):
+    try:
+        p.resolve().relative_to(root.resolve())
+    except ValueError:
         raise ContractError('Install destination escapes project: ' + relative)
     return p
 
@@ -51,6 +53,8 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
             assets[(runtime / 'specharness' / file.relative_to(source / 'specharness')).as_posix()] = file
     # Canonical developer-owned AGENTS.md seed for later workspace initialization.
     assets[(runtime / 'workspace-assets' / 'AGENTS.md').as_posix()] = source / 'AGENTS.md'
+    for file in (source / 'workspace-assets' / 'project-foundation').glob('*.md'):
+        assets[(runtime / 'workspace-assets' / 'project-foundation' / file.name).as_posix()] = file
     # Entry point is relocatable, has no pip dependency, and uses the target's python3.
     script = ("#!/usr/bin/env bash\n"
               "set -euo pipefail\n"

@@ -123,5 +123,5 @@ You **MUST** obtain explicit approval before taking destructive or hard-to-rever
 ## 8. Final Response Checklist
 
 Every completed task response MUST summarize:
-1. **Summary:** Brief statement of what was accomplished or answered.
-5. **Next Step:** Only if actionable and strictly useful.
+**Summary:** Brief statement of what was accomplished or answered.
+**Next Step:** Only if actionable and strictly useful.

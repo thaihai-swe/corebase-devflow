@@ -1,6 +1,6 @@
 ---
 name: devflow-product-init
-description: Initialize or assess a software project and locate authoritative documentation without overwriting existing content.
+description: Inspect, validate, and reconcile a DevFlow workspace already scaffolded by install.sh, or advise on adoption of an existing project without overwriting its content.
 ---
 
 # devflow-product-init
@@ -9,7 +9,7 @@ description: Initialize or assess a software project and locate authoritative do
 Use when: The user asks to start, bootstrap, inspect or set up a software project.
 
 ## Single authoritative responsibility
-Initialize or assess a software project and locate authoritative documentation without overwriting existing content. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
+Inspect, validate, and reconcile a DevFlow workspace already scaffolded by install.sh, or advise on adoption of an existing project without overwriting its content. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
 
 ## Preconditions and inputs
 1. Locate the adopter project's authoritative existing artifacts and their status; do not assume a new blank repo.
@@ -18,7 +18,7 @@ Initialize or assess a software project and locate authoritative documentation w
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
-Inspect repository layout, docs and source/test folders; detect greenfield versus brownfield; list known toolchains and constraints; ask only for truly blocking missing information; create or update a project profile identifying owners, artifact locations, status and gaps; avoid speculative technology selection.
+Read existing `docs/00-project/` foundations if present; assess missing or incomplete defaults without fabricating content. The installer creates defaults automatically; the skill is not required for scaffolding. Inspect repository layout, docs and source/test folders; detect greenfield versus brownfield; list known toolchains and constraints; ask only for truly blocking missing information; create or update a project profile identifying owners, artifact locations, status and gaps; avoid speculative technology selection.
 
 ## Deliverables
 Project profile and document discovery map. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
