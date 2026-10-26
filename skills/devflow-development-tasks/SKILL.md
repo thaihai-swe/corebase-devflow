@@ -21,6 +21,8 @@ Decompose an accepted technical design into dependency-ordered, verifiable engin
 Read specification, design and test plan; create small tasks with code/doc/test scope, dependencies, expected artifacts, completion checks and relevant AC IDs; sequence foundational contracts before integration; avoid tasks without a requirement/design reason; note uncertain estimates rather than inventing them.
 
 ## Deliverables
+Default output location: `artifacts/{feature-or-step-id}/implementation-tasks.md`. Create the folder when needed. Do not place this artifact inside `docs/` by default; project source code stays in the existing source tree.
+
 Implementation backlog with task IDs and requirement links. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

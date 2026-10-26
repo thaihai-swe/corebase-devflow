@@ -21,6 +21,8 @@ Specify repeatable tests and test data for requirements before or during coding.
 Read FR/NFR, ACs and design; write given-when-then or setup/action/expected assertions, dependencies, data fixtures, mocks, environments and evidence format; cover failures, unauthorized actions and regressions; distinguish planned from executed tests; link each test to AC IDs; highlight untestable wording.
 
 ## Deliverables
+Default output location: `artifacts/{feature-or-step-id}/test-specification.md`. Create the folder when needed. Do not place this artifact inside `docs/` by default; project source code stays in the existing source tree.
+
 Positive, negative, boundary, security and integration test scenarios. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

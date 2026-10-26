@@ -9,11 +9,12 @@ TYPES={
  'software_requirements':('docs/02-requirements/software-requirements.md','devflow-product-define'),
  'system_architecture':('docs/03-architecture/architecture-overview.md','devflow-architecture-design'),
  'roadmap':('docs/05-delivery/roadmap.md','devflow-planning-roadmap'),
- 'feature_specification':('docs/02-requirements/feature-specifications/{id}.md','devflow-engineering-specify'),
- 'technical_design':('docs/04-design/component-designs/{id}.md','devflow-engineering-design'),
- 'test_specification':('docs/06-quality/test-specifications/{id}.md','devflow-engineering-tests'),
- 'implementation_tasks':('docs/05-delivery/backlog/{id}.md','devflow-development-tasks'),
- 'verification_report':('docs/06-quality/verification-reports/{id}.md','devflow-quality-verify'),
+ 'feature_specification':('artifacts/{id}/feature-specification.md','devflow-engineering-specify'),
+ 'technical_design':('artifacts/{id}/technical-design.md','devflow-engineering-design'),
+ 'test_specification':('artifacts/{id}/test-specification.md','devflow-engineering-tests'),
+ 'implementation_tasks':('artifacts/{id}/implementation-tasks.md','devflow-development-tasks'),
+ 'verification_report':('artifacts/{id}/verification-report.md','devflow-quality-verify'),
+ 'development_step':('docs/05-delivery/development-steps/{id}.md','devflow-planning-milestone'),
  'architecture_decision':('docs/03-architecture/decisions/{id}.md','devflow-architecture-decision'),
 }
 STATUSES={'NOT_STARTED','DRAFT','IN_REVIEW','APPROVED','STALE','SUPERSEDED'}
@@ -32,6 +33,10 @@ def register(root:Path,kind:str,identifier:str='',parent:str='',status:str='NOT_
  if path:
   within(root,path)
   record['path']=path
+ if kind=='development_step':
+  if not parent or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{1,79}',parent):
+   raise ContractError('Development step requires a safe milestone name via --parent')
+  record['path']=f'docs/05-delivery/development-steps/{parent}/{identifier}.md'
  with locked(root):
   db=load(root);records=db.setdefault('artifacts',{})
   if record['id'] in records:raise ContractError('Artifact ID already registered')

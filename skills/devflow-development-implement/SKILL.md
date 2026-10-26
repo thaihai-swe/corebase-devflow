@@ -21,6 +21,8 @@ Implement approved work and collect actual test evidence using the host tools av
 Confirm approvals and repository constraints; inspect relevant existing code; implement smallest task, add tests before/alongside code, run relevant checks when tooling allows, inspect failures and document evidence; ensure no privilege escalation or unapproved destructive changes; if execution unavailable, report unverified work, not success; document design deviations.
 
 ## Deliverables
+Default output location: `artifacts/{feature-or-step-id}/implementation-record.md`. Create the folder when needed. Do not place this artifact inside `docs/` by default; project source code stays in the existing source tree.
+
 Code changes, tests and honest implementation report. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

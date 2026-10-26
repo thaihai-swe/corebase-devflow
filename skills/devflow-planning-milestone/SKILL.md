@@ -21,6 +21,8 @@ Own milestone outcomes, milestone requirements and ordered development-step pack
 Read roadmap, architecture constraints, current milestone status and prior gates; define MR IDs, scope, integration acceptance, non-goals and prerequisites; break into small ordered steps, each with goal, IDs, deliverables and entry/exit checks; link parent requirements; record blockers; no detailed code tasks here; do not mark milestone complete without verify evidence.
 
 ## Deliverables
+Create each development step at `docs/05-delivery/development-steps/{milestone-name}/{development-step-name}.md`. Keep milestone requirements separately in `docs/02-requirements/milestone-requirements/`.
+
 Milestone requirement and step documents, readiness decision. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

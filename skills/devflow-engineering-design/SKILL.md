@@ -21,6 +21,8 @@ Convert approved feature behavior into detailed engineering design without alter
 Read feature spec, system architecture, ADRs and existing code; define API shapes, data types/schemas, error mapping, algorithms, concurrency, state persistence and integrations; map each design element to requirements and constraints; list alternatives and decisions; identify migration/backward compatibility; flag any requirement conflict instead of silently changing behavior.
 
 ## Deliverables
+Default output location: `artifacts/{feature-or-step-id}/technical-design.md`. Create the folder when needed. Do not place this artifact inside `docs/` by default; project source code stays in the existing source tree.
+
 Technical design with interfaces, module map and tradeoffs. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

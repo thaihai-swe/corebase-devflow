@@ -21,6 +21,8 @@ Write implementation-ready feature behavior for a standalone feature or selected
 Read the user feature request, current contracts and applicable constraints; read a milestone step or PRD/SRS only when one exists and is relevant; decompose feature groups; for each write actors, inputs/outputs, exact fields/types, invariants, allowed states, permissions, validation, errors and exceptional paths; identify source-derived versus proposed choices; make binary acceptance criteria and NFR verification; link IDs; avoid committing to code files, algorithms or libraries except externally imposed constraints.
 
 ## Deliverables
+Default output location: `artifacts/{feature-or-step-id}/feature-specification.md`. Create the folder when needed. Do not place this artifact inside `docs/` by default; project source code stays in the existing source tree.
+
 Detailed feature specification with fields and edge cases. Follow `../../shared/artifact-contracts.md` for canonical ownership and suggested paths. Keep pre-existing project naming and IDs where established. Record source references, changed files, unanswered questions and status.
 
 ## Quality and safety gate

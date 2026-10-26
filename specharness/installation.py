@@ -49,6 +49,8 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     for file in (source / 'specharness').rglob('*.py'):
         if file.is_file() and not file.is_symlink():
             assets[(runtime / 'specharness' / file.relative_to(source / 'specharness')).as_posix()] = file
+    # Canonical developer-owned AGENTS.md seed for later workspace initialization.
+    assets[(runtime / 'workspace-assets' / 'AGENTS.md').as_posix()] = source / 'AGENTS.md'
     # Entry point is relocatable, has no pip dependency, and uses the target's python3.
     script = ("#!/usr/bin/env bash\n"
               "set -euo pipefail\n"
