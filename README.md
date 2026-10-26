@@ -43,7 +43,7 @@ The demonstration intentionally contains blocked checks; it does not produce a p
 
 - `skills/`: sixteen skills, each with `SKILL.md`, `references/`, `templates/`, `examples/`.
 - `specharness/`: local Python implementation and CLI.
-- `shared/` and `templates/`: intended cross-skill standards and reusable artifacts.
+- `shared/`: cross-skill standards. Each artifact template is owned by one skill under `skills/<skill>/templates/`.
 - `docs/01..08/`: canonical documentation; older drafts under `docs/reference-legacy/`.
 
 ## Readiness

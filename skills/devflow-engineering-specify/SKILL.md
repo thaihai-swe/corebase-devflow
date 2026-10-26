@@ -1,6 +1,6 @@
 ---
 name: devflow-engineering-specify
-description: Write implementation-ready feature behavior for one selected development step; single owner of feature FR/NFR and acceptance criteria.
+description: Write implementation-ready feature behavior for a standalone feature or selected development step; single owner of feature FR/NFR and acceptance criteria.
 ---
 
 # devflow-engineering-specify
@@ -9,7 +9,7 @@ description: Write implementation-ready feature behavior for one selected develo
 Use when: A selected feature or step needs full behavioral specifications.
 
 ## Single authoritative responsibility
-Write implementation-ready feature behavior for one selected development step; single owner of feature FR/NFR and acceptance criteria. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
+Write implementation-ready feature behavior for a standalone feature or selected development step; single owner of feature FR/NFR and acceptance criteria. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
 
 ## Preconditions and inputs
 1. Locate the adopter project's authoritative existing artifacts and their status; do not assume a new blank repo.
@@ -45,7 +45,6 @@ Load progressively rather than loading every guide into the model context:
 1. Read `references/procedure.md` for the stage-specific method.
 2. Use `templates/feature-specification.md` as the recommended output shape; adapt to adopter conventions.
 3. Validate against `references/quality-checklist.md`.
-4. `examples/example-handoff.md` is illustrative only and never satisfies an approval or test gate.
 
 When the active host cannot read these local files, report the missing resource explicitly.
 

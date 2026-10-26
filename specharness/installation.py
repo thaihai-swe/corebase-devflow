@@ -49,9 +49,6 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     for file in (source / 'specharness').rglob('*.py'):
         if file.is_file() and not file.is_symlink():
             assets[(runtime / 'specharness' / file.relative_to(source / 'specharness')).as_posix()] = file
-    for file in (source / 'templates').rglob('*'):
-        if file.is_file() and not file.is_symlink():
-            assets[(runtime / 'templates' / file.relative_to(source / 'templates')).as_posix()] = file
     # Entry point is relocatable, has no pip dependency, and uses the target's python3.
     script = ("#!/usr/bin/env bash\n"
               "set -euo pipefail\n"
@@ -95,7 +92,7 @@ def plan(source: Path, project: Path, host: str) -> dict:
     return {'status':'BLOCKED' if conflicts else 'READY', 'host':host,
             'destination':HOSTS[host], 'skill_count':16, 'files':len(assets),
             'actions':actions, 'conflicts':conflicts,
-            'runtime':'Shared Python harness and templates installed at .devflow/devflow-runtime; use .devflow/devflow',
+            'runtime':'Python harness installed at .devflow/devflow-runtime; artifact templates live in their owning skills',
             'host_activation':'Requires validation in the actual coding host'}
 
 def _atomic_write(path: Path, payload: bytes) -> None:
@@ -210,10 +207,10 @@ def validate(project: Path, host: str) -> dict:
         problems.append(f'Expected 16 skills, got {len(skill_files)}')
     runtime_root = Path('.devflow') / 'devflow-runtime'
     runtime_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/specharness/') and k.endswith('.py')]
-    template_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/templates/')]
+    template_files = [k for k in records if k.startswith(HOSTS[host] + '/devflow-') and '/templates/' in k and k.endswith('.md')]
     entry = Path('.devflow') / 'devflow'
     if not runtime_files or not template_files or entry.as_posix() not in records:
-        problems.append('Missing installed runtime, templates, or launcher')
+        problems.append('Missing installed runtime, skill-owned templates, or launcher')
     return {'status':'PASS' if not problems else 'BLOCKED', 'host':host,
             'skill_count':len(skill_files), 'file_count':len(records), 'issues':problems,
             'host_activation_verified':False, 'runtime_present':bool(runtime_files), 'template_count':len(template_files)}

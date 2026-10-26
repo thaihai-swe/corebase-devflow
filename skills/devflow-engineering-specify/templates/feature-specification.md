@@ -1,26 +1,22 @@
-# Detailed feature specification: [identifier]
+# {{FEATURE_ID}} — {{TITLE}}
+Status: DRAFT
+## Sources / parent step / actors and use cases
+## Scope and explicit exclusions
+## Data contracts (fields, types, required/optional, defaults, ranges)
+## Functional requirements (FR IDs; inputs, outputs, validation)
+## Non-functional requirements (measures and evidence)
+## Invariants, states, trust/security and concurrency rules
+## Errors, retries, abnormal/edge scenarios
+## Acceptance criteria (binary observable AC IDs)
+## Open decisions and source-to-proposal distinctions
 
-**Status:** DRAFT
+## Source control and review
 **Owner skill:** devflow-engineering-specify
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
-
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
-|---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
-
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
-
-## Review and handoff
+**Scope:** [project / standalone feature / milestone-linked step]
+**Sources:** [canonical paths and revisions]
+**Upstream references:** [stable IDs, when applicable]
 **Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+**Next skill:** [suggested handoff; not automatically executed]
+
+## Risks and blockers
+[Explicit unknowns, deferred checks and decisions requiring approval.]

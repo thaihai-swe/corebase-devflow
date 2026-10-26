@@ -9,3 +9,14 @@ Status: DRAFT
 ## Alternatives / ADRs / compatibility and migration
 ## Mapping from design choices to feature requirements
 ## Integration / unit test seams / unresolved issues
+
+## Source control and review
+**Owner skill:** devflow-engineering-design
+**Scope:** [project / standalone feature / milestone-linked step]
+**Sources:** [canonical paths and revisions]
+**Upstream references:** [stable IDs, when applicable]
+**Approval:** NOT_APPROVED
+**Next skill:** [suggested handoff; not automatically executed]
+
+## Risks and blockers
+[Explicit unknowns, deferred checks and decisions requiring approval.]

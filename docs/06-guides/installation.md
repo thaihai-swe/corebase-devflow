@@ -47,7 +47,7 @@ bash /path/to/devflow/install.sh --host codex --uninstall
 - `.agents/shared/` for Codex (or equivalent host shared references).
 - **`.devflow/devflow`**: single project-local Bash launcher shared across hosts.
 - **`.devflow/devflow-runtime/specharness/`**: project-local Python harness (internal import name preserved).
-- **`.devflow/devflow-runtime/templates/`**: canonical kit templates.
+- **`<host>/skills/devflow-*/templates/`**: canonical skill-owned artifact templates.
 - **`.devflow/devflow-installations.json`**: managed-file hashes, by host.
 - **`.devflow/project.json`**: runtime state, created by workspace initialization.
 - `docs/` and `AGENTS.md`: developer-owned engineering scaffolds, only created if absent.

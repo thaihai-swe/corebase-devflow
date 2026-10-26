@@ -45,6 +45,6 @@ Load progressively rather than loading every guide into the model context:
 1. Read `references/procedure.md` for the stage-specific method.
 2. Use `templates/knowledge-record.md` as the recommended output shape; adapt to adopter conventions.
 3. Validate against `references/quality-checklist.md`.
-4. `examples/example-handoff.md` is illustrative only and never satisfies an approval or test gate.
+
 
 When the active host cannot read these local files, report the missing resource explicitly.
