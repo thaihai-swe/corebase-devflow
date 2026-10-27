@@ -2,7 +2,7 @@
 from __future__ import annotations
 from pathlib import Path
 import re
-from .engine import within,ContractError,load,save,locked,digest
+from .state import ContractError,digest,load,locked,save,within
 
 TYPES={
  'product_definition':('docs/01-product/product-definition.md','devflow-product-define'),

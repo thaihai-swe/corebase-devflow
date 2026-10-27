@@ -1,58 +1,10 @@
 from __future__ import annotations
 from pathlib import Path
-import hashlib, json, re, tempfile, os, fcntl, subprocess, time, functools
-from contextlib import contextmanager
+import json, re, subprocess, time
+from .registry import SKILLS
+from .state import ContractError, digest, load, locked, mutation, save, within
 
-SKILLS = ('product-init', 'product-discover', 'product-define', 'architecture-design', 'planning-roadmap', 'planning-milestone', 'engineering-specify', 'engineering-design', 'engineering-tests', 'development-tasks', 'development-implement', 'quality-verify', 'quality-release', 'architecture-decision', 'system-knowledge', 'system-maintain')
 TRUST = {'authoritative_project', 'trusted_configuration', 'source_code', 'untrusted_external'}
-
-class ContractError(ValueError): pass
-
-@contextmanager
-def locked(root: Path):
-    # POSIX project-scoped writer lock, held across read-modify-write.
-    project = within(root, '.devflow')
-    project.mkdir(parents=True, exist_ok=True)
-    with open(project / '.write.lock', 'a+b') as lock_file:
-        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
-        try: yield
-        finally: fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
-
-def mutation(fn):
-    @functools.wraps(fn)
-    def wrapper(root, *args, **kwargs):
-        with locked(root): return fn(root,*args,**kwargs)
-    return wrapper
-
-
-def within(root: Path, relative: str) -> Path:
-    if not relative or Path(relative).is_absolute(): raise ContractError('Only relative paths accepted')
-    r=root.resolve(); p=(r / relative).resolve()
-    if not p.is_relative_to(r): raise ContractError('Path outside project root')
-    return p
-
-def digest(content: bytes) -> str:
-    return hashlib.sha256(content).hexdigest()
-
-def load(root: Path) -> dict:
-    path=within(root,'.devflow/project.json')
-    if not path.exists(): raise ContractError('Project not initialized')
-    return json.loads(path.read_text())
-
-def save(root: Path, value: dict):
-    dest=within(root,'.devflow/project.json')
-    dest.parent.mkdir(parents=True,exist_ok=True)
-    fd, name = tempfile.mkstemp(prefix='.project-', suffix='.tmp', dir=dest.parent)
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
-            stream.write(json.dumps(value,indent=2,sort_keys=True)+'\n')
-            stream.flush(); os.fsync(stream.fileno())
-        os.replace(name,dest)
-        directory = os.open(dest.parent, os.O_RDONLY)
-        try: os.fsync(directory)
-        finally: os.close(directory)
-    finally:
-        if os.path.exists(name): os.unlink(name)
 
 @mutation
 def init(root: Path):
@@ -69,12 +21,21 @@ def add_source(root: Path, relative: str, trust: str, required_for: list[str]):
     save(root,db)
 
 @mutation
-def add_task(root: Path, task: str, scope='step', prerequisites=None, checks=None):
+def add_task(root: Path, task: str, scope='step', prerequisites=None, checks=None, provider_checks=None):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{1,80}',task): raise ContractError('Invalid task ID')
     if scope not in {'feature','step','milestone','release'}: raise ContractError('Unknown scope')
     db=load(root)
     if task in db['tasks']: raise ContractError('Duplicate task')
-    db['tasks'][task]={'scope':scope,'state':'SELECTED','prerequisites':prerequisites or [],'checks':checks or [],'accepted':False,'required_approvals':[]}
+    normalized_provider_checks=[]
+    for provider_check in provider_checks or []:
+        if isinstance(provider_check,str):
+            parts=provider_check.split(':',1)
+            if len(parts)!=2: raise ContractError('Provider check must use PROVIDER:ACTION')
+            provider_check={'provider':parts[0],'action':parts[1]}
+        if not isinstance(provider_check,dict) or not isinstance(provider_check.get('provider'),str) or not provider_check['provider'].strip() or not isinstance(provider_check.get('action'),str) or not provider_check['action'].strip():
+            raise ContractError('Provider check must declare provider and action')
+        normalized_provider_checks.append({'provider':provider_check['provider'],'action':provider_check['action']})
+    db['tasks'][task]={'scope':scope,'state':'SELECTED','prerequisites':prerequisites or [],'checks':checks or [],'provider_checks':normalized_provider_checks,'accepted':False,'required_approvals':[]}
     save(root,db)
 
 def context(root: Path, task: str, skill: str, budget_chars=15000) -> dict:
@@ -127,6 +88,15 @@ def gate(root: Path, target: str) -> dict:
             problems.append('Missing independently verified passing evidence: '+check)
         elif any(db['sources'].get(rel,{}).get('sha256')!=sha or not within(root,rel).exists() or digest(within(root,rel).read_bytes())!=sha for rel,sha in e.get('source_sha256',{}).items()):
             problems.append('Check evidence refers to stale source snapshot: '+check)
+    for provider_check in item.get('provider_checks',[]):
+        provider=provider_check['provider']; action=provider_check['action']
+        key='provider:'+provider+':'+action
+        e=db['evidence'].get(target,{}).get(key)
+        label=provider+':'+action
+        if e is None or e.get('status')!='PASS' or not e.get('verified'):
+            problems.append('Missing passing provider evidence: '+label)
+        elif any(db['sources'].get(rel,{}).get('sha256')!=sha or not within(root,rel).is_file() or digest(within(root,rel).read_bytes())!=sha for rel,sha in e.get('source_sha256',{}).items()):
+            problems.append('Provider evidence refers to stale source snapshot: '+label)
     # Review decisions are explicit, source-bound prerequisites; self-declared actors
     # are advisory and never satisfy a host-authenticated approval policy.
     required_stages=item.get('required_approvals',[])

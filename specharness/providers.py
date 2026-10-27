@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .engine import ContractError, within
+from .state import ContractError, digest, load, locked, save, within
 
 VALID_CATEGORIES = {"review", "code-intelligence", "security-scan", "mcp"}
 VALID_MODES = {"optional", "required"}
@@ -135,7 +135,9 @@ def check_provider(root: Path, provider_id: str) -> dict:
     }
 
 
-def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str] | None = None, timeout: int = 60) -> dict:
+def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str] | None = None, timeout: int = 60, task: str | None = None) -> dict:
+    if task is not None and (timeout < 1 or timeout > 600):
+        raise ContractError("timeout out of range")
     registry = load_registry(root)
     provider = next((p for p in registry if p.get("id") == provider_id), None)
     if not provider:
@@ -152,14 +154,72 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
     cfg = load_config(root).get(cat, {})
     mode = cfg.get("mode", "optional")
 
+    source_snapshot = None
+    evidence_key = f"provider:{provider_id}:{action}"
+    if task is not None:
+        with locked(root):
+            db = load(root)
+            item = db.get("tasks", {}).get(task)
+            if item is None:
+                raise ContractError(f"Unknown task: {task}")
+            declared = { (check.get("provider"), check.get("action")) for check in item.get("provider_checks", []) if isinstance(check, dict) }
+            if (provider_id, action) not in declared:
+                raise ContractError("Provider action is not declared for this task")
+            if item.get("invalidated"):
+                raise ContractError("Task invalidated")
+            source_snapshot = {
+                rel: digest(within(root, rel).read_bytes()) if within(root, rel).is_file() else None
+                for rel, meta in db.get("sources", {}).items()
+                if task in meta.get("required_for", []) or "*" in meta.get("required_for", [])
+            }
+            if any(sha is None or db["sources"][rel].get("sha256") != sha for rel, sha in source_snapshot.items()):
+                raise ContractError("Cannot execute against stale declared sources")
+
+    def record_task_result(result: dict) -> dict:
+        if task is None:
+            return result
+        with locked(root):
+            db = load(root)
+            item = db.get("tasks", {}).get(task)
+            if item is None or (provider_id, action) not in {
+                (check.get("provider"), check.get("action"))
+                for check in item.get("provider_checks", []) if isinstance(check, dict)
+            }:
+                raise ContractError("Task provider check changed during execution")
+            current = {
+                rel: digest(within(root, rel).read_bytes()) if within(root, rel).is_file() else None
+                for rel in source_snapshot
+            }
+            if item.get("invalidated") or current != source_snapshot or any(
+                db.get("sources", {}).get(rel, {}).get("sha256") != sha
+                for rel, sha in source_snapshot.items()
+            ):
+                result = {**result, "status": "BLOCKED", "reason": "Task or source changed during provider execution."}
+            evidence = {
+                "status": result.get("status", "FAILED"),
+                "verified": result.get("status") == "PASS",
+                "origin": "local_provider",
+                "provider": provider_id,
+                "action": action,
+                "command": result.get("command", cmd),
+                "exit_code": result.get("exit_code"),
+                "output": (result.get("stdout", "") + "\n" + result.get("stderr", ""))[-12000:],
+                "source_sha256": source_snapshot,
+            }
+            db.setdefault("evidence", {}).setdefault(task, {})[evidence_key] = evidence
+            save(root, db)
+        return result
+
     if not bin_path:
         if mode == "optional":
-            return {
+            return record_task_result({
                 "provider": provider_id,
                 "action": action,
                 "status": "DEFERRED",
                 "reason": f"Provider executable '{exe}' not found in PATH; mode is optional.",
-            }
+            })
+        if task is not None:
+            return record_task_result({"provider": provider_id, "action": action, "status": "BLOCKED", "reason": f"Provider executable '{exe}' is required but not found in PATH."})
         raise ContractError(f"Provider executable '{exe}' is required but not found in PATH.")
 
     try:
@@ -171,7 +231,7 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
             timeout=timeout,
             check=False,
         )
-        return {
+        return record_task_result({
             "provider": provider_id,
             "action": action,
             "status": "PASS" if proc.returncode == 0 else "FAILED",
@@ -179,13 +239,13 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
             "stdout": proc.stdout,
             "stderr": proc.stderr,
             "command": cmd,
-        }
+        })
     except subprocess.TimeoutExpired as exc:
-        return {
+        return record_task_result({
             "provider": provider_id,
             "action": action,
             "status": "TIMEOUT",
             "timeout_seconds": timeout,
             "stdout": exc.stdout or "",
             "stderr": exc.stderr or "",
-        }
+        })

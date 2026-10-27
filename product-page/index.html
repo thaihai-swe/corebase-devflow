@@ -1,277 +1,503 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-page-mode="product">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CoreBase DevFlow — Repository-Native AI Software Engineering Harness</title>
   <meta name="description" content="Repository-native AI software engineering harness combining 16 peer skills, local context compilation, task lifecycle checks, source-scoped cryptographic approvals, and deterministic test evidence.">
   <link rel="stylesheet" href="common.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
   <!-- ==============================================================================
-       HEADER & NAVIGATION
+       1. NAVIGATION HEADER
        ============================================================================== -->
-  <header class="main-header">
-    <nav class="main-nav" aria-label="Primary">
-      <a href="#product" class="nav-brand">
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="nav-brand">
         <span class="brand-badge">DF</span>
-        <span class="brand-name">CoreBase DevFlow</span>
+        <span>CoreBase DevFlow</span>
+        <span class="brand-version">v1.0-pilot</span>
       </a>
 
-      <!-- DUAL-MODE SWITCHER -->
-      <div class="mode-switch" role="tablist" aria-label="Page View Mode">
-        <button type="button" class="mode-btn active" data-mode="product">Product</button>
-        <button type="button" class="mode-btn" data-mode="docs">Docs</button>
+      <!-- Nav Links & Actions -->
+      <div class="nav-actions">
+        <ul class="nav-links">
+          <li><a href="#thesis" class="nav-link">Thesis</a></li>
+          <li><a href="#skills" class="nav-link">16 Skills</a></li>
+          <li><a href="#simulator" class="nav-link">Simulator</a></li>
+          <li><a href="#infographics" class="nav-link">Infographics</a></li>
+          <li><a href="#providers" class="nav-link">MCP Registry</a></li>
+          <li><a href="#quickstart" class="nav-link">Quickstart</a></li>
+        </ul>
+
+        <a href="docs.html" class="nav-cta-btn">Documentation &rarr;</a>
+
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle visual theme" title="Switch to Light Mode">
+          ☀️ Light Mode
+        </button>
       </div>
-
-      <ul class="nav-links">
-        <li class="product-only"><a href="#thesis" class="nav-link">Thesis</a></li>
-        <li class="product-only"><a href="#blueprint" class="nav-link">Blueprint</a></li>
-        <li class="product-only"><a href="#skills" class="nav-link">16 Skills</a></li>
-        <li class="product-only"><a href="#infographics" class="nav-link">Infographics</a></li>
-        <li class="product-only"><a href="#simulator" class="nav-link">Simulator</a></li>
-        <li class="product-only"><a href="#quickstart" class="nav-link">Quick Start</a></li>
-
-        <li>
-          <a href="https://github.com/thaihai-swe/corebase-specharness-final" target="_blank" rel="noopener" class="btn-github">
-            GitHub ↗
-          </a>
-        </li>
-        <li>
-          <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle color theme">☀️</button>
-        </li>
-      </ul>
-    </nav>
+    </div>
   </header>
 
   <!-- ==============================================================================
-       PRODUCT MODE CONTENT
+       2. PRODUCT SHOWCASE VIEW
        ============================================================================== -->
-  <main class="product-content product-only">
+  <main>
 
     <!-- HERO SECTION -->
     <section class="hero-section">
-      <div class="hero-pill">🚀 v0.1.0 Candidate — Governed AI Software Engineering</div>
-      <h1 class="hero-title">From Natural Language Requirements<br>to Verified Implementation</h1>
-      <p class="hero-lead">
-        CoreBase DevFlow is a repository-native engineering harness for AI coding agents. It combines <strong>16 structured engineering skills</strong>, local context compilation, task lifecycle checks, source-scoped cryptographic approvals, and deterministic test evidence in your project.
-      </p>
-
-      <div class="hero-cta-box">
-        <a href="#quickstart" class="btn-primary">Get Started in 1 Line</a>
-        <a href="#blueprint" class="btn-outline">Inspect Architecture</a>
-      </div>
-
-      <div class="install-snippet-box">
-        <code>bash &lt;(curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-specharness-final/main/install.sh) --host .agents</code>
-        <button class="copy-btn">Copy</button>
+      <div class="container hero-content">
+        <div class="hero-pill">
+          <span>Enterprise Agent Governance</span>
+          <span>•</span>
+          <span>ASD-STE100 Compliant</span>
+        </div>
+        <h1 class="hero-title">From Natural Language Requirements<br>to Verified Implementation</h1>
+        <p class="hero-subtitle">
+          CoreBase DevFlow is an open-source, repository-native harness that transforms raw LLM coding agents into disciplined software engineers through 16 modular skill packages, local context compilation, and deterministic quality gates.
+        </p>
+        <div class="hero-actions">
+          <a href="#quickstart" class="btn-primary">Get Started Now</a>
+          <a href="docs.html" class="btn-secondary">Read Canonical Docs &rarr;</a>
+        </div>
       </div>
     </section>
 
     <!-- METRICS STRIP -->
-    <section class="metrics-strip">
-      <div class="metric-card">
-        <div class="metric-value">16</div>
-        <div class="metric-label">Peer Skills</div>
-        <div class="metric-desc">Product, Architecture, Planning, Code, Quality & System</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-value">3</div>
-        <div class="metric-label">SDLC Workflows</div>
-        <div class="metric-desc">Feature-First, Milestone-Driven & Brownfield Change</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-value">100%</div>
-        <div class="metric-label">Repo-Local & Offline</div>
-        <div class="metric-desc">Zero background daemons, servers, or cloud dependencies</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-value">SHA-256</div>
-        <div class="metric-label">Cryptographic Integrity</div>
-        <div class="metric-desc">Automatic stale approval invalidation on source changes</div>
-      </div>
-    </section>
-
-    <!-- CORE THESIS & THREE FAILURE MODES -->
-    <section id="thesis">
-      <div class="section-header">
-        <div class="section-tag">Core Thesis</div>
-        <h2 class="section-title">Why Conversational Agents Fail on Real Software</h2>
-        <p class="section-subtitle">Without an external specification harness, coding assistants suffer from three compounding failure modes on non-trivial codebases.</p>
-      </div>
-
-      <div class="thesis-grid">
-        <div class="thesis-card">
-          <div class="thesis-num">01 / DRIFT & SATURATION</div>
-          <h3>Context Window Saturation</h3>
-          <p>Unbounded token dumping floods model attention with irrelevancies. DevFlow’s bounded context engine compiles surgical slices classified by trust tiers, cutting context bloat while enforcing secret pattern scrubbing.</p>
+    <div class="container">
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <div class="metric-val">16</div>
+          <div class="metric-label">Governed Skills</div>
         </div>
-        <div class="thesis-card highlight">
-          <div class="thesis-num">02 / UNVERIFIED DIFFS</div>
-          <h3>Plausible but Broken Code</h3>
-          <p>A convincing LLM narrative is never executable test evidence. DevFlow rejects unverified code changes: every task must leave runnable proof with exit code 0 and git commit hash before passing quality gates.</p>
+        <div class="metric-card">
+          <div class="metric-val">44</div>
+          <div class="metric-label">CLI Operations</div>
         </div>
-        <div class="thesis-card">
-          <div class="thesis-num">03 / INVISIBLE BREAKAGES</div>
-          <h3>Silent Invalidation & Regression</h3>
-          <p>When an upstream requirement or design changes, downstream code silently diverges. DevFlow tracks cryptographic SHA-256 snapshots on approval stages; modifying a source file instantly invalidates dependent approvals.</p>
+        <div class="metric-card">
+          <div class="metric-val">15</div>
+          <div class="metric-label">Architecture Infographics</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">100%</div>
+          <div class="metric-label">Repository Native</div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- FEATURED BLUEPRINT SHOWCASE (infographics/04-skill-catalog.png) -->
-    <section id="blueprint">
-      <div class="section-header">
-        <div class="section-tag">System Blueprint</div>
-        <h2 class="section-title">16-Skill Catalog & Lifecycle Topology</h2>
-        <p class="section-subtitle">Click the blueprint to inspect the full-resolution architectural diagram illustrating skills, artifact handoffs, and verification boundaries.</p>
-      </div>
+    <!-- PROBLEM THESIS -->
+    <section id="thesis" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">The Agent Reliability Gap</span>
+          <h2 class="section-title">Why Conversational Agents Fail on Real Software</h2>
+          <p class="section-desc">
+            Raw LLMs excel at syntax generation but fail at engineering discipline. Without deterministic repository governance, conversational AI leads to three structural failure modes.
+          </p>
+        </div>
 
-      <div class="blueprint-card">
-        <div class="blueprint-meta">
-          <div>
-            <h3>Skill Catalog Architecture (Hero Blueprint)</h3>
-            <span class="gallery-card-tag">Canonical Architecture Blueprint &bull; 16 Lifecycle Skills</span>
+        <div class="thesis-grid">
+          <div class="thesis-card">
+            <div class="thesis-icon icon-red">⚠️</div>
+            <h3 class="thesis-title">Context Window Saturation</h3>
+            <p class="thesis-text">
+              Dumping entire repositories into agent prompts causes attention degradation, instruction drift, and high inference costs. Agents hallucinate non-existent APIs and ignore established project patterns.
+            </p>
+            <div class="thesis-solution">
+              ✓ DevFlow Solution: Surgical context engine compiles only task-relevant standards, requirement deltas, and file fingerprints.
+            </div>
           </div>
-          <span class="phase-badge phase-product">Featured: infographics/04-skill-catalog.png</span>
-        </div>
-        <div class="blueprint-img-frame" id="featured-blueprint-frame">
-          <img src="/infographics/04-skill-catalog.png" alt="DevFlow 16-Skill Catalog Architecture" class="blueprint-img">
-          <div class="blueprint-zoom-hint">🔍 Click to Expand</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 16 SKILLS MATRIX -->
-    <section id="skills">
-      <div class="section-header">
-        <div class="section-tag">Skills Taxonomy</div>
-        <h2 class="section-title">The 16 Engineering Skill Packages</h2>
-        <p class="section-subtitle">Modular, host-agnostic Markdown procedures with defined inputs, outputs, quality checklists, and deterministic CLI commands.</p>
-      </div>
-
-      <div class="skills-filter-row">
-        <button class="filter-chip active" data-phase="all">All Skills (16)</button>
-        <button class="filter-chip" data-phase="Product">Product (3)</button>
-        <button class="filter-chip" data-phase="Architecture">Architecture (2)</button>
-        <button class="filter-chip" data-phase="Planning">Planning (3)</button>
-        <button class="filter-chip" data-phase="Engineering">Engineering (3)</button>
-        <button class="filter-chip" data-phase="Quality">Quality (2)</button>
-        <button class="filter-chip" data-phase="System">System (3)</button>
-      </div>
-
-      <div class="skills-matrix" id="skills-matrix">
-        <!-- Rendered by common.js -->
-      </div>
-    </section>
-
-    <!-- ALL 15 INFOGRAPHICS GALLERY -->
-    <section id="infographics">
-      <div class="section-header">
-        <div class="section-tag">Visual Library</div>
-        <h2 class="section-title">Complete Architecture Infographics Gallery</h2>
-        <p class="section-subtitle">High-resolution architectural blueprints, state machines, context pipelines, and governance workflows. Click any diagram for full-resolution view.</p>
-      </div>
-
-      <div class="infographics-gallery" id="infographics-gallery">
-        <!-- Rendered dynamically by common.js -->
-      </div>
-    </section>
-
-    <!-- SDLC WORKFLOW SIMULATOR -->
-    <section id="simulator">
-      <div class="section-header">
-        <div class="section-tag">Interactive Simulation</div>
-        <h2 class="section-title">SDLC Workflow & Profile Simulator</h2>
-        <p class="section-subtitle">Simulate the exact lifecycle execution sequence based on project type and risk profile.</p>
-      </div>
-
-      <div class="simulator-card">
-        <div class="sim-selectors">
-          <div class="sim-select-group">
-            <label for="sim-workflow-select">Workflow:</label>
-            <select id="sim-workflow-select">
-              <option value="feature_first">Feature-First (Fast-Path)</option>
-              <option value="milestone_driven" selected>Milestone-Driven (Full SDLC)</option>
-              <option value="codebase_change">Codebase Change (Brownfield)</option>
-            </select>
+          <div class="thesis-card">
+            <div class="thesis-icon icon-amber">🚫</div>
+            <h3 class="thesis-title">Hallucinated Verification</h3>
+            <p class="thesis-text">
+              Agents frequently claim "Tests passed! Feature complete!" when checks were never executed, failed silently, or ran in unverified mocking environments.
+            </p>
+            <div class="thesis-solution">
+              ✓ DevFlow Solution: Mandatory gate checks require cryptographically fingerprinted, machine-readable test evidence before phase transition.
+            </div>
           </div>
-          <div class="sim-select-group">
-            <label for="sim-profile-select">Risk Profile:</label>
-            <select id="sim-profile-select">
-              <option value="lightweight">Lightweight</option>
-              <option value="standard" selected>Standard</option>
-              <option value="comprehensive">Comprehensive</option>
-            </select>
+
+          <div class="thesis-card">
+            <div class="thesis-icon icon-indigo">🔄</div>
+            <h3 class="thesis-title">Silent Invalidation & Regression</h3>
+            <p class="thesis-text">
+              Modifying an architectural rule or requirement does not notify downstream code. Agents silently build against obsolete specifications, causing latent regressions.
+            </p>
+            <div class="thesis-solution">
+              ✓ DevFlow Solution: Bidirectional traceability graph marks downstream artifacts BLOCKED/STALE immediately when parent sources change.
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="pipeline-display" id="pipeline-display">
-          <!-- Rendered dynamically by common.js -->
+    <!-- 16-SKILL CATALOG -->
+    <section id="skills" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Modular Capability Topology</span>
+          <h2 class="section-title">The 16 Engineering Skill Packages</h2>
+          <p class="section-desc">
+            DevFlow partitions the software development lifecycle into 16 discrete, peer-level AI skills. Each skill owns its canonical deliverable template and strict handoff protocol.
+          </p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All Skills (16)</button>
+          <button class="filter-tab" data-filter="onboarding">Onboarding (2)</button>
+          <button class="filter-tab" data-filter="planning">Planning (5)</button>
+          <button class="filter-tab" data-filter="delivery">Delivery (6)</button>
+          <button class="filter-tab" data-filter="governance">Governance (3)</button>
+        </div>
+
+        <!-- Skills Grid populated by JS -->
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW SIMULATOR -->
+    <section id="simulator" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Interactive Demonstration</span>
+          <h2 class="section-title">SDLC Workflow Simulator</h2>
+          <p class="section-desc">
+            Explore how CoreBase DevFlow enforces engineering rigor across the three primary workflows: Feature-First, Milestone-Driven, and Existing Codebase Change.
+          </p>
+        </div>
+
+        <div class="simulator-box">
+          <!-- Workflow Selector -->
+          <div class="sim-workflow-selector">
+            <button class="sim-wf-btn active" data-wf="feature-first">Feature-First Workflow</button>
+            <button class="sim-wf-btn" data-wf="milestone-driven">Milestone-Driven Workflow</button>
+            <button class="sim-wf-btn" data-wf="brownfield">Existing Codebase Change</button>
+          </div>
+
+          <!-- Stepper Strip -->
+          <div class="sim-stepper" id="simStepper"></div>
+
+          <!-- Detail Viewport -->
+          <div class="sim-detail-pane" id="simDetailPane"></div>
         </div>
       </div>
     </section>
 
-    <!-- TOOL PROVIDERS & MCP STRIP -->
-    <section id="providers">
-      <div class="section-header">
-        <div class="section-tag">Extensibility</div>
-        <h2 class="section-title">Optional Tool Providers & MCP Registry</h2>
-        <p class="section-subtitle">Connect external code intelligence, review bots, and Model Context Protocol servers without breaking offline isolation.</p>
-      </div>
+    <!-- INFOGRAPHICS GALLERY -->
+    <section id="infographics" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Visual Engineering Specifications</span>
+          <h2 class="section-title">Complete Architecture Infographics Gallery</h2>
+          <p class="section-desc">
+            15 architectural blueprints detailing lifecycle topologies, verification pipelines, trust boundaries, and state machines. Click any diagram to view full-resolution lightbox.
+          </p>
+        </div>
 
-      <div class="thesis-grid">
-        <div class="thesis-card">
-          <div class="thesis-num">REVIEW / DELEGATION</div>
-          <h3>OpenCodeReview (`ocr`)</h3>
-          <p>Deterministic code review, changed file isolation, and review rule grouping. Supports Delegation Mode (zero external OCR API keys) using your host agent's model.</p>
-          <pre class="code-block"><code>devflow provider-run --provider open-code-review --action run</code></pre>
-        </div>
-        <div class="thesis-card">
-          <div class="thesis-num">CODE INTELLIGENCE</div>
-          <h3>GitNexus (`gitnexus`)</h3>
-          <p>Graph-based symbol context, blast radius analysis, upstream callers, downstream callees, and execution flow tracing directly inside your repository.</p>
-          <pre class="code-block"><code>devflow provider-run --provider gitnexus --action refresh</code></pre>
-        </div>
-        <div class="thesis-card">
-          <div class="thesis-num">MODEL CONTEXT PROTOCOL</div>
-          <h3>CodebaseMemoryMCP</h3>
-          <p>Standard Model Context Protocol (MCP) server indexing repository symbols, definitions, and semantic memory for Claude Desktop, Cursor, or Codex.</p>
-          <pre class="code-block"><code>devflow provider-run --provider codebase-memory-mcp --action index</code></pre>
+        <div class="infographics-grid">
+          <!-- Card 1 -->
+          <div class="infographic-card" data-src="../infographics/01-product-overview.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/01-product-overview.png" alt="Product Overview" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/01-product-overview.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">1. Product Overview Topology</h3>
+              <p class="infographic-desc">Problem framing, dual-audience model, and repository-native boundaries.</p>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="infographic-card" data-src="../infographics/02-product-architecture.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/02-product-architecture.png" alt="Architecture Overview" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/02-product-architecture.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">2. Architecture & Subsystems</h3>
+              <p class="infographic-desc">Data and control flow between context engine, gate validator, and local CLI runtime.</p>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="infographic-card" data-src="../infographics/03-full-sdlc-workflow.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/03-full-sdlc-workflow.png" alt="Full SDLC Workflow" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/03-full-sdlc-workflow.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">3. End-to-End SDLC Flow</h3>
+              <p class="infographic-desc">Comprehensive flow from product initiation to production release readiness.</p>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="infographic-card" data-src="../infographics/04-skill-catalog.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/04-skill-catalog.png" alt="Skill Catalog Architecture" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/04-skill-catalog.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">4. 16-Skill Package Topology</h3>
+              <p class="infographic-desc">Standardized skill package anatomy, template ownership, and handoff contracts.</p>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="infographic-card" data-src="../infographics/05-context-engineering-pipeline.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/05-context-engineering-pipeline.png" alt="Context Engineering Pipeline" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/05-context-engineering-pipeline.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">5. Context Engineering Pipeline</h3>
+              <p class="infographic-desc">Token budget allocation, file fingerprinting, and dynamic delta compilation.</p>
+            </div>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="infographic-card" data-src="../infographics/06-harness-execution-sequence.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/06-harness-execution-sequence.png" alt="Execution Sequence" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/06-harness-execution-sequence.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">6. Harness Execution Sequence</h3>
+              <p class="infographic-desc">Runtime pre-flight, task lock validation, tool execution, and manifest updates.</p>
+            </div>
+          </div>
+
+          <!-- Card 7 -->
+          <div class="infographic-card" data-src="../infographics/07-lifecycle-and-approval-state-machine.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/07-lifecycle-and-approval-state-machine.png" alt="State Machine" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/07-lifecycle-and-approval-state-machine.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">7. Lifecycle State Machine</h3>
+              <p class="infographic-desc">State transitions: NOT_STARTED → IN_PROGRESS → PENDING_APPROVAL → ACCEPTED.</p>
+            </div>
+          </div>
+
+          <!-- Card 8 -->
+          <div class="infographic-card" data-src="../infographics/08-requirements-traceability-and-change-impact.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/08-requirements-traceability-and-change-impact.png" alt="Traceability Matrix" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/08-requirements-traceability-and-change-impact.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">8. Traceability & Invalidation</h3>
+              <p class="infographic-desc">Forward and backward trace links connecting requirements to tests and automated invalidation.</p>
+            </div>
+          </div>
+
+          <!-- Card 9 -->
+          <div class="infographic-card" data-src="../infographics/09-evidence-verification-and-quality-gates.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/09-evidence-verification-and-quality-gates.png" alt="Verification Gates" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/09-evidence-verification-and-quality-gates.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">9. Quality Gates & Evidence</h3>
+              <p class="infographic-desc">Distinction between unverified AI claims and machine-readable test evidence.</p>
+            </div>
+          </div>
+
+          <!-- Card 10 -->
+          <div class="infographic-card" data-src="../infographics/10-milestone-driven-development.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/10-milestone-driven-development.png" alt="Milestone Driven Development" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/10-milestone-driven-development.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">10. Milestone Decomposition</h3>
+              <p class="infographic-desc">Hierarchical breakdown of roadmap milestones into atomic development steps.</p>
+            </div>
+          </div>
+
+          <!-- Card 11 -->
+          <div class="infographic-card" data-src="../infographics/11-knowledge-and-memory-lifecycle.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/11-knowledge-and-memory-lifecycle.png" alt="Memory Lifecycle" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/11-knowledge-and-memory-lifecycle.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">11. Knowledge & Memory Lifecycle</h3>
+              <p class="infographic-desc">Source-backed engineering memory retention, lesson distillation, and anti-pattern tracking.</p>
+            </div>
+          </div>
+
+          <!-- Card 12 -->
+          <div class="infographic-card" data-src="../infographics/12-host-integration-and-trust-boundaries.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/12-host-integration-and-trust-boundaries.png" alt="Host Trust Boundaries" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/12-host-integration-and-trust-boundaries.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">12. Host Integration Boundaries</h3>
+              <p class="infographic-desc">Target repository isolation, multi-agent host adapters (.agents, .claude, .cursor).</p>
+            </div>
+          </div>
+
+          <!-- Card 13 -->
+          <div class="infographic-card" data-src="../infographics/CoreBase SpecHarness Architecture.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/CoreBase SpecHarness Architecture.png" alt="Architecture Blueprint" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/CoreBase SpecHarness Architecture.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">13. CoreBase Harness Blueprint</h3>
+              <p class="infographic-desc">Low-level Python engine structure, module contracts, and schema validators.</p>
+            </div>
+          </div>
+
+          <!-- Card 14 -->
+          <div class="infographic-card" data-src="../infographics/CoreBase SpecHarness Product Overview.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/CoreBase SpecHarness Product Overview.png" alt="Harness Overview" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/CoreBase SpecHarness Product Overview.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">14. Universal Harness Overview</h3>
+              <p class="infographic-desc">High-level system topology and target enterprise repository interaction.</p>
+            </div>
+          </div>
+
+          <!-- Card 15 -->
+          <div class="infographic-card" data-src="../infographics/CoreBase SpecHarness SDLC Infographic.png">
+            <div class="infographic-thumb-wrap">
+              <img src="../infographics/CoreBase SpecHarness SDLC Infographic.png" alt="SDLC Cycle" class="infographic-thumb" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='infographics/CoreBase SpecHarness SDLC Infographic.png';}">
+              <div class="infographic-zoom-overlay"><span>🔍 Click to Enlarge</span></div>
+            </div>
+            <div class="infographic-info">
+              <h3 class="infographic-title">15. Complete SDLC Cycle</h3>
+              <p class="infographic-desc">Comprehensive visual diagram of the full software development lifecycle under DevFlow.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- QUICKSTART & CTA -->
-    <section id="quickstart">
-      <div class="section-header">
-        <div class="section-tag">Deployment</div>
-        <h2 class="section-title">Install DevFlow into Your Project</h2>
-        <p class="section-subtitle">Installs isolated runtime under <code>.devflow/</code> and mirrors skills to your agent host directory.</p>
-      </div>
+    <!-- TOOL PROVIDERS & MCP REGISTRY -->
+    <section id="providers" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Extensible Tool Ecosystem</span>
+          <h2 class="section-title">Tool Providers & MCP Registry</h2>
+          <p class="section-desc">
+            Seamlessly integrate external verification tools, code reviewers, and Model Context Protocol (MCP) knowledge servers into DevFlow's governed lifecycle.
+          </p>
+        </div>
 
-      <div class="thesis-grid">
-        <div class="thesis-card">
-          <span class="phase-badge phase-product">CODEX</span>
-          <h3>Install for OpenAI Codex</h3>
-          <pre class="code-block"><code>bash install.sh --host .agents --target .
-./.devflow/devflow doctor --root .</code></pre>
+        <div class="providers-grid">
+          <!-- OCR -->
+          <div class="provider-card">
+            <div class="provider-header">
+              <span class="provider-type-pill">CLI Tool</span>
+              <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">ocr</span>
+            </div>
+            <h3 class="provider-title">OpenCodeReview</h3>
+            <p class="provider-desc">
+              Automated multi-agent code review providing structural, security, and quality inspections with line-level diff comments.
+            </p>
+            <div class="provider-actions-list">
+              <h4>Registered Actions</h4>
+              <span class="provider-action-tag">review</span>
+              <span class="provider-action-tag">security</span>
+              <span class="provider-action-tag">standards</span>
+            </div>
+            <div class="provider-isolation">
+              🔒 Standard Sandbox Mode Safe
+            </div>
+          </div>
+
+          <!-- GitNexus -->
+          <div class="provider-card">
+            <div class="provider-header">
+              <span class="provider-type-pill">CLI / VCS</span>
+              <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">gitnexus</span>
+            </div>
+            <h3 class="provider-title">GitNexus</h3>
+            <p class="provider-desc">
+              Repository dependency graph analyzer detecting circular references, coupling metrics, and structural architectural drift.
+            </p>
+            <div class="provider-actions-list">
+              <h4>Registered Actions</h4>
+              <span class="provider-action-tag">graph</span>
+              <span class="provider-action-tag">impact</span>
+              <span class="provider-action-tag">coupling</span>
+            </div>
+            <div class="provider-isolation">
+              🔒 Local Read-Only Execution
+            </div>
+          </div>
+
+          <!-- CodebaseMemoryMCP -->
+          <div class="provider-card">
+            <div class="provider-header">
+              <span class="provider-type-pill">MCP Server</span>
+              <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">mcp-server</span>
+            </div>
+            <h3 class="provider-title">CodebaseMemoryMCP</h3>
+            <p class="provider-desc">
+              Model Context Protocol memory server persisting architectural decisions, domain vocabulary, and anti-patterns across sessions.
+            </p>
+            <div class="provider-actions-list">
+              <h4>Registered Actions</h4>
+              <span class="provider-action-tag">query</span>
+              <span class="provider-action-tag">learn</span>
+              <span class="provider-action-tag">recall</span>
+            </div>
+            <div class="provider-isolation">
+              🔒 Isolated Local SQLite Database
+            </div>
+          </div>
         </div>
-        <div class="thesis-card">
-          <span class="phase-badge phase-engineering">CLAUDE CODE</span>
-          <h3>Install for Claude Code</h3>
-          <pre class="code-block"><code>bash install.sh --host .claude --target .
-./.devflow/devflow doctor --root .</code></pre>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="content-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Zero-Friction Adoption</span>
+          <h2 class="section-title">Install DevFlow into Your Project</h2>
+          <p class="section-desc">
+            Installs non-destructively in seconds. Select your AI coding host to view the exact installation commands.
+          </p>
         </div>
-        <div class="thesis-card">
-          <span class="phase-badge phase-architecture">CURSOR</span>
-          <h3>Install for Cursor</h3>
-          <pre class="code-block"><code>bash install.sh --host .cursor --target .
-./.devflow/devflow doctor --root .</code></pre>
+
+        <div class="quickstart-box">
+          <div class="quickstart-tabs">
+            <button class="qs-tab active" data-host="agents">OpenAI Codex (.agents)</button>
+            <button class="qs-tab" data-host="claude">Claude Code (.claude)</button>
+            <button class="qs-tab" data-host="cursor">Cursor (.cursor)</button>
+          </div>
+
+          <div class="terminal-window">
+            <div class="terminal-header">
+              <div class="terminal-dots">
+                <span class="terminal-dot dot-red"></span>
+                <span class="terminal-dot dot-yellow"></span>
+                <span class="terminal-dot dot-green"></span>
+              </div>
+              <button class="terminal-copy-btn" id="terminalCopyBtn">Copy Commands</button>
+            </div>
+            <div class="terminal-body">
+              <pre><code id="terminalCode"># 1. Install DevFlow for OpenAI Codex / .agents
+bash install.sh --host .agents
+
+# 2. Run system diagnostic check
+./.devflow/devflow doctor --root .
+
+# 3. Verify installed skills
+python3 -m specharness skills</code></pre>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -279,242 +505,39 @@
   </main>
 
   <!-- ==============================================================================
-       DOCS MODE CONTENT
+       3. LIGHTBOX MODAL & TOAST
        ============================================================================== -->
-  <div class="docs-container docs-only">
-    <aside class="docs-sidebar">
-      <div class="sidebar-group">
-        <div class="sidebar-title">Getting Started</div>
-        <ul class="sidebar-nav">
-          <li><a href="#start-here" class="sidebar-link active">1. Start Here & Rules</a></li>
-          <li><a href="#architecture" class="sidebar-link">2. System Architecture</a></li>
-          <li><a href="#context-engine" class="sidebar-link">3. Context Engine</a></li>
-        </ul>
-      </div>
-      <div class="sidebar-group">
-        <div class="sidebar-title">Core Systems</div>
-        <ul class="sidebar-nav">
-          <li><a href="#skills-reference" class="sidebar-link">4. 16 Skills Reference</a></li>
-          <li><a href="#workflows" class="sidebar-link">5. SDLC Workflows</a></li>
-          <li><a href="#quality-gates" class="sidebar-link">6. Quality Gates & Evidence</a></li>
-        </ul>
-      </div>
-      <div class="sidebar-group">
-        <div class="sidebar-title">Operations & Standards</div>
-        <ul class="sidebar-nav">
-          <li><a href="#tool-providers" class="sidebar-link">7. Tool Providers & MCP</a></li>
-          <li><a href="#target-layout" class="sidebar-link">8. Target Repository Layout</a></li>
-          <li><a href="#faq" class="sidebar-link">9. FAQ & Governance</a></li>
-        </ul>
-      </div>
-    </aside>
-
-    <article class="docs-main">
-
-      <!-- SECTION 1: START HERE -->
-      <section id="start-here" class="doc-section">
-        <h2>1. Start Here & Normative Rules</h2>
-        <p>CoreBase DevFlow is an engineering support harness designed to enforce external specification, deterministic test evidence, and cryptographic provenance on generative coding agents.</p>
-
-        <div class="callout important">
-          <div class="callout-title">⚠️ Non-Negotiable Core Principles</div>
-          <p>No flattery. Correct false premises immediately. Never fabricate file paths, APIs, or test outputs. Diffs must be surgical. Plausible model responses are never accepted as test proofs.</p>
-        </div>
-
-        <h3>ASD-STE100 Rules</h3>
-        <p>All non-code documentation, commit messages, and agent comments must adhere to Simplified Technical English principles: short sentences, active voice, direct verbs, and consistent technical terminology.</p>
-      </section>
-
-      <!-- SECTION 2: SYSTEM ARCHITECTURE -->
-      <section id="architecture" class="doc-section">
-        <h2>2. System Architecture & 5-Layer Topology</h2>
-        <p>DevFlow operates as a repository-native support layer between the AI host and your project code.</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/02-product-architecture.png" alt="DevFlow 5-Layer Core Architecture">
-          <p class="caption">Figure 2.1 — 5-Layer Core Architecture Topology. Click to enlarge.</p>
-        </div>
-
-        <table class="doc-table">
-          <thead>
-            <tr><th>Layer</th><th>Runtime Owner</th><th>Responsibility</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>1. Host Adapters</strong></td><td><code>specharness/host.py</code></td><td>Discovery directory routing for Codex, Claude Code, and Cursor</td></tr>
-            <tr><td><strong>2. Skills System</strong></td><td><code>skills/devflow-*/</code></td><td>Markdown procedures, reference checklists, and artifact templates</td></tr>
-            <tr><td><strong>3. Context Engine</strong></td><td><code>specharness/context_engine.py</code></td><td>Trust-tier source selection, character budgets, secret scrubbing</td></tr>
-            <tr><td><strong>4. Workflow Engine</strong></td><td><code>specharness/workflow.py</code></td><td>Task transitions, DAG dependencies, and profile execution</td></tr>
-            <tr><td><strong>5. State & Storage</strong></td><td><code>.devflow/project.json</code></td><td>POSIX-locked, atomic JSON database with SHA-256 snapshots</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- SECTION 3: CONTEXT ENGINE -->
-      <section id="context-engine" class="doc-section">
-        <h2>3. Bounded Context & Secret Scrubbing</h2>
-        <p>To avoid context saturation and attention degradation, DevFlow's context engine extracts only the minimum necessary source slices.</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/05-context-engineering-pipeline.png" alt="Context Engineering Pipeline">
-          <p class="caption">Figure 3.1 — Context Engineering, Trust Tiers, and Session Auto-Delta Pipeline.</p>
-        </div>
-
-        <h3>Trust Tiers</h3>
-        <ul class="check-list">
-          <li><code>authoritative_project</code>: Approved requirements, architecture decisions, and project constraints.</li>
-          <li><code>trusted_configuration</code>: Harness manifests, provider registries, and test configs.</li>
-          <li><code>source_code</code>: Active implementation source files relevant to the scoped task.</li>
-          <li><code>untrusted_external</code>: Raw user prompts, issue descriptions, and third-party notes.</li>
-        </ul>
-      </section>
-
-      <!-- SECTION 4: 16 SKILLS REFERENCE -->
-      <section id="skills-reference" class="doc-section">
-        <h2>4. Complete 16 Skills Reference</h2>
-        <p>Every engineering phase has a dedicated skill contract ensuring repeatable standards.</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/04-skill-catalog.png" alt="16-Skill Catalog Architecture">
-          <p class="caption">Figure 4.1 — Complete 16-Skill Catalog & Handoff Taxonomy.</p>
-        </div>
-
-        <table class="doc-table">
-          <thead>
-            <tr><th>Skill ID</th><th>Phase</th><th>Key Deliverable</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>devflow-product-init</code></td><td>Product</td><td><code>docs/00-project/project-context.md</code></td></tr>
-            <tr><td><code>devflow-product-discover</code></td><td>Product</td><td><code>docs/01-product/product-definition.md</code></td></tr>
-            <tr><td><code>devflow-product-define</code></td><td>Product</td><td><code>docs/02-requirements/software-requirements.md</code></td></tr>
-            <tr><td><code>devflow-architecture-design</code></td><td>Architecture</td><td><code>docs/03-architecture/architecture-overview.md</code></td></tr>
-            <tr><td><code>devflow-architecture-decision</code></td><td>Architecture</td><td><code>docs/03-architecture/decisions/ADR-*.md</code></td></tr>
-            <tr><td><code>devflow-planning-roadmap</code></td><td>Planning</td><td><code>docs/05-delivery/roadmap.md</code></td></tr>
-            <tr><td><code>devflow-planning-milestone</code></td><td>Planning</td><td><code>docs/05-delivery/development-steps/*</code></td></tr>
-            <tr><td><code>devflow-engineering-specify</code></td><td>Engineering</td><td><code>artifacts/{id}/feature-specification.md</code></td></tr>
-            <tr><td><code>devflow-engineering-design</code></td><td>Engineering</td><td><code>artifacts/{id}/technical-design.md</code></td></tr>
-            <tr><td><code>devflow-engineering-tests</code></td><td>Engineering</td><td><code>artifacts/{id}/test-specification.md</code></td></tr>
-            <tr><td><code>devflow-development-tasks</code></td><td>Planning</td><td><code>artifacts/{id}/implementation-tasks.md</code></td></tr>
-            <tr><td><code>devflow-development-implement</code></td><td>Engineering</td><td><code>artifacts/{id}/implementation-record.md</code></td></tr>
-            <tr><td><code>devflow-quality-verify</code></td><td>Quality</td><td><code>artifacts/{id}/verification-report.md</code></td></tr>
-            <tr><td><code>devflow-quality-release</code></td><td>Quality</td><td><code>docs/07-release-operations/release-readiness.md</code></td></tr>
-            <tr><td><code>devflow-system-knowledge</code></td><td>System</td><td><code>docs/00-project/memory/*</code></td></tr>
-            <tr><td><code>devflow-system-maintain</code></td><td>System</td><td>Harness Diagnostic Reports</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- SECTION 5: WORKFLOWS -->
-      <section id="workflows" class="doc-section">
-        <h2>5. Three Primary SDLC Workflows</h2>
-        <p>DevFlow rejects one-size-fits-all dogmatism by providing three specialized execution tracks:</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/03-full-sdlc-workflow.png" alt="Full SDLC Workflow">
-          <p class="caption">Figure 5.1 — End-to-End SDLC Workflow Sequences.</p>
-        </div>
-
-        <div class="callout tip">
-          <div class="callout-title">💡 Risk Profiles</div>
-          <p>Use <code>--profile lightweight</code> for rapid prototyping, <code>--profile standard</code> for normal delivery, and <code>--profile comprehensive</code> for security-critical enterprise milestones.</p>
-        </div>
-      </section>
-
-      <!-- SECTION 6: QUALITY GATES & EVIDENCE -->
-      <section id="quality-gates" class="doc-section">
-        <h2>6. Quality Gates & Deterministic Evidence</h2>
-        <p>A feature cannot be closed out based solely on plausible code inspection. DevFlow requires executable verification evidence.</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/09-evidence-verification-and-quality-gates.png" alt="Evidence Verification and Quality Gates">
-          <p class="caption">Figure 6.1 — Evidence Recording, Command Whitelisting, and Gate Evaluation.</p>
-        </div>
-
-        <h3>Cryptographic Stale Approval Detection</h3>
-        <p>When an approval is recorded via <code>devflow approve --stage spec</code>, DevFlow stores a cryptographic SHA-256 snapshot of all active specification files. Running <code>devflow audit</code> automatically invalidates approvals if any source was altered afterward.</p>
-      </section>
-
-      <!-- SECTION 7: TOOL PROVIDERS -->
-      <section id="tool-providers" class="doc-section">
-        <h2>7. Optional Tool Providers & MCP Integration</h2>
-        <p>CoreBase DevFlow supports optional local tool providers configured in <code>docs/00-project/tool-providers.md</code>:</p>
-
-        <pre class="code-block"><code>---
-providers:
-  review:
-    active: open-code-review
-    mode: optional
-  code-intelligence:
-    active: gitnexus
-    mode: optional
-  mcp:
-    active: codebase-memory-mcp
-    mode: optional
----</code></pre>
-
-        <h3>CLI Commands</h3>
-        <pre class="code-block"><code>devflow provider-list
-devflow provider-check --provider open-code-review
-devflow provider-run --provider gitnexus --action refresh
-devflow provider-run --provider codebase-memory-mcp --action index</code></pre>
-      </section>
-
-      <!-- SECTION 8: TARGET LAYOUT -->
-      <section id="target-layout" class="doc-section">
-        <h2>8. Target Repository Layout Standard</h2>
-        <p>The standard layout ensures complete non-destructive coexistence with existing projects.</p>
-
-        <div class="doc-diagram-box">
-          <img src="/infographics/12-host-integration-and-trust-boundaries.png" alt="Host Integration and Trust Boundaries">
-          <p class="caption">Figure 8.1 — Target Repository Isolation and Boundary Enforcement.</p>
-        </div>
-
-        <pre class="code-block"><code>target-repo/
-├── AGENTS.md                                     [S] Project-owned agent guidance
-├── .agents/skills/                               [I] Installed host skills
-├── .devflow/                                     [I/R] Isolated operational root
-│   ├── devflow                                   [I] Relocatable executable launcher
-│   ├── project.json                              [R] Locked JSON database
-│   └── devflow-runtime/                          [I] Bundled runtime engine
-├── docs/                                         [S] Canonical engineering documentation
-└── artifacts/                                    [G] Durable feature & step deliverables</code></pre>
-      </section>
-
-      <!-- SECTION 9: FAQ -->
-      <section id="faq" class="doc-section">
-        <h2>9. Frequently Asked Questions</h2>
-        <h3>Does DevFlow send my code to the cloud?</h3>
-        <p>No. DevFlow is 100% repository-local. It has no hosted server, no external database, and no telemetry.</p>
-
-        <h3>How does DevFlow compare with upstream CoreBase SpecHarness?</h3>
-        <p>DevFlow expands upstream from an 11-skill manual review kit into a 16-skill governed SDLC platform with deterministic automated gates, cryptographic provenance, and multi-host adapters.</p>
-      </section>
-
-    </article>
-  </div>
-
-  <!-- ==============================================================================
-       LIGHTBOX MODAL FOR INFOGRAPHICS
-       ============================================================================== -->
-  <div class="modal-overlay" id="lightbox-modal">
+  <div class="modal-overlay" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Lightbox Preview">
     <div class="modal-content">
-      <button class="modal-close-btn" id="lightbox-close">&times;</button>
-      <img src="" alt="Enlarged Diagram" class="modal-img" id="lightbox-img">
-      <div class="modal-title" id="lightbox-caption"></div>
+      <button class="modal-close-btn" id="lightboxCloseBtn" aria-label="Close">&times;</button>
+      <div class="modal-img-wrap">
+        <!-- Injected by JS -->
+      </div>
+      <div class="modal-footer">
+        <div class="modal-title" id="modalTitle">Diagram Title</div>
+        <div class="modal-desc" id="modalDesc">Diagram description details.</div>
+      </div>
     </div>
   </div>
 
+  <!-- Floating Toast -->
+  <div class="toast-msg" id="toastMsg">Command copied to clipboard!</div>
+
   <!-- ==============================================================================
-       SITE FOOTER
+       4. SITE FOOTER
        ============================================================================== -->
   <footer class="site-footer">
-    <div class="footer-content">
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        CoreBase DevFlow &bull; Repository-Native AI Software Engineering Harness &bull; 100% Local Execution
+      </div>
       <ul class="footer-links">
-        <li><a href="#product">Product</a></li>
-        <li><a href="#docs">Documentation</a></li>
-        <li><a href="#infographics">Infographics</a></li>
-        <li><a href="https://github.com/thaihai-swe/corebase-specharness-final" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="#thesis">Thesis</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#simulator">Simulator</a></li>
+        <li><a href="docs.html">Documentation Portal</a></li>
+        <li><a href="#quickstart">Installation</a></li>
       </ul>
-      <p class="footer-copy">CoreBase DevFlow &bull; Repository-Native AI Software Engineering Harness &bull; Apache-2.0 / MIT &bull; 100% Local Execution</p>
     </div>
   </footer>
 

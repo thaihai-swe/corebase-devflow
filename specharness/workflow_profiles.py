@@ -1,5 +1,5 @@
 """Three non-exclusive development paths with risk-aware defaults."""
-from .engine import ContractError
+from .state import ContractError
 WORKFLOWS={
  'feature_first':('engineering-specify','engineering-design','engineering-tests','development-tasks','development-implement','quality-verify'),
  'milestone_driven':('product-define','architecture-design','planning-roadmap','planning-milestone','engineering-specify','engineering-design','engineering-tests','development-tasks','development-implement','quality-verify'),

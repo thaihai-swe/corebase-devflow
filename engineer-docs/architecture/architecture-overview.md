@@ -1,8 +1,8 @@
 # Architecture Overview
 
-DevFlow is a **repo-local engineering assistant support layer**, not a replacement for a coding agent's model loop.
+DevFlow is a **repository-local AI software development kit**. It manages engineering documents, requirements, context, workflow records, and verification evidence. The coding host owns model invocation, user permissions, shell access, and process isolation.
 
-The developer or AI host invokes skills and local CLI commands. Skills provide step-by-step procedures; the Python package provides local checks, context compilation, and bookkeeping. The authoritative repository holds source code, requirements, design, and tests; `.devflow/project.json` holds harness metadata and evidence references.
+The developer or AI host invokes skills and local CLI commands. Skills provide procedures. The Python package provides context compilation and local bookkeeping. Project documents remain authoritative; `.devflow/project.json` stores operational records and references.
 
 ---
 
@@ -10,24 +10,54 @@ The developer or AI host invokes skills and local CLI commands. Skills provide s
 
 | Subsystem | Primary Python Modules | Architectural Responsibility |
 |---|---|---|
-| **Skills Registry** | `skills/`, `specharness/registry.py` | Resolves 16 local skill packages, frontmatter metadata, and templates |
-| **Context Engine** | `specharness/context_engine.py`, `session.py` | Selects registered sources, checks SHA-256 digests, enforces char budget, and tracks session deltas |
-| **Harness Engine** | `specharness/engine.py`, `workspace.py` | Manages tasks, sources, checks, and project JSON persistence with POSIX flock |
+| **Skills Registry** | `skills/`, `specharness/registry.py` | Owns skill identifiers and resolves local skill packages |
+| **State Primitives** | `specharness/state.py` | Owns project-relative paths, JSON load/save, atomic replacement, locking, and content digests |
+| **Context Engine** | `specharness/context_engine.py`, `session.py` | Selects registered sources, checks digests, and tracks session fingerprints |
+| **Harness Engine** | `specharness/engine.py`, `workspace.py` | Manages work items, sources, checks, graph links, and acceptance evidence |
 | **Workflow Machine** | `specharness/workflow.py`, `governance.py` | Governs task state progression (`SELECTED` through `ACCEPTED`) and approval gates |
-| **Traceability Graph** | `specharness/engine.py` | Maintains typed directed dependency edges (`depends_on`, `implements`, etc.), cycle detection, and invalidation |
+| **Traceability Graph** | `specharness/engine.py`, `artifacts.py` | Maintains typed directed dependency edges, cycle detection, and explicit invalidation |
 | **Assurance & Audit** | `specharness/assurance.py` | Captures source-scoped review statements and audits verification gates |
 | **Knowledge Engine** | `specharness/knowledge_engine.py` | Manages durable, source-linked project memory records |
+| **Tool Providers & MCP** | `specharness/providers.py`, `shared/tool-providers-registry.json` | Manages external tool providers, MCP servers, and category dispatch (`review`, `code-intelligence`, `security-scan`, `mcp`) |
 | **Installation & Host** | `specharness/installation.py`, `host.py` | Manifest-based file installation, verification, and host root planning |
 
 ### Dependency Direction and Tradeoffs
 - `__main__.py` dispatches CLI commands to specialized modules.
-- `engine.py` is the foundational persistence and data primitive layer; all mutating operations call `engine.locked` and `engine.save`.
+- `state.py` contains persistence and path primitives. Domain modules use those primitives and own their record behavior.
+- `engine.py` re-exports state names used by existing Python callers. New internal imports use `state.py` or `registry.py` directly.
 - Skills are procedural instructions and never execute code directly or enforce security boundaries.
 - **Tradeoffs**:
   - *JSON state*: inspectable and low-dependency, but write contention limits concurrent writers.
-  - *Character budget*: deterministic and model-agnostic, but coarser than tokenizer-specific token counts.
+  - *Context budget*: the current `budget_chars` input is measured in encoded bytes, not Unicode characters or model tokens. Keep this limitation visible until its public behavior can be changed safely.
   - *Manual source registration*: auditable and explicit, but requires developers/agents to declare dependencies.
   - *Local check runner*: reproducible under trusted shell environments; unsandboxed.
+
+## Shared record ownership
+
+Project Markdown and JSON records have different owners. Do not copy document bodies into the state file.
+
+| Record | Canonical owner and location | Current state |
+|---|---|---|
+| Controlled document | Project Markdown; `artifacts` stores path, type, status, and digest | Partial lifecycle integration |
+| Requirement and acceptance criterion | Target: stable IDs linked to their source document and delivery records | No requirement-level runtime record |
+| Source | `sources` in `.devflow/project.json`; content remains in the project file | Implemented |
+| Work item | `tasks` in `.devflow/project.json` | Implemented |
+| Relationship | `links` in `.devflow/project.json` | Implemented; explicit invalidation is separate |
+| Context | Compiler response is transient; `sessions` stores source fingerprints | No durable full-context snapshot |
+| Evidence | `evidence` in `.devflow/project.json` | Implemented for local check records |
+| Review decision | `approvals` in `.devflow/project.json` | Self-declared identity; not authenticated |
+| Skill invocation | `skill_invocations` in `.devflow/project.json` | Implemented; recovery checkpoints are limited |
+| Knowledge | `knowledge` in `.devflow/project.json`, linked to a project source | Implemented |
+
+The state file uses schema version 2 and stores ordinary JSON objects. This refactor does not change the schema, add required keys, or validate unknown record fields. A future requirement registry or durable context snapshot needs its own compatibility decision.
+
+## Known contract gaps
+
+- `engine.context()` and `context_engine.assemble()` are separate context paths with different selection rules.
+- `engine.accept()` and `workflow.transition()` are separate acceptance paths.
+- Artifact approval and task review records are not one lifecycle.
+- The context API names its budget in characters but currently measures encoded byte length.
+- The architecture refactor preserves these behaviors. It does not declare them unified.
 
 ---
 
@@ -62,6 +92,11 @@ flowchart TD
 3. `gate` verifies that all declared checks pass, prerequisite tasks are accepted, reviews are present, and no source is stale or invalidated.
 4. `transition` moves the task state forward upon satisfying prerequisite review and check gates.
 5. Upstream modifications trigger `invalidate`, which traverses the dependency graph and marks downstream work stale.
+
+### Tool Provider & MCP Flow
+1. `provider-list` discovers registered tool providers across `.devflow/providers.json` and `shared/tool-providers-registry.json`.
+2. `provider-check` validates that the provider binary is installed and executable.
+3. `provider-run` invokes provider actions (`open-code-review`, `gitnexus`, `codebase-memory-mcp`, `ruff`).
 
 ---
 

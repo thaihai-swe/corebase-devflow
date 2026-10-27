@@ -22,7 +22,7 @@ class DevFlowRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path: str) -> str:
         parsed = urllib.parse.urlparse(path).path
-        clean = parsed.lstrip("/")
+        clean = urllib.parse.unquote(parsed).lstrip("/")
         if clean.startswith("infographics/"):
             sub = clean.removeprefix("infographics/")
             target = (self.infographics_dir / sub).resolve()

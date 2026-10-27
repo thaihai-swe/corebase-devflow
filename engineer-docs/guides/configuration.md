@@ -1,15 +1,61 @@
-# Configuration reference
+# Configuration Reference
 
-There is currently no comprehensive typed configuration resolver. Local settings are supplied as CLI arguments and entries in `.devflow/project.json`.
+CoreBase DevFlow stores local project state and configurations in JSON files under `.devflow/` and `shared/`.
 
-| Field | Origin | Notes |
+---
+
+## 1. Project Metadata (`.devflow/project.json`)
+
+| Field | Managed Via | Purpose / Description |
 |---|---|---|
-| `schema` | initialized JSON | State schema marker (currently 2) |
-| `tasks` | `task` command | Scope, checks, prerequisites, state, accepted flag |
-| `sources` | `source` command | Relative paths, trust class, SHA-256, required task IDs |
-| `evidence` | evidence/check runner | Trust and verification status vary by origin |
-| `links` | `link` command | Typed relationships |
-| `approvals` | `approve` command | Self-declared identity and source snapshots |
-| context budget | `compile`/`delta` CLI | **Characters**, default 20,000; not model tokens |
+| `schema` | `init` command | State schema version marker (currently `2`) |
+| `tasks` | `task`, `transition`, `accept` | Registered tasks, states, scopes, prerequisites, checks, and acceptance status |
+| `sources` | `source` command | Relative file paths, trust classification, SHA-256 digests, and task mappings |
+| `evidence` | `run-check`, `evidence` | Executed check records, exit codes, output logs, durations, and source snapshots |
+| `provider_checks` | `task --provider-check` | Provider actions that must pass before task acceptance; each run is recorded under that task's evidence |
+| `links` | `link`, `invalidate` | Typed directed dependency edges (`depends_on`, `implements`, `verifies`, `derives_from`) |
+| `approvals` | `approve` command | Source-scoped review records (stage, actor, role, rationale, source snapshot) |
+| `workspace` | `workspace-apply` | Scaffold configuration tracking foundation documents |
+| `artifacts` | `artifact-register` | Formally registered deliverables and their lifecycle status |
 
-Source trust classes: `authoritative_project`, `trusted_configuration`, `source_code`, `untrusted_external`. These are user-provided labels, not cryptographically verified identities. Do not place secrets into AI context indiscriminately.
+### Source Trust Classes
+- `authoritative_project`: Official project requirements, architecture baselines, and specs.
+- `trusted_configuration`: Repository configuration files (`pyproject.toml`, manifests).
+- `source_code`: Application source code under development.
+- `untrusted_external`: User chat notes, external downloads, and third-party inputs.
+
+---
+
+## 2. Tool Providers Registry (`shared/tool-providers-registry.json`)
+
+Tool providers and MCP servers can be configured in `shared/tool-providers-registry.json` (or overridden locally in `.devflow/providers.json`):
+
+```json
+{
+  "providers": [
+    {
+      "id": "open-code-review",
+      "category": "review",
+      "executable": "ocr",
+      "description": "Deterministic code review and rule resolution",
+      "guide": "docs/00-project/providers/open-code-review.md",
+      "actions": {
+        "run": ["ocr", "review", "--audience", "agent"]
+      }
+    },
+    {
+      "id": "codebase-memory-mcp",
+      "category": "mcp",
+      "executable": "codebase-memory-mcp",
+      "description": "Model Context Protocol server for indexing repository symbols",
+      "guide": "docs/00-project/providers/codebase-memory-mcp.md",
+      "actions": {
+        "index": ["codebase-memory-mcp", "index", "."]
+      }
+    }
+  ]
+}
+```
+
+- **Categories**: `review`, `code-intelligence`, `security-scan`, `mcp`.
+- **Modes**: `required` makes a missing provider executable an error for a direct run; `optional` returns `DEFERRED`. A provider mode alone does not add a gate requirement. Declare a task requirement with `task --provider-check PROVIDER:ACTION`; `gate` then requires a passing task-scoped run. Without `--task`, `provider-run` keeps its direct-run behavior and does not record task evidence.

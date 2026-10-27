@@ -1,5 +1,5 @@
 from pathlib import Path
-from .engine import load,save,locked,ContractError,digest,within
+from .state import ContractError,digest,load,locked,save,within
 
 def remember(root:Path, key:str, source_path:str, finding:str, actor:str)->dict:
     if not key or not finding or not actor:raise ContractError('Knowledge key, finding and author required')

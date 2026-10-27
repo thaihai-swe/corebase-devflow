@@ -1,7 +1,7 @@
 """Explicit project-local verification commands; not a sandbox or authenticated policy."""
 from __future__ import annotations
 from pathlib import Path
-from .engine import ContractError,load,save,locked
+from .state import ContractError,load,locked,save
 
 def confirm(root:Path,name:str,argv:list[str],actor:str)->dict:
  if not name or not actor.strip() or not argv or any(not isinstance(x,str) or not x for x in argv):

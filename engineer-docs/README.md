@@ -5,9 +5,9 @@ This directory documents the **actual** source distribution supplied for CoreBas
 | Topic | Canonical Document | Primary Purpose |
 |---|---|---|
 | **Product Overview** | [Product](product/product-overview.md) | Problem statement, audience, capabilities, boundaries, and use cases |
-| **Requirements Baseline** | [Requirements](requirements/requirements-baseline.md) | Functional (PR-001..014) and non-functional (NFR-01..10) matrices |
-| **Architecture Overview** | [Architecture](architecture/architecture-overview.md) | Subsystems, data/control flows, trust boundaries, and visual diagrams |
-| **Architecture Decisions** | [Decisions](architecture/decisions.md) | ADR-001 (harness scope), ADR-002 (file state), ADR-003 (skills) |
+| **Requirements Baseline** | [Requirements](requirements/requirements-baseline.md) | SDK user outcomes (PR-001..021) and quality requirements (NFR-01..11) |
+| **Architecture Overview** | [Architecture](architecture/architecture-overview.md) | Subsystems, shared record ownership, data/control flows, trust boundaries, and known gaps |
+| **Architecture Decisions** | [Decisions](architecture/decisions.md) | ADR-001 (harness scope), ADR-002 (file state), ADR-003 (skills), ADR-004 (shared state contracts) |
 | **Subsystem Technical Designs** | [Subsystem Designs](design/subsystem-designs.md) | Python module designs, interfaces, persistence, and state machine |
 | **Development Workflows** | [Workflows](workflows/three-primary-workflows.md) | Feature-First, Milestone-Driven, Brownfield, SDLC, handoffs, and invalidation |
 | **Target Repository Structure** | [Target Repository Structure](<workflows/Expected Target Repository Structure.md>) | Standard directory layout and ownership rules for consuming projects |
@@ -15,13 +15,13 @@ This directory documents the **actual** source distribution supplied for CoreBas
 | **Skill Catalogue** | [Skill Catalogue (16 skills)](guides/skill-catalogue.md) | Complete matrix of 16 skills, triggers, deliverables, and inputs |
 | **Getting Started** | [Getting Started](guides/getting-started.md) | Verification commands, target project adoption, and contributor rules |
 | **Installation** | [Installation](guides/installation.md) | `install.sh` flags, layout, safety checks, and rollback |
-| **CLI Reference** | [CLI Reference](guides/cli-reference.md) | All 24 commands and command line examples |
+| **CLI Reference** | [CLI Reference](guides/cli-reference.md) | Parsed CLI actions and examples |
 | **Configuration** | [Configuration](guides/configuration.md) | `.devflow/project.json` fields, schema, and trust classes |
 | **Troubleshooting** | [Troubleshooting](guides/troubleshooting.md) | Common errors, causes, and safe resolutions |
 | **Testing Strategy** | [Testing Strategy](quality/testing-strategy.md) | Testing pyramid, acceptance criteria by scope, check semantics |
 | **Security & Reliability** | [Security & Reliability](quality/security-and-reliability.md) | Threat model, safeguards, atomic writes, and disaster recovery |
 | **Release Readiness** | [Release Readiness](release-operations/release-readiness.md) | Release gates, compatibility matrix, process, and maintenance runbook |
-| **Release Evidence** | [Release Validation Evidence](release-operations/release-evidence.md) | Executed test snapshot (36 tests pass, benchmark) |
+| **Release Evidence** | [Release Validation Evidence](release-operations/release-evidence.md) | Historical test snapshot and verification boundaries |
 | **Milestone Maturity Plan** | [Milestone Maturity Plan](release-operations/milestone-maturity-plan.md) | M0 through M10 maturity roadmap |
 
 ## Precedence Rules

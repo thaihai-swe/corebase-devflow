@@ -1,6 +1,6 @@
 """Project-local review prerequisites, no identity authentication claims."""
 from pathlib import Path
-from .engine import locked,load,save,ContractError
+from .state import ContractError,load,locked,save
 
 def require_reviews(root:Path,target:str,stages:list[str]):
     if any(s not in {'spec','design','security','release'} for s in stages):raise ContractError('Unknown review stage')

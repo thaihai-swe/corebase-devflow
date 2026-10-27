@@ -9,8 +9,9 @@ import os
 import tempfile
 import shutil
 from pathlib import Path
-from .engine import ContractError, SKILLS
 from .host import DEFAULT_HOST_ROOT, LEGACY_HOST_ROOTS, normalize_root, skills_path
+from .registry import SKILLS
+from .state import ContractError
 
 MANIFEST = '.devflow/devflow-installations.json'
 

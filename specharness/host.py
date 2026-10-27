@@ -1,7 +1,7 @@
 """Host directory selection and non-destructive install planning."""
 from pathlib import Path
 
-from .engine import ContractError
+from .state import ContractError
 
 DEFAULT_HOST_ROOT = '.agents'
 LEGACY_HOST_ROOTS = {'codex': '.agents', 'claude': '.claude', 'cursor': '.cursor'}

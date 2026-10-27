@@ -23,6 +23,7 @@ This document defines the security boundaries, threat analysis, mitigations, sto
 | **Malicious Check Command** | `run_check` executes argv directly with `shell=False` | Runs with current user OS privileges; no container isolation in local CLI |
 | **Path Traversal Escape** | `within()` resolves paths and rejects escaping target root | Race conditions or complex symlink setups require further OS-level hardening |
 | **Stale Verification Snapshots** | SHA-256 digests of registered sources are verified during `gate()` | Modifying unregistered files does not invalidate gates |
+| **External Tool & MCP Execution** | `providers.py` uses argument vectors without shell evaluation | External provider commands run with current user OS privileges |
 | **Concurrent Writer Corruption** | POSIX advisory locking (`fcntl.flock`) and atomic file replacement (`os.replace`) | Hostile external processes can bypass advisory locks; Windows environments unverified |
 | **Data Exfiltration** | Scoped context budgets and explicit source selection | No automated scanning for API secrets or sensitive keys in compiled context |
 
@@ -30,7 +31,7 @@ This document defines the security boundaries, threat analysis, mitigations, sto
 
 ## 3. Storage Reliability and Atomic Writes
 
-- **Atomic Replacement**: `engine.save` writes JSON data to a unique temporary file (`project.json.tmp.<pid>`), flushes file buffers, calls `os.fsync`, and replaces the target file atomically via `os.replace`.
+- **Atomic Replacement**: `state.save` writes JSON data to a unique temporary file, flushes file buffers, calls `os.fsync`, and replaces the target file atomically via `os.replace`. `engine.save` remains a compatibility export.
 - **Directory Synchronization**: The parent directory is flushed with `fsync` on POSIX systems to ensure directory entry durability across power interruptions.
 - **POSIX Advisory Locking**: State-mutating operations acquire an exclusive `fcntl.flock` lock (`.devflow/.write.lock`), preventing torn writes during concurrent invocations.
 

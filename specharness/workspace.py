@@ -2,7 +2,8 @@
 from __future__ import annotations
 from pathlib import Path
 import hashlib
-from .engine import within,ContractError,load,locked,save
+from .registry import SKILLS
+from .state import ContractError,load,locked,save,within
 
 FOLDERS=('docs/00-project','docs/00-project/providers','docs/01-product','docs/02-requirements/feature-specifications','docs/02-requirements/milestone-requirements','docs/03-architecture/decisions','docs/04-design/component-designs','docs/05-delivery/development-steps','artifacts','docs/06-quality/test-specifications','docs/06-quality/verification-reports','docs/07-release-operations','docs/08-visualizations','docs/00-project/memory')
 SEEDS={
@@ -62,7 +63,6 @@ def apply(root:Path)->dict:
    except FileExistsError:pass
   # lock is already held: avoid recursively calling @mutation init.
   if not (root/'.devflow/project.json').exists():
-   from .engine import SKILLS
    save(root,{'schema':2,'tasks':{},'sources':{},'evidence':{},'links':[], 'skills':['devflow-'+s for s in SKILLS]})
   db=load(root)
   db.setdefault('workspace',{'classification':p['classification'],'scaffold_schema':2,'documents':{k:{'status':'NOT_STARTED','ownership':'developer'} for k in seeds()}})

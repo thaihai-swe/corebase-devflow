@@ -10,8 +10,8 @@
 |---|---|---|
 | **Clean Distribution** | PASS | Archive clean of `.git`, `__MACOSX`, `.DS_Store`, build caches |
 | **Documentation Integrity** | PASS | Aligned with kit implementation; no dead links or competing PRDs |
-| **Local Unit & Contract Tests** | PASS | 36 unit tests passed in Python 3.13 / 3.9 environments |
-| **Local Harness Smoke Run** | PASS | `demo` scenario validates gate blocking on unverified checks |
+| **Local Unit & Contract Tests** | PARTIAL | Historical 36-test result is recorded for Python 3.13; a focused 9-test suite passed on 27 October 2026. No Python 3.9 run is recorded. |
+| **Local Harness Smoke Run** | NOT_RUN | The former demo smoke scenario was removed; no current release smoke result is recorded. |
 | **Adversarial / Fuzz Testing** | INCOMPLETE | Negative input and hostile argv tests need formal expansion |
 | **Live Host Invocation** | NOT_RUN | Codex, Claude Code, and Cursor live plugin execution not attested |
 | **Authenticated Approvals** | NOT_IMPLEMENTED | Approvals rely on descriptive strings; no cryptographic IdP binding |
@@ -25,7 +25,7 @@
 
 | Environment / Platform | Support Status | Current Evidence |
 |---|---|---|
-| **Python 3.9 – 3.13 (POSIX / macOS / Linux)** | Supported | 36 unit tests pass, benchmark succeeds |
+| **Python 3.9+ (POSIX / macOS / Linux)** | Declared minimum; matrix unverified | Historical test evidence is for Python 3.13. No full version or OS matrix is recorded. |
 | **Windows OS** | Unsupported | Uses POSIX advisory locking (`fcntl.flock`); requires POSIX compatibility layer |
 | **Codex (`.agents`)** | Destination Planned | Directory planning implemented; live agent invocation uncertified |
 | **Claude Code (`.claude`)** | Destination Planned | Directory planning implemented; live agent invocation uncertified |
@@ -37,7 +37,7 @@
 ## 3. Release Process Checklist
 
 1. **Commit Inventory**: Select release commit; confirm git working tree is clean.
-2. **Execute Full Test Suite**: Run `python -m specharness skills` and `python -m specharness demo --root /tmp/devflow-demo`.
+2. **Execute verification**: Run the unit suite, check `python -m specharness skills`, and verify task gates with declared local and provider checks. Record each result; there is no bundled benchmark smoke scenario.
 3. **Verify Documentation**: Run link verification script across `engineer-docs/` to ensure zero broken links.
 4. **Clean Packaging**: Generate distributable tarball/zip excluding git history, temporary files, OS metadata, and `.devflow/project.json`.
 5. **Install & Upgrade Test**: Perform fresh installation in a clean test project (`install.sh --dry-run` then `--apply`).

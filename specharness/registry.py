@@ -1,5 +1,7 @@
 from pathlib import Path
-from .engine import SKILLS,ContractError
+from .state import ContractError
+
+SKILLS = ('product-init', 'product-discover', 'product-define', 'architecture-design', 'planning-roadmap', 'planning-milestone', 'engineering-specify', 'engineering-design', 'engineering-tests', 'development-tasks', 'development-implement', 'quality-verify', 'quality-release', 'architecture-decision', 'system-knowledge', 'system-maintain')
 
 def list_skills(repo_root:Path)->list[dict]:
     result=[]

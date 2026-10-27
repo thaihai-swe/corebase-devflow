@@ -76,9 +76,14 @@ your-project/
 │   │   ├── devflow-system-knowledge/                    [I]
 │   │   └── devflow-system-maintain/                     [I]
 │   └── shared/                                         [I] If provided by host installation
-│       ├── artifact-contracts.md                        [I] Example shared guidance
-│       ├── approval-and-gates.md                        [I] Example shared guidance
-│       └── traceability-rules.md                        [I] Example shared guidance
+│       ├── approval-and-gates.md                        [I] Gate and review policy
+│       ├── artifact-contracts.md                        [I] Standard artifact structures
+│       ├── change-impact-rules.md                       [I] Invalidation and re-verification rules
+│       ├── definitions-of-ready-and-done.md             [I] DOR/DOD standards
+│       ├── requirement-identifiers.md                   [I] Canonical identifier taxonomy
+│       ├── tool-providers-registry.json                 [I] Pre-configured provider definitions
+│       ├── traceability-rules.md                        [I] Forward/backward trace matrices
+│       └── workflow-and-handoffs.md                     [I] Cross-skill protocol guidance
 │
 ├── .devflow/                                          [I/R] DevFlow-managed operational area
 │   ├── devflow                                         [I] Local executable launcher
@@ -98,6 +103,7 @@ your-project/
 │   │   │   ├── governance.py
 │   │   │   ├── assurance.py
 │   │   │   ├── verification_config.py
+│   │   │   ├── providers.py
 │   │   │   ├── registry.py
 │   │   │   ├── installation.py
 │   │   │   ├── host.py
@@ -108,7 +114,8 @@ your-project/
 │   │           ├── project-context.md
 │   │           ├── glossary.md
 │   │           ├── code-design.md
-│   │           └── engineering-conventions.md
+│   │           ├── engineering-conventions.md
+│   │           └── tool-providers.md
 │   ├── project.json                                    [R] Durable machine-readable DevFlow metadata
 │   ├── devflow-installations.json                      [I/R] Per-host managed-file ownership and hashes
 │   ├── install-backups/                                [R] Replaced managed files, if any
@@ -126,6 +133,7 @@ your-project/
 │   │   ├── glossary.md                                 [S] Common vocabulary
 │   │   ├── code-design.md                              [S] Human + AI technical design standards
 │   │   ├── engineering-conventions.md                  [S] Human + AI coding conventions
+│   │   ├── tool-providers.md                           [S] Tool and MCP integration standards
 │   │   ├── domains/                                    [G] Domain context, if needed
 │   │   │   └── example-domain/
 │   │   │       ├── glossary.md                         [G]
@@ -249,6 +257,7 @@ Contains project-wide orientation and standards applicable to humans and AI agen
 - `glossary.md` — shared business and technical vocabulary
 - `code-design.md` — software design and coding principles
 - `engineering-conventions.md` — repository-specific development conventions
+- `tool-providers.md` — local and external tool / MCP server declarations
 - `domains/` — optional domain knowledge
 - `memory/` — verified lessons and source-linked engineering findings; never a replacement for the authoritative requirements or ADRs
 
@@ -366,7 +375,7 @@ The project should have:
 - DevFlow project and installation metadata
 - Root `AGENTS.md`
 - The standard engineering documentation directory structure
-- Four initialized project-foundation documents
+- Five initialized project-foundation documents
 - A starter product definition
 - Root `artifacts/` directory
 - Project memory index under `docs/00-project/memory/`

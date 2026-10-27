@@ -6,7 +6,7 @@ This document defines the testing pyramid, acceptance evidence criteria by scope
 
 ## 1. Testing Pyramid
 
-1. **Unit & Contract**: ID validation, malformed input rejection, state machine illegal edge rejection, context char-budget completeness, dependency cycle detection, gate truth table, and path escape (`within()`) checks.
+1. **Unit & Contract**: ID validation, malformed input rejection, state machine illegal edge rejection, required-source budget completeness, dependency cycle detection, gate truth table, and path escape (`within()`) checks.
 2. **Integration**: Source registration → context compile → check execution → gate evaluation → invalidation propagation → recheck.
 3. **Security**: Untrusted file inputs, malicious argv commands, symlink/path traversal, unauthenticated review records, and denial-of-service.
 4. **End-to-End**: Real target repository installation with supported coding hosts, real check execution, and independent CI validation.
@@ -40,4 +40,6 @@ This document defines the testing pyramid, acceptance evidence criteria by scope
 
 ## 4. Verification Evidence
 
-Executed verification results for the local packaging candidate are maintained in [Release validation evidence](../release-operations/release-evidence.md).
+The shared-state compatibility suite covers legacy imports, unknown JSON field preservation, path containment, existing context, artifact, review, knowledge, session, invocation, and workflow records, and execution of the installed launcher without the source checkout. It does not replace the broader unit, integration, security, host, or release checks listed above.
+
+Run the focused suite with `python3 -B -m unittest discover -s tests -q`. Executed results for the local packaging candidate are maintained in [Release validation evidence](../release-operations/release-evidence.md).

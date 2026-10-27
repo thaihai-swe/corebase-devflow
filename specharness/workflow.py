@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
-from .engine import load,save,locked,ContractError,gate
+from .engine import gate
+from .state import ContractError,load,locked,save
 STATES=('SELECTED','SPECIFYING','SPEC_REVIEW','SPEC_APPROVED','DESIGNING','DESIGN_REVIEW','DESIGN_APPROVED','TEST_PLANNED','TASKS_READY','IMPLEMENTING','VERIFYING','ACCEPTED','BLOCKED')
 NEXT={'SELECTED':{'SPECIFYING','BLOCKED'},'SPECIFYING':{'SPEC_REVIEW','BLOCKED'},'SPEC_REVIEW':{'SPEC_APPROVED','SPECIFYING','BLOCKED'},'SPEC_APPROVED':{'DESIGNING','BLOCKED'},'DESIGNING':{'DESIGN_REVIEW','BLOCKED'},'DESIGN_REVIEW':{'DESIGN_APPROVED','DESIGNING','BLOCKED'},'DESIGN_APPROVED':{'TEST_PLANNED','BLOCKED'},'TEST_PLANNED':{'TASKS_READY','BLOCKED'},'TASKS_READY':{'IMPLEMENTING','BLOCKED'},'IMPLEMENTING':{'VERIFYING','BLOCKED'},'VERIFYING':{'ACCEPTED','IMPLEMENTING','BLOCKED'},'ACCEPTED':{'BLOCKED'},'BLOCKED':{'SPECIFYING'}}
 APPROVAL_STATES={'SPEC_APPROVED','DESIGN_APPROVED'}
@@ -15,7 +16,7 @@ def transition(root:Path,target:str,next_state:str,actor:str='',rationale:str=''
             stage='spec' if next_state=='SPEC_APPROVED' else 'design'
             ap=db.get('approvals',{}).get(target,{}).get(stage)
             if not ap: raise ContractError('Missing recorded '+stage+' review')
-            from .engine import within,digest
+            from .state import digest,within
             for rel,sha in ap.get('source_snapshot',{}).items():
                 if not within(root,rel).is_file() or digest(within(root,rel).read_bytes())!=sha: raise ContractError('Stale '+stage+' review')
         if next_state=='ACCEPTED':

@@ -2,7 +2,7 @@
 from __future__ import annotations
 from pathlib import Path
 from .context_engine import assemble
-from .engine import locked,load,save,ContractError
+from .state import ContractError,load,locked,save
 
 def compile_delta(root:Path,task:str,skill:str,budget_chars:int=20000,persist:bool=True,session_id:str='default',acknowledged:bool=True)->dict:
     context=assemble(root,task,skill,budget_chars)

@@ -28,3 +28,12 @@ This document consolidates key architectural decisions made for CoreBase DevFlow
 - **Context**: Monolithic system prompts overwhelm context windows and blur accountability across engineering phases.
 - **Decision**: Package 16 distinct engineering skills (`skills/devflow-*`). Each skill owns exactly one phase or capability, defines a concise `SKILL.md` entry point, and progressively discloses detailed `references/`, `templates/`, and `examples/` on demand.
 - **Consequences**: Deterministic context consumption and clear artifact ownership. Skills provide procedural instructions; executable enforcement remains in the Python harness and user CI.
+
+---
+
+## ADR-004: Shared State Primitives and Record Ownership
+
+- **Status**: Adopted
+- **Context**: Several modules import persistence helpers from the task engine. This makes the task engine both a domain module and a persistence module. Project records also need clear owners so document text is not copied into harness state.
+- **Decision**: Put path validation, digest, JSON load/save, file locking, atomic replacement, and mutation locking in `specharness/state.py`. Put skill identifiers in `specharness/registry.py`. Keep domain records in their current JSON sections and keep project document bodies in project files. Preserve the schema and re-export existing state helpers from `specharness/engine.py`.
+- **Consequences**: Internal modules depend on state primitives rather than the task engine. Existing callers and project files keep their current interface. Requirement-level records and full context snapshots need separate compatibility decisions before implementation.

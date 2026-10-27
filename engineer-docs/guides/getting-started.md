@@ -9,7 +9,7 @@ This guide walks through verifying the local installation, integrating DevFlow i
 Requires Python **3.9+**. From the repository root:
 
 ```bash
-# Verify skills discovery (lists 16 devflow skills)
+# Verify skills discovery (repository checkout)
 python3 -m specharness skills
 
 # Run local diagnostic checks
@@ -23,7 +23,7 @@ python3 -m specharness compile --root /tmp/devflow-demo --task M04-S01 --skill d
 ```
 
 > [!NOTE]
-> The `demo` command intentionally includes `NOT_RUN` and `BLOCKED` evidence to demonstrate gate enforcement. The benchmark prints a JSON status object.
+> The `demo` command intentionally includes `NOT_RUN` and `BLOCKED` evidence to demonstrate gate enforcement.
 
 ---
 
@@ -33,7 +33,7 @@ To adopt DevFlow in an application repository:
 
 1. **Install the harness**: From inside the target repository root, run:
    ```bash
-   bash /path/to/devflow/install.sh --host codex
+   bash /path/to/devflow/install.sh --host .agents
    ```
 2. **Verify installation health**:
    ```bash
@@ -41,12 +41,15 @@ To adopt DevFlow in an application repository:
    ```
 3. **Register authoritative sources**: Register project requirements and architectural baselines:
    ```bash
+   mkdir -p docs
+   printf '# Requirements\n' > docs/requirements.md
    ./.devflow/devflow source --root . --path docs/requirements.md --trust authoritative_project --required-for FEAT-001
    ```
 4. **Create work items**: Register features, steps, or milestones with declared checks:
    ```bash
    ./.devflow/devflow task --root . --id FEAT-001 --scope feature --check unit_tests
    ```
+   Add provider checks when the task requires them with `--provider-check PROVIDER:ACTION`.
 5. **Compile context for skills**:
    ```bash
    ./.devflow/devflow compile --root . --task FEAT-001 --skill devflow-engineering-specify

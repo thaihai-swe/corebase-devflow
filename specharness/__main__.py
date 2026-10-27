@@ -12,6 +12,7 @@ def main():
             q.add_argument('--provider',required=True)
         if name=='provider-run':
             q.add_argument('--action','--provider-action',dest='provider_action',required=True)
+            q.add_argument('--task',help='Record this run as evidence for a task-declared provider check')
             q.add_argument('--timeout',type=int,default=60)
             q.add_argument('argv',nargs=argparse.REMAINDER)
         if name in {'visualize','product-page','docs'}:
@@ -20,6 +21,8 @@ def main():
         if name in {'artifact-register','artifact-show','artifact-status'}:
             q.add_argument('--kind',default='');q.add_argument('--id',required=True);q.add_argument('--parent',default='');q.add_argument('--status',default='NOT_STARTED')
         if name.startswith('install-'):
+            q.add_argument('--host',default=DEFAULT_HOST_ROOT)
+        if name=='skills':
             q.add_argument('--host',default=DEFAULT_HOST_ROOT)
         if name=='skill-begin':
             q.add_argument('--skill',required=True);q.add_argument('--id',required=True);q.add_argument('--actor',default='developer')
@@ -34,7 +37,7 @@ def main():
         if name=='source':
             q.add_argument('--path',required=True);q.add_argument('--trust',required=True);q.add_argument('--required-for',action='append',default=[])
         if name=='task':
-            q.add_argument('--id',required=True);q.add_argument('--scope',default='step');q.add_argument('--prerequisite',action='append',default=[]);q.add_argument('--check',action='append',default=[])
+            q.add_argument('--id',required=True);q.add_argument('--scope',default='step');q.add_argument('--prerequisite',action='append',default=[]);q.add_argument('--check',action='append',default=[]);q.add_argument('--provider-check',action='append',default=[],metavar='PROVIDER:ACTION')
         if name=='context':
             q.add_argument('--task',required=True);q.add_argument('--skill',required=True);q.add_argument('--budget',type=int,default=15000)
         if name=='evidence':
@@ -111,7 +114,7 @@ def main():
             result['selection']=[{'path':x['path'],'required':x['required'],'score':x['score'],'trust':x['trust'],'size_chars':x['size_chars']} for x in c['sources']]
         elif a.action=='init': result=init(r) or {'status':'initialized'}
         elif a.action=='source': result=add_source(r,a.path,a.trust,a.required_for) or {'status':'added'}
-        elif a.action=='task': result=add_task(r,a.id,a.scope,a.prerequisite,a.check) or {'status':'added'}
+        elif a.action=='task': result=add_task(r,a.id,a.scope,a.prerequisite,a.check,a.provider_check) or {'status':'added'}
         elif a.action=='context': result=context(r,a.task,a.skill,a.budget)
         elif a.action=='evidence': result=evidence(r,a.id,a.check,a.status,a.command,a.exit_code,revision=a.revision) or {'status':'recorded'}
         elif a.action=='gate': result=gate(r,a.id)
@@ -122,7 +125,14 @@ def main():
         elif a.action=='run-check':result=run_check(r,a.id,a.check,a.argv[1:] if a.argv[:1]==['--'] else a.argv,a.timeout)
         elif a.action=='skills':
             from .registry import list_skills
-            result={'skills':list_skills(Path(__file__).resolve().parent.parent)}
+            from .host import skills_path
+            source=Path(__file__).resolve().parent.parent
+            source_checkout=(source/'skills').is_dir()
+            skill_root=source if source_checkout else r/Path(skills_path(a.host)).parent
+            skills=list_skills(skill_root)
+            if not source_checkout:
+                for skill in skills: skill['file']=(Path(skills_path(a.host))/skill['file']).as_posix()
+            result={'skills':skills}
         elif a.action=='compile':
             from .context_engine import assemble
             result=assemble(r,a.task,a.skill,a.budget)
@@ -162,7 +172,7 @@ def main():
         elif a.action=='provider-run':
             from .providers import run_provider
             extra=a.argv[1:] if a.argv[:1]==['--'] else a.argv
-            result=run_provider(r,a.provider,a.provider_action,extra,a.timeout)
+            result=run_provider(r,a.provider,a.provider_action,extra,a.timeout,a.task)
         elif a.action in {'visualize','product-page','docs'}:
             from .visualizer import serve
             return serve(r,a.port,not a.no_browser)

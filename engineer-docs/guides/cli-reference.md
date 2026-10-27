@@ -1,51 +1,130 @@
-# CLI reference — implemented entrypoints
+# CLI Reference — Implemented Entrypoints
 
-Command format: `python -m specharness <action> [--root PROJECT] [other flags]`.
+**Command syntax**: `python -m specharness <action> [--root PROJECT] [flags]`  
+(Or `./.devflow/devflow <action> [flags]` from an adopted target project).
 
-The following actions are parsed by `specharness/__main__.py`:
+---
 
-- `init`
-- `source`
-- `task`
-- `context`
-- `evidence`
-- `gate`
-- `accept`
-- `demo`
-- `link`
-- `invalidate`
-- `acknowledge`
-- `run-check`
-- `skills`
-- `compile`
-- `transition`
-- `remember`
-- `recall`
-- `approve`
-- `audit`
-- `delta`
-- `migration-scan`
-- `host-plan`
-- `require-reviews`
-- `provider-list`
-- `provider-check`
-- `provider-run`
-- `product-page` (aliases: `visualize`, `docs`)
+## 1. Action Directory by Domain
 
-## Examples
+### Project & Workspace Management
+| Action | Description | Key Arguments |
+|---|---|---|
+| `init` | Initializes `.devflow/project.json` and basic workspace state | `--root PATH` |
+| `workspace-plan` | Previews planned project scaffolding without mutating disk | `--root PATH` |
+| `workspace-apply` | Generates standard scaffolds (`docs/00-project/`, `AGENTS.md`) | `--root PATH` |
+| `workspace-validate` | Audits existing workspace files against required defaults | `--root PATH` |
+| `doctor` | Runs comprehensive health audit on tasks, sources, and skills | `--root PATH` |
+
+### Tasks, Sources & Traceability
+| Action | Description | Key Arguments |
+|---|---|---|
+| `task` | Registers a work item (`feature`, `step`, `milestone`, `release`) | `--id ID`, `--scope SCOPE`, `--prerequisite ID`, `--check NAME` |
+| `source` | Registers an authoritative project source file with trust level | `--path RELPATH`, `--trust TRUST_CLASS`, `--required-for ID` |
+| `link` | Creates a typed dependency edge (`depends_on`, `implements`, etc.) | `--parent ID`, `--child ID`, `--kind KIND` |
+| `invalidate` | Traverses graph and marks all dependent work items stale | `--source PATH_OR_ID` |
+| `acknowledge` | Acknowledges upstream change and clears task invalidation | `--id ID` |
+
+### Context Compilation & Tracking
+| Action | Description | Key Arguments |
+|---|---|---|
+| `compile` | Compiles registered sources within budget for an agent/skill | `--task ID`, `--skill SKILL`, `--budget CHARS` |
+| `context` | Returns raw assembled text payload | `--task ID`, `--skill SKILL`, `--budget CHARS` |
+| `context-explain` | Breaks down source scoring, sizes, and omission reasons | `--task ID`, `--skill SKILL`, `--budget CHARS` |
+| `delta` | Exposes source diffs (`added`, `removed`, `changed`) since last run | `--task ID`, `--skill SKILL`, `--budget CHARS` |
+
+### Workflow, Verification & Gates
+| Action | Description | Key Arguments |
+|---|---|---|
+| `transition` | Advances task along the 12-stage lifecycle state machine | `--id ID`, `--to STATE`, `--actor ACTOR`, `--rationale TEXT` |
+| `workflow-plan` | Returns a skill sequence for a workflow profile | `--workflow TYPE`, `--profile PROFILE`, `--id ID` |
+| `run-check` | Executes command argv locally, capturing output and exit code | `--id ID`, `--check NAME`, `--timeout SEC`, `-- <command>` |
+| `confirm-check` | Records manual review verification for a check | `--name NAME`, `--actor ACTOR`, `-- <command>` |
+| `checks` | Lists registered checks and their execution configurations | `--root PATH` |
+| `evidence` | Records check outcome and binds source revision digests | `--id ID`, `--check NAME`, `--status PASS/FAIL`, `--exit-code INT` |
+| `gate` | Evaluates whether a work item satisfies all passing conditions | `--id ID` |
+| `accept` | Transitions task directly to `ACCEPTED` after gate check passes | `--id ID` |
+| `demo` | Executes scripted demonstration scenario with blocked checks | `--root PATH` |
+
+### Skills Management & Lifecycle
+| Action | Description | Key Arguments |
+|---|---|---|
+| `skills` | Lists the 16 `devflow-*` skill packages | `--host HOST_ROOT` (default: `.agents` for installed kits) |
+| `skill-begin` | Records the start of an AI skill invocation | `--skill SKILL`, `--id ID`, `--actor ACTOR` |
+| `skill-finish` | Closes skill invocation, recording artifacts and status | `--invocation ID`, `--status STATUS`, `--artifact PATH` |
+
+### Review & Assurance
+| Action | Description | Key Arguments |
+|---|---|---|
+| `approve` | Records an explicit review statement for spec or design gates | `--id ID`, `--stage STAGE`, `--actor ACTOR`, `--role ROLE`, `--rationale TEXT` |
+| `require-reviews` | Enforces required review stages on a task before advancement | `--id ID`, `--stage STAGE` |
+| `audit` | Generates a project-wide compliance and gate-readiness report | `--root PATH` |
+| `migration-scan` | Inventories known legacy and harness paths for manual migration review | `--root PATH` |
+
+### Project Memory & Knowledge
+| Action | Description | Key Arguments |
+|---|---|---|
+| `remember` | Stores a finding linked to a registered source file | `--key KEY`, `--source PATH`, `--finding TEXT`, `--actor ACTOR` |
+| `recall` | Queries durable project memory entries by key | `--key KEY` |
+
+### Installation & Host Management
+| Action | Description | Key Arguments |
+|---|---|---|
+| `host-plan` | Previews planned skill installation path for a target host root | `--host HOST_ROOT` (default: `.agents`) |
+| `install-plan` | Plans skill installation and manifest checksums | `--host HOST_ROOT` |
+| `install-apply` | Copies skills and shared guidance to target host directory | `--host HOST_ROOT` |
+| `install-validate` | Validates installed skill files against checksum manifest | `--host HOST_ROOT` |
+| `install-uninstall` | Removes unchanged managed files; preserves files changed since install | `--host HOST_ROOT` |
+
+### Artifact Governance
+| Action | Description | Key Arguments |
+|---|---|---|
+| `artifact-register`| Registers a project artifact under management | `--id ID`, `--kind KIND`, `--parent ID`, `--status STATUS` |
+| `artifact-show` | Displays metadata and file location for an artifact | `--id ID` |
+| `artifact-status` | Updates tracking status of an existing artifact | `--id ID`, `--status STATUS` |
+
+### Tool Providers & MCP Registry
+| Action | Description | Key Arguments |
+|---|---|---|
+| `provider-list` | Discovers registered tool providers and MCP servers | `--root PATH` |
+| `provider-check` | Verifies that a provider binary is installed and executable | `--provider ID` |
+| `provider-run` | Executes a provider action; with `--task`, records task evidence | `--provider ID`, `--action ACTION`, optional `--task ID`, `-- <extra_args>` |
+
+---
+
+## 2. Command Examples
 
 ```bash
-python -m specharness init --root /tmp/new-harness-project
-python -m specharness task --root /tmp/new-harness-project --id M04-S01 --scope step --check unit
-python -m specharness source --root /tmp/new-harness-project --path docs/requirements.md --trust authoritative_project --required-for M04-S01
-python -m specharness compile --root /tmp/new-harness-project --task M04-S01 --skill devflow-engineering-specify
-python -m specharness gate --root /tmp/new-harness-project --id M04-S01
-python -m specharness audit --root /tmp/new-harness-project
-python -m specharness host-plan --root /tmp/new-harness-project --host .gemini
-python -m specharness provider-list --root .
-python -m specharness provider-check --provider open-code-review
-python -m specharness provider-run --provider gitnexus --action refresh
-python -m specharness product-page --port 8080
-```
+# Initialize a new harness project
+python -m specharness init --root /tmp/my-project
 
-The `source` example requires you to create `docs/requirements.md` in the target project first. `run-check` accepts an executable argv after `--` and executes it with current-user privileges. The CLI reports `ERROR` for contract exceptions and nonzero exit codes for blocked/incomplete statuses where implemented. Consult `python -m specharness <action> --help` for exact switches. The list above describes parser actions, not a security-vetted stable API.
+# Run diagnostic health check
+python -m specharness doctor --root /tmp/my-project
+
+# Create and register an authoritative requirement source
+mkdir -p /tmp/my-project/docs
+printf '# Requirements\n' > /tmp/my-project/docs/requirements.md
+python -m specharness source --root /tmp/my-project --path docs/requirements.md --trust authoritative_project --required-for FEAT-001
+
+# Register a feature task with declared local and provider checks
+python -m specharness task --root /tmp/my-project --id FEAT-001 --scope feature --check unit_tests --provider-check open-code-review:run
+
+# Compile context for devflow-engineering-specify
+python -m specharness compile --root /tmp/my-project --task FEAT-001 --skill devflow-engineering-specify --budget 25000
+
+# Run a local automated test and capture evidence
+python -m specharness run-check --root /tmp/my-project --id FEAT-001 --check unit_tests -- pytest tests/unit
+
+# Record a specification review approval
+python -m specharness approve --root /tmp/my-project --id FEAT-001 --stage spec --actor alice --role reviewer --rationale "Acceptance criteria verified"
+
+# Run and record the declared provider check
+python -m specharness provider-run --root /tmp/my-project --provider open-code-review --action run --task FEAT-001
+
+# Evaluate verification gate
+python -m specharness gate --root /tmp/my-project --id FEAT-001
+
+# Inspect registered tool providers
+python -m specharness provider-list --root /tmp/my-project
+python -m specharness provider-check --root /tmp/my-project --provider open-code-review
+```

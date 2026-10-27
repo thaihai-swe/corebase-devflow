@@ -275,23 +275,23 @@ Use devflow-quality-release to evaluate Universal Agent Harness release readines
 
 For Universal Agent Harness, I recommend keeping the existing canonical project documentation rather than creating a second directory structure just for DevFlow.
 
-The following is the intended output mapping, adapted to the structure we previously planned.
+The following is the intended output mapping, aligned with DevFlow's canonical artifact model (`artifacts/{work-id}/`) and standard documentation structure.
 
-| DevFlow skill                   | Target documentation                                                        |
+| DevFlow skill                   | Target documentation / Artifact location                                    |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | `devflow-product-init`          | Project metadata and discovery references                                   |
 | `devflow-product-discover`      | Discovery findings linked from project documentation                        |
-| `devflow-product-define`        | `01-product/`, `02-requirements/`                                           |
-| `devflow-architecture-design`   | `03-architecture/`                                                          |
-| `devflow-planning-roadmap`      | `05-delivery/ROADMAP_M0_TO_M12.md`                                          |
-| `devflow-planning-milestone`    | `02-requirements/milestone-requirements/`, `05-delivery/development-steps/` |
-| `devflow-engineering-specify`   | `02-requirements/feature-specifications/M04/`                               |
-| `devflow-engineering-design`    | `04-design/component-technical-designs/`                                    |
-| `devflow-engineering-tests`     | `06-quality/`                                                               |
-| `devflow-development-tasks`     | `05-delivery/development-backlog/`                                          |
-| `devflow-development-implement` | Actual Python source and tests                                              |
-| `devflow-quality-verify`        | Verification evidence associated with the development step                  |
-| `devflow-quality-release`       | `07-release-operations/`                                                    |
+| `devflow-product-define`        | `docs/01-product/`, `docs/02-requirements/`                                 |
+| `devflow-architecture-design`   | `docs/03-architecture/`                                                    |
+| `devflow-planning-roadmap`      | `docs/05-delivery/roadmap.md`                                               |
+| `devflow-planning-milestone`    | `docs/02-requirements/milestone-requirements/`, `docs/05-delivery/development-steps/` |
+| `devflow-engineering-specify`   | `artifacts/M04-S01-tool-descriptor/feature-specification.md`                |
+| `devflow-engineering-design`    | `artifacts/M04-S01-tool-descriptor/technical-design.md`                     |
+| `devflow-engineering-tests`     | `artifacts/M04-S01-tool-descriptor/test-specification.md`                    |
+| `devflow-development-tasks`     | `artifacts/M04-S01-tool-descriptor/implementation-tasks.md`                 |
+| `devflow-development-implement` | Application source/tests and `artifacts/M04-S01-tool-descriptor/implementation-record.md` |
+| `devflow-quality-verify`        | `artifacts/M04-S01-tool-descriptor/verification-report.md` (evidence in `evidence/`) |
+| `devflow-quality-release`       | `docs/07-release-operations/release-readiness.md`                           |
 
 These are recommended project destinations, not evidence that the current DevFlow runtime automatically writes to those paths.
 
