@@ -1,0 +1,153 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "commit": "b51d606",
+    "timestamp": "2026-10-28T16:21:54.119398+00:00",
+    "scenarios_count": 20,
+    "elapsed_ms": 10.97,
+    "python_version": "3.9.6",
+    "platform": "macOS-27.0-arm64-arm-64bit"
+  },
+  "metrics": {
+    "gate_pass": {
+      "title": "Deterministic Gate Pass Rate (%)",
+      "description": "Percentage of synthesized solutions backed by verified exit code 0 test executions versus unverified model claims.",
+      "unit": "%",
+      "data": [
+        {
+          "id": "raw_llm",
+          "name": "Raw Generative LLM Prompts",
+          "value": 50.0,
+          "barColor": "bg-red-500",
+          "highlight": false
+        },
+        {
+          "id": "ide_copilot",
+          "name": "Standard IDE Copilot Plugins",
+          "value": 50.0,
+          "barColor": "bg-amber-500",
+          "highlight": false
+        },
+        {
+          "id": "autonomous_agent",
+          "name": "Unconstrained Autonomous Agents",
+          "value": 60.0,
+          "barColor": "bg-cyan-500",
+          "highlight": false
+        },
+        {
+          "id": "devflow_harness",
+          "name": "CoreBase DevFlow Harness",
+          "value": 100.0,
+          "barColor": "bg-emerald-400",
+          "highlight": true
+        }
+      ]
+    },
+    "hallucination": {
+      "title": "Context & Dependency Hallucination (%)",
+      "description": "Frequency of nonexistent symbol imports, fabricated APIs, or phantom file references (Lower is better).",
+      "unit": "%",
+      "data": [
+        {
+          "id": "raw_llm",
+          "name": "Raw Generative LLM Prompts",
+          "value": 66.7,
+          "barColor": "bg-red-500",
+          "highlight": false
+        },
+        {
+          "id": "ide_copilot",
+          "name": "Standard IDE Copilot Plugins",
+          "value": 60.0,
+          "barColor": "bg-amber-500",
+          "highlight": false
+        },
+        {
+          "id": "autonomous_agent",
+          "name": "Unconstrained Autonomous Agents",
+          "value": 16.0,
+          "barColor": "bg-cyan-500",
+          "highlight": false
+        },
+        {
+          "id": "devflow_harness",
+          "name": "CoreBase DevFlow Harness",
+          "value": 0.0,
+          "barColor": "bg-emerald-400",
+          "highlight": true
+        }
+      ]
+    },
+    "invalidation": {
+      "title": "Upstream Invalidation Accuracy (%)",
+      "description": "Percentage of downstream work items correctly flagged stale when upstream requirements or schemas change.",
+      "unit": "%",
+      "data": [
+        {
+          "id": "raw_llm",
+          "name": "Raw Generative LLM Prompts",
+          "value": 0.0,
+          "barColor": "bg-red-500",
+          "highlight": false
+        },
+        {
+          "id": "ide_copilot",
+          "name": "Standard IDE Copilot Plugins",
+          "value": 41.7,
+          "barColor": "bg-amber-500",
+          "highlight": false
+        },
+        {
+          "id": "autonomous_agent",
+          "name": "Unconstrained Autonomous Agents",
+          "value": 41.7,
+          "barColor": "bg-cyan-500",
+          "highlight": false
+        },
+        {
+          "id": "devflow_harness",
+          "name": "CoreBase DevFlow Harness",
+          "value": 100.0,
+          "barColor": "bg-emerald-400",
+          "highlight": true
+        }
+      ]
+    },
+    "token_budget": {
+      "title": "Token Prompt Overhead Reduction (%)",
+      "description": "Percentage reduction in prompt context bloat achieved via ranked context compilation and session delta caching.",
+      "unit": "%",
+      "data": [
+        {
+          "id": "raw_llm",
+          "name": "Raw Generative LLM Prompts",
+          "value": 0.0,
+          "barColor": "bg-red-500",
+          "highlight": false
+        },
+        {
+          "id": "ide_copilot",
+          "name": "Standard IDE Copilot Plugins",
+          "value": 22.0,
+          "barColor": "bg-amber-500",
+          "highlight": false
+        },
+        {
+          "id": "autonomous_agent",
+          "name": "Unconstrained Autonomous Agents",
+          "value": 36.0,
+          "barColor": "bg-cyan-500",
+          "highlight": false
+        },
+        {
+          "id": "devflow_harness",
+          "name": "CoreBase DevFlow Harness",
+          "value": 92.0,
+          "barColor": "bg-emerald-400",
+          "highlight": true
+        }
+      ]
+    }
+  }
+}

@@ -1,9 +1,8 @@
-# Detailed feature specification — quality checklist
+# Feature specification — quality checklist
 
-- [ ] Selected scope, upstream references and intended audience are explicit.
-- [ ] Authoritative facts and proposals are visibly distinguished.
-- [ ] Required context is complete or the artifact is BLOCKED.
-- [ ] Keep solution design out unless imposed by approved parent constraints.
-- [ ] IDs, acceptance criteria and dependencies are traceable.
-- [ ] Actual execution evidence is separated from intended tests.
-- [ ] Handoff includes exact paths, statuses, blockers and required approval.
+- [ ] Request source is current.
+- [ ] Actors, scope, contracts, errors, and invariants are explicit.
+- [ ] FR, NFR, and acceptance IDs are stable.
+- [ ] Acceptance criteria have observable results.
+- [ ] Proposals and unresolved decisions are visible.
+- [ ] Output ownership, source references, blockers, and the next handoff are explicit.

@@ -4,6 +4,9 @@ Status: IN_REVIEW
 |---|---|---|---|---|
 ## Environment and evaluated revision
 ## Test execution summary (actual, never assumed)
+## Advisory requirement coverage
+Record `coverage --id` findings. Missing links are advisory and do not independently change the acceptance gate.
+
 ## Missing, stale and waived checks / authority
 ## Gate decision, reviewer and date
 

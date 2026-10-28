@@ -42,7 +42,7 @@ This document defines the security boundaries, threat analysis, mitigations, sto
 1. **Backup Verification**: Project backups and manifest copies are maintained under `.devflow/install-backups/`.
 2. **Interrupted Runs**:
    - Inspect `.devflow/project.json` and run `specharness audit` to detect incomplete state transitions.
-   - Run `specharness doctor` or re-execute registered checks.
+   - Re-execute registered checks.
 3. **Corrupted State**:
    - Release any lingering lock file (`.devflow/.write.lock`) after ensuring writer processes have stopped.
    - Restore `.devflow/project.json` from git revision or local backup.

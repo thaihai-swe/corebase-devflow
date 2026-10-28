@@ -14,7 +14,6 @@
 | `workspace-plan` | Previews planned project scaffolding without mutating disk | `--root PATH` |
 | `workspace-apply` | Generates standard scaffolds (`docs/00-project/`, `AGENTS.md`) | `--root PATH` |
 | `workspace-validate` | Audits existing workspace files against required defaults | `--root PATH` |
-| `doctor` | Runs comprehensive health audit on tasks, sources, and skills | `--root PATH` |
 
 ### Tasks, Sources & Traceability
 | Action | Description | Key Arguments |
@@ -28,10 +27,10 @@
 ### Context Compilation & Tracking
 | Action | Description | Key Arguments |
 |---|---|---|
-| `compile` | Compiles registered sources within budget for an agent/skill | `--task ID`, `--skill SKILL`, `--budget CHARS` |
-| `context` | Returns raw assembled text payload | `--task ID`, `--skill SKILL`, `--budget CHARS` |
-| `context-explain` | Breaks down source scoring, sizes, and omission reasons | `--task ID`, `--skill SKILL`, `--budget CHARS` |
-| `delta` | Exposes source diffs (`added`, `removed`, `changed`) since last run | `--task ID`, `--skill SKILL`, `--budget CHARS` |
+| `compile` | Compiles registered sources within budget for an agent/skill | `--task ID`, `--skill SKILL`, `--budget SIZE`, `--budget-unit` (`bytes` or `characters`) |
+| `context` | Returns raw assembled text payload | `--task ID`, `--skill SKILL`, `--budget SIZE`, `--budget-unit` (`bytes` or `characters`) |
+| `context-explain` | Breaks down source scoring, sizes, and omission reasons | `--task ID`, `--skill SKILL`, `--budget SIZE`, `--budget-unit` (`bytes` or `characters`) |
+| `delta` | Returns full context without a conversation; otherwise returns changed acknowledged sections | `--task ID`, `--skill SKILL`, `--conversation ID`, `--reset-context` |
 
 ### Workflow, Verification & Gates
 | Action | Description | Key Arguments |
@@ -49,7 +48,6 @@
 ### Skills Management & Lifecycle
 | Action | Description | Key Arguments |
 |---|---|---|
-| `skills` | Lists the 16 `devflow-*` skill packages | `--host HOST_ROOT` (default: `.agents` for installed kits) |
 | `skill-begin` | Records the start of an AI skill invocation | `--skill SKILL`, `--id ID`, `--actor ACTOR` |
 | `skill-finish` | Closes skill invocation, recording artifacts and status | `--invocation ID`, `--status STATUS`, `--artifact PATH` |
 
@@ -94,12 +92,11 @@
 
 ## 2. Command Examples
 
+These are individual examples, not a complete delivery script. Referenced files and artifact registrations must exist. Strict work also requires the six-stage workflow below. Input patterns must match the target project.
+
 ```bash
 # Initialize a new harness project
 python -m specharness init --root /tmp/my-project
-
-# Run diagnostic health check
-python -m specharness doctor --root /tmp/my-project
 
 # Create and register an authoritative requirement source
 mkdir -p /tmp/my-project/docs
@@ -113,10 +110,11 @@ python -m specharness task --root /tmp/my-project --id FEAT-001 --scope feature 
 python -m specharness compile --root /tmp/my-project --task FEAT-001 --skill devflow-engineering-specify --budget 25000
 
 # Run a local automated test and capture evidence
+python -m specharness confirm-check --root /tmp/my-project --name unit_tests --actor alice --input 'src/**/*.py' --input 'tests/**/*.py' -- pytest tests/unit
 python -m specharness run-check --root /tmp/my-project --id FEAT-001 --check unit_tests -- pytest tests/unit
 
 # Record a specification review approval
-python -m specharness approve --root /tmp/my-project --id FEAT-001 --stage spec --actor alice --role reviewer --rationale "Acceptance criteria verified"
+python -m specharness approve --root /tmp/my-project --id FEAT-001 --stage spec --artifact SPEC-001 --actor alice --role reviewer --rationale "Acceptance criteria verified"
 
 # Run and record the declared provider check
 python -m specharness provider-run --root /tmp/my-project --provider open-code-review --action run --task FEAT-001
@@ -128,3 +126,26 @@ python -m specharness gate --root /tmp/my-project --id FEAT-001
 python -m specharness provider-list --root /tmp/my-project
 python -m specharness provider-check --root /tmp/my-project --provider open-code-review
 ```
+
+## Strict runtime additions
+
+See the [complete workflow](runtime-workflow.md) and [shared runtime contract](../../shared/runtime-contract.md).
+
+| Interface | Added arguments or behavior |
+|---|---|
+| `task` | New tasks use strict_v1; standard or comprehensive profile; six mandatory stages |
+| `confirm-check` | Repeatable `--input` and `--exclude-input`, before `-- COMMAND` |
+| `provider-inputs` | `--id`, `--provider`, `--action`, repeatable `--input` and `--exclude-input` |
+| `artifact-register` | `--work-item` and optional `--path`; artifact ID remains unique |
+| `approve` | Repeatable `--artifact`; strict spec/design reviews require their artifact |
+| `skill-begin` | `--conversation`, `--reset-context`, `--intent`, `--budget`, `--budget-unit`, `--profile` |
+| `skill-finish` | `--handoff`; READY validates outputs and advances the applicable strict stage |
+| Context commands | `--budget-unit` (`bytes` or `characters`), `--intent`, `--conversation`, `--reset-context`; explain is read-only |
+| `context-ack` | `--task`, `--conversation`, `--pack`; only acknowledge received content |
+| `session-status` | `--task`, `--conversation` |
+| `session-checkpoint` | `--task`, `--conversation`, `--objective`, `--progress`, repeatable `--blocker` and `--decision`, `--next-action` |
+| `remember` | Repeatable `--tag` and `--work-item` |
+| `trace-register` | `--id`, `--kind`, `--work-item`, `--source`, `--anchor`, optional `--check` |
+| `coverage` | `--id`, `--format json|markdown`; findings remain advisory |
+
+Old budget defaults remain: context uses 15,000 bytes; compile, explain, delta, and skill entry use 20,000 bytes. Legacy `budget_chars`, `used_chars`, and `size_chars` fields are deprecated compatibility fields. Use explicit byte and character fields.

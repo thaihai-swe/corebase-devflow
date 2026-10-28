@@ -1,9 +1,8 @@
-# Component technical design — quality checklist
+# Technical design — quality checklist
 
-- [ ] Selected scope, upstream references and intended audience are explicit.
-- [ ] Authoritative facts and proposals are visibly distinguished.
-- [ ] Required context is complete or the artifact is BLOCKED.
-- [ ] Do not silently redefine product or acceptance criteria.
-- [ ] IDs, acceptance criteria and dependencies are traceable.
-- [ ] Actual execution evidence is separated from intended tests.
-- [ ] Handoff includes exact paths, statuses, blockers and required approval.
+- [ ] The specification review is current.
+- [ ] Interfaces, data flow, errors, and trust boundaries are defined.
+- [ ] Design choices map to requirements.
+- [ ] Test seams and compatibility effects are recorded.
+- [ ] Architecture decisions have an owner.
+- [ ] Output ownership, source references, blockers, and the next handoff are explicit.

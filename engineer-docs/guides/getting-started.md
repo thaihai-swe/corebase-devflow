@@ -9,12 +9,6 @@ This guide walks through verifying the local installation, integrating DevFlow i
 Requires Python **3.9+**. From the repository root:
 
 ```bash
-# Verify skills discovery (repository checkout)
-python3 -m specharness skills
-
-# Run local diagnostic checks
-python3 -m specharness doctor --root .
-
 # Run the demo scenario in a temporary directory
 python3 -m specharness demo --root /tmp/devflow-demo
 
@@ -35,26 +29,22 @@ To adopt DevFlow in an application repository:
    ```bash
    bash /path/to/devflow/install.sh --host .agents
    ```
-2. **Verify installation health**:
-   ```bash
-   ./.devflow/devflow doctor --root .
-   ```
-3. **Register authoritative sources**: Register project requirements and architectural baselines:
+2. **Register authoritative sources**: Register project requirements and architectural baselines:
    ```bash
    mkdir -p docs
    printf '# Requirements\n' > docs/requirements.md
    ./.devflow/devflow source --root . --path docs/requirements.md --trust authoritative_project --required-for FEAT-001
    ```
-4. **Create work items**: Register features, steps, or milestones with declared checks:
+3. **Create work items**: Register features, steps, or milestones with declared checks:
    ```bash
    ./.devflow/devflow task --root . --id FEAT-001 --scope feature --check unit_tests
    ```
    Add provider checks when the task requires them with `--provider-check PROVIDER:ACTION`.
-5. **Compile context for skills**:
+4. **Compile context for skills**:
    ```bash
    ./.devflow/devflow compile --root . --task FEAT-001 --skill devflow-engineering-specify
    ```
-6. **Execute and verify**: Implement changes, run tests with `./.devflow/devflow run-check -- <command>`, and verify the gate with `./.devflow/devflow gate --id FEAT-001`.
+5. **Execute and verify**: Implement changes, run tests with `./.devflow/devflow run-check -- <command>`, and verify the gate with `./.devflow/devflow gate --id FEAT-001`.
 
 ---
 

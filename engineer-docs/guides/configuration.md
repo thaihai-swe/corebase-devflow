@@ -59,3 +59,13 @@ Tool providers and MCP servers can be configured in `shared/tool-providers-regis
 
 - **Categories**: `review`, `code-intelligence`, `security-scan`, `mcp`.
 - **Modes**: `required` makes a missing provider executable an error for a direct run; `optional` returns `DEFERRED`. A provider mode alone does not add a gate requirement. Declare a task requirement with `task --provider-check PROVIDER:ACTION`; `gate` then requires a passing task-scoped run. Without `--task`, `provider-run` keeps its direct-run behavior and does not record task evidence.
+
+## Strict task and context records
+
+Schema version remains 2. New task records have `acceptance_policy: strict_v1`, a profile, completed delivery stages, and stage input/output snapshots. Records without the policy retain legacy behavior. No automatic conversion occurs.
+
+Confirmed checks contain exact argv, input patterns, and exclusion patterns. Provider checks carry their own task-scoped inputs. Evidence contains input and source snapshots, command configuration, a stable run ID, timestamp, and an optional diagnostic Git revision. `evidence_runs` retains history; `evidence` remains the latest lookup.
+
+Artifact records can identify their work item separately from their artifact ID. Reviews contain source and artifact snapshots. `conversation_sessions` stores acknowledged section manifests, pending packs, and checkpoints. Legacy session records remain readable and are not reused as conversation acknowledgment. `traces` stores explicit source-linked definitions for advisory coverage. Knowledge records can declare tags and work items.
+
+Register required project files with `source`; read other files through host tools. The compiler does not support project-specific selection overrides. Unknown project-state keys are preserved.

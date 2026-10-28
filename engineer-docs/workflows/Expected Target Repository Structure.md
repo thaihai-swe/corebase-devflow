@@ -104,10 +104,9 @@ your-project/
 │   │   │   ├── assurance.py
 │   │   │   ├── verification_config.py
 │   │   │   ├── providers.py
-│   │   │   ├── registry.py
+│   │   │   ├── routes.py
 │   │   │   ├── installation.py
-│   │   │   ├── host.py
-│   │   │   └── diagnostics.py
+│   │   │   └── host.py
 │   │   └── workspace-assets/                           [I] Initial scaffold templates
 │   │       ├── AGENTS.md
 │   │       └── project-foundation/
@@ -183,10 +182,6 @@ your-project/
 │   │   ├── compatibility.md                            [G] If required
 │   │   └── runbooks/                                   [G] If required
 │   │
-│   └── 08-visualizations/
-│       ├── system-architecture.source.md               [G] Actual self-contained Mermaid source
-│       └── component-relationships.source.md           [G] One *.source.md per diagram
-│
 ├── artifacts/                                         [S/G] Durable per-feature/per-step deliverables
 │   ├── FEAT-001/                                      [G] Standalone feature, example
 │   │   ├── feature-specification.md                   [G] Traceable requirements + acceptance criteria
@@ -304,12 +299,6 @@ Feature-specific test specifications and verification reports belong in `artifac
 ### `docs/07-release-operations/`
 
 Contains release-level and operational documentation, including release-readiness assessments and runbooks.
-
-### `docs/08-visualizations/`
-
-Contains technical diagrams.
-
-DevFlow uses self-contained Mermaid `*.source.md` files as canonical diagram sources.
 
 ### `artifacts/`
 

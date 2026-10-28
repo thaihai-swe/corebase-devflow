@@ -1,9 +1,8 @@
-# Implementation record — quality checklist
+# Implementation execution — quality checklist
 
-- [ ] Selected scope, upstream references and intended audience are explicit.
-- [ ] Authoritative facts and proposals are visibly distinguished.
-- [ ] Required context is complete or the artifact is BLOCKED.
-- [ ] Do not fabricate command execution or bypass the host permission boundary.
-- [ ] IDs, acceptance criteria and dependencies are traceable.
-- [ ] Actual execution evidence is separated from intended tests.
-- [ ] Handoff includes exact paths, statuses, blockers and required approval.
+- [ ] Changes stay within the selected task.
+- [ ] Current code, tests, and configuration are declared check inputs.
+- [ ] Actual commands, run IDs, and outcomes are recorded.
+- [ ] Failures and contract conflicts are visible.
+- [ ] The record names completed work and the next action.
+- [ ] Output ownership, source references, blockers, and the next handoff are explicit.

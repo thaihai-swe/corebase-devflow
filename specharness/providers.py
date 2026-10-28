@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from .state import ContractError, digest, load, locked, save, within
+from .state import ContractError, load, locked, save, within
 
 VALID_CATEGORIES = {"review", "code-intelligence", "security-scan", "mcp"}
 VALID_MODES = {"optional", "required"}
@@ -154,7 +154,9 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
     cfg = load_config(root).get(cat, {})
     mode = cfg.get("mode", "optional")
 
-    source_snapshot = None
+    snapshot = None
+    from .check_inputs import capture, stale_reason, record, revision
+    git_revision = revision(root) if task is not None else None
     evidence_key = f"provider:{provider_id}:{action}"
     if task is not None:
         with locked(root):
@@ -167,13 +169,7 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
                 raise ContractError("Provider action is not declared for this task")
             if item.get("invalidated"):
                 raise ContractError("Task invalidated")
-            source_snapshot = {
-                rel: digest(within(root, rel).read_bytes()) if within(root, rel).is_file() else None
-                for rel, meta in db.get("sources", {}).items()
-                if task in meta.get("required_for", []) or "*" in meta.get("required_for", [])
-            }
-            if any(sha is None or db["sources"][rel].get("sha256") != sha for rel, sha in source_snapshot.items()):
-                raise ContractError("Cannot execute against stale declared sources")
+            snapshot = capture(root, db, task, evidence_key, cmd)
 
     def record_task_result(result: dict) -> dict:
         if task is None:
@@ -186,16 +182,16 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
                 for check in item.get("provider_checks", []) if isinstance(check, dict)
             }:
                 raise ContractError("Task provider check changed during execution")
-            current = {
-                rel: digest(within(root, rel).read_bytes()) if within(root, rel).is_file() else None
-                for rel in source_snapshot
-            }
-            if item.get("invalidated") or current != source_snapshot or any(
-                db.get("sources", {}).get(rel, {}).get("sha256") != sha
-                for rel, sha in source_snapshot.items()
-            ):
-                result = {**result, "status": "BLOCKED", "reason": "Task or source changed during provider execution."}
+            reason = stale_reason(root, db, task, evidence_key, snapshot, cmd)
+            current_provider = next((p for p in load_registry(root) if p.get('id') == provider_id), {})
+            if current_provider.get('actions', {}).get(action) != actions[action]:
+                reason = 'Provider command changed during execution'
+            if item.get('invalidated') or reason:
+                result = {**result, "status": "BLOCKED", "reason": reason or "Task invalidated"}
             evidence = {
+                **snapshot,
+                "provider_command": list(actions[action]),
+                "git_revision": git_revision,
                 "status": result.get("status", "FAILED"),
                 "verified": result.get("status") == "PASS",
                 "origin": "local_provider",
@@ -203,12 +199,11 @@ def run_provider(root: Path, provider_id: str, action: str, extra_args: list[str
                 "action": action,
                 "command": result.get("command", cmd),
                 "exit_code": result.get("exit_code"),
-                "output": (result.get("stdout", "") + "\n" + result.get("stderr", ""))[-12000:],
-                "source_sha256": source_snapshot,
+                "output": (str(result.get("stdout", "")) + "\n" + str(result.get("stderr", "")))[-12000:],
             }
-            db.setdefault("evidence", {}).setdefault(task, {})[evidence_key] = evidence
+            record(db, task, evidence_key, evidence)
             save(root, db)
-        return result
+        return {**result,'run_id':evidence['run_id']}
 
     if not bin_path:
         if mode == "optional":

@@ -2,6 +2,8 @@
 
 **Repository-native AI software engineering harness — documented development/pilot candidate.**
 
+New tasks require all six delivery stages, current artifact reviews, and passing checks over declared inputs. Existing tasks keep their legacy policy. Requirement coverage reports are advisory.
+
 DevFlow combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
 
 ## Start here
@@ -10,6 +12,7 @@ DevFlow combines **16 AI engineering skill packages**, local context compilation
 
 - [Product purpose and boundaries](engineer-docs/product/product-overview.md)
 - [Architecture and components](engineer-docs/architecture/architecture-overview.md)
+- [Strict runtime workflow](engineer-docs/guides/runtime-workflow.md)
 - [Primary development workflows](engineer-docs/workflows/three-primary-workflows.md)
 - [Skill catalogue (16 skills)](engineer-docs/guides/skill-catalogue.md)
 - [Getting started](engineer-docs/guides/getting-started.md)
@@ -25,7 +28,6 @@ From inside the target repository, install the complete kit. The host root defau
 ```bash
 bash /absolute/path/to/devflow/install.sh
 # Use --host .gemini to install under another host root.
-./.devflow/devflow doctor --root .
 ```
 
 Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/guides/installation.md) for upgrades, multiple hosts and removal.
@@ -36,7 +38,6 @@ Requires Python 3.9+. Python 3.9 syntax compatibility is checked; execution on a
 
 ```bash
 python -m unittest discover -s tests -q
-python -m specharness skills
 python -m specharness demo --root /tmp/spec-harness-demo
 ```
 
@@ -44,11 +45,11 @@ The demonstration intentionally contains blocked checks; it does not produce a p
 
 ## Layout
 
-- `skills/`: sixteen skills, each with `SKILL.md`, `references/`, `templates/`, `examples/`.
+- `skills/`: sixteen skills with `SKILL.md`, `references/`, and owned templates.
 - `specharness/`: local Python implementation and CLI.
 - `shared/`: cross-skill standards. Each artifact template is owned by one skill under `skills/<skill>/templates/`.
 - `engineer-docs/`: canonical engineering documentation (product, requirements, architecture, design, workflows, guides, quality, release-operations).
 
 ## Readiness
 
-Earlier validation reports describe 36 regression tests and a local smoke test (test source files are not present in this distribution), but **unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
+The distribution includes executable unit and integration contracts. See the validation evidence for observed results. **Unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.

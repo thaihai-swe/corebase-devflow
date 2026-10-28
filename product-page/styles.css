@@ -7,7 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :root {
+  /* Default Theme Tokens (Dark Mode) */
   --bg-main: #07080e;
+  --bg-surface: #0e121e;
   --bg-card: rgba(14, 18, 30, 0.75);
   --bg-card-hover: rgba(22, 28, 45, 0.88);
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -21,6 +23,42 @@
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --terminal-bg: #090b14;
+}
+
+html.dark {
+  --bg-main: #07080e;
+  --bg-surface: #0e121e;
+  --bg-card: rgba(14, 18, 30, 0.75);
+  --bg-card-hover: rgba(22, 28, 45, 0.88);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-bright: rgba(0, 245, 155, 0.35);
+  --accent-emerald: #00f59b;
+  --accent-cyan: #00d2ff;
+  --accent-violet: #8b5cf6;
+  --accent-coral: #ff4b72;
+  --accent-amber: #ffb800;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --terminal-bg: #090b14;
+}
+
+html.light {
+  --bg-main: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-hover: rgba(241, 245, 249, 0.95);
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-bright: rgba(5, 150, 105, 0.4);
+  --accent-emerald: #059669;
+  --accent-cyan: #0284c7;
+  --accent-violet: #7c3aed;
+  --accent-coral: #e11d48;
+  --accent-amber: #d97706;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --terminal-bg: #0f172a;
 }
 
 * {
@@ -369,3 +407,907 @@ body {
 .animate-float {
   animation: floatSlow 5s ease-in-out infinite;
 }
+
+/* ===================================================================
+   Documentation Portal Styles (Raw Semantic HTML Architecture)
+   =================================================================== */
+
+/* View Switcher Segmented Control (Apple / Linear-Style) */
+.view-segmented-control {
+  background: #090c16;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.view-switch-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.view-switch-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.view-switch-btn.active {
+  color: #ffffff;
+  background: #141b2f;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.view-switch-badge {
+  transition: all 0.2s ease;
+}
+
+/* Documentation Sidebar Navigation */
+.docs-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: #94a3b8;
+  transition: all 0.2s ease;
+  border-left: 2px solid transparent;
+}
+
+.docs-sidebar-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.docs-sidebar-link.active {
+  color: #00f59b;
+  background: rgba(0, 245, 155, 0.08);
+  border-left-color: #00f59b;
+  font-weight: 600;
+}
+
+/* Documentation Content Canvas */
+.docs-article {
+  display: none;
+  animation: fadeInArticle 0.3s ease-out forwards;
+}
+
+.docs-article.active {
+  display: block;
+}
+
+@keyframes fadeInArticle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Technical Data Tables */
+.docs-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: #090c16;
+  margin: 1.5rem 0;
+}
+
+.docs-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.83rem;
+}
+
+.docs-table th {
+  background: #0f1322;
+  color: #cbd5e1;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.docs-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+  vertical-align: top;
+}
+
+.docs-table tr:last-child td {
+  border-bottom: none;
+}
+
+.docs-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+  color: #f1f5f9;
+}
+
+/* Documentation Code Blocks */
+.docs-code-container {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #080a12;
+  margin: 1.25rem 0;
+  overflow: hidden;
+}
+
+.docs-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #0e121f;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.docs-code-container pre {
+  padding: 14px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+
+.docs-copy-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.docs-copy-btn:hover {
+  background: rgba(0, 245, 155, 0.15);
+  border-color: rgba(0, 245, 155, 0.4);
+  color: #00f59b;
+}
+
+/* Callout Alerts */
+.docs-callout {
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 1.5rem 0;
+  display: flex;
+  gap: 12px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.docs-callout-note {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #bae6fd;
+}
+
+.docs-callout-important {
+  background: rgba(0, 245, 155, 0.08);
+  border: 1px solid rgba(0, 245, 155, 0.25);
+  color: #a7f3d0;
+}
+
+.docs-callout-warning {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+
+/* Parameter Badges */
+.badge-req {
+  background: rgba(0, 245, 155, 0.15);
+  color: #00f59b;
+  border: 1px solid rgba(0, 245, 155, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.badge-opt {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.badge-state {
+  background: rgba(139, 92, 246, 0.15);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+/* On-This-Page TOC Link */
+.toc-link {
+  display: block;
+  font-size: 0.8rem;
+  color: #64748b;
+  padding: 4px 0;
+  transition: all 0.15s ease;
+}
+
+.toc-link:hover {
+  color: #00f59b;
+  padding-left: 4px;
+}
+
+/* ===================================================================
+   Light Mode Theme Overrides (html.light)
+   High-contrast, elegant developer tool aesthetic
+   =================================================================== */
+
+/* Theme Toggle Button Icons */
+html.light .light-icon {
+  display: block !important;
+}
+html.light .dark-icon {
+  display: none !important;
+}
+html.dark .light-icon {
+  display: none !important;
+}
+html.dark .dark-icon {
+  display: block !important;
+}
+
+/* Theme Toggle Button Styling */
+.theme-toggle-btn {
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.theme-toggle-btn:hover {
+  transform: rotate(15deg);
+}
+
+/* Light Mode Body & General Elements */
+html.light body {
+  background-color: var(--bg-main) !important;
+  color: var(--text-primary) !important;
+}
+
+html.light .glow-orb-emerald,
+html.light .glow-orb-violet,
+html.light .glow-orb-cyan {
+  opacity: 0.18;
+  filter: blur(80px);
+}
+
+html.light .bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px) !important;
+}
+
+/* Light Mode Typography */
+html.light .text-white {
+  color: #0f172a !important;
+}
+html.light .text-slate-100 {
+  color: #0f172a !important;
+}
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+html.light .text-slate-400 {
+  color: #64748b !important;
+}
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Light Mode Section Backgrounds */
+html.light .bg-\[\#07080E\],
+html.light .bg-\[\#05060A\],
+html.light .bg-\[\#060810\],
+html.light .bg-\[\#0A0D18\],
+html.light .bg-\[\#070912\],
+html.light .bg-\[\#080A12\],
+html.light .bg-\[\#080a14\],
+html.light .bg-\[\#090C16\],
+html.light .bg-\[\#090b14\],
+html.light .bg-\[\#0B0E1A\],
+html.light .bg-\[\#0D111D\],
+html.light .bg-\[\#0b0e1b\],
+html.light .bg-\[\#0d111d\],
+html.light .bg-\[\#0e1222\],
+html.light .bg-slate-900\/40,
+html.light .bg-slate-900\/50,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900\/80 {
+  background-color: #ffffff !important;
+}
+
+html.light section[id="simulator"],
+html.light section[id="benchmarks"],
+html.light section[id="author"] {
+  background-color: #f8fafc !important;
+}
+
+html.light header.sticky {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light footer {
+  background-color: #f1f5f9 !important;
+  border-top-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Light Mode Borders */
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/20,
+html.light .border-slate-800,
+html.light .border-slate-700 {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Light Mode Glass Panels */
+html.light .glass-panel {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .glass-panel:hover {
+  border-color: rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .glass-panel-glow {
+  background: #ffffff !important;
+  border: 1px solid rgba(5, 150, 105, 0.3) !important;
+  box-shadow: 0 10px 30px -5px rgba(5, 150, 105, 0.12) !important;
+}
+
+/* Light Mode Buttons */
+html.light .btn-secondary {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+html.light .btn-secondary:hover {
+  background: #f1f5f9 !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+html.light .view-segmented-control {
+  background: #f1f5f9 !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .view-switch-btn {
+  color: #64748b !important;
+}
+
+html.light .view-switch-btn:hover {
+  color: #0f172a !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .view-switch-btn.active {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .view-switch-badge {
+  background-color: rgba(2, 132, 199, 0.12) !important;
+  color: #0284c7 !important;
+}
+
+html.light .theme-toggle-btn {
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #475569 !important;
+}
+
+html.light .theme-toggle-btn:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #0f172a !important;
+}
+
+/* Light Mode Documentation Portal */
+html.light #view-docs main {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light #view-docs aside {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .docs-sidebar-link {
+  color: #64748b !important;
+}
+
+html.light .docs-sidebar-link:hover {
+  color: #0f172a !important;
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .docs-sidebar-link.active {
+  color: #059669 !important;
+  background: rgba(5, 150, 105, 0.08) !important;
+  border-left-color: #059669 !important;
+}
+
+html.light .docs-table-wrapper {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .docs-table th {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+html.light .docs-table td {
+  color: #475569 !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .docs-table tr:hover td {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.light #docs-topic-filter {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #0f172a !important;
+}
+
+/* Light Mode Toast */
+html.light #toast {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #059669 !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Light Mode Modals */
+html.light .modal-backdrop {
+  background: rgba(15, 23, 42, 0.5) !important;
+}
+
+html.light #skill-modal > div,
+html.light #lightbox-modal > div {
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ===================================================================
+   Light Mode Contrast & Theme Enhancements
+   High-contrast, WCAG AA compliant syntax, code containers & gradients
+   =================================================================== */
+
+/* Light Mode Gradient Texts (High Contrast on White) */
+html.light .gradient-text-emerald {
+  background: linear-gradient(135deg, #059669 0%, #0d9488 60%, #0284c7 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+html.light .gradient-text-violet {
+  background: linear-gradient(135deg, #7c3aed 0%, #9333ea 50%, #db2777 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+html.light .gradient-text-gold {
+  background: linear-gradient(135deg, #d97706 0%, #ea580c 50%, #c2410c 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Light Mode Documentation Code Containers (Sleek Dark Theme) */
+html.light .docs-code-container {
+  background: #090d16 !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08) !important;
+}
+html.light .docs-code-header {
+  background: #0f1523 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+}
+html.light .docs-code-header span {
+  color: #94a3b8 !important;
+}
+html.light .docs-copy-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #e2e8f0 !important;
+}
+html.light .docs-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+/* Protect code & syntax inside dark code blocks from global slate overrides */
+pre code,
+.docs-code-container pre,
+.docs-code-container code,
+.arch-code-box pre,
+.arch-code-box code,
+.terminal-window pre,
+.terminal-window code,
+#arch-detail-code,
+#arch-detail-code code {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html.light .docs-code-container pre,
+html.light .docs-code-container code,
+html.light .docs-code-container [class*="text-slate-"],
+html.light .docs-code-container .text-white,
+html.light .arch-code-box pre,
+html.light .arch-code-box code,
+html.light .arch-code-box [class*="text-slate-"],
+html.light .arch-code-box .text-white,
+html.light #arch-detail-code {
+  color: #e2e8f0 !important;
+}
+
+/* Light Mode Simulator Terminal Window (Sleek Cohesive Dark Window) */
+html.light .terminal-window {
+  background-color: #090d16 !important;
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.14) !important;
+}
+html.light .terminal-header {
+  background: #0f1523 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html.light .terminal-window #sim-repo-name {
+  color: #e2e8f0 !important;
+}
+html.light .terminal-window #sim-lang-badge {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+html.light .terminal-window .text-slate-400,
+html.light .terminal-window .text-slate-300,
+html.light .terminal-window .text-slate-200,
+html.light .terminal-window .text-white {
+  color: #e2e8f0 !important;
+}
+html.light .terminal-window #tab-diff,
+html.light .terminal-window #tab-evidence {
+  color: #94a3b8 !important;
+}
+html.light .terminal-window #tab-diff:hover,
+html.light .terminal-window #tab-evidence:hover {
+  color: #f1f5f9 !important;
+}
+html.light .terminal-window #view-terminal,
+html.light .terminal-window #view-terminal > div,
+html.light .terminal-window #terminal-logs {
+  background-color: #090d16 !important;
+}
+html.light .terminal-window #diff-container {
+  background-color: #070912 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.light .terminal-window .border-t.border-white\/5.bg-\[\#0A0D18\] {
+  background-color: #0c101d !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Architecture Detail Snippet Box in Showcase */
+html.light .arch-code-box {
+  background: #090d16 !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+}
+html.light .arch-code-header {
+  background: #0f1523 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* High-Contrast Accessible Accents for Light Surfaces */
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-cyan-300,
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-cyan-400 {
+  color: #0284c7 !important;
+}
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-emerald-300,
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-emerald-400 {
+  color: #059669 !important;
+}
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-violet-300,
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-violet-400 {
+  color: #7c3aed !important;
+}
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-amber-300,
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-amber-400 {
+  color: #d97706 !important;
+}
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-coral-300,
+html.light :not(.terminal-window):not(.docs-code-container):not(.arch-code-box) .text-coral-400 {
+  color: #e11d48 !important;
+}
+
+/* Standard Inline Code (Strictly Paragraph, List, Table, and Heading Inline Code) */
+html.light p code:not(pre code),
+html.light li code:not(pre code),
+html.light td code:not(pre code),
+html.light th code:not(pre code),
+html.light h1 code:not(pre code),
+html.light h2 code:not(pre code),
+html.light h3 code:not(pre code),
+html.light h4 code:not(pre code),
+html.light .docs-article p code:not(pre code),
+html.light .docs-article li code:not(pre code) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.85em !important;
+}
+
+/* Target Repository Specification Banner */
+.doc-target-repo-banner {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.6) 50%, rgba(6, 78, 59, 0.3) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+html.light .doc-target-repo-banner {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f0fdfa 100%) !important;
+  border: 1px solid rgba(5, 150, 105, 0.28) !important;
+  box-shadow: 0 4px 20px -3px rgba(5, 150, 105, 0.1) !important;
+}
+
+html.light .doc-target-repo-banner strong {
+  color: #064e3b !important;
+}
+
+html.light .doc-target-repo-banner p {
+  color: #065f46 !important;
+}
+
+html.light .doc-target-repo-banner i[data-lucide="folder-tree"] {
+  color: #059669 !important;
+}
+
+/* Chapter 5 State Machine Flowchart Pills */
+html.light .bg-cyan-950\/80 {
+  background-color: #f0f9ff !important;
+  border-color: #bae6fd !important;
+  color: #0284c7 !important;
+}
+html.light .bg-amber-950\/80 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #d97706 !important;
+}
+html.light .bg-violet-950\/80 {
+  background-color: #f5f3ff !important;
+  border-color: #ddd6fe !important;
+  color: #7c3aed !important;
+}
+html.light .bg-blue-950\/80 {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+html.light .bg-emerald-950\/80 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #059669 !important;
+}
+html.light .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Architecture Subsystems Pills in Light Mode */
+html.light .arch-stage-pill {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  color: #64748b !important;
+}
+html.light .arch-stage-pill:hover {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+html.light .arch-stage-pill.active-stage {
+  background-color: rgba(5, 150, 105, 0.1) !important;
+  border-color: #059669 !important;
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+
+/* Filter & Benchmark Buttons in Light Mode */
+html.light .skill-filter-btn,
+html.light .infographic-filter-btn,
+html.light .benchmark-toggle-btn {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  color: #64748b !important;
+}
+html.light .skill-filter-btn:hover,
+html.light .infographic-filter-btn:hover,
+html.light .benchmark-toggle-btn:hover {
+  color: #0f172a !important;
+  background-color: #f8fafc !important;
+}
+html.light .skill-filter-btn.bg-emerald-500\/20,
+html.light .infographic-filter-btn.bg-emerald-500\/20,
+html.light .benchmark-toggle-btn.bg-emerald-500\/20 {
+  background-color: rgba(5, 150, 105, 0.12) !important;
+  border-color: #059669 !important;
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+
+/* Light Mode Lightbox & Modal Polish */
+html.light #lightbox-modal .bg-black\/40 {
+  background-color: #f8fafc !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+html.light #lightbox-modal-close,
+html.light #skill-modal-close {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+html.light #lightbox-modal-close:hover,
+html.light #skill-modal-close:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+html.light #lightbox-specs .glass-panel,
+html.light #skill-modal .glass-panel {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Footer Gradient Override in Light Mode */
+html.light .bg-gradient-to-b.from-\[\#05060A\].to-\[\#0A0D18\] {
+  background-image: none !important;
+  background-color: #f8fafc !important;
+}
+
+/* Light Mode Callout Boxes */
+html.light .docs-callout-note {
+  background: #f0f9ff !important;
+  border-color: #bae6fd !important;
+  color: #0369a1 !important;
+}
+html.light .docs-callout-note strong {
+  color: #0c4a6e !important;
+}
+html.light .docs-callout-important {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+html.light .docs-callout-important strong {
+  color: #064e3b !important;
+}
+html.light .docs-callout-warning {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+html.light .docs-callout-warning strong {
+  color: #78350f !important;
+}
+
+/* Parameter & State Badges */
+html.light .badge-req {
+  background: rgba(5, 150, 105, 0.12) !important;
+  color: #047857 !important;
+  border-color: rgba(5, 150, 105, 0.25) !important;
+}
+html.light .badge-state {
+  background: rgba(124, 58, 237, 0.12) !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.25) !important;
+}
+html.light .badge-opt {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #475569 !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Scenario Select Options */
+html.light #scenario-select {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.15) !important;
+  color: #0f172a !important;
+}
+html.light #scenario-select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Benchmark Step Navigation Buttons */
+html.light .benchmark-step-btn {
+  background-color: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  color: #64748b !important;
+}
+html.light .benchmark-step-btn:hover {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+html.light .benchmark-step-btn.bg-emerald-500\/20,
+html.light .benchmark-step-btn.active {
+  background-color: rgba(5, 150, 105, 0.12) !important;
+  border-color: #059669 !important;
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+
+/* Benchmark Step Content in Light Mode */
+html.light #benchmark-step-content .bg-slate-900\/60 {
+  background-color: #f8fafc !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+html.light #benchmark-step-content h5 {
+  color: #0f172a !important;
+}
+html.light #benchmark-step-content p {
+  color: #475569 !important;
+}
+
+

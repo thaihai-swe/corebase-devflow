@@ -8,7 +8,7 @@ This document defines the technical design, responsibilities, data structures, a
 
 | Subsystem | Core Python Modules | Primary Interface |
 |---|---|---|
-| [Skills System](#1-skills-system) | `specharness/registry.py`, `installation.py` | `list_skills()`, `installation.plan()` |
+| [Skills System](#1-skills-system) | `specharness/routes.py`, `installation.py` | `contract()`, `installation.plan()` |
 | [Context Engine](#2-context-engine) | `specharness/context_engine.py`, `session.py` | `assemble()`, `compile_delta()` |
 | [Workflow & State Machine](#3-workflow-and-state-machine) | `specharness/workflow.py`, `governance.py` | `transition()`, `require_reviews()` |
 | [Artifacts & Traceability](#4-artifacts-and-traceability) | `specharness/engine.py`, `artifacts.py` | `add_task()`, `register()`, `link()`, `invalidate()` |
@@ -17,7 +17,7 @@ This document defines the technical design, responsibilities, data structures, a
 | [Persistence & Locking](#7-persistence-and-locking) | `specharness/state.py`, `workspace.py` | `load()`, `save()`, `locked()` |
 | [Host Integration](#8-host-integration) | `specharness/host.py`, `installation.py` | `host.plan()`, `installation.plan()` |
 | [Tool Providers & MCP](#9-tool-providers-and-mcp-registry) | `specharness/providers.py` | `load_registry()`, `execute_action()` |
-| [Diagnostics & Health](#10-diagnostics-and-workspace-health) | `specharness/diagnostics.py`, `workspace.py` | `doctor()`, `validate()` |
+| [Workspace Health](#10-workspace-health) | `specharness/workspace.py` | `validate()` |
 
 ---
 
@@ -37,26 +37,26 @@ Project documents are the source of truth for engineering content. `.devflow/pro
 | Record | State key or location | Owner | Links and lifecycle |
 |---|---|---|---|
 | Document | Project Markdown; optional `artifacts` entry | Project owner; registered artifact type names a skill owner | `DRAFT`, `IN_REVIEW`, `APPROVED`, `STALE`, or `SUPERSEDED`; approval integration is partial |
-| Requirement | Requirement document; individual record is planned | Product or engineering owner | Target links: parent requirement, acceptance criterion, design, work item, test, evidence |
+| Requirement | `traces` references canonical source headings | Product or engineering owner | Explicit requirement, criterion, implementation-task, and test-case IDs; advisory coverage |
 | Source | `sources[path]` | Project owner registers the source | Trust label, digest, and required work-item IDs |
 | Work item | `tasks[id]` | Engineering workflow | Scope, state, prerequisites, checks, approvals, and acceptance flag |
 | Relationship | `links[]` | Work-item or artifact operation | `parent`, `child`, and `kind`; invalidation follows explicit graph traversal |
-| Context | Transient compiler result; `sessions[key]` stores fingerprints | Context compiler | Current key is session, task, and skill; no full context snapshot ID |
-| Evidence | `evidence[target][check]` | Local runner or declared external evidence | Status, command, result, revision, and source digest snapshot |
+| Context | Transient compiler result; conversation manifests in project state | Context compiler | Explicit conversation and work-item key; section fingerprints and acknowledgment; no full document-body snapshot |
+| Evidence | `evidence[target][check]` | Local runner or declared external evidence | Status, command, run ID, diagnostic revision, source snapshot, and declared input inventory |
 | Review decision | `approvals[target][stage]` | Named reviewer (self-declared) | Rationale and source snapshot; not identity-authenticated |
-| Invocation | `skill_invocations[]` | Host skill procedure and local CLI | Started and terminal status with registered artifact references |
+| Invocation | `skill_invocations[]` | Host skill procedure and local CLI | Started and terminal status, input snapshots, output checks, and permitted handoffs |
 | Knowledge | `knowledge[key]` | Named contributor | Finding, source path, source digest, and freshness status |
 
-Schema version 2 remains unchanged in this refactor. The persistence layer preserves unknown fields. Do not add requirement records, context snapshot records, or migrations as part of the state-module extraction.
+Schema version 2 remains unchanged. The runtime adds strict task metadata, review artifact snapshots, execution history, conversation manifests, and explicit trace records. The persistence layer preserves unknown fields. Installation and migration behavior is outside this upgrade.
 
 ---
 
 ## 3. Subsystem Detailed Designs
 
 ### 1. Skills System
-- **Modules**: `specharness/registry.py`, `specharness/installation.py`
+- **Modules**: `specharness/routes.py`, `specharness/installation.py`
 - **Responsibilities**:
-  - Lists 16 canonical skill names and verifies each `SKILL.md` entrypoint exists.
+  - Applies built-in contracts to known skills and generic contracts to custom skill IDs. Diagnostics checks discovered skill package entrypoints.
   - Safely copies skill folders to host directories (`.agents/skills/`, `.claude/skills/`, etc.) during installation.
   - Maintains checksum manifest in `.devflow/devflow-installations.json` to prevent overwriting modified files.
 
@@ -65,8 +65,10 @@ Schema version 2 remains unchanged in this refactor. The persistence layer prese
 - **Responsibilities**:
   - Compiles registered sources into an assembled context payload for a specific task and skill.
   - Evaluates registered SHA-256 digests against disk files to detect stale sources.
-  - Preserves required sources and ranks optional sources under the `budget_chars` argument. Current code measures encoded byte length; character-count behavior needs a separate compatibility decision.
-  - Stores source fingerprints by session, task, and skill, then reports changed and removed sources. It does not store a full context snapshot.
+  - Uses one compiler for all context commands. Preserves required sections and ranks optional sources under explicit byte or character limits.
+  - Uses fixed compiler defaults. Register required sources and read other files through host tools; project selection overrides are not supported.
+  - Stores acknowledged section fingerprints by conversation and work item. Reports changes and removals. Requires a full baseline after context reset.
+  - Selects current applicable project knowledge. Reports stale findings instead of injecting them.
 
 ### 3. Workflow and State Machine
 - **Modules**: `specharness/workflow.py`, `specharness/governance.py`
@@ -76,6 +78,7 @@ Schema version 2 remains unchanged in this refactor. The persistence layer prese
   - Enforces that transitioning into `SPEC_APPROVED` and `DESIGN_APPROVED` requires recorded review records (`approve`).
   - Enforces that transitioning into `ACCEPTED` requires a passing verification gate (`gate`).
   - Supports `BLOCKED` branching from any active state.
+  - Applies strict_v1 to new tasks. Legacy records keep their policy. Skill exit records completed stages and their input/output snapshots. Both acceptance commands share the evaluator.
 
 ### 4. Artifacts and Traceability
 - **Modules**: `specharness/engine.py`, `specharness/artifacts.py`
@@ -88,16 +91,16 @@ Schema version 2 remains unchanged in this refactor. The persistence layer prese
 ### 5. Verification and Approvals
 - **Modules**: `specharness/engine.py`, `specharness/assurance.py`
 - **Responsibilities**:
-  - `run_check`: Executes command argv locally with `shell=False`, capturing exit code, bounded stdout/stderr, runtime duration, and input source digests.
-  - `gate`: Evaluates whether a task satisfies all conditions: prerequisite tasks accepted, declared checks verified passing, required reviews recorded, and zero stale/invalidated dependencies.
-  - `approve`: Records source-scoped reviewer statements (stage, actor, role, rationale, source hash snapshot). Actor and role strings are not authenticated.
+  - `run_check`: Executes argv locally with `shell=False`. Captures the result, a truncated output record, duration, declared input inventory, and required-source digests. Subprocess capture itself is not a streaming memory limit.
+  - `gate`: Evaluates prerequisites, current declared evidence, review snapshots, invalidation, and strict stage completion. Structured reasons explain blocked conditions. Coverage findings are advisory.
+  - `approve`: Records reviewer statements with source and named-artifact snapshots. Updates reviewed artifact status in the same write. Actor and role are not authenticated.
   - `audit`: Produces project-wide governance reports inspecting gate and review completeness.
 
 ### 6. Knowledge Engine
 - **Modules**: `specharness/knowledge_engine.py`
 - **Responsibilities**:
   - Records durable project findings, decisions, and domain lessons linked to specific source files.
-  - Recalls one finding by exact key and reports whether its cited source digest is current.
+  - Recalls one finding by exact key and reports source freshness. Optional tags and work-item IDs support current finding selection during compilation.
 
 ### 7. Persistence and Locking
 - **Modules**: `specharness/engine.py`, `specharness/workspace.py`
@@ -123,8 +126,16 @@ Schema version 2 remains unchanged in this refactor. The persistence layer prese
   - Standardizes integration for external CLI tools (`ocr`, `gitnexus`, `codebase-memory-mcp`, `ruff`).
   - Implements frontmatter tool requirement parsing for skills.
 
-### 10. Diagnostics and Workspace Health
-- **Modules**: `specharness/diagnostics.py`, `specharness/workspace.py`
+### 10. Workspace Health
+- **Module**: `specharness/workspace.py`
 - **Responsibilities**:
-  - `doctor`: Scans target project health, verifies `.devflow/project.json` load integrity, audits registered artifact files, and checks expected skill presence.
   - `validate`: Audits workspace scaffold status against expected foundation documents (`docs/00-project/`).
+
+### Runtime contracts and advisory coverage
+
+- `routes.py` defines built-in skill contracts. The six delivery skills have stage prerequisites and required output headings. Other non-blank skill IDs receive generic contracts.
+- `skill_lifecycle.py` checks entry inputs, exit outputs, ownership, and handoffs. Failed operations do not advance state. These checks establish structure, not engineering quality.
+- `check_inputs.py` shares declared-input capture and freshness rules across local checks, provider checks, gates, and coverage.
+- `coverage.py` registers explicit source-linked trace definitions and reports missing links or evidence. Reports do not change acceptance.
+
+See the [runtime workflow](../guides/runtime-workflow.md) for public commands and configuration.

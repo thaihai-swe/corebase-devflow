@@ -1,17 +1,16 @@
-# Component technical design — focused procedure
-
-## Required context
-1. Resolve the selected scope and upstream authoritative artifacts.
-2. Identify exact IDs, source paths, revisions and decision status.
-3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.
+# Technical design — procedure
 
 ## Work method
-For this skill, derive interfaces, modules, algorithms, state transitions, data layout, alternatives, operations and risks from approved feature requirements.
 
-## Boundaries
-- Do not silently redefine product or acceptance criteria.
-- Preserve stable identifiers and explicit source lineage.
-- State unknowns rather than inventing approvals or execution evidence.
+1. Start the invocation with the current approved specification. Check the review snapshot and relevant architecture decisions.
+2. Trace existing callers, data flow, and implementation boundaries. Reuse existing interfaces before proposing new components.
+3. Define interface signatures, schemas, ownership, invariants, errors, state changes, concurrency, and recovery behavior.
+4. Map each design choice to requirements and acceptance criteria. Identify unit and integration test seams.
+5. Compare alternatives where the choice affects compatibility, security, or architecture. Record any decision that needs an ADR.
+6. List unresolved contracts and affected downstream artifacts. Route requirement conflicts back to specification.
+7. Write and register the technical design. Exit READY with the engineering-tests handoff.
+8. Record the design review and approval transition before test planning starts.
 
-## Review gate
-The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+## Output contract
+
+Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.

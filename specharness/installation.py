@@ -10,7 +10,6 @@ import tempfile
 import shutil
 from pathlib import Path
 from .host import DEFAULT_HOST_ROOT, LEGACY_HOST_ROOTS, normalize_root, skills_path
-from .registry import SKILLS
 from .state import ContractError
 
 MANIFEST = '.devflow/devflow-installations.json'
@@ -34,8 +33,8 @@ def _source_assets(source: Path, host: str) -> dict[str, Path]:
     host = normalize_root(host)
     base = skills_path(host)
     skills = sorted(x for x in (source / 'skills').glob('devflow-*') if x.is_dir())
-    if len(skills) != len(SKILLS) or any(not (x / 'SKILL.md').is_file() for x in skills):
-        raise ContractError(f'Expected {len(SKILLS)} complete DevFlow skill packages')
+    if not skills or any(not (x / 'SKILL.md').is_file() for x in skills):
+        raise ContractError('Expected complete DevFlow skill packages')
     root = Path(base).parent
     assets: dict[str, Path] = {}
     for skill in skills:
@@ -246,8 +245,6 @@ def validate(project: Path, host: str = DEFAULT_HOST_ROOT) -> dict:
         if dest.is_symlink() or not dest.is_file() or _digest(dest) != digest:
             problems.append('Missing/modified: ' + relative)
     skill_files = [k for k in records if k.startswith(skills_path(host)+'/devflow-') and k.endswith('/SKILL.md')]
-    if len(skill_files) != len(SKILLS):
-        problems.append(f'Expected {len(SKILLS)} skills, got {len(skill_files)}')
     runtime_root = Path('.devflow') / 'devflow-runtime'
     runtime_files = [k for k in records if k.startswith(runtime_root.as_posix() + '/specharness/') and k.endswith('.py')]
     template_files = [k for k in records if k.startswith(skills_path(host) + '/devflow-') and '/templates/' in k and k.endswith('.md')]

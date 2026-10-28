@@ -1,25 +1,15 @@
-# Acceptance tests — focused procedure
-
-## Required context
-1. Resolve the selected scope and upstream authoritative artifacts.
-2. Identify exact IDs, source paths, revisions and decision status.
-3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.
+# Test specification — procedure
 
 ## Work method
-For this skill, derive runnable positive, negative, boundary, concurrent, security, recovery, and regression scenarios with expected outcomes.
 
-## Boundaries
-- Do not label a written test as executed evidence.
-- Preserve stable identifiers and explicit source lineage.
-- State unknowns rather than inventing approvals or execution evidence.
+1. Start with the approved specification and design. Verify that their reviews still cover the current sources.
+2. Map every acceptance criterion to named test scenarios. Report ambiguous or untestable criteria.
+3. Define deterministic fixtures, preconditions, actions, and observable expected results.
+4. Include applicable positive, negative, boundary, authorization, security, failure, integration, and regression cases. State why a category is not applicable.
+5. Identify test commands and their required code, test, and configuration inputs. Keep planned tests separate from executed evidence.
+6. Write the test specification and coverage table. Preserve existing test IDs.
+7. Register the output and exit READY with the development-tasks handoff. Do not mark planned scenarios as passing.
 
-## Review gate
-The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+## Output contract
 
-### Scenario generation procedure
-1. Parse referenced requirement and acceptance-criteria IDs, check revisions.
-2. For each AC identify setup, action, measurable expected result, required fixtures and environment.
-3. Add risks-based negative/boundary/recovery/security/integration/regression scenarios.
-4. Assign stable TEST IDs and an AC coverage table; flag missing or untestable acceptance criteria.
-5. Write canonical `artifacts/{id}/test-specification.md` using `templates/test-specification.md`.
-6. Keep execution status NOT_RUN until a test command is actually executed; link real evidence to the verification report.
+Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.

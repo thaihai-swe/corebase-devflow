@@ -5,10 +5,15 @@ import re
 from .state import ContractError,digest,load,locked,save,within
 
 TYPES={
+ 'project_profile':('docs/PROJECT_PROFILE.md','devflow-product-init'),
+ 'discovery_report':('docs/01-product/discovery.md','devflow-product-discover'),
  'product_definition':('docs/01-product/product-definition.md','devflow-product-define'),
  'software_requirements':('docs/02-requirements/software-requirements.md','devflow-product-define'),
  'system_architecture':('docs/03-architecture/architecture-overview.md','devflow-architecture-design'),
  'roadmap':('docs/05-delivery/roadmap.md','devflow-planning-roadmap'),
+ 'milestone_requirements':('docs/02-requirements/milestone-requirements/{id}.md','devflow-planning-milestone'),
+ 'release_readiness':('docs/07-release-operations/release-readiness.md','devflow-quality-release'),
+ 'harness_diagnostics':('artifacts/{id}/harness-diagnostics.md','devflow-system-maintain'),
  'feature_specification':('artifacts/{id}/feature-specification.md','devflow-engineering-specify'),
  'technical_design':('artifacts/{id}/technical-design.md','devflow-engineering-design'),
  'test_specification':('artifacts/{id}/test-specification.md','devflow-engineering-tests'),
@@ -30,9 +35,11 @@ def resolve(kind:str,identifier:str='')->dict:
   pattern=pattern.replace('{id}',identifier)
  return {'type':kind,'id':identifier or kind,'path':pattern,'owner':owner}
 
-def register(root:Path,kind:str,identifier:str='',parent:str='',status:str='NOT_STARTED',path:str='')->dict:
+def register(root:Path,kind:str,identifier:str='',parent:str='',status:str='NOT_STARTED',path:str='',work_item:str='')->dict:
  if status not in STATUSES:raise ContractError('Unknown artifact status')
  record=resolve(kind,identifier)
+ if work_item and kind in {'feature_specification','technical_design','test_specification','implementation_tasks','implementation_record','verification_report','test_evidence_index'}:
+  record['path']=resolve(kind,work_item)['path']
  if path:
   within(root,path)
   record['path']=path
@@ -42,6 +49,10 @@ def register(root:Path,kind:str,identifier:str='',parent:str='',status:str='NOT_
   record['path']=f'docs/05-delivery/development-steps/{parent}/{identifier}.md'
  with locked(root):
   db=load(root);records=db.setdefault('artifacts',{})
+  if work_item:
+   if work_item not in db['tasks']:raise ContractError('Unknown work item')
+   if status=='APPROVED':raise ContractError('Use a recorded review to approve an artifact')
+   record['work_item']=work_item
   if record['id'] in records:raise ContractError('Artifact ID already registered')
   if any(r['path']==record['path'] for r in records.values()):raise ContractError('Canonical path already owned')
   record.update(status=status,parent=parent or None,sha256=digest(within(root,record['path']).read_bytes()) if within(root,record['path']).is_file() else None)

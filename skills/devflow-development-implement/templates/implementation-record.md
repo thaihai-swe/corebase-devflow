@@ -12,6 +12,17 @@
 ## Findings / requirements / decisions
 [Use the focused procedure in ../references/procedure.md.]
 
+## Execution results
+
+| Task ID | Check | Run ID | Exact command | Declared inputs | Observed result | Remaining failures |
+|---|---|---|---|---|---|---|
+| TASK-001 | [check] | [actual run ID] | [executed command] | [patterns] | NOT_RUN | [gap] |
+
+## Resumption
+
+Completed task IDs: [IDs]. Pending task IDs: [IDs].
+Blockers: [observed blockers]. Decisions: [source references]. Next action: [bounded action].
+
 ## Traceability and verification
 | Stable ID | Source | Expected evidence | Status |
 |---|---|---|---|

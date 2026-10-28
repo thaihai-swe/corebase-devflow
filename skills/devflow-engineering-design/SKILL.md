@@ -40,7 +40,7 @@ Classify each blocker as missing source, unresolved decision, unavailable tool, 
 Preferred next owner: tests to specify verification and tasks to plan implementation. Pass exact artifact paths, relevant stable IDs, status, approval records, evidence locations, blockers and stale dependents. See `../../shared/workflow-and-handoffs.md`. Do not run the next skill automatically unless expressly requested or required within a user-authorized end-to-end task.
 
 ## Local harness integration (optional)
-When the project adopts the local engineering harness, consult `../../docs/CONTRACTS.md` and use context completeness/evidence gates. Do not claim the harness can control external host tools or that advisory status is approval. This skill remains usable without that engine.
+When the project adopts the local engineering harness, consult `../../shared/runtime-contract.md` and use context completeness/evidence gates. Do not claim the harness can control external host tools or that advisory status is approval. This skill remains usable without that engine.
 
 ## Focused reference pack
 Load progressively rather than loading every guide into the model context:

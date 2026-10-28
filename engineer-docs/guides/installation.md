@@ -52,7 +52,7 @@ bash /path/to/devflow/install.sh --host .agents --uninstall
 - **`.devflow/project.json`**: runtime state, created by workspace initialization.
 - `docs/` and `AGENTS.md`: developer-owned engineering scaffolds, only created if absent.
 
-Run the local CLI with `./.devflow/devflow --help` or `./.devflow/devflow doctor --root .`.
+Run the local CLI with `./.devflow/devflow --help`.
 
 The internal Python module continues to be named `specharness` for import compatibility; **no `.specharness` directory is created** by new installations. A detected legacy `.specharness` directory is archived to `.devflow/legacy-specharness-backup`; prior `project.json` is transferred only when no conflicting new state exists. Old host assets are not silently removed, and conflicting files block installation.
 

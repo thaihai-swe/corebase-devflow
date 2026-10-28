@@ -40,6 +40,10 @@ This document defines the testing pyramid, acceptance evidence criteria by scope
 
 ## 4. Verification Evidence
 
-The shared-state compatibility suite covers legacy imports, unknown JSON field preservation, path containment, existing context, artifact, review, knowledge, session, invocation, and workflow records, and execution of the installed launcher without the source checkout. It does not replace the broader unit, integration, security, host, or release checks listed above.
+The executable suite covers baseline data compatibility, unknown JSON fields, atomic-write failure, path containment, graph cycles, explicit invalidation, strict acceptance, artifact review freshness, and declared-input evidence. It also covers bounded context selection, conversation acknowledgment, resumption checkpoints, knowledge selection, advisory coverage, CLI behavior, and template/document contracts.
 
-Run the focused suite with `python3 -B -m unittest discover -s tests -q`. Executed results for the local packaging candidate are maintained in [Release validation evidence](../release-operations/release-evidence.md).
+The six-stage integration fixtures exercise real local subprocess checks. Provider fixtures execute the local Python interpreter; they do not establish compatibility with external provider products. Requirement coverage remains advisory for every task.
+
+Run `python3 -B -m unittest discover -s tests -v`, `python3 -m specharness bench`, and `python3 -B tools/check_contracts.py`. Observed results are in [validation evidence](../release-operations/release-evidence.md) and [empirical benchmark specification](empirical-benchmark-specification.md). CI is configured for Linux Python 3.9/3.13 and macOS Python 3.13. Remote execution is not established by the local run.
+
+Installation, upgrades, migration, live-host invocation, and production release validation are excluded from this upgrade. Power-loss and concurrent-process stress tests remain separate from the local atomic-write failure fixture.

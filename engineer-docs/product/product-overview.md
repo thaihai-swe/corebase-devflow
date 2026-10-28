@@ -17,7 +17,7 @@ The distribution is a local Python package and Markdown skill repository. It req
 ## Main Capabilities
 
 - **Skills**: 16 structured skills (`skills/devflow-*/SKILL.md`) providing step-by-step procedures, templates, and quality checklists.
-- **Context Engine**: Compiles required context sources with char-budget enforcement and session diffs (`specharness/context_engine.py`, `specharness/session.py`).
+- **Context Engine**: Compiles required context sources with explicit byte or character budgets and acknowledged conversation deltas (`specharness/context_engine.py`, `specharness/session.py`).
 - **Task & Evidence Engine**: Tracks tasks, checks, and locally executed evidence (`specharness/engine.py`).
 - **Workflow State Machine**: Enforces stage transitions and review gates (`specharness/workflow.py`).
 - **Traceability**: Manages directed dependencies and invalidation propagation (`specharness/engine.py`).
@@ -29,11 +29,13 @@ The distribution is a local Python package and Markdown skill repository. It req
 ### Included Functionality
 - 16 skill packages with local references, handoff rules, and artifact templates.
 - Task and source registration, context readiness calculation, and session context deltas.
-- Local task lifecycle with guarded approval-stage transitions.
+- Strict six-stage delivery for new tasks, current artifact reviews, and shared acceptance rules. Legacy tasks keep their policy.
 - Graph links, cycle rejection, and transitive invalidation.
 - Local check execution with captured exit codes, outputs, and source digest comparisons.
 - Source-scoped reviewer records and audit reporting.
-- Persistent knowledge entries tied to named source files.
+- Persistent source-linked findings with tags, work-item applicability, and current context selection.
+- Explicit requirement and test trace records with advisory coverage reports.
+- Resumable session checkpoints and checked skill handoffs.
 - Conservative manifest-driven skill file installation.
 
 ### Not Included as Production Functionality
