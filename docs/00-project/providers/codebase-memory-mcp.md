@@ -63,8 +63,12 @@ providers:
 
 ```bash
 # Check provider availability
-python3 -m specharness provider-check --root . --provider codebase-memory-mcp
+python3 /path/to/devflow/tools/providers.py check --root . --provider codebase-memory-mcp
 
 # Index current repository
-python3 -m specharness provider-run --root . --provider codebase-memory-mcp --action index
+python3 /path/to/devflow/tools/providers.py run --root . --provider codebase-memory-mcp --action index
 ```
+
+## Execution boundary
+
+The provider utility runs from the kit, not an installed engineering harness. It checks executable availability, not provider health or API compatibility. Select a provider in the project frontmatter before running it. Review registry commands and use host permissions before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.

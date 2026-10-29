@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Empirical Benchmark Specification
 
 This document defines the architecture, dataset, evaluators, and execution contracts of the CoreBase DevFlow empirical benchmark suite.
@@ -44,7 +46,7 @@ flowchart TD
 
 ## 4. Scenario Dataset (20 Scenarios)
 
-The dataset in [`specharness/benchmarks/dataset.py`](../../specharness/benchmarks/dataset.py) defines 20 deterministic scenarios across four categories:
+The dataset in `specharness/benchmarks/dataset.py` (`../../specharness/benchmarks/dataset.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) defines 20 deterministic scenarios across four categories:
 
 ### 4.1 Gate Verification (5 Scenarios)
 - `gate-auth-jwt`: JWT token signature validation. Passing code verifies HMAC signatures; flawed code skips comparison.
@@ -79,7 +81,7 @@ The dataset in [`specharness/benchmarks/dataset.py`](../../specharness/benchmark
 ## 5. Metric Evaluation Rules
 
 ### Metric 1: Deterministic Gate Pass Rate (%)
-- **Evaluator**: [`evaluate_gate_test()`](../../specharness/benchmarks/evaluators.py) executes isolated unit test assertions against candidate implementations.
+- **Evaluator**: `evaluate_gate_test()` (`../../specharness/benchmarks/evaluators.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) executes isolated unit test assertions against candidate implementations.
 - **Formula**: `(Tasks with verified exit code 0 / Total tasks accepted) * 100`
 - **Result**:
   - `devflow_harness`: **100.0%**. Transition to `ACCEPTED` is blocked if any test fails.
@@ -88,7 +90,7 @@ The dataset in [`specharness/benchmarks/dataset.py`](../../specharness/benchmark
   - `raw_llm`: **50.0%**. Accepts solutions unconditionally.
 
 ### Metric 2: Context & Dependency Hallucination (%)
-- **Evaluator**: [`detect_ast_hallucinations()`](../../specharness/benchmarks/evaluators.py) parses code via Python standard library `ast.parse`. It inspects `ast.Import` and `ast.ImportFrom` nodes and verifies symbols against repository symbol tables and the standard library.
+- **Evaluator**: `detect_ast_hallucinations()` (`../../specharness/benchmarks/evaluators.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) parses code via Python standard library `ast.parse`. It inspects `ast.Import` and `ast.ImportFrom` nodes and verifies symbols against repository symbol tables and the standard library.
 - **Formula**: `(Solutions with nonexistent symbols / Total evaluated solutions) * 100` (Lower is better).
 - **Result**:
   - `devflow_harness`: **0.0%**. Grounded in authoritative repository specifications.
@@ -97,7 +99,7 @@ The dataset in [`specharness/benchmarks/dataset.py`](../../specharness/benchmark
   - `raw_llm`: **66.7%**. Frequently invents external libraries and method signatures.
 
 ### Metric 3: Upstream Invalidation Accuracy (%)
-- **Evaluator**: [`compute_dag_invalidation()`](../../specharness/benchmarks/evaluators.py) computes transitive reachability from the mutated root node across dependency edges.
+- **Evaluator**: `compute_dag_invalidation()` (`../../specharness/benchmarks/evaluators.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) computes transitive reachability from the mutated root node across dependency edges.
 - **Formula**: `(Correctly invalidated downstream items / Total affected downstream items) * 100`
 - **Result**:
   - `devflow_harness`: **100.0%**. Graph traversal identifies all transitive dependents.

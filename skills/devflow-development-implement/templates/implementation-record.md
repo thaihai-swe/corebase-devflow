@@ -14,9 +14,9 @@
 
 ## Execution results
 
-| Task ID | Check | Run ID | Exact command | Declared inputs | Observed result | Remaining failures |
+| Task ID | Check | Environment / revision | Exact command | Evidence reference | Observed result | Remaining failures |
 |---|---|---|---|---|---|---|
-| TASK-001 | [check] | [actual run ID] | [executed command] | [patterns] | NOT_RUN | [gap] |
+| TASK-001 | [check] | [actual environment] | [executed command] | [log or CI link] | NOT_RUN | [gap] |
 
 ## Resumption
 

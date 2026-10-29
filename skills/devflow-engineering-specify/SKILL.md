@@ -39,9 +39,6 @@ Classify each blocker as missing source, unresolved decision, unavailable tool, 
 ## Handoff
 Preferred next owner: design for implementation approach; tests for executable scenarios. Pass exact artifact paths, relevant stable IDs, status, approval records, evidence locations, blockers and stale dependents. See `../../shared/workflow-and-handoffs.md`. Do not run the next skill automatically unless expressly requested or required within a user-authorized end-to-end task.
 
-## Local harness integration (optional)
-When the project adopts the local engineering harness, consult `../../shared/runtime-contract.md` and use context completeness/evidence gates. Do not claim the harness can control external host tools or that advisory status is approval. This skill remains usable without that engine.
-
 ## Focused reference pack
 Load progressively rather than loading every guide into the model context:
 1. Read `references/procedure.md` for the stage-specific method.
@@ -51,4 +48,4 @@ Load progressively rather than loading every guide into the model context:
 When the active host cannot read these local files, report the missing resource explicitly.
 
 ## Shared DevFlow execution guidance
-Read `../../shared/runtime-contract.md` for local CLI contracts. Load this skill's references and templates only when needed. Preserve canonical project documents and IDs. A milestone is optional for standalone features. The host controls execution permissions and reviewer identity.
+Load this skill's references and templates only when needed. Preserve canonical project documents and IDs. A milestone is optional for standalone features. Use host tools to inspect sources and run checks. The host controls execution permissions.

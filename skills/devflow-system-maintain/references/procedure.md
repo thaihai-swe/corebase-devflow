@@ -1,4 +1,4 @@
-# Harness diagnostics — focused procedure
+# Skill diagnostics — focused procedure
 
 ## Required context
 1. Resolve the selected scope and upstream authoritative artifacts.

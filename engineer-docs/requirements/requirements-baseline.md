@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Requirements Baseline
 
 This baseline defines the intended DevFlow SDK. It separates implementation state from verification evidence. A source-code path is not proof that a requirement passed.

@@ -1,10 +1,12 @@
 # CoreBase DevFlow — Complete Practical Guide for Universal Agent Harness
 
+> **Scope:** This is a prompt collection and proposed pilot plan for a separate example project. It preserves reusable skill prompts, but it does not prove that the example repository, milestone status, ZIP, or host integration was checked. Current DevFlow installs Markdown skills only. The host and project tools perform file access, command execution, state tracking, and approval.
+
 We will use Universal Agent Harness as our first real software engineering project managed by CoreBase DevFlow.
 
 The goal is to demonstrate that DevFlow can support the entire software development lifecycle: understanding an existing product, validating requirements and architecture, organizing milestones, producing detailed feature specifications, creating technical designs, implementing code, verifying evidence, and preparing releases.
 
-I verified that our latest DevFlow ZIP contains all 16 skill packages with the new `devflow-<capability-domain>-<action>` naming convention.
+Before using these prompts, confirm that the installed package contains the expected 16 skills and that the host can discover them. This guide does not verify a ZIP archive.
 
 ## 1. Our example scenario
 
@@ -125,7 +127,7 @@ Use devflow-architecture-design to review the approved Universal Agent Harness a
 
 Expected output: Architecture review and any proposed architectural amendments.
 
-Phase A exit gate: DevFlow has an accurate, source-grounded project baseline. Any unresolved issues that prevent M4 are recorded rather than assumed away.
+Phase A manual review condition: the project record has a source-grounded baseline. Record unresolved issues that block M4; do not assume them away.
 
 ## Phase B — Plan M4 and its development steps
 
@@ -157,7 +159,7 @@ Use devflow-planning-milestone for M4 — Secure Tool Execution. Inspect the exi
 
 Expected output: M4 requirements, development-step plan, readiness check and acceptance criteria.
 
-Phase B exit gate: M4-S01 is selected, its parent requirements and prerequisites are known, and its acceptance criteria are defined.
+Phase B manual review condition: M4-S01 is selected, its parent requirements and prerequisites are known, and its acceptance criteria are defined.
 
 ## Phase C — Full development of M4-S01
 
@@ -283,7 +285,7 @@ The following is the intended output mapping, aligned with DevFlow's canonical a
 | `devflow-product-discover`      | Discovery findings linked from project documentation                        |
 | `devflow-product-define`        | `docs/01-product/`, `docs/02-requirements/`                                 |
 | `devflow-architecture-design`   | `docs/03-architecture/`                                                    |
-| `devflow-planning-roadmap`      | `docs/05-delivery/roadmap.md`                                               |
+| `devflow-planning-roadmap`      | `docs/05-delivery/milestone-roadmap.md`                                     |
 | `devflow-planning-milestone`    | `docs/02-requirements/milestone-requirements/`, `docs/05-delivery/development-steps/` |
 | `devflow-engineering-specify`   | `artifacts/M04-S01-tool-descriptor/feature-specification.md`                |
 | `devflow-engineering-design`    | `artifacts/M04-S01-tool-descriptor/technical-design.md`                     |
@@ -293,9 +295,7 @@ The following is the intended output mapping, aligned with DevFlow's canonical a
 | `devflow-quality-verify`        | `artifacts/M04-S01-tool-descriptor/verification-report.md` (evidence in `evidence/`) |
 | `devflow-quality-release`       | `docs/07-release-operations/release-readiness.md`                           |
 
-These are recommended project destinations, not evidence that the current DevFlow runtime automatically writes to those paths.
-
-The harness's own execution state, source fingerprints, sessions and evidence indexes should remain separate from authoritative project documents.
+These are recommended project destinations. Skills do not create files automatically; the agent must author them in the existing project structure after review. The current package stores no invocation state, source fingerprints, sessions, or evidence indexes.
 
 ## 6. When do we move to the next skill?
 
@@ -308,9 +308,9 @@ This is the most important operating discipline.
 3. **Tests ready:** Requirements have corresponding positive, negative and relevant security scenarios with clear expected outcomes.
 4. **Tasks ready:** Coding tasks have owners or execution responsibility, dependencies, requirement links and completion conditions.
 5. **Implementation complete:** Code is written. Appropriate tests are executed. Failures are addressed and changes are recorded.
-6. **Development step accepted:** DevFlow evaluates recorded evidence and required reviews. Any formal human approval remains subject to the host's actual approval mechanism.
+6. **Development step reviewed:** Use the verification skill to compare recorded evidence with the requirements. An authorized project reviewer or CI process decides acceptance.
 
-If a requirement changes after technical design or coding, DevFlow should identify affected downstream artifacts and require revalidation. It should not silently continue using the old design.
+If a requirement changes after technical design or coding, the agent must manually trace affected artifacts, mark them for review, and rerun relevant checks. The package does not detect dependencies or require revalidation.
 
 ## 7. How to complete the entire M4 milestone
 
@@ -342,24 +342,24 @@ At the end of this pilot, we should be able to demonstrate not just that Univers
 | Validation area       | Required result                                                      |
 | --------------------- | -------------------------------------------------------------------- |
 | Project understanding | Correctly identifies the authoritative architecture and requirements |
-| Context engineering   | Retrieves required M4 sources and detects missing or stale context   |
-| Skill selection       | Selects the correct skill for each stage                             |
+| Source review | The agent reads relevant M4 sources and records gaps; stale dependencies are checked manually |
+| Skill selection       | The agent recommends a relevant skill; the user reviews the choice   |
 | Feature specification | Produces sufficiently detailed and testable contracts                |
 | Technical design      | Preserves kernel architecture and approved decisions                 |
 | Traceability          | Links requirements to designs, tasks, tests and evidence             |
 | Implementation        | Produces actual code with relevant tests                             |
 | Verification          | Distinguishes executed evidence from unverified claims               |
-| Change impact         | Identifies downstream artifacts after requirement changes            |
-| Milestone acceptance  | Requires integrated evidence, not merely completed feature documents |
+| Change impact         | The agent manually traces downstream artifacts after a source change |
+| Milestone review      | A project reviewer checks integrated evidence, not only documents    |
 
 One important distinction: the prompts are ready to use, but successful end-to-end behavior in a real AI coding host has not yet been independently demonstrated. This pilot is intended to verify those integrations and expose any remaining product gaps.
 
 ### My recommendation for your first real use
 
-Do not execute all 16 skills automatically in one giant prompt. That would make it difficult to review decisions, isolate failures and verify handoffs.
+Do not ask the host to run all 16 skills in one giant prompt. Review each result and handoff before continuing.
 
 Start with `devflow-product-init`, run `devflow-product-discover`, establish the M4-S01 prerequisites, and then execute one skill at a time with a review between major engineering stages.
 
 For your existing Universal Agent Harness, most product-level documents already exist, so the initial product and architecture skills should largely review and reconcile, not regenerate them. The main development effort should occur in the six-skill M4-S01 feature delivery cycle.
 
-That is how I would use CoreBase DevFlow as a practical engineering harness rather than simply as a library of AI prompts.
+Use CoreBase DevFlow as a guided engineering workflow: Markdown prompts plus host tools and project governance, not as an executable harness.

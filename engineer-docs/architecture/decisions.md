@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Architecture Decision Records (ADRs)
 
 This document consolidates key architectural decisions made for CoreBase DevFlow.

@@ -2,13 +2,14 @@
 
 | Symptom | Likely cause | Safe action |
 |---|---|---|
-| `Project not initialized` | Missing `.devflow/project.json` | Run `init` in an empty or backed-up project root |
-| `CONTEXT_INCOMPLETE` | Missing/stale required source, budget too small | Inspect missing/stale fields, restore source or narrow task |
-| Gate `BLOCKED` | Missing tests, unaccepted prerequisite, invalidation, missing review | Read `problems`; do not bypass gate |
-| `Illegal transition` | State skipped or wrong progression | Inspect current state and `workflow.NEXT` |
-| Evidence `PASS` refused | Externally claimed evidence unverified | Execute actual approved test with `run-check` |
-| Install refuses to overwrite | Target file unowned or edited | Back up, review hashes, resolve manually |
-| `host-plan` not activated | It is planning-only | Configure actual host manually and conduct a real test |
-| Windows failure importing `fcntl` | POSIX-only locking dependency | Use supported POSIX environment or implement/test compatible locking |
+| Installer reports Python is missing or too old | The installer requires Python 3.9 or later | Check `python3 --version`; use a supported Python interpreter |
+| Installer blocks a package path | The path is unowned, modified, or conflicts with a project file | Read the reported paths. Back up and review each file. Do not overwrite it to bypass the check |
+| `--validate` reports missing files | The manifest or an installed skill/shared file is missing or changed | Review the report, then run apply only after resolving conflicts |
+| Skills do not appear in the host | The host may not discover `.agents/skills/` or may need a reload | Check host-specific skill discovery instructions and confirm the installed path |
+| A skill cannot read a procedure or template | The host loaded only part of the skill package, or access is restricted | Confirm that the full `skills/<name>/` directory is installed and readable |
+| A requested command was not run | Host permission is missing, or the command is not approved | Request permission or report `BLOCKED` / `NOT_RUN`; do not claim a result |
+| A report says PASS without command output | The report has no execution evidence | Mark the check `NOT_RUN` until an authorized host actually runs it |
+| A source or requirement changed after review | Downstream artifacts may be stale | Compare source and artifact revisions, mark impacted work for review, and rerun relevant checks |
+| An old `.devflow` manifest or runtime files exist | The new installer does not migrate or remove old installations | Back up and inventory them. Keep them untouched until a person approves a migration or cleanup plan |
 
-Before reporting a bug: record Python version, OS, command and sanitized error output; never paste secrets or arbitrary untrusted files into external issue reports.
+The installer preserves project documents and blocks modified or unowned package files. Read [Installation](installation.md) for manifest, backup, uninstall, and legacy-install behavior. Do not paste secrets or untrusted project files into external issue reports.

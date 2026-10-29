@@ -8,30 +8,30 @@
 const SCENARIOS = {
   scenario1: {
     id: "scenario1",
-    title: "FEAT-001: JWT Auth Delivery with State Machine Gate",
-    repo: "corebase-specharness-final",
-    workflow: "Feature-First Workflow",
-    badge: "State Machine Gate",
+    title: "Example: Host-guided feature verification (fictional project)",
+    repo: "Illustrative target project (not this kit)",
+    workflow: "Feature-First Delivery Flow",
+    badge: "Verification Gate",
     logs: [
-      { delay: 100, text: "[INIT] Loading CoreBase DevFlow harness in target repository...", tag: "INIT", color: "text-slate-400" },
-      { delay: 250, text: "[CONTEXT] Assembling context for task FEAT-001 (Budget: 32,000 bytes)...", tag: "CONTEXT", color: "text-cyan-400" },
-      { delay: 420, text: "[CONTEXT] Packed 4 sources: auth_spec.md, session.py, user_model.py, tests/test_auth.py.", tag: "CONTEXT", color: "text-cyan-400" },
-      { delay: 600, text: "[SKILL] devflow-engineering-specify: Verified acceptance criteria AC-01 to AC-04.", tag: "SKILL", color: "text-purple-400" },
-      { delay: 800, text: "[TRANSITION] Advancing task state: SELECTED -> SPECIFIED -> DESIGNED -> IMPLEMENTED.", tag: "STATE", color: "text-amber-400" },
-      { delay: 1050, text: "[RUN-CHECK] Executing local check: pytest tests/test_jwt_auth.py -v...", tag: "EXEC", color: "text-slate-300" },
+      { delay: 100, text: "[INIT] Host selects skill: devflow-engineering-specify for task FEAT-001...", tag: "INIT", color: "text-slate-400" },
+      { delay: 250, text: "[SPECIFY] Formulated acceptance criteria AC-01 to AC-04 in artifacts/FEAT-001/feature-specification.md.", tag: "SKILL", color: "text-cyan-400" },
+      { delay: 420, text: "[DESIGN] devflow-engineering-design: Defined token verification contracts in technical-design.md.", tag: "DESIGN", color: "text-cyan-400" },
+      { delay: 600, text: "[TESTS] devflow-engineering-tests: Derived repeatable test plan in test-specification.md.", tag: "TESTS", color: "text-purple-400" },
+      { delay: 800, text: "[TASKS] devflow-development-tasks: Decomposed design into task checklist in implementation-tasks.md.", tag: "TASKS", color: "text-amber-400" },
+      { delay: 1050, text: "[IMPLEMENT] devflow-development-implement: Applying surgical code changes to src/auth.py...", tag: "CODE", color: "text-slate-300" },
       { delay: 1300, text: "  >> tests/test_jwt_auth.py::test_expired_token_rejected PASSED [ 33%]", tag: "PASS", color: "text-emerald-400" },
       { delay: 1500, text: "  >> tests/test_jwt_auth.py::test_hs256_signature_verified PASSED [ 66%]", tag: "PASS", color: "text-emerald-400" },
       { delay: 1700, text: "  >> tests/test_jwt_auth.py::test_tampered_payload_rejected PASSED [100%]", tag: "PASS", color: "text-emerald-400" },
-      { delay: 1950, text: "[EVIDENCE] Captured execution proof: exit_code=0, duration=0.42s, SHA-256=e3b0c442...", tag: "EVIDENCE", color: "text-cyan-300" },
-      { delay: 2200, text: "[GATE] Evaluating gate for FEAT-001: checks: PASS (1/1), deps: ACCEPTED, staleness: 0.", tag: "GATE", color: "text-amber-300" },
-      { delay: 2450, text: "[TRANSITION] Verification gate satisfied! FEAT-001 moved: IMPLEMENTED -> VERIFIED -> ACCEPTED.", tag: "STATE", color: "text-emerald-400" },
-      { delay: 2700, text: "[AUDIT] State persisted to .devflow/project.json (Signed reviewer: thaihai-swe).", tag: "AUDIT", color: "text-emerald-400" }
+      { delay: 1950, text: "[EVIDENCE] Example check result: exit_code=0, duration=0.42s.", tag: "EVIDENCE", color: "text-cyan-300" },
+      { delay: 2200, text: "[VERIFY] devflow-quality-verify: Wrote verification report to artifacts/FEAT-001/verification-report.md.", tag: "VERIFY", color: "text-amber-300" },
+      { delay: 2450, text: "[GATE] Quality gate criteria verified: checks: PASS (3/3), exit_code=0, human review submitted.", tag: "GATE", color: "text-emerald-400" },
+      { delay: 2700, text: "[REVIEW] Example reviewer records a decision in the project artifacts.", tag: "AUDIT", color: "text-emerald-400" }
     ],
     diff: [
-      { type: "header", text: "diff --git a/specharness/auth.py b/specharness/auth.py" },
+      { type: "header", text: "diff --git a/src/auth.py b/src/auth.py" },
       { type: "header", text: "index 8f2b104..3a91e5c 100644" },
-      { type: "header", text: "--- a/specharness/auth.py" },
-      { type: "header", text: "+++ b/specharness/auth.py" },
+      { type: "header", text: "--- a/src/auth.py" },
+      { type: "header", text: "+++ b/src/auth.py" },
       { type: "context", text: "@@ -45,7 +45,11 @@ class JWTAuthenticator:" },
       { type: "context", text: "     def verify_token(self, token: str) -> TokenClaims:" },
       { type: "removed", text: "-        payload = jwt.decode(token, self.secret, algorithms=[\"none\", \"HS256\"])" },
@@ -48,10 +48,10 @@ const SCENARIOS = {
       command: "pytest tests/test_jwt_auth.py -v",
       exitCode: 0,
       duration: "0.42s",
-      state: "ACCEPTED",
-      digest: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      reviewer: "thaihai-swe",
-      auditStatus: "PASSED (Deterministic Proof)"
+      state: "APPROVED",
+      digest: "Not recorded (illustration)",
+      reviewer: "Example reviewer",
+      auditStatus: "PASSED (Verification Report Recorded)"
     },
     stats: {
       time: "2.7s",
@@ -63,29 +63,29 @@ const SCENARIOS = {
 
   scenario2: {
     id: "scenario2",
-    title: "BUG-402: Upstream Schema Drift & Transitive Invalidation",
-    repo: "corebase-specharness-final",
+    title: "Example: Host-led change impact review (fictional project)",
+    repo: "Illustrative target project (not this kit)",
     workflow: "Brownfield Invalidation Flow",
-    badge: "Transitive Invalidation",
+    badge: "Schema Drift & Re-verification",
     logs: [
-      { delay: 100, text: "[DISCOVER] Detected source modification in schema/user_schema.json...", tag: "DISCOVER", color: "text-slate-400" },
-      { delay: 250, text: "[DIGEST] Source SHA-256 changed from 9f3a... to 4b21... (source drift detected).", tag: "DIGEST", color: "text-amber-400" },
-      { delay: 450, text: "[INVALIDATE] Invoking: specharness invalidate --source schema/user_schema.json...", tag: "INVALIDATE", color: "text-red-400" },
-      { delay: 680, text: "[GRAPH] Traversing DAG: schema.json -> TASK-204 (API Handler) -> TASK-205 (Validator).", tag: "GRAPH", color: "text-cyan-400" },
-      { delay: 920, text: "[GRAPH] 2 downstream tasks marked STALE. Acceptance gates locked.", tag: "GRAPH", color: "text-red-400" },
-      { delay: 1200, text: "[SKILL] devflow-development-implement: Updating schema deserializer for v2 spec...", tag: "SKILL", color: "text-purple-400" },
-      { delay: 1500, text: "[RUN-CHECK] Re-executing check: pytest tests/test_schema_migration.py...", tag: "EXEC", color: "text-slate-300" },
+      { delay: 100, text: "[DISCOVER] devflow-product-discover: Inspecting drift in schema/user_schema.json...", tag: "DISCOVER", color: "text-slate-400" },
+      { delay: 250, text: "[REVIEW] Host identifies a change in the source schema.", tag: "DIGEST", color: "text-amber-400" },
+      { delay: 450, text: "[IMPACT] Mapping impacted downstream components: schema.json -> UserDeserializer -> API Handler.", tag: "IMPACT", color: "text-red-400" },
+      { delay: 680, text: "[STATUS] Host notes that downstream work needs re-verification.", tag: "STATUS", color: "text-cyan-400" },
+      { delay: 920, text: "[SPECIFY] devflow-engineering-specify: Updating schema v2 requirement in artifacts/BUG-402/feature-specification.md.", tag: "SPECIFY", color: "text-red-400" },
+      { delay: 1200, text: "[IMPLEMENT] devflow-development-implement: Updating deserializer in src/schema_validator.py...", tag: "SKILL", color: "text-purple-400" },
+      { delay: 1500, text: "[RUN-CHECK] Host shell re-executes: pytest tests/test_schema_migration.py...", tag: "EXEC", color: "text-slate-300" },
       { delay: 1800, text: "  >> tests/test_schema_migration.py::test_v2_migration_clean PASSED [100%]", tag: "PASS", color: "text-emerald-400" },
-      { delay: 2050, text: "[EVIDENCE] Captured new source digests and check logs (exit_code=0).", tag: "EVIDENCE", color: "text-cyan-300" },
-      { delay: 2300, text: "[GATE] Gate audit: All downstream checks green; staleness cleared (0 stale).", tag: "GATE", color: "text-amber-300" },
-      { delay: 2550, text: "[TRANSITION] Re-accepted TASK-204 and TASK-205. Invalidation cycle resolved.", tag: "STATE", color: "text-emerald-400" },
-      { delay: 2750, text: "[TRACEABILITY] Graph consistency verified. Zero orphaned dependencies.", tag: "TRACE", color: "text-emerald-400" }
+      { delay: 2050, text: "[EVIDENCE] Host records example check logs (exit_code=0).", tag: "EVIDENCE", color: "text-cyan-300" },
+      { delay: 2300, text: "[VERIFY] devflow-quality-verify: Re-verification report saved to artifacts/BUG-402/verification-report.md.", tag: "VERIFY", color: "text-amber-300" },
+      { delay: 2550, text: "[GATE] Quality gate audit: All downstream checks green; staleness resolved.", tag: "STATE", color: "text-emerald-400" },
+      { delay: 2750, text: "[TRACEABILITY] Artifacts and git diff aligned. Acceptance criteria satisfied.", tag: "TRACE", color: "text-emerald-400" }
     ],
     diff: [
-      { type: "header", text: "diff --git a/specharness/schema_validator.py b/specharness/schema_validator.py" },
+      { type: "header", text: "diff --git a/src/schema_validator.py b/src/schema_validator.py" },
       { type: "header", text: "index 2b4c19e..9e81f02 100644" },
-      { type: "header", text: "--- a/specharness/schema_validator.py" },
-      { type: "header", text: "+++ b/specharness/schema_validator.py" },
+      { type: "header", text: "--- a/src/schema_validator.py" },
+      { type: "header", text: "+++ b/src/schema_validator.py" },
       { type: "context", text: "@@ -28,8 +28,12 @@ class SchemaValidator:" },
       { type: "context", text: "     def validate_payload(self, raw_data: dict) -> ValidatedUser:" },
       { type: "removed", text: "-        if \"email\" not in raw_data:" },
@@ -97,13 +97,13 @@ const SCENARIOS = {
       { type: "context", text: "         return ValidatedUser(**raw_data)" }
     ],
     evidence: {
-      taskId: "TASK-204",
+      taskId: "BUG-402",
       command: "pytest tests/test_schema_migration.py -q",
       exitCode: 0,
       duration: "0.38s",
-      state: "ACCEPTED",
-      digest: "4b21fa7718de50a992bc9318a0cf78619bc947e4649b934ca495991b7852b110",
-      reviewer: "thaihai-swe",
+      state: "APPROVED",
+      digest: "Not recorded (illustration)",
+      reviewer: "Example reviewer",
       auditStatus: "PASSED (Staleness Cleared)"
     },
     stats: {
@@ -116,53 +116,47 @@ const SCENARIOS = {
 
   scenario3: {
     id: "scenario3",
-    title: "M04-S01: Tool Provider & MCP Integration Gate",
-    repo: "corebase-specharness-final",
-    workflow: "Milestone-Driven Workflow",
-    badge: "MCP & Provider Registry",
+    title: "Provider availability: host-guided review example",
+    repo: "ai-softwarengineer-specharness",
+    workflow: "Tool Provider Integration Flow",
+    badge: "Tool Providers & Verification",
     logs: [
-      { delay: 100, text: "[MILESTONE] Activating milestone M04 (Tool Providers & MCP Integration)...", tag: "MILESTONE", color: "text-slate-400" },
-      { delay: 250, text: "[STEP] Step M04-S01 initiated: Tool Descriptor & Registration Engine.", tag: "STEP", color: "text-cyan-400" },
-      { delay: 450, text: "[DISCOVER] Scanning providers across shared/tool-providers-registry.json...", tag: "DISCOVER", color: "text-purple-400" },
-      { delay: 650, text: "[PROVIDER] Found: open-code-review, gitnexus, codebase-memory-mcp, ruff.", tag: "PROVIDER", color: "text-cyan-300" },
-      { delay: 850, text: "[PROBE] Checking ruff binary executable: PASS (/usr/local/bin/ruff).", tag: "CHECK", color: "text-emerald-400" },
-      { delay: 1100, text: "[PROBE] Connecting to codebase-memory-mcp protocol endpoint: READY.", tag: "CHECK", color: "text-emerald-400" },
-      { delay: 1350, text: "[CONTEXT] Packing provider schemas into session context under budget (18,400 bytes).", tag: "CONTEXT", color: "text-cyan-400" },
-      { delay: 1600, text: "[RUN-CHECK] Executing provider dispatch: python3 -m specharness provider-run --provider ruff...", tag: "EXEC", color: "text-slate-300" },
-      { delay: 1900, text: "  >> All 24 modules lint clean. 0 errors, 0 warnings found.", tag: "PASS", color: "text-emerald-400" },
-      { delay: 2150, text: "[EVIDENCE] Stored provider check receipt in .devflow/project.json.", tag: "EVIDENCE", color: "text-cyan-300" },
-      { delay: 2400, text: "[GATE] Milestone step M04-S01 exit criteria validated: 100% checks satisfied.", tag: "GATE", color: "text-amber-300" },
-      { delay: 2650, text: "[TRANSITION] Step M04-S01 accepted! Unlocking subsequent step M04-S02.", tag: "STATE", color: "text-emerald-400" }
+      { delay: 100, text: "[EXAMPLE] A host plans to check whether Ruff is available.", tag: "PLAN", color: "text-slate-400" },
+      { delay: 250, text: "[GUIDANCE] Read docs/00-project/tool-providers.md and the Ruff registry entry.", tag: "DOCS", color: "text-cyan-400" },
+      { delay: 450, text: "[REGISTRY] Optional providers include Ruff, GitNexus, OpenCodeReview and CodebaseMemoryMCP.", tag: "DISCOVER", color: "text-purple-400" },
+      { delay: 650, text: "[PLAN] The host may use python3 tools/providers.py check --provider ruff.", tag: "CHECK", color: "text-cyan-300" },
+      { delay: 850, text: "[EXAMPLE RESULT] available=true means the executable was found.", tag: "EXAMPLE", color: "text-emerald-400" },
+      { delay: 1100, text: "[LIMIT] Availability is not a lint result and does not establish compatibility.", tag: "LIMIT", color: "text-amber-400" },
+      { delay: 1350, text: "[PLAN] A lint run requires a separate host decision and command.", tag: "PLAN", color: "text-cyan-400" },
+      { delay: 1600, text: "[EVIDENCE] Example report: availability check only; lint NOT_RUN.", tag: "EVIDENCE", color: "text-slate-300" },
+      { delay: 1900, text: "[REVIEW] Do not treat an unrun check as a pass.", tag: "REVIEW", color: "text-amber-400" },
+      { delay: 2150, text: "[HOST] The host records observed results when checks are actually run.", tag: "HOST", color: "text-cyan-300" },
+      { delay: 2400, text: "[DECISION] A reviewer decides whether further checks are needed.", tag: "REVIEW", color: "text-amber-300" },
+      { delay: 2650, text: "[EXAMPLE] Playback only; no provider command was executed.", tag: "STATE", color: "text-emerald-400" }
     ],
     diff: [
-      { type: "header", text: "diff --git a/specharness/providers.py b/specharness/providers.py" },
-      { type: "header", text: "index 4c7a810..e10f92b 100644" },
-      { type: "header", text: "--- a/specharness/providers.py" },
-      { type: "header", text: "+++ b/specharness/providers.py" },
-      { type: "context", text: "@@ -88,6 +88,11 @@ class ToolProviderRegistry:" },
-      { type: "context", text: "     def register_mcp_server(self, name: str, config: MCPConfig) -> None:" },
-      { type: "added",   text: "+        # Validate MCP protocol version and command binary accessibility" },
-      { type: "added",   text: "+        if not shutil.which(config.command):" },
-      { type: "added",   text: "+            raise ProviderUnavailableError(f\"MCP server binary {config.command} not found in PATH\")" },
-      { type: "added",   text: "+        self._mcp_servers[name] = config" },
-      { type: "added",   text: "+        self._save_state()" },
-      { type: "context", text: "         logger.info(f\"Registered MCP provider: {name}\")" }
+      { type: "header", text: "Illustrative verification-report.md change (not applied)" },
+      { type: "context", text: "## Provider checks" },
+      { type: "removed", text: "- Ruff availability: NOT_RUN" },
+      { type: "added", text: "+ Ruff availability: available=true (example only)" },
+      { type: "context", text: "  Ruff lint: NOT_RUN" },
+      { type: "added", text: "+ Availability does not verify lint or provider compatibility." }
     ],
     evidence: {
-      taskId: "M04-S01",
-      command: "specharness provider-run --provider ruff",
-      exitCode: 0,
-      duration: "0.29s",
-      state: "ACCEPTED",
-      digest: "7a1b0294fc8e19a4bc10294819cae193910247e4649b934ca495991b7852b771",
-      reviewer: "thaihai-swe",
-      auditStatus: "PASSED (Provider Verified)"
+      taskId: "Example provider review",
+      command: "python3 tools/providers.py check --provider ruff",
+      exitCode: "example: 0",
+      duration: "not measured",
+      state: "NOT_RUN",
+      digest: "Not recorded",
+      reviewer: "Not assigned",
+      auditStatus: "Example availability only; lint NOT_RUN"
     },
     stats: {
       time: "2.7s",
-      testsRun: 24,
+      testsRun: 0,
       hallucinations: 0,
-      diffLines: "+5 / -0"
+      diffLines: "+2 / -1"
     }
   }
 };
@@ -177,9 +171,9 @@ const SKILLS_CATALOGUE = [
     icon: "folder-plus",
     trigger: "Workspace bootstrap or repository onboarding",
     reads: "Repository structure, project metadata, existing documentation",
-    creates: "docs/00-project/, AGENTS.md, .devflow/project.json",
+    creates: "docs/PROJECT_PROFILE.md (suggested default)",
     handoff: "devflow-product-discover or devflow-engineering-specify",
-    summary: "Bootstraps repository-native engineering workspace. Creates starter scaffolds and host instruction rules without overwriting existing documentation."
+    summary: "Inspects and reconciles an installed workspace or advises on adoption. The installer creates defaults."
   },
   {
     id: "devflow-product-discover",
@@ -189,7 +183,7 @@ const SKILLS_CATALOGUE = [
     icon: "search",
     trigger: "Inspecting existing code, tests, and contracts",
     reads: "Codebase, test suites, git log, current architecture",
-    creates: "docs/01-product/discovery-report.md",
+    creates: "docs/01-product/discovery.md",
     handoff: "devflow-product-define or devflow-engineering-specify",
     summary: "Performs objective codebase baseline inspection. Identifies architectural gaps between documentation claims and actual code reality."
   },
@@ -201,7 +195,7 @@ const SKILLS_CATALOGUE = [
     icon: "file-text",
     trigger: "Defining product goals, user personas, and PRDs",
     reads: "Discovery report, stakeholder requirements, business context",
-    creates: "docs/01-product/product-requirements.md",
+    creates: "Product vision, PRD and SRS in docs/01-product/ and docs/02-requirements/",
     handoff: "devflow-architecture-design or devflow-planning-roadmap",
     summary: "Formulates core product requirements document (PRD), personas, functional requirements, and measurable acceptance criteria."
   },
@@ -213,9 +207,9 @@ const SKILLS_CATALOGUE = [
     icon: "layers",
     trigger: "Defining system structure, boundaries, and data flows",
     reads: "Product requirements, existing code, ADR records",
-    creates: "docs/03-architecture/architecture-overview.md",
+    creates: "docs/03-architecture/",
     handoff: "devflow-planning-roadmap or devflow-engineering-design",
-    summary: "Establishes component architecture, module ownership, trust boundaries, and visual Mermaid architecture diagrams."
+    summary: "Guides component architecture, ownership and trust boundaries. Updates diagrams when authorized."
   },
   {
     id: "devflow-architecture-decision",
@@ -225,7 +219,7 @@ const SKILLS_CATALOGUE = [
     icon: "git-commit",
     trigger: "Evaluating architectural alternatives and tradeoffs",
     reads: "Architecture docs, technical constraints, competing designs",
-    creates: "docs/03-architecture/decisions/{id}.md (ADR)",
+    creates: "docs/03-architecture/decisions/ (ADR)",
     handoff: "devflow-architecture-design or devflow-engineering-design",
     summary: "Records formal Architecture Decision Records (ADRs) with evaluated options, context, consequences, and compliance checks."
   },
@@ -237,7 +231,7 @@ const SKILLS_CATALOGUE = [
     icon: "map",
     trigger: "Sequencing milestone delivery and release goals",
     reads: "PRD, system architecture, delivery dependencies",
-    creates: "docs/05-delivery/roadmap.md",
+    creates: "docs/05-delivery/milestone-roadmap.md",
     handoff: "devflow-planning-milestone",
     summary: "Sequences major project milestones (M01, M02, ...), establishes dependency order, and sets concrete milestone exit criteria."
   },
@@ -249,7 +243,7 @@ const SKILLS_CATALOGUE = [
     icon: "calendar",
     trigger: "Decomposing an active milestone into steps",
     reads: "Milestone roadmap, component design, prerequisite evidence",
-    creates: "docs/05-delivery/development-steps/",
+    creates: "docs/02-requirements/milestone-requirements/ and docs/05-delivery/development-steps/{milestone-name}/{development-step-name}.md",
     handoff: "devflow-engineering-specify",
     summary: "Breaks a milestone down into bounded development steps (M01-S01, M01-S02) with strict prerequisites and readiness checks."
   },
@@ -263,7 +257,7 @@ const SKILLS_CATALOGUE = [
     reads: "Feature idea, milestone step, existing codebase contracts",
     creates: "artifacts/{work-id}/feature-specification.md",
     handoff: "devflow-engineering-design",
-    summary: "Produces detailed functional specification, schemas, edge cases, error modes, and Gherkin acceptance criteria."
+    summary: "Produces detailed functional specification, schemas, edge cases, error modes, and binary acceptance criteria."
   },
   {
     id: "devflow-engineering-design",
@@ -311,7 +305,7 @@ const SKILLS_CATALOGUE = [
     reads: "Approved tasks, design contracts, current source code",
     creates: "Source code + artifacts/{work-id}/implementation-record.md",
     handoff: "devflow-quality-verify",
-    summary: "Applies minimal, surgical code changes. Executes local test runner via host shell and records executed commands and outputs."
+    summary: "Applies minimal, surgical code changes. Runs checks when host tooling allows and records commands and outputs; otherwise marks work unverified."
   },
   {
     id: "devflow-quality-verify",
@@ -323,7 +317,7 @@ const SKILLS_CATALOGUE = [
     reads: "Executed test logs, git diff, reviewer approval records",
     creates: "artifacts/{work-id}/verification-report.md",
     handoff: "devflow-quality-release or Next Step",
-    summary: "Audits collected evidence against declared criteria. Classifies checks as PASS, FAIL, or BLOCKED. Never fabricates evidence."
+    summary: "Audits collected evidence against declared criteria. Classifies checks as PASS, FAIL, BLOCKED, NOT_RUN, DEFERRED, or WAIVED. Never fabricates evidence."
   },
   {
     id: "devflow-quality-release",
@@ -333,9 +327,9 @@ const SKILLS_CATALOGUE = [
     icon: "package-check",
     trigger: "Evaluating project-wide release readiness",
     reads: "Accepted milestone gates, test reports, CI logs, package status",
-    creates: "docs/07-release-operations/release-readiness.md",
+    creates: "docs/07-release-operations/",
     handoff: "Release Operator / Maintainer",
-    summary: "Produces objective release readiness assessment, packaging validation, security posture evaluation, and migration guides."
+    summary: "Produces a release-readiness assessment and checklist, including upgrade and rollback considerations."
   },
   {
     id: "devflow-system-knowledge",
@@ -345,9 +339,9 @@ const SKILLS_CATALOGUE = [
     icon: "database",
     trigger: "Capturing durable project insights and lessons",
     reads: "Verified findings, architectural lessons, design invariants",
-    creates: "docs/00-project/memory/ & .devflow/project.json",
+    creates: "docs/00-project/memory/ (if needed)",
     handoff: "Consuming Skills",
-    summary: "Maintains durable project memory linked to authoritative source files, preventing recurring regressions and architectural drift."
+    summary: "Maintains durable project memory linked to authoritative source files to help reduce recurring regressions and architectural drift."
   },
   {
     id: "devflow-system-maintain",
@@ -355,199 +349,173 @@ const SKILLS_CATALOGUE = [
     domain: "System",
     domainColor: "cyan",
     icon: "wrench",
-    trigger: "Auditing skill consistency and manifest checksums",
+    trigger: "Auditing the skills package",
     reads: "Skill packages, configs, installation manifests",
-    creates: "Diagnostic reports & manifest repair recommendations",
+    creates: "Skills package maintenance audit and change recommendations",
     handoff: "Maintainer",
-    summary: "Performs self-diagnostics on skill contracts, manifest checksums, and operational standards to prevent schema drift."
+    summary: "Reviews skill contracts and package consistency and recommends maintenance changes."
   }
 ];
 
-// --- The 6 Orchestration Engines (from 02-product-architecture.png & CoreBase SpecHarness Architecture) ---
+// --- Host-guided practices and historical architecture illustrations ---
 const ARCHITECTURE_STAGES = [
   {
     id: "stage-lifecycle",
     step: "01",
-    name: "Lifecycle Controller (12-State FSM)",
-    headline: "Controlled State Transitions & Review Gates",
-    summary: "Orchestrates the end-to-end task progression across 12 discrete states (SELECTED through ACCEPTED). Prevents code generation before requirements are specified and approved, with an integrated rework feedback loop.",
+    name: "AI Coding Host",
+    headline: "Host Selects & Runs Work",
+    summary: "Skills guide the host through specification, implementation and review. The host and reviewers decide what to run and approve; there is no enforced state machine.",
     specs: [
-      { label: "Engine Module", value: "specharness/workflow.py" },
-      { label: "FSM States", value: "12 lifecycle states & rework loop" },
-      { label: "Design Blueprint", value: "07. Lifecycle & Approval State Machine" },
-      { label: "Storage Target", value: "Atomic .devflow/project.json" }
+      { label: "Guidance", value: "Skill contracts & Git / PR reviews" },
+      { label: "Workflow", value: "Host-selected stages & rework" },
+      { label: "Host", value: "Model, context, file access and commands" },
+      { label: "Project artifacts", value: "Project-owned Markdown" }
     ],
-    snippet: `# Advance task lifecycle through guarded state machine
-transition = workflow.transition(
-    task_id="FEAT-001",
-    target_state="SPEC_APPROVED",
-    reviewer="thaihai-swe"
-)
-# Validates prerequisite SHA-256 digests before granting transition`
+    snippet: `# artifacts/FEAT-001/feature-specification.md
+## Acceptance Criteria
+- [x] AC-01: JWT verification requires explicit algorithm list
+- [x] AC-02: Expired tokens rejected with ExpiredSignatureError
+<!-- Illustrative criteria for host review -->`
   },
   {
     id: "stage-traceability",
     step: "02",
-    name: "Requirements Traceability Matrix",
-    headline: "Bidirectional Linking: RQ ➔ DG ➔ TK ➔ TC ➔ CD",
-    summary: "Maintains a typed directed acyclic graph (DAG) connecting every requirement (RQ) to technical designs (DG), implementation tasks (TK), test cases (TC), and committed code changes (CD).",
+    name: "Skills",
+    headline: "16 Task-Focused Skills",
+    summary: "Each skill provides a SKILL.md entry point and may include procedures, checklists and templates. The host selects skills as needed.",
     specs: [
-      { label: "Engine Module", value: "specharness/engine.py trace" },
-      { label: "Link Model", value: "Bidirectional typed DAG" },
-      { label: "Design Blueprint", value: "08. Requirements Traceability" },
-      { label: "Integrity", value: "Cycle rejection & orphan prevention" }
+      { label: "Entry point", value: "skills/{skill}/SKILL.md" },
+      { label: "Resources", value: "References and templates" },
+      { label: "Catalogue", value: "16 skills in seven domains" },
+      { label: "Handoff", value: "Selected by the host or user" }
     ],
-    snippet: `# Inspect bidirectional traceability graph for requirement
-matrix = engine.trace(target="RQ-001")
-# Returns: {
-#   requirement: "RQ-001",
-#   spec: "artifacts/FEAT-001/spec.md",
-#   design: "artifacts/FEAT-001/design.md",
-#   tasks: ["TK-01", "TK-02"],
-#   tests: ["TC-01"],
-#   code: ["src/auth.py"]
-# }`
+    snippet: `# Example feature flow (host-selected)
+devflow-engineering-specify → devflow-engineering-design
+→ devflow-engineering-tests → devflow-development-tasks
+→ devflow-development-implement → devflow-quality-verify`
   },
   {
     id: "stage-change-impact",
     step: "03",
-    name: "Change Impact Engine",
-    headline: "Auto-Detect Upstream Drift & Lock Gates",
-    summary: "Continuously computes cryptographic digests of authoritative documents. When an upstream requirement or design changes, the engine traverses the DAG and marks all downstream tasks STALE.",
+    name: "Shared Guidance",
+    headline: "Contracts & Handoffs",
+    summary: "Shared Markdown describes artifact conventions, workflow handoffs and review guidance. It does not enforce a state machine.",
     specs: [
-      { label: "Engine Module", value: "specharness/engine.py invalidate" },
-      { label: "Detection Method", value: "SHA-256 source digest drift" },
-      { label: "Design Blueprint", value: "08. Change Impact & Invalidation" },
-      { label: "Gate Response", value: "Locks acceptance until revalidation" }
+      { label: "Location", value: "shared/" },
+      { label: "Artifacts", value: "Suggested paths and content" },
+      { label: "Workflow", value: "Host-selected handoffs" },
+      { label: "Review", value: "Human decisions where required" }
     ],
-    snippet: `# Invalidate downstream work when schema/spec drifts
-drift_report = engine.invalidate(
-    source_path="schema/user_schema.json"
-)
-# Traverses: user_schema.json ➔ TASK-204 (API) ➔ TASK-205 (Validator)
-# Action: Marks 2 downstream tasks STALE; resets verification gates`
+    snippet: `# Shared guidance
+shared/artifact-contracts.md
+shared/workflow-and-handoffs.md
+shared/approval-and-gates.md`
   },
   {
     id: "stage-approval-gates",
     step: "04",
-    name: "Approval & Quality Gates",
-    headline: "Cryptographic Review Freshness & Gate Audits",
-    summary: "Enforces human review approval policies. Approvals are cryptographically bound to specific artifact SHA-256 digests; if an artifact is modified after review, the approval becomes void.",
+    name: "Project Documentation",
+    headline: "Project-Owned Artifacts",
+    summary: "Skills guide the host to maintain project Markdown and record observed checks. Suggested paths are not enforced schemas.",
     specs: [
-      { label: "Engine Module", value: "specharness/governance.py" },
-      { label: "Review Policy", value: "Named sign-off with SHA-256 binding" },
-      { label: "Design Blueprint", value: "09. Evidence-Based Verification" },
-      { label: "Gate Verification", value: "Checks PASS (100%), 0 stale items" }
+      { label: "Project docs", value: "docs/" },
+      { label: "Work artifacts", value: "artifacts/{work-id}/" },
+      { label: "Evidence", value: "Observed commands and results" },
+      { label: "Unrun checks", value: "Not a pass" }
     ],
-    snippet: `# Verify gate satisfaction before granting ACCEPTED status
-gate_result = governance.evaluate_gate(task_id="FEAT-001")
-# Checks:
-#   1. Required tests pass (exit_code=0)
-#   2. Named review recorded & digest matches current file
-#   3. Staleness count == 0
-# If passed: advances state; else: HALTS with actionable reason`
+    snippet: `# Example verification report
+- Command: [record the command actually run]
+- Result: NOT_RUN
+- Review: pending`
   },
   {
     id: "stage-evidence",
     step: "05",
-    name: "Evidence & Verification Engine",
-    headline: "The Rule of Proof: Local Process Exit Code 0",
-    summary: "Executes test suites, linters, and type checkers directly in the target workspace. Captures exact exit codes, stdout/stderr, execution duration, and source digests into immutable records.",
+    name: "Installer",
+    headline: "Copy Skills & Shared Guidance",
+    summary: "The installer copies skills and shared guidance. By default it creates missing project scaffolds and preserves existing documents.",
     specs: [
-      { label: "Engine Module", value: "specharness/assurance.py run-check" },
-      { label: "Proof Model", value: "Real process execution (not simulated)" },
-      { label: "Design Blueprint", value: "09. Evidence Verification & Gates" },
-      { label: "Evidence Fields", value: "exit_code, duration_ms, SHA-256" }
+      { label: "Entry point", value: "install.sh" },
+      { label: "Installer", value: "tools/install_skills.py" },
+      { label: "Requirement", value: "Python 3.9+" },
+      { label: "Discovery", value: "Verify with the host" }
     ],
-    snippet: `# Execute local test check and record immutable evidence
-evidence = assurance.run_check(
-    task_id="FEAT-001",
-    check_name="unit-tests",
-    command="pytest tests/test_auth.py -v"
-)
-# Captures: { exit_code: 0, duration_ms: 420, digest: "a7f3...", output: "..." }
-# Binds record to .devflow/project.json`
+    snippet: `# Installation entry points
+install.sh
+tools/install_skills.py
+# Confirm that the host discovers installed skills.`
   },
   {
     id: "stage-context",
     step: "06",
-    name: "Context Engine (5-Stage Pipeline)",
-    headline: "Discover ➔ Retrieve ➔ Analyze ➔ Assemble ➔ Validate",
-    summary: "Assembles task-scoped context bundles under strict byte and token budgets. Follows the 5-stage pipeline: Discover candidates, Retrieve content, Analyze freshness, Assemble ranked bundle, and Validate completeness.",
+    name: "Optional Providers",
+    headline: "List, Check & Run Provider Actions",
+    summary: "The standalone provider utility uses an optional registry. Availability is not a lint run; compatibility depends on the local installation.",
     specs: [
-      { label: "Engine Module", value: "specharness/context_engine.py" },
-      { label: "Pipeline Stages", value: "Discover ➔ Retrieve ➔ Analyze ➔ Assemble ➔ Validate" },
-      { label: "Design Blueprint", value: "05. Context Engineering Pipeline" },
-      { label: "Budget Strategy", value: "Mandatory + Ranked Optional Sources" }
+      { label: "Utility", value: "tools/providers.py" },
+      { label: "Guidance", value: "docs/00-project/tool-providers.md" },
+      { label: "Check", value: "Availability, not lint" },
+      { label: "Boundary", value: "No provider installation or sandbox" }
     ],
-    snippet: `# Compile scoped task context bundle under strict budget
-bundle = context_engine.compile_pipeline(
-    task_id="FEAT-001",
-    skill_name="devflow-engineering-specify",
-    budget_bytes=32000
-)
-# Returns: {
-#   sources: ["auth_spec.md", "session.py"],
-#   provenance: { "auth_spec.md": "e3b0c442..." },
-#   quality_score: 0.98,
-#   budget_used_pct: 57.6
-# }`
+    snippet: `# Example command, not executed by this page:
+python3 tools/providers.py check --provider ruff
+# This checks availability; it does not run lint.`
   }
 ];
 
-// --- Empirical Comparative Benchmarks (Source: specharness/benchmarks/results.json) ---
+// --- Historical Synthetic Benchmark Snapshot ---
 const BENCHMARK_METADATA = {
   version: "1.0.0",
-  commit: "b51d606",
+  commit: "b51d606 (Historical)",
   timestamp: "2026-10-28T14:35:12Z",
   scenarios_count: 20,
   elapsed_ms: 9.1,
-  command: "python3 -m specharness bench"
+  command: "Historical Benchmark Evaluation (commit b51d606)"
 };
 
 const BENCHMARK_METRICS = {
   gate_pass: {
     title: "Deterministic Gate Pass Rate (%)",
-    description: "Percentage of synthesized solutions backed by verified exit code 0 test executions versus unverified model claims.",
+    description: "Historical synthetic fixture percentage backed by exit code 0 test executions versus modeled unverified claims.",
     unit: "%",
     data: [
-      { name: "Raw Generative LLM Prompts", value: 50.0, barColor: "bg-red-500", highlight: false },
-      { name: "Standard IDE Copilot Plugins", value: 50.0, barColor: "bg-amber-500", highlight: false },
-      { name: "Unconstrained Autonomous Agents", value: 60.0, barColor: "bg-cyan-500", highlight: false },
-      { name: "CoreBase DevFlow Harness", value: 100.0, barColor: "bg-emerald-400", highlight: true }
+      { name: "Synthetic model: Raw Generative LLM Prompts", value: 50.0, barColor: "bg-red-500", highlight: false },
+      { name: "Synthetic model: Standard IDE Copilot Plugins", value: 50.0, barColor: "bg-amber-500", highlight: false },
+      { name: "Synthetic model: Unconstrained Autonomous Agents", value: 60.0, barColor: "bg-cyan-500", highlight: false },
+      { name: "Synthetic model: CoreBase DevFlow Harness", value: 100.0, barColor: "bg-emerald-400", highlight: true }
     ]
   },
   hallucination: {
     title: "Context & Dependency Hallucination (%)",
-    description: "Frequency of nonexistent symbol imports, fabricated APIs, or phantom file references (Lower is better).",
+    description: "Frequency of nonexistent symbol imports, fabricated APIs, or phantom file references in historical synthetic fixtures (lower is better).",
     unit: "%",
     data: [
-      { name: "Raw Generative LLM Prompts", value: 66.7, barColor: "bg-red-500", highlight: false },
-      { name: "Standard IDE Copilot Plugins", value: 60.0, barColor: "bg-amber-500", highlight: false },
-      { name: "Unconstrained Autonomous Agents", value: 16.0, barColor: "bg-cyan-500", highlight: false },
-      { name: "CoreBase DevFlow (AST + Fingerprints)", value: 0.0, barColor: "bg-emerald-400", highlight: true }
+      { name: "Synthetic model: Raw Generative LLM Prompts", value: 66.7, barColor: "bg-red-500", highlight: false },
+      { name: "Synthetic model: Standard IDE Copilot Plugins", value: 60.0, barColor: "bg-amber-500", highlight: false },
+      { name: "Synthetic model: Unconstrained Autonomous Agents", value: 16.0, barColor: "bg-cyan-500", highlight: false },
+      { name: "Synthetic model: CoreBase DevFlow (AST + Fingerprints)", value: 0.0, barColor: "bg-emerald-400", highlight: true }
     ]
   },
   invalidation: {
     title: "Upstream Invalidation Accuracy (%)",
-    description: "Percentage of downstream work items correctly flagged stale when upstream requirements or schemas change.",
+    description: "Percentage of downstream work items flagged stale after upstream changes in historical synthetic fixtures.",
     unit: "%",
     data: [
-      { name: "Raw Generative LLM Prompts", value: 0.0, barColor: "bg-red-500", highlight: false },
-      { name: "Standard IDE Copilot Plugins", value: 41.7, barColor: "bg-amber-500", highlight: false },
-      { name: "Unconstrained Autonomous Agents", value: 41.7, barColor: "bg-cyan-500", highlight: false },
-      { name: "CoreBase DevFlow (DAG Transitive)", value: 100.0, barColor: "bg-emerald-400", highlight: true }
+      { name: "Synthetic model: Raw Generative LLM Prompts", value: 0.0, barColor: "bg-red-500", highlight: false },
+      { name: "Synthetic model: Standard IDE Copilot Plugins", value: 41.7, barColor: "bg-amber-500", highlight: false },
+      { name: "Synthetic model: Unconstrained Autonomous Agents", value: 41.7, barColor: "bg-cyan-500", highlight: false },
+      { name: "Synthetic model: CoreBase DevFlow (DAG Transitive)", value: 100.0, barColor: "bg-emerald-400", highlight: true }
     ]
   },
   token_budget: {
     title: "Token Prompt Overhead Reduction (%)",
-    description: "Percentage reduction in prompt context bloat achieved via ranked context compilation and session delta caching.",
+    description: "Prompt context reduction modeled by the historical synthetic fixtures; not a measurement of the current kit.",
     unit: "%",
     data: [
-      { name: "Raw Generative LLM Prompts", value: 0.0, barColor: "bg-red-500", highlight: false },
-      { name: "Standard IDE Copilot Plugins", value: 22.0, barColor: "bg-amber-500", highlight: false },
-      { name: "Unconstrained Autonomous Agents", value: 36.0, barColor: "bg-cyan-500", highlight: false },
-      { name: "CoreBase DevFlow Context Engine", value: 92.0, barColor: "bg-emerald-400", highlight: true }
+      { name: "Synthetic model: Raw Generative LLM Prompts", value: 0.0, barColor: "bg-red-500", highlight: false },
+      { name: "Synthetic model: Standard IDE Copilot Plugins", value: 22.0, barColor: "bg-amber-500", highlight: false },
+      { name: "Synthetic model: Unconstrained Autonomous Agents", value: 36.0, barColor: "bg-cyan-500", highlight: false },
+      { name: "Synthetic model: CoreBase DevFlow Context Engine", value: 92.0, barColor: "bg-emerald-400", highlight: true }
     ]
   }
 };
@@ -556,10 +524,10 @@ const BENCHMARK_METRICS = {
 const BENCHMARK_BUILD_STEPS = [
   {
     step: "01",
-    tag: "specharness/benchmarks/dataset.py",
+    tag: "Historical Benchmark Dataset",
     tagColor: "emerald",
     title: "Curating 20 Deterministic Fixtures",
-    subtitle: "Real Software Engineering Scenarios with Binary Truth Assertions",
+    subtitle: "Synthetic fixtures with binary assertions",
     desc: "Rather than using generic NLP prompts or vibe checks, we authored 20 standardized, reproducible software engineering tasks in Python. Each fixture defines explicit functional requirements, verified reference solutions, and subtle flawed variants to test whether verification gates properly reject non-functional code.",
     features: [
       {
@@ -583,7 +551,7 @@ const BENCHMARK_BUILD_STEPS = [
         text: "Tests token payload reduction using 5-stage filtered context packs compared to unconstrained repository dumps."
       }
     ],
-    codeTitle: "specharness/benchmarks/dataset.py (Scenario Fixture Sample)",
+    codeTitle: "Scenario Fixture Sample (Dataset Definition)",
     codeLang: "Python",
     code: `# Standardized Task Fixture: JWT Signature Verification Gate
 {
@@ -615,16 +583,16 @@ def verify_jwt_signature(key: bytes, msg: bytes, sig: str) -> bool:
   },
   {
     step: "02",
-    tag: "specharness/benchmarks/evaluators.py",
+    tag: "Objective Machine Evaluators",
     tagColor: "cyan",
     title: "Building Objective Machine Evaluators",
-    subtitle: "Zero LLM-As-A-Judge • 100% Machine Proof",
-    desc: "Modern AI benchmarks frequently rely on an LLM grading another LLM, introducing non-deterministic bias and hallucinated scores. We built four objective, machine-enforced evaluation engines that execute directly inside the Python runtime:",
+    subtitle: "Historical synthetic fixture evaluators; no live agent comparison",
+    desc: "The historical benchmark used four synthetic fixture evaluators. They are not part of the current skills kit and do not measure live agents:",
     features: [
       {
         icon: "terminal",
-        title: "Subprocess Exit Code 0 Verification",
-        text: "evaluate_gate_test() executes unit tests in isolated namespaces. A task can only achieve ACCEPTED status if tests exit with code 0."
+        title: "Fixture Test Evaluation",
+        text: "The historical evaluator runs fixture assertions in an isolated namespace. It does not enforce current task acceptance."
       },
       {
         icon: "code",
@@ -634,7 +602,7 @@ def verify_jwt_signature(key: bytes, msg: bytes, sig: str) -> bool:
       {
         icon: "git-commit",
         title: "Transitive Graph Reachability",
-        text: "compute_dag_invalidation() executes directed acyclic graph reachability identical to specharness.engine.invalidate to mark downstream staleness."
+        text: "compute_dag_invalidation() executes directed acyclic graph reachability to mark downstream staleness when upstream specifications drift."
       },
       {
         icon: "database",
@@ -642,7 +610,7 @@ def verify_jwt_signature(key: bytes, msg: bytes, sig: str) -> bool:
         text: "Calculates delivered context bytes and estimated tokens (ceil(chars / 4)), measuring context bloat reduction."
       }
     ],
-    codeTitle: "specharness/benchmarks/evaluators.py (AST Hallucination Detector)",
+    codeTitle: "AST Hallucination Detector (Evaluator Logic)",
     codeLang: "Python",
     code: `def detect_ast_hallucinations(code_str: str, allowed_symbols: Set[str]) -> Tuple[bool, List[str]]:
     """
@@ -669,34 +637,34 @@ def verify_jwt_signature(key: bytes, msg: bytes, sig: str) -> bool:
   },
   {
     step: "03",
-    tag: "specharness/benchmarks/baselines.py",
+    tag: "Baseline Comparison Suite",
     tagColor: "amber",
     title: "Executing 4 Engineering Paradigms",
-    subtitle: "Testing Raw LLMs, Copilots, Agents, and DevFlow Under Identical Fixtures",
-    desc: "To measure the true impact of repository-native engineering constraints, we executed the 20 scenarios across four operational software engineering paradigms under controlled test harnesses:",
+    subtitle: "Synthetic baseline models under identical fixtures",
+    desc: "The historical benchmark modeled four paradigms with synthetic fixtures. It did not test live LLMs, copilots, or agents:",
     features: [
       {
         icon: "message-square",
         title: "Raw Generative LLM (50.0% Pass / 66.7% Halluc.)",
-        text: "Single-turn prompt with raw file dumps. Accepts its own self-proclaimed completion text without running checks; misses failing assertions."
+        text: "Historical synthetic model of a single-turn prompt; not a measurement of real models."
       },
       {
         icon: "cpu",
         title: "Standard IDE Copilot (50.0% Pass / 60.0% Halluc.)",
-        text: "Local buffer context. Lacks dependency DAGs and verification gate enforcement; accepts broken code unless manually tested by human."
+        text: "Historical synthetic model of a copilot; not a measurement of real products."
       },
       {
         icon: "bot",
         title: "Autonomous Agent (60.0% Pass / 16.0% Halluc.)",
-        text: "Multi-turn tool loop. Resolves simple syntax errors, but misses deep transitive invalidation (41.7%) and halts on self-proclaimed stop signal."
+        text: "Historical synthetic model of an agent; not a measurement of real agents."
       },
       {
         icon: "award",
-        title: "CoreBase DevFlow (100% Pass / 0% Halluc. / 100% Inval.)",
-        text: "The 12-state FSM strictly blocks transition to ACCEPTED unless exit code 0 evidence is logged. Authoritative compilation prevents phantom imports."
+        title: "Historical DevFlow model (100% Pass / 0% Halluc. / 100% Inval.)",
+        text: "The historical synthetic baseline modeled a gate and symbol checks; it does not describe current enforcement."
       }
     ],
-    codeTitle: "specharness/benchmarks/baselines.py (Gate Pass Evaluation Logic)",
+    codeTitle: "Gate Pass Evaluation Logic (Paradigm Comparison)",
     codeLang: "Python",
     code: `def run_gate_pass_benchmark(scenarios: List[Dict[str, Any]]) -> Dict[str, float]:
     # Under DevFlow: every accepted task is mathematically proven exit code 0
@@ -724,36 +692,36 @@ def verify_jwt_signature(key: bytes, msg: bytes, sig: str) -> bool:
   },
   {
     step: "04",
-    tag: "specharness/benchmarks/runner.py",
+    tag: "Historical Synthetic Reference",
     tagColor: "emerald",
-    title: "Cryptographic Ledger & CLI Reproduction",
-    subtitle: "One-Command Local Reproduction with Git Digest Evidence",
-    desc: "The benchmark execution is encapsulated into a native specharness CLI subcommand. Every benchmark run captures the exact Git commit SHA, execution duration, platform, and per-metric scores into results.json.",
+    title: "Historical Synthetic Benchmark Data",
+    subtitle: "Historical snapshot, not a current product measurement",
+    desc: "The historical snapshot reports synthetic fixture results for gate checks, imports, invalidation, and context size. It does not measure current skills or live agents.",
     features: [
       {
         icon: "terminal",
-        title: "Single-Command Execution",
-        text: "Run python3 -m specharness bench in terminal to execute all 20 scenarios and compute empirical metrics in ~9ms."
+        title: "Standardized Task Suite",
+        text: "Models four baselines using 20 synthetic fixtures."
       },
       {
         icon: "file-code",
         title: "Web Serialization",
-        text: "Passing --export-web outputs directly to product-page/benchmark_results.json, which dynamically powers this page."
+        text: "Historical benchmark metrics are serialized directly to power the interactive benchmark charts on this page."
       },
       {
         icon: "check-circle",
-        title: "Continuous Verification",
-        text: "Validated by tests/test_benchmarks.py in the CI test suite, ensuring evaluators and dataset fixtures never regress."
+        title: "Objective Verification",
+        text: "Strict binary assertions ensure that gate pass rates reflect actual exit code 0 executions rather than self-proclaimed completion."
       },
       {
         icon: "file-text",
-        title: "Full Architecture Specification",
-        text: "Documented in engineer-docs/quality/empirical-benchmark-specification.md and specharness/benchmarks/README.md."
+        title: "Architecture Specification",
+        text: "Detailed in engineer-docs/quality/empirical-benchmark-specification.md."
       }
     ],
-    codeTitle: "Terminal Execution (Real Run Output)",
-    codeLang: "Bash",
-    code: `$ python3 -m specharness bench
+    codeTitle: "Illustrative Historical Benchmark Snapshot",
+    codeLang: "Text",
+    code: `Historical, synthetic benchmark illustration (former harness snapshot: b51d606)
 ======================================================================
  COREBASE DEVFLOW EMPIRICAL BENCHMARK RESULTS
  Commit: b51d606 | Scenarios: 20 | Time: 9.1ms
@@ -805,18 +773,18 @@ const INFOGRAPHICS = [
     category: "Core Blueprints",
     categoryColor: "emerald",
     title: "System Architecture & Subsystem Map",
-    desc: "Complete architectural blueprint connecting skill contracts, state primitives, context engine, workflow machine, and provider registry.",
+    desc: "Historical architecture illustration. The current package uses host-guided skills, not the illustrated harness engines.",
     layer: "System Architecture",
     inputs: "AI Coding Hosts (Claude Code, Cursor, Codex), Workspace State",
-    outputs: "Bidirectional Traceability, Verified Diffs, Immutable Evidence"
+    outputs: "Illustrative traceability, diffs and evidence"
   },
   {
     file: "CoreBase SpecHarness SDLC Infographic.png",
     category: "Core Blueprints",
     categoryColor: "emerald",
     title: "Holistic SDLC Lifecycle Infographic",
-    desc: "End-to-end SDLC visualization mapping all 16 skills across Product, Architecture, Planning, Engineering, Quality, and System domains.",
-    layer: "16-Skill SDLC Engine",
+    desc: "Historical SDLC illustration. The current catalogue lists 16 skills across seven domains.",
+    layer: "Historical SDLC Illustration",
     inputs: "Project Init Trigger, Milestone Decomposition, Feature Scope",
     outputs: "Traceable Delivery, Validated Evidence, Release Readiness"
   },
@@ -827,7 +795,7 @@ const INFOGRAPHICS = [
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "01 — Product Overview & 5-Layer Stack",
-    desc: "5-layer architectural stack (Code, Skills, Context, Harness, Knowledge) bringing structure, traceability, and quality to AI coding.",
+    desc: "Historical five-layer illustration. The current kit supplies skills and shared guidance; the host provides execution and context.",
     layer: "01. Product Stack",
     inputs: "AI Coding Prompt, Task Identifier, Repository Codebase",
     outputs: "Structured SDLC, 16 Skills, Evidence-Based Quality Gates"
@@ -837,7 +805,7 @@ const INFOGRAPHICS = [
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "02 — Architecture & 6 Orchestration Engines",
-    desc: "The 6 core engines: Lifecycle Controller, Change Impact Engine, Evidence & Verification, Requirements Traceability, Quality Gates, State Management.",
+    desc: "Historical illustration of six proposed engines. Current skills provide guidance, not engine enforcement.",
     layer: "02. Control Layer",
     inputs: "Coding Hosts (Claude Code, Cursor, Copilot), Local Filesystem",
     outputs: "Persistent State, ADRs, Traceability Matrix, Check Evidence"
@@ -847,7 +815,7 @@ const INFOGRAPHICS = [
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "03 — Full SDLC 16-Skill Reference Sequence",
-    desc: "13 sequential delivery skills (init ➔ release) supported by 3 cross-cutting capabilities (decisions, knowledge, maintenance).",
+    desc: "Historical sequence illustration. The host selects skills as needed; the current workflow is not a strict sequence.",
     layer: "03. Workflow Pipeline",
     inputs: "Product concept or greenfield/brownfield repository",
     outputs: "Release package, audit report, canonical project memory"
@@ -857,7 +825,7 @@ const INFOGRAPHICS = [
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "04 — Skill Catalogue & Domain Taxonomy",
-    desc: "16 skills partitioned into 6 domains: Discovery (3), Architecture (3), Requirements (3), Implementation (2), Verification (2), Supporting (3).",
+    desc: "Historical taxonomy. The current catalogue has 16 skills in seven domains; see the catalogue on this page.",
     layer: "04. Skill Registry",
     inputs: "Task lifecycle state and active skill trigger",
     outputs: "Standardized deliverables matching strict schema contracts"
@@ -867,20 +835,20 @@ const INFOGRAPHICS = [
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "05 — Context Engineering 5-Stage Pipeline",
-    desc: "Discover ➔ Retrieve ➔ Analyze ➔ Assemble ➔ Validate: compiles structured context bundles under token limits with SHA-256 provenance.",
+    desc: "Historical context pipeline illustration. The host selects and manages context for current skills.",
     layer: "05. Context Compiler",
     inputs: "Candidate sources, task specification, byte budget",
-    outputs: "Structured context bundle, provenance digests, quality score"
+    outputs: "Task-relevant context selected by the host"
   },
   {
     file: "06-harness-execution-sequence.png",
     category: "Subsystems & Sequences",
     categoryColor: "cyan",
     title: "06 — Harness Execution Sequence",
-    desc: "6-step sequence: Invoke skill ➔ Resolve rules ➔ Compile context ➔ Generate draft spec ➔ Review & approve ➔ Persist artifacts.",
+    desc: "Historical execution sequence. The current host selects context, runs commands and manages project artifacts.",
     layer: "06. Execution Sequence",
     inputs: "Developer/Agent command invocation (e.g. devflow-specify)",
-    outputs: "Approved artifact, updated state, cryptographic evidence"
+    outputs: "Illustrative artifact and review sequence"
   },
 
   // Lifecycle, Assurance & Governance (6)
@@ -889,7 +857,7 @@ const INFOGRAPHICS = [
     category: "Lifecycle & Governance",
     categoryColor: "violet",
     title: "07 — Lifecycle & Approval State Machine",
-    desc: "Finite state machine with integrated rework loop: Discover ➔ In Progress ➔ In Review ➔ Gate (Approve/Reject) ➔ Approved / Rework.",
+    desc: "Historical state machine illustration. Current skills do not enforce state transitions.",
     layer: "07. State Machine",
     inputs: "Transition request with named reviewer approval",
     outputs: "Guarded state transition or rejection rework loop"
@@ -899,10 +867,10 @@ const INFOGRAPHICS = [
     category: "Lifecycle & Governance",
     categoryColor: "violet",
     title: "08 — Requirements Traceability & Change Impact",
-    desc: "Bidirectional DAG linking RQ-001 ➔ Architecture ➔ Design ➔ Spec ➔ Tasks ➔ Code ➔ Tests. Auto-detects upstream drift and flags downstream stale.",
+    desc: "Historical traceability illustration. The host reviews links and change impact; drift detection is not automatic.",
     layer: "08. Traceability DAG",
     inputs: "Requirement or schema modification (e.g. update RQ-001)",
-    outputs: "Impacted artifacts report, transitive invalidation, locked gates"
+    outputs: "Illustrative impact review and traceability"
   },
   {
     file: "09-evidence-verification-and-quality-gates.png",
@@ -912,7 +880,7 @@ const INFOGRAPHICS = [
     desc: "The Rule of Proof: Code & Build ➔ Execute Tests ➔ Collect Evidence ➔ Quality Checks ➔ Approval Gate ➔ Accept Baseline.",
     layer: "09. Quality Gates",
     inputs: "Real process execution (tests, linters, security scans)",
-    outputs: "Immutable audit record, exit code 0 proof, acceptance baseline"
+    outputs: "Illustrative check results and review record"
   },
   {
     file: "10-milestone-driven-development.png",
@@ -942,7 +910,7 @@ const INFOGRAPHICS = [
     desc: "Separation of powers: AI Coding Hosts (Claude, Cursor, Codex) ⟷ DevFlow Trusted Boundary ⟷ External Controlled Resources (Git, Filesystem, CI/CD).",
     layer: "12. Trust Boundaries",
     inputs: "Host agent execution commands and filesystem operations",
-    outputs: "Isolated task worktrees, verified diffs, tamper-evident logs"
+    outputs: "Historical illustration; isolation and tamper-evident logs are not kit guarantees"
   }
 ];
 
@@ -1008,7 +976,7 @@ function loadScenario(scenarioKey) {
   if (logsContainer) {
     logsContainer.innerHTML = `
       <div class="text-slate-500 py-3 text-xs italic">
-        Ready. Click <strong>"▶ Run Agent Harness"</strong> to execute this scenario through the DevFlow state machine.
+        Illustrative playback only. Click <strong>"▶ Play Example"</strong> to view a scripted scenario.
       </div>
     `;
   }
@@ -1045,7 +1013,7 @@ function runSimulation() {
     runBtn.disabled = true;
     runBtn.innerHTML = `
       <span class="pulse-indicator"></span>
-      <span>Harness Executing...</span>
+      <span>Playing example...</span>
     `;
   }
 
@@ -1055,7 +1023,7 @@ function runSimulation() {
   const logsContainer = document.getElementById("terminal-logs");
   if (logsContainer) logsContainer.innerHTML = "";
 
-  updateSimStats("Running...", "Executing", currentScenario.stats.diffLines, "In Progress");
+  updateSimStats("Playing...", "Example", currentScenario.stats.diffLines, "Illustrative");
 
   const totalLogs = currentScenario.logs.length;
   currentScenario.logs.forEach((log, index) => {
@@ -1069,10 +1037,10 @@ function runSimulation() {
         isSimulationRunning = false;
         if (runBtn) {
           runBtn.disabled = false;
-          runBtn.innerHTML = `<span>▶ Run Agent Harness</span>`;
+          runBtn.innerHTML = `<span>▶ Play Example</span>`;
         }
-        updateSimStats(currentScenario.stats.time, `${currentScenario.stats.testsRun} passed`, currentScenario.stats.diffLines, "ACCEPTED");
-        showToast("✓ Task verified & transitioned to ACCEPTED!");
+        updateSimStats(currentScenario.stats.time, "Not run", currentScenario.stats.diffLines, "ILLUSTRATIVE");
+        showToast("✓ Simulation complete; no task was accepted.");
       }
     }, log.delay);
     simulationTimeouts.push(timeout);
@@ -1087,7 +1055,7 @@ function appendTerminalLog(log) {
   row.className = "terminal-log-row flex items-start gap-2 py-0.5 text-xs";
   row.innerHTML = `
     <span class="text-slate-600 select-none">&gt;</span>
-    <span class="${log.color} font-mono">${escapeHtml(log.text)}</span>
+    <span class="${log.color} font-mono">[SCRIPTED EXAMPLE] ${escapeHtml(log.text)}</span>
   `;
   logsContainer.appendChild(row);
 
@@ -1149,7 +1117,7 @@ function renderEvidenceView() {
     <div class="evidence-card p-5 space-y-4 font-mono text-xs text-slate-300">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/5">
         <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">VERIFIED EXIT 0</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">ILLUSTRATIVE ONLY</span>
           <span class="text-slate-400">Work Item: <strong class="text-white">${escapeHtml(ev.taskId)}</strong></span>
         </div>
         <span class="text-xs text-emerald-400 font-semibold">${escapeHtml(ev.auditStatus)}</span>
@@ -1157,23 +1125,23 @@ function renderEvidenceView() {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="glass-panel p-3 rounded-lg border border-slate-800">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Executed Command</span>
+          <span class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Example Command (not executed)</span>
           <code class="text-emerald-300">${escapeHtml(ev.command)}</code>
         </div>
         <div class="glass-panel p-3 rounded-lg border border-slate-800">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Execution Metrics</span>
+          <span class="text-[10px] text-slate-500 uppercase tracking-wider block mb-1">Example Metrics (not observed)</span>
           <span class="text-slate-200">Exit Code: <strong class="text-emerald-400">${ev.exitCode}</strong> • Duration: <strong>${ev.duration}</strong></span>
         </div>
       </div>
 
       <div class="glass-panel p-3 rounded-lg border border-slate-800 space-y-1">
-        <span class="text-[10px] text-slate-500 uppercase tracking-wider block">Source Content SHA-256 Digest</span>
+        <span class="text-[10px] text-slate-500 uppercase tracking-wider block">Illustrative digest (not generated by skills)</span>
         <code class="text-[11px] text-cyan-400 break-all">${escapeHtml(ev.digest)}</code>
       </div>
 
       <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5">
-        <span>Lifecycle Gate State: <strong class="text-emerald-400">${escapeHtml(ev.state)}</strong></span>
-        <span>Audited Reviewer: <strong class="text-slate-200">${escapeHtml(ev.reviewer)}</strong></span>
+        <span>Example Review State: <strong class="text-emerald-400">${escapeHtml(ev.state)}</strong></span>
+        <span>Example Reviewer: <strong class="text-slate-200">${escapeHtml(ev.reviewer)}</strong></span>
       </div>
     </div>
   `;
@@ -1190,7 +1158,7 @@ function updateSimStats(time, tests, diff, status) {
   if (statDiff) statDiff.textContent = diff;
   if (statStatus) {
     statStatus.textContent = status;
-    statStatus.className = status === "ACCEPTED" ? "text-emerald-400 font-bold" : "text-slate-400";
+    statStatus.className = status === "ILLUSTRATIVE" ? "text-emerald-400 font-bold" : "text-slate-400";
   }
 }
 
@@ -1207,7 +1175,7 @@ function clearActiveSimulation() {
   const runBtn = document.getElementById("btn-run-simulation");
   if (runBtn) {
     runBtn.disabled = false;
-    runBtn.innerHTML = `<span>▶ Run Agent Harness</span>`;
+    runBtn.innerHTML = `<span>▶ Play Example</span>`;
   }
 }
 
@@ -1386,29 +1354,6 @@ function renderStageDetails(index) {
 
 // --- Benchmark Toggle & Visualization ---
 function initBenchmarks() {
-  // Fetch empirical benchmark results if available
-  fetch("benchmark_results.json")
-    .then(res => res.ok ? res.json() : null)
-    .then(data => {
-      if (data && data.metrics) {
-        Object.keys(data.metrics).forEach(k => {
-          if (BENCHMARK_METRICS[k]) {
-            BENCHMARK_METRICS[k].data = data.metrics[k].data;
-          }
-        });
-        if (data.metadata) {
-          Object.assign(BENCHMARK_METADATA, data.metadata);
-        }
-        renderBenchmarkProvenance();
-        const activeBtn = document.querySelector(".benchmark-toggle-btn.bg-emerald-500\\/20");
-        const metricKey = activeBtn ? activeBtn.getAttribute("data-metric") : "gate_pass";
-        renderBenchmarkMetric(metricKey);
-      }
-    })
-    .catch(() => {
-      // Silently keep default empirical metrics
-    });
-
   const buttons = document.querySelectorAll(".benchmark-toggle-btn");
   buttons.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1436,7 +1381,7 @@ function renderBenchmarkProvenance() {
     <div class="flex flex-wrap items-center gap-2">
       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[11px]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        Verified Empirical Run (${BENCHMARK_METADATA.scenarios_count} Fixtures)
+        Historical synthetic benchmark (${BENCHMARK_METADATA.scenarios_count} fixtures; not a live agent comparison)
       </span>
       <span class="text-slate-400 font-mono text-[11px]">git:${BENCHMARK_METADATA.commit}</span>
       <span class="text-slate-500 text-[11px]">•</span>
@@ -1679,7 +1624,7 @@ function openLightbox(info) {
   const fallbackPath = encodeURI("../infographics/" + info.file);
 
   img.src = encodedPath;
-  img.onerror = () => { img.src = fallbackPath; };
+  img.onerror = () => { img.onerror = null; img.src = fallbackPath; };
   if (title) title.textContent = info.title;
   if (desc) desc.textContent = info.desc;
 
@@ -1723,7 +1668,7 @@ function initCopyButtons() {
   const installCopyBtn = document.getElementById("btn-copy-install");
   if (installCopyBtn) {
     installCopyBtn.addEventListener("click", () => {
-      const cmd = "bash install.sh --host .gemini";
+      const cmd = "bash install.sh --target /path/to/project --host .agents";
       navigator.clipboard.writeText(cmd).then(() => {
         showToast("✓ Copied install command!");
       });
@@ -1785,7 +1730,7 @@ function escapeHtml(text) {
 // Dual-Mode Documentation Portal Router & Logic (Raw HTML Mode)
 // ===================================================================
 
-function switchPortalView(viewName, targetChapterId) {
+function switchPortalView(viewName, targetChapterId, updateHash = true) {
   const showcaseView = document.getElementById("view-showcase");
   const docsView = document.getElementById("view-docs");
   const btnShowcase = document.getElementById("view-btn-showcase");
@@ -1805,16 +1750,17 @@ function switchPortalView(viewName, targetChapterId) {
     if (mobileBtnDocs) mobileBtnDocs.classList.add("active");
 
     if (targetChapterId) {
-      selectDocChapter(targetChapterId);
+      selectDocChapter(targetChapterId, null, updateHash);
     } else {
       const activeArticle = docsView.querySelector(".docs-article.active");
-      if (!activeArticle) {
-        selectDocChapter("doc-getting-started");
-      }
+      selectDocChapter(activeArticle ? activeArticle.id : "doc-getting-started", null, updateHash);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     // Return to Showcase view
+    if (updateHash && window.location.hash.toLowerCase().startsWith("#docs")) {
+      history.pushState(null, "", window.location.pathname + window.location.search);
+    }
     docsView.classList.add("hidden");
     showcaseView.classList.remove("hidden");
 
@@ -1829,12 +1775,12 @@ function switchPortalView(viewName, targetChapterId) {
   }
 }
 
-function selectDocChapter(chapterId, event) {
+function selectDocChapter(chapterId, event, updateHash = true) {
   if (event) event.preventDefault();
 
   const docsView = document.getElementById("view-docs");
   if (docsView && docsView.classList.contains("hidden")) {
-    switchPortalView("docs", chapterId);
+    switchPortalView("docs", chapterId, updateHash);
     return;
   }
 
@@ -1861,7 +1807,11 @@ function selectDocChapter(chapterId, event) {
   // Update URL hash
   const hashAlias = chapterId.replace("doc-", "docs-");
   if (window.location.hash !== "#" + hashAlias) {
-    history.pushState(null, "", "#" + hashAlias);
+    if (updateHash) {
+      history.pushState(null, "", "#" + hashAlias);
+    } else {
+      history.replaceState(null, "", "#" + hashAlias);
+    }
   }
 
   // Smooth scroll to top of documentation article canvas
@@ -1928,12 +1878,14 @@ function handleInitialRoute() {
       chapterId = "doc-workflows";
     } else if (hash.includes("config") || hash.includes("provider") || hash.includes("mcp")) {
       chapterId = "doc-configuration";
-    } else if (hash.includes("verify") || hash.includes("check") || hash.includes("gate")) {
+    } else if (hash.includes("verify") || hash.includes("verification") || hash.includes("check") || hash.includes("gate")) {
       chapterId = "doc-verification";
     } else if (hash.includes("getting-started") || hash.includes("quickstart")) {
       chapterId = "doc-getting-started";
     }
-    switchPortalView("docs", chapterId);
+    switchPortalView("docs", chapterId, false);
+  } else {
+    switchPortalView("showcase", null, false);
   }
 }
 
@@ -1949,7 +1901,7 @@ document.addEventListener("click", (e) => {
   } else if (href !== "#") {
     const showcaseView = document.getElementById("view-showcase");
     if (showcaseView && showcaseView.classList.contains("hidden")) {
-      switchPortalView("showcase");
+      switchPortalView("showcase", null, false);
       const targetElem = document.querySelector(href);
       if (targetElem) {
         setTimeout(() => {
@@ -2009,13 +1961,13 @@ function applyTheme(theme, showToastMsg = true) {
   if (theme === "dark") {
     document.documentElement.classList.add("dark");
     document.documentElement.classList.remove("light");
-    localStorage.setItem("devflow-theme", "dark");
+    if (showToastMsg) localStorage.setItem("devflow-theme", "dark");
     updateThemeIcons("dark");
     if (showToastMsg) showToast("🌙 Switched to Dark Mode");
   } else {
     document.documentElement.classList.remove("dark");
     document.documentElement.classList.add("light");
-    localStorage.setItem("devflow-theme", "light");
+    if (showToastMsg) localStorage.setItem("devflow-theme", "light");
     updateThemeIcons("light");
     if (showToastMsg) showToast("☀️ Switched to Light Mode");
   }

@@ -4,8 +4,8 @@ Status: IN_REVIEW
 |---|---|---|---|---|
 ## Environment and evaluated revision
 ## Test execution summary (actual, never assumed)
-## Advisory requirement coverage
-Record `coverage --id` findings. Missing links are advisory and do not independently change the acceptance gate.
+## Requirement-to-test coverage
+Map each acceptance criterion to planned test scenarios and actual execution evidence. Mark missing mappings, stale evidence, and checks that were not run. Missing mappings require review; project governance defines their effect on acceptance.
 
 ## Missing, stale and waived checks / authority
 ## Gate decision, reviewer and date

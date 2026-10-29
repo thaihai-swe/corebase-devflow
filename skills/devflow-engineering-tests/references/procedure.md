@@ -8,8 +8,8 @@
 4. Include applicable positive, negative, boundary, authorization, security, failure, integration, and regression cases. State why a category is not applicable.
 5. Identify test commands and their required code, test, and configuration inputs. Keep planned tests separate from executed evidence.
 6. Write the test specification and coverage table. Preserve existing test IDs.
-7. Register the output and exit READY with the development-tasks handoff. Do not mark planned scenarios as passing.
+7. Report the output path, status, blockers, and development-tasks handoff. Do not mark planned scenarios as passing.
 
 ## Output contract
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+Use this skill's template. Check required headings, artifact ownership, and handoff against the skill checklist. These checks do not establish engineering quality or approval. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.

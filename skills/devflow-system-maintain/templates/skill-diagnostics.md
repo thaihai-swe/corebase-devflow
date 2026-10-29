@@ -1,4 +1,4 @@
-# Harness diagnostics: [identifier]
+# Skill diagnostics: [identifier]
 
 **Status:** DRAFT
 **Owner skill:** devflow-system-maintain

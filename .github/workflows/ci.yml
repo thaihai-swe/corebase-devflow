@@ -1,4 +1,4 @@
-name: Runtime contracts
+name: Skill package checks
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  contracts:
+  package:
     strategy:
       fail-fast: false
       matrix:
@@ -25,11 +25,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Unit and integration contracts
+      - name: Package and installation tests
         run: python -B -m unittest discover -s tests -v
-      - name: Runtime syntax
-        run: python -m compileall -q specharness tools tests
-      - name: Local documentation references
+      - name: Maintainer tool syntax
+        run: python -m compileall -q tools tests
+      - name: Local references
         run: python -B tools/check_contracts.py
-      - name: CLI contract
-        run: python -B -m specharness --help
+      - name: Installer syntax
+        run: bash -n install.sh

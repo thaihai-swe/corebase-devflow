@@ -1,63 +1,21 @@
-# Installing CoreBase DevFlow in Another Repository
+# Installation
 
-**Python:** 3.9 or newer. The host root defaults to `.agents`. Set `--host` to another repository-relative directory, such as `.claude` or `.gemini`.
+Run `bash /path/to/kit/install.sh --target /path/to/project`. Python 3.9 or later is required for the installer, provider utility, and maintainer Python checks. Installed Markdown skills do not require Python.
 
-From **inside the target repository**, run the DevFlow installer by its absolute path:
+Options: `--host DIRECTORY`, `--target PATH`, `--apply`, `--dry-run`, `--validate`, `--uninstall`, `--init`, and `--no-init`. The default is `.agents`, current directory, apply, and scaffolding enabled. Modes are mutually exclusive.
 
-```bash
-bash /path/to/ai-softwarengineer-specharness/install.sh
-```
+Skills and shared files are copied into the host directory. `<host>/.devflow-skills.json` stores package checksums. It contains no engineering state. Re-run apply for an upgrade; changed or unowned package paths block it. If apply reports a locally changed managed file, copy that file outside the host directory, then re-run apply to restore the package version. Review and merge any saved edits afterward. Keep the manifest: deleting it does not reset ownership, and existing files then block installation as unowned. Before uninstall, move any locally changed managed files outside the host directory; uninstall also blocks on those files. Uninstall removes only unchanged owned package files and the manifest. Empty directories may remain.
 
-Defaults are **`--target . --apply --init`**: the current working directory is the target; the kit is installed and the project workspace is initialized safely. The installer resolves its own source from its script directory, not from the current working directory.
+When an upgrade replaces an owned package file, the installer saves the previous bytes under `<host>/.devflow-install-backups/`. Backups are not manifest-owned. Uninstall leaves them in place. The backup path is reused on a later upgrade of that file, so keep a separate copy if you need backup history. Review backups before removing them.
 
-The expanded equivalent is:
+Default scaffolding creates the engineering directory layout, missing foundation files, documentation navigation, memory index, `AGENTS.md`, and a product-definition starter. Other documents are created by skills when needed. Existing documents are preserved. Use `--no-init` to skip scaffolding.
 
-```bash
-bash /path/to/ai-softwarengineer-specharness/install.sh \
-  --target . \
-  --host .agents \
-  --apply \
-  --init
-```
+A legacy `.devflow/devflow-installations.json` does not block operations. The installer does not read, migrate, or remove it. It also does not remove old runtime files or adopt files recorded by the legacy manifest. Existing package files without a current ownership manifest still block installation.
 
-## Operations
+For an existing installation, first back up the project and inspect the old manifest, host files, runtime files, and backups. Do not delete or adopt files automatically. If the current host directory has conflicts, choose a host directory that the AI host discovers, or resolve the conflicts manually after reviewing ownership and changes.
 
-```bash
-# Review without writing (also previews workspace scaffolding)
-bash /path/to/devflow/install.sh --host .gemini --dry-run
+Use a dedicated host directory. Host discovery differs by product; installing files does not prove that the host can load them.
 
-# Full installation (default; target current directory)
-bash /path/to/devflow/install.sh
+## Write protection
 
-# Install without initializing documents
-bash /path/to/devflow/install.sh --host .claude --no-init
-
-# Check installation integrity
-bash /path/to/devflow/install.sh --host .agents --validate
-
-# Remove installed assets while preserving other hosts and developer-owned files
-bash /path/to/devflow/install.sh --host .agents --uninstall
-```
-
-`--target /absolute/project/path` remains supported. `--apply` and `--init` may be specified explicitly.
-
-## Installed layout
-
-- `<host-root>/skills/devflow-*/` for installed skills. The default root is `.agents`.
-- `<host-root>/shared/` for host shared references.
-- **`.devflow/devflow`**: single project-local Bash launcher shared across hosts.
-- **`.devflow/devflow-runtime/specharness/`**: project-local Python harness (internal import name preserved).
-- **`<host-root>/skills/devflow-*/templates/`**: canonical skill-owned artifact templates.
-- **`.devflow/devflow-installations.json`**: managed-file hashes, by host.
-- **`.devflow/project.json`**: runtime state, created by workspace initialization.
-- `docs/` and `AGENTS.md`: developer-owned engineering scaffolds, only created if absent.
-
-Run the local CLI with `./.devflow/devflow --help`.
-
-The internal Python module continues to be named `specharness` for import compatibility; **no `.specharness` directory is created** by new installations. A detected legacy `.specharness` directory is archived to `.devflow/legacy-specharness-backup`; prior `project.json` is transferred only when no conflicting new state exists. Old host assets are not silently removed, and conflicting files block installation.
-
-## Safety
-
-The installer compares SHA-256 hashes to avoid overwriting developer edits, backs up managed replacements under `.devflow/install-backups/`, and preserves shared runtime assets while another host still uses them. `--dry-run` is non-mutating. A first-time workspace initialization creates documents with `NOT_STARTED` status, not fictional approved requirements.
-
-Host activation still requires testing inside the chosen coding host. Commands use `${PYTHON:-python3}`; use a Python 3.9+ interpreter. No global pip installation is necessary.
+Managed files and the manifest use atomic replacement. Failed apply operations restore captured package and scaffold contents. Empty directories and backup files can remain. This is a single-writer installer; concurrent installation is not supported. Legacy migration and the previous uninstall compatibility behavior still require review.

@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # AI host and harness architecture deep dive
 
 DevFlow sits between an AI coding host and a project repository. It is not the AI itself. It supplies skill instructions, selects project context, and records engineering work and evidence. The host runs the model and tools. Project files remain the authoritative content.
@@ -59,7 +61,7 @@ For example, a registered source contains a path, a trust label, a SHA-256 diges
 
 Trust labels are caller-supplied metadata. A project file can still contain malicious instructions. The host must apply its own trust and permission rules. The local state file does not authenticate a caller or reviewer.
 
-The state implementation in [`specharness/state.py`](../../specharness/state.py) provides project-relative path validation, JSON persistence, atomic replacement, and locking for cooperating writers. It does not lock all project source files or provide multi-tenant isolation.
+The state implementation in `specharness/state.py` (`../../specharness/state.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) provides project-relative path validation, JSON persistence, atomic replacement, and locking for cooperating writers. It does not lock all project source files or provide multi-tenant isolation.
 
 ## 4. One request through the layers
 
@@ -85,7 +87,7 @@ The agent reads the relevant skill and can request context:
 python3 -m specharness compile --task FEAT-001 --skill devflow-engineering-specify
 ```
 
-The CLI dispatches to [`specharness/context_engine.py`](../../specharness/context_engine.py). The current compiler collects candidates, checks required registered source digests, ranks candidates, applies total and channel budgets, and returns selected text and metadata. Required content that does not fit is reported as incomplete; optional content can be omitted. `READY` means the compiler's checks passed. It does not mean the pack contains every fact needed for the task.
+The CLI dispatches to `specharness/context_engine.py` (`../../specharness/context_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`). The current compiler collects candidates, checks required registered source digests, ranks candidates, applies total and channel budgets, and returns selected text and metadata. Required content that does not fit is reported as incomplete; optional content can be omitted. `READY` means the compiler's checks passed. It does not mean the pack contains every fact needed for the task.
 
 The host can read more files with its own tools. A context pack is a briefing, not a sandbox or a replacement for investigation.
 
@@ -95,7 +97,7 @@ For strict tasks, the compiler checks built-in skill prerequisites. Register req
 
 The host performs the edits and invokes commands. The harness can record skill invocations and artifact metadata. Artifact registration references an existing or intended project path; it is not a substitute for authoring or reviewing the document.
 
-The strict workflow connects specification, design, tests, tasks, implementation, and verification. [`specharness/skill_lifecycle.py`](../../specharness/skill_lifecycle.py) checks prerequisites, required output headings, ownership, handoffs, and stage transitions. These structural checks do not establish the quality of an artifact.
+The strict workflow connects specification, design, tests, tasks, implementation, and verification. `specharness/skill_lifecycle.py` (`../../specharness/skill_lifecycle.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) checks prerequisites, required output headings, ownership, handoffs, and stage transitions. These structural checks do not establish the quality of an artifact.
 
 ### 4.4 Run checks and evaluate acceptance
 
@@ -124,7 +126,7 @@ The compiler has no configured search roots. Use host tools to inspect code and 
 
 ## 6. Why `conversation_sessions` exists
 
-`conversation_sessions` is a collection in `.devflow/project.json`. It is not the host's conversation transcript and does not store the source document bodies. [`specharness/session.py`](../../specharness/session.py) uses it for two separate purposes:
+`conversation_sessions` is a collection in `.devflow/project.json`. It is not the host's conversation transcript and does not store the source document bodies. `specharness/session.py` (`../../specharness/session.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) uses it for two separate purposes:
 
 1. Record acknowledged section fingerprints so later compilations can omit unchanged text.
 2. Record progress checkpoints for a work item and conversation.
@@ -166,16 +168,16 @@ Register required project files with `source`. The compiler selects whole regist
 
 | Question | Start with | Follow the call or record |
 |---|---|---|
-| How does a command reach the runtime? | [`specharness/__main__.py`](../../specharness/__main__.py) | CLI dispatch and context entry points |
-| How is context assembled? | [`specharness/context_engine.py`](../../specharness/context_engine.py) | `assemble`, candidate selection, budgets, `_retrieved` |
-| Where are intended routes defined? | [`specharness/routes.py`](../../specharness/routes.py) | `contract`, `prerequisites` |
-| How is context reused? | [`specharness/session.py`](../../specharness/session.py) | `prepare`, `compile_delta`, `acknowledge`, checkpoints |
-| What is stored and locked? | [`specharness/state.py`](../../specharness/state.py) | Load, save, paths, digests and locks |
-| How are tasks and checks managed? | [`specharness/engine.py`](../../specharness/engine.py) | Source registration, `run_check`, `evaluate_gate`, invalidation |
-| What happens at skill entry and exit? | [`specharness/skill_lifecycle.py`](../../specharness/skill_lifecycle.py) | `begin` and `finish`; compare with intended route contracts |
-| How are source-linked findings managed? | [`specharness/knowledge_engine.py`](../../specharness/knowledge_engine.py) | `remember` and `recall` |
+| How does a command reach the runtime? | `specharness/__main__.py` (`../../specharness/__main__.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | CLI dispatch and context entry points |
+| How is context assembled? | `specharness/context_engine.py` (`../../specharness/context_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | `assemble`, candidate selection, budgets, `_retrieved` |
+| Where are intended routes defined? | `specharness/routes.py` (`../../specharness/routes.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | `contract`, `prerequisites` |
+| How is context reused? | `specharness/session.py` (`../../specharness/session.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | `prepare`, `compile_delta`, `acknowledge`, checkpoints |
+| What is stored and locked? | `specharness/state.py` (`../../specharness/state.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | Load, save, paths, digests and locks |
+| How are tasks and checks managed? | `specharness/engine.py` (`../../specharness/engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | Source registration, `run_check`, `evaluate_gate`, invalidation |
+| What happens at skill entry and exit? | `specharness/skill_lifecycle.py` (`../../specharness/skill_lifecycle.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | `begin` and `finish`; compare with intended route contracts |
+| How are source-linked findings managed? | `specharness/knowledge_engine.py` (`../../specharness/knowledge_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) | `remember` and `recall` |
 
-See [`tests/test_context.py`](../../tests/test_context.py) and [`tests/test_workflow.py`](../../tests/test_workflow.py) for expected contracts. Run the tests against the current working tree before relying on their results.
+See `tests/test_context.py` (`../../tests/test_context.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) and `tests/test_workflow.py` (`../../tests/test_workflow.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`) for expected contracts. Run the tests against the current working tree before relying on their results.
 
 ## 9. Operational decisions
 

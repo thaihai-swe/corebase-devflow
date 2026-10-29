@@ -21,7 +21,7 @@ Skills write project-owned Markdown into the adopter's existing documentation hi
 | Project knowledge | knowledge | `docs/00-project/memory/` (only if needed) |
 | Skill maintenance report | maintain | skills package maintenance report |
 
-Use frontmatter where supported: `id`, `title`, `status`, `owner`, `source_refs`, `depends_on`, `last_reviewed`. These are documentation metadata, not proof of runtime enforcement. Maintain links to existing canonical sources. A document can be DRAFT, IN_REVIEW, APPROVED, BLOCKED, STALE or SUPERSEDED; status must never be inferred as approved without a recorded decision. Do not create a second authoritative copy for convenience.
+Use frontmatter where supported: `id`, `title`, `status`, `owner`, `source_refs`, `depends_on`, `last_reviewed`. These are documentation metadata, not enforced permissions or approvals. Maintain links to existing canonical sources. A document can be DRAFT, IN_REVIEW, APPROVED, BLOCKED, STALE or SUPERSEDED; status must never be inferred as approved without a recorded decision. Do not create a second authoritative copy for convenience.
 
 ## Planning terminology and artifact hierarchy
 
@@ -29,11 +29,11 @@ Use frontmatter where supported: `id`, `title`, `status`, `owner`, `source_refs`
 - **Development step**: a bounded, sequenced engineering deliverable *within* a milestone, e.g. `M01-S01-task-records`; save its plan to `docs/05-delivery/development-steps/M01-core-task-management/M01-S01-task-records.md`.
 - **Backlog**: the ordered or prioritized *implementation tasks* to complete the selected feature or step. It is not another milestone or development step. Save task plans to `artifacts/M01-S01-task-records/implementation-tasks.md` (or `artifacts/FEAT-001/implementation-tasks.md`).
 - Engineering-specify, engineering-design, engineering-tests, development-tasks, and development-implement own artifacts rooted under `artifacts/{feature-or-step-id}/`. Source code remains in the project's established source tree.
-- Do not create `DOCUMENTATION_MANIFEST.md`. Project navigation belongs in `docs/README.md`; the runtime registry records artifact metadata.
+- Do not create `DOCUMENTATION_MANIFEST.md`. Project navigation belongs in `docs/README.md`; record artifact status in the canonical documents.
 
 ## Persistence, evidence and ownership boundaries
 - `docs/`: developer-owned, durable project documents, including memory in `docs/00-project/memory/`; `code-design.md` belongs at project level.
 - `artifacts/{id}/`: developer-owned, durable feature or step specifications, designs, tasks, implementation records and verification reports; `evidence/` contains actual execution artifacts or persistent references.
-- `.devflow/`: installed kit runtime/manifest and operational metadata. `.devflow/state/sessions/`, `checkpoints/` and `cache/` are internal execution state, never authoritative project docs. `.devflow/project.json` is durable harness metadata but not a PRD or user documentation.
-- Installer owns only checksummed kit-managed files recorded under `hosts[*].files` in `.devflow/devflow-installations.json`; scaffolds are created once and always project-owned. Conflicts block upgrades; never overwrite modified/unowned paths.
+- The kit installs no task database, conversation cache, or execution launcher. The host manages context and command execution.
+- The installer records checksummed skill and shared files in `<host-root>/.devflow-skills.json`. Scaffolds are project-owned. Conflicts block upgrades and uninstall; never overwrite modified or unowned files.
 - Planned scenarios live in canonical `artifacts/{id}/test-specification.md`, with real execution evidence in `artifacts/{id}/evidence/` and summary in `verification-report.md`.

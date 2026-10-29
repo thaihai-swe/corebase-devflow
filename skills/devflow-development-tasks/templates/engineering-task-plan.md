@@ -14,7 +14,7 @@
 
 ## Ordered tasks
 
-| Task ID | Requirements / ACs | Dependencies | Target areas | Expected change | Test IDs | Check and input patterns | Completion evidence | Status |
+| Task ID | Requirements / ACs | Dependencies | Target areas | Expected change | Test IDs | Check and affected files | Completion evidence | Status |
 |---|---|---|---|---|---|---|---|---|
 | TASK-001 | AC-001 | none | [existing modules] | [bounded change] | TEST-001 | [command and inputs] | [observable result] | NOT_STARTED |
 

@@ -47,9 +47,13 @@ providers:
 ## 4. Usage
 
 ```bash
-# Check provider health
-python3 -m specharness provider-check --root . --provider gitnexus
+# Check whether the provider executable is available
+python3 /path/to/devflow/tools/providers.py check --root . --provider gitnexus
 
 # Refresh code graph index
-python3 -m specharness provider-run --root . --provider gitnexus --action refresh
+python3 /path/to/devflow/tools/providers.py run --root . --provider gitnexus --action refresh
 ```
+
+## Execution boundary
+
+The provider utility runs from the kit, not an installed engineering harness. It checks executable availability, not provider health or API compatibility. Select a provider in the project frontmatter before running it. Review registry commands and use host permissions before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.

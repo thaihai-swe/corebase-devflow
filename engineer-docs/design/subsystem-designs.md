@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Subsystem Technical Designs
 
 This document defines the technical design, responsibilities, data structures, and contracts for each subsystem in the `specharness` Python package.

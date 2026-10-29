@@ -1,8 +1,10 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Context and token cost deep dive
 
 This guide explains what DevFlow measures, what the AI receives, and which costs remain outside the compiler. Read [context and memory](context-and-memory.md) for selection and conversation behavior. Read the [skill matrices](skill-catalogue.md) for the document flow of each skill.
 
-The source authorities are [context_engine.py](../../specharness/context_engine.py), [session.py](../../specharness/session.py), the [CLI](../../specharness/__main__.py), and the [measurement tool](../../tools/context_cost_report.py).
+The source authorities are context_engine.py (`../../specharness/context_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), session.py (`../../specharness/session.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), the CLI (`../../specharness/__main__.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), and the measurement tool (`../../tools/context_cost_report.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`).
 
 ## 1. Four quantities that must stay separate
 

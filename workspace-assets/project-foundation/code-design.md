@@ -45,7 +45,7 @@ Same priority as `AGENTS.md` Section 0.
 
 ## Domain-Driven Design (DDD)
 
-- **Ubiquitous Language:** Code identifiers match `corebase-specharness/project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
+- **Ubiquitous Language:** Code identifiers match `docs/00-project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
 - **Aggregate Roots:** Group coupled entities under a root entity. External callers modify child state through methods on the root.
 - **Value Objects:** Use immutable value objects for validated concepts (amounts, emails, ranges) instead of primitive types.
 - **Bounded Contexts:** Do not force a monolithic entity across divergent domains. Use separate models with explicit boundary mappings.

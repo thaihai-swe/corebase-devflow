@@ -5,7 +5,7 @@
 - **Binary**: `ocr`
 - **Category**: `review`
 
-`open-code-review` (`ocr`) is an optional code review provider for CoreBase DevFlow. DevFlow does not install or enable `ocr` by default. Initial installations keep `providers.review.active: none`. DevFlow verification gates operate independently without requiring `ocr` in PATH.
+`open-code-review` (`ocr`) is an optional code review provider for CoreBase DevFlow. DevFlow does not install or enable `ocr` by default. Initial installations keep `providers.review.active: none`. The verification skill remains usable without `ocr`; CI and reviewers enforce required checks.
 
 ---
 
@@ -61,9 +61,13 @@ providers:
 ## 4. Usage
 
 ```bash
-# Check provider health
-python3 -m specharness provider-check --root . --provider open-code-review
+# Check whether the provider executable is available
+python3 /path/to/devflow/tools/providers.py check --root . --provider open-code-review
 
 # Run agent review
-python3 -m specharness provider-run --root . --provider open-code-review --action run
+python3 /path/to/devflow/tools/providers.py run --root . --provider open-code-review --action run
 ```
+
+## Execution boundary
+
+The provider utility runs from the kit, not an installed engineering harness. It checks executable availability, not provider health or API compatibility. Select a provider in the project frontmatter before running it. Review registry commands and use host permissions before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.

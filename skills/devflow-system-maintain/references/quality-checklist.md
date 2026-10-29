@@ -1,4 +1,4 @@
-# Harness diagnostics — quality checklist
+# Skill diagnostics — quality checklist
 
 - [ ] Selected scope, upstream references and intended audience are explicit.
 - [ ] Authoritative facts and proposals are visibly distinguished.

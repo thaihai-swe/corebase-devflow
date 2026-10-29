@@ -1,8 +1,10 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Context and memory deep dive
 
 This guide explains how DevFlow selects information for an AI task. It also explains what persists between invocations. Read the [architecture](../architecture/architecture-overview.md) first. Use the [skill guide](skill-catalogue.md) to identify each skill's documents. Use the [cost guide](context-cost.md) to interpret size measurements.
 
-The implementation authorities are [context_engine.py](../../specharness/context_engine.py), [routes.py](../../specharness/routes.py), [text_sections.py](../../specharness/text_sections.py), [session.py](../../specharness/session.py), and [knowledge_engine.py](../../specharness/knowledge_engine.py).
+The implementation authorities are context_engine.py (`../../specharness/context_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), routes.py (`../../specharness/routes.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), text_sections.py (`../../specharness/text_sections.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), session.py (`../../specharness/session.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`), and knowledge_engine.py (`../../specharness/knowledge_engine.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`).
 
 ## 1. Four different kinds of information
 

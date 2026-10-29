@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # CLI Reference — Implemented Entrypoints
 
 **Command syntax**: `python -m specharness <action> [--root PROJECT] [flags]`  
@@ -129,7 +131,7 @@ python -m specharness provider-check --root /tmp/my-project --provider open-code
 
 ## Strict runtime additions
 
-See the [complete workflow](runtime-workflow.md) and [shared runtime contract](../../shared/runtime-contract.md).
+See the [complete workflow](runtime-workflow.md) and shared runtime contract (`../../shared/runtime-contract.md`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`).
 
 | Interface | Added arguments or behavior |
 |---|---|

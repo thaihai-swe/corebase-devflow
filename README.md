@@ -1,55 +1,69 @@
 # CoreBase DevFlow
 
-**Repository-native AI software engineering harness — documented development/pilot candidate.**
+Engineering skills for AI coding hosts. Use 16 focused skills to move from an idea or change request to requirements, design, implementation, and verification.
 
-New tasks require all six delivery stages, current artifact reviews, and passing checks over declared inputs. Existing tasks keep their legacy policy. Requirement coverage reports are advisory.
+DevFlow provides Markdown instructions, procedures, checklists, and templates. Your host supplies the model, file tools, command execution, and conversation context. DevFlow installs no Python runtime, task database, context compiler, or acceptance gate.
 
-DevFlow combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
-
-## Start here
-
-- [Complete expected target repository structure](<engineer-docs/workflows/Expected Target Repository Structure.md>)
-
-- [Product purpose and boundaries](engineer-docs/product/product-overview.md)
-- [Architecture and components](engineer-docs/architecture/architecture-overview.md)
-- [Strict runtime workflow](engineer-docs/guides/runtime-workflow.md)
-- [Primary development workflows](engineer-docs/workflows/three-primary-workflows.md)
-- [Skill catalogue (16 skills)](engineer-docs/guides/skill-catalogue.md)
-- [Getting started](engineer-docs/guides/getting-started.md)
-- [Subsystem technical designs](engineer-docs/design/subsystem-designs.md)
-- [Documentation navigation](engineer-docs/README.md)
-- [Validation evidence](engineer-docs/release-operations/release-evidence.md)
-- [Release readiness](engineer-docs/release-operations/release-readiness.md)
-
-## Install into another repository
-
-From inside the target repository, install the complete kit. The host root defaults to `.agents`; set it to another repository directory when needed:
+## Install into a project
 
 ```bash
-bash /absolute/path/to/devflow/install.sh
-# Use --host .gemini to install under another host root.
+bash /absolute/path/to/devflow/install.sh --target /path/to/project
 ```
 
-Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/guides/installation.md) for upgrades, multiple hosts and removal.
-
-## Quick verification
-
-Requires Python 3.9+. Python 3.9 syntax compatibility is checked; execution on an actual 3.9 interpreter requires separate validation.
+Python 3.9+ is required to run the installer and the optional provider utility. Maintainer checks also use Python. Installed Markdown skills do not require Python. Nothing is downloaded automatically. The default host directory is `.agents`; use `--host .claude` or another dedicated relative directory if needed. Host skill discovery must be verified in your host.
 
 ```bash
-python -m unittest discover -s tests -q
-python -m specharness demo --root /tmp/spec-harness-demo
+bash /absolute/path/to/devflow/install.sh --target /path/to/project --dry-run
+bash /absolute/path/to/devflow/install.sh --target /path/to/project --no-init
+bash /absolute/path/to/devflow/install.sh --target /path/to/project --validate
+bash /absolute/path/to/devflow/install.sh --target /path/to/project --uninstall
 ```
 
-The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](engineer-docs/guides/cli-reference.md).
+The installer copies `skills/` and `shared/` into the host directory. By default it also creates the full `docs/00-project/` through `docs/07-release-operations/` directory layout, `artifacts/`, missing project foundations, a memory index, and product-document scaffolding. See the [complete target structure](<engineer-docs/workflows/Expected Target Repository Structure.md>). Existing project documents are preserved. A checksummed `<host>/.devflow-skills.json` tracks installed package files, not engineering work. Modified or unowned package paths block installation and uninstall. Uninstall preserves project documents and leaves upgrade backups under `<host>/.devflow-install-backups/`. Keep or remove those backups after review.
+
+A legacy `.devflow/devflow-installations.json` does not block installation. The installer does not read, migrate, or remove it. Existing package files without a current ownership manifest still block installation to prevent overwrites.
+
+## Choose a workflow
+
+- **New project:** product-init → product-discover → product-define → architecture-design → planning-roadmap.
+- **Existing application:** product-discover → engineering-specify → engineering-design → engineering-tests → development-tasks → development-implement → quality-verify.
+- **Known feature:** engineering-specify → engineering-design → engineering-tests → development-tasks → development-implement → quality-verify.
+- **Release assessment:** quality-verify → quality-release.
+
+Use the full `devflow-` skill name in your host's skill picker. Slash-command support varies by host. Review each output before continuing; no scheduler invokes the next skill.
+
+Example request for `devflow-product-init`:
+
+> Inspect this repository for a personal task tracker. Identify starter documents, known facts, and missing decisions. Create a draft project profile. Do not choose a stack or write application code.
+
+## Optional third-party integrations
+
+The kit retains OpenCodeReview, GitNexus, CodebaseMemoryMCP, and Ruff in `shared/tool-providers-registry.json`. Project selection remains in `docs/00-project/tool-providers.md`. Use host-native integration or the standalone kit utility:
+
+```bash
+python3 /path/to/devflow/tools/providers.py list --root /path/to/project
+python3 /path/to/devflow/tools/providers.py check --root /path/to/project --provider open-code-review
+```
+
+The utility can run a selected registry action with `run --provider NAME --action NAME`. Review commands and obtain host permission first. It installs nothing, does not sandbox commands, and records no harness state. Executable availability does not establish current provider compatibility.
+
+## Boundaries
+
+Skills guide the agent; they do not enforce compliance, authenticate reviewers, or sandbox commands. Use your existing Git, CI, and human review process. Reports must distinguish PASS, FAIL, BLOCKED, and NOT_RUN. A generated document is not an approval or evidence of execution.
+
+## Maintainer checks
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 tools/check_contracts.py
+```
 
 ## Layout
 
-- `skills/`: sixteen skills with `SKILL.md`, `references/`, and owned templates.
-- `specharness/`: local Python implementation and CLI.
-- `shared/`: cross-skill standards. Each artifact template is owned by one skill under `skills/<skill>/templates/`.
-- `engineer-docs/`: canonical engineering documentation (product, requirements, architecture, design, workflows, guides, quality, release-operations).
-
-## Readiness
-
-The distribution includes executable unit and integration contracts. See the validation evidence for observed results. **Unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
+- `skills/`: 16 skill entry files, procedures, checklists, and templates.
+- `shared/`: artifact, evidence, traceability, and handoff conventions.
+- `workspace-assets/`: optional project-owned starter documents.
+- `tools/`: installation and package checks; not copied into adopter projects.
+- `engineer-docs/`: [maintainer documentation](engineer-docs/README.md).
+- `product-page/`: static product page.
+- `infographics/`: legacy illustrations; these are not current architecture specifications.

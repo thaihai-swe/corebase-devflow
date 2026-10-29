@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Product Overview
 
 **CoreBase DevFlow** is a repository-native, Python-based engineering support harness for AI coding assistants and human developers. It combines sixteen structured engineering skills, project-local records, selected context, workflow controls, source-based traceability, quality evidence and sourced knowledge.

@@ -1,59 +1,36 @@
-# Getting Started
+# Getting started
 
-This guide walks through verifying the local installation, integrating DevFlow into a project, and basic operational workflows.
+DevFlow installs Markdown skills. It does not install a Python engineering runtime. The host supplies the model, file access, command execution, and conversation context.
 
----
+## 1. Install the skills
 
-## 1. Quick Verification (Local Harness)
-
-Requires Python **3.9+**. From the repository root:
+From the kit repository, run:
 
 ```bash
-# Run the demo scenario in a temporary directory
-python3 -m specharness demo --root /tmp/devflow-demo
-
-# Test context compilation
-python3 -m specharness compile --root /tmp/devflow-demo --task M04-S01 --skill devflow-engineering-specify
+bash install.sh --target /path/to/project --dry-run
+bash install.sh --target /path/to/project
 ```
 
-> [!NOTE]
-> The `demo` command intentionally includes `NOT_RUN` and `BLOCKED` evidence to demonstrate gate enforcement.
+Python 3.9 or later is required by the installer. Read [Installation](installation.md) before upgrading an existing installation. The installer blocks modified or unowned package files. It does not migrate old runtime files.
 
----
+## 2. Confirm host discovery
 
-## 2. Integrating into a Target Project
+The default installation path is `/path/to/project/.agents/skills/`. Host discovery varies. Confirm that the host lists the installed `devflow-` skills. Reload or configure the host as its documentation requires. File installation alone does not prove host discovery.
 
-To adopt DevFlow in an application repository:
+## 3. Run one skill at a time
 
-1. **Install the harness**: From inside the target repository root, run:
-   ```bash
-   bash /path/to/devflow/install.sh --host .agents
-   ```
-2. **Register authoritative sources**: Register project requirements and architectural baselines:
-   ```bash
-   mkdir -p docs
-   printf '# Requirements\n' > docs/requirements.md
-   ./.devflow/devflow source --root . --path docs/requirements.md --trust authoritative_project --required-for FEAT-001
-   ```
-3. **Create work items**: Register features, steps, or milestones with declared checks:
-   ```bash
-   ./.devflow/devflow task --root . --id FEAT-001 --scope feature --check unit_tests
-   ```
-   Add provider checks when the task requires them with `--provider-check PROVIDER:ACTION`.
-4. **Compile context for skills**:
-   ```bash
-   ./.devflow/devflow compile --root . --task FEAT-001 --skill devflow-engineering-specify
-   ```
-5. **Execute and verify**: Implement changes, run tests with `./.devflow/devflow run-check -- <command>`, and verify the gate with `./.devflow/devflow gate --id FEAT-001`.
+Start with a bounded request. For example:
 
----
+> Use `devflow-product-discover` on this repository. Inspect the relevant code, tests, and project documents. Report source paths, observed facts, unknowns, and blockers. Do not change files.
 
-## 3. Engineering Guidelines
+Review the report and its sources before you continue. For a feature, use the relevant skills in this order:
 
-- **Single contract owner**: Procedures belong in `SKILL.md`; validation guards live in Python.
-- **Traceable IDs**: Use stable, canonical IDs (`FEAT-001`, `M01-S01`); never infer acceptance from generated prose alone.
-- **Fail loud**: Missing mandatory sources block context compilation with `CONTEXT_INCOMPLETE`. Missing or failed checks block `gate()`.
-- **Review accountability**: Trust-boundary modifications, shell commands, and state transitions require explicit human reviewer sign-off.
-- **Authoritative CI**: Local `gate()` passes are advisory signals; repository CI and independent peer review remain authoritative for production deployments.
+`devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 
-See also: [Installation](installation.md), [CLI Reference](cli-reference.md), [Configuration](configuration.md), and [Troubleshooting](troubleshooting.md).
+You may start at any skill whose prerequisites exist. Use `shared/workflow-and-handoffs.md` and `shared/artifact-contracts.md` to guide handoffs and artifact locations. Existing project conventions take priority over suggested paths.
+
+## 4. Verify actual evidence
+
+The skills do not run automatically and do not enforce acceptance. The host must run requested commands with appropriate permission. Record the actual command, environment, revision or files, result, and evidence location. Keep planned checks separate from executed checks. Use project CI and an authorized reviewer for approval.
+
+See [Current workflows and handoffs](../workflows/three-primary-workflows.md) for new-project, existing-project, feature, and release paths.

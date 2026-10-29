@@ -1,3 +1,5 @@
+> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../README.md).
+
 # Architecture Overview
 
 DevFlow is a **repository-local AI software development kit**. It manages engineering documents, requirements, context, workflow records, and verification evidence. The coding host owns model invocation, user permissions, shell access, and process isolation.
@@ -225,7 +227,7 @@ For a legacy task or artifact target, `skill-begin` records the invocation witho
 
 The agent reads the skill procedure, inspects files, and writes the engineering document. The host performs file edits and any tool calls. The artifact registry records the output type, skill owner, work-item association, path, status, and digest.
 
-The runtime uses artifact types rather than filenames alone. An existing project path can be registered with `--path`. The six feature document defaults use the work-item directory. Supporting artifacts use the defaults in [artifacts.py](../../specharness/artifacts.py).
+The runtime uses artifact types rather than filenames alone. An existing project path can be registered with `--path`. The six feature document defaults use the work-item directory. Supporting artifacts use the defaults in artifacts.py (`../../specharness/artifacts.py`, removed; retrieve from Git revision `6d5c417b16c227caba3fb957f33748f8d8daac40`).
 
 ### 7.4 Finish the skill and review
 

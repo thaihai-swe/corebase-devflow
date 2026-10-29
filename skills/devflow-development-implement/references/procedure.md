@@ -4,13 +4,13 @@
 
 1. Start with the approved specification and design, test specification, and ordered implementation tasks.
 2. Select one ready task. Check its dependencies, current implementation, and expected behavior. For a defect, record the observed failure before editing.
-3. Configure the exact check command and input patterns. Include affected code, tests, and configuration; exclude generated outputs.
+3. Identify relevant project check commands and affected code, tests, and configuration. Confirm permission before executing commands.
 4. Apply only the selected task change. Add or update its meaningful tests. Preserve existing public behavior outside the approved scope.
-5. Execute the declared checks through run-check or the task-scoped provider runner. Record command, run ID, result, and remaining failures.
+5. Execute relevant checks through permitted host tools or inspect current CI results. Record commands, environment, exit codes, results, and remaining failures.
 6. Review the diff for correctness and unnecessary changes. If implementation conflicts with an approved contract, block the task and route it back for review.
-7. Record completed and pending task IDs. Use session-checkpoint for progress, blockers, decisions, and the next action. Resume the same invocation while work remains.
-8. Write the implementation record with actual execution results. Register the output and exit READY with the quality-verify handoff only when the planned implementation work is reviewable.
+7. Record completed and pending task IDs. Include progress, blockers, decisions, and the next action in the handoff. Re-read relevant files when resuming after context loss.
+8. Write the implementation record with actual execution results. Report the output path and quality-verify handoff only when the planned implementation work is reviewable.
 
 ## Output contract
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+Use this skill's template. Check required headings, artifact ownership, and handoff against the skill checklist. These checks do not establish engineering quality or approval. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
