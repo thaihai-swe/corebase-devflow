@@ -23,7 +23,7 @@
 | `blockers` | Open questions, conflicts, incomplete mandatory inputs, stale sources |
 | `suggested_next_manual_skill` | Optional suggestion, never an invoked action |
 
-Also record changed/impacted paths, decisions and actual reviewer approvals when applicable. Plain text, a Markdown table, YAML frontmatter, or the optional `devflow-context-json` block can represent this record. A handoff is not a permission grant or an approval. See [engineering integrity](engineering-integrity.md) and [knowledge freshness](knowledge-and-freshness.md).
+Also record completed/pending task IDs, one next bounded action, source snapshot (revision and CLEAN/DIRTY/UNKNOWN), `recheck_required`, changed/impacted paths, decisions and actual reviewer approvals when applicable. Unknown or dirty state must not be represented as current without checking. Legacy inline records remain readable with explicit completeness warnings. Plain text, a Markdown table, YAML frontmatter, or the optional `devflow-context-json` block can represent this record. A handoff is not a permission grant or an approval. See [engineering integrity](engineering-integrity.md) and [knowledge freshness](knowledge-and-freshness.md).
 
 ## Scope-adaptive working paths
 
@@ -31,4 +31,4 @@ A feature commonly uses specify → design → tests → tasks → implement →
 
 ## Resume and change control
 
-When resuming, compare source references, Git revision and working-tree state where available. Treat stale results as historical until revalidated. If freshness cannot be checked, report `UNKNOWN` instead of reusing a prior PASS as current. Keep the handoff concise and preserve exact paths and blockers.
+When resuming, compare source references, Git revision and working-tree state where available. Check completed and pending task IDs, source revisions, evidence and blockers before continuing; a handoff cannot invoke another skill. Treat stale results as historical until revalidated. If freshness cannot be checked, report `UNKNOWN` instead of reusing a prior PASS as current. Keep the handoff concise and preserve exact paths and blockers.

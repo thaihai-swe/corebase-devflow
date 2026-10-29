@@ -34,6 +34,13 @@
 | DF-CTX-07 | MUST | Provide compact continuity without transcript storage or hidden memory database | Continuity shape and privacy fixtures |
 | DF-CTX-08 | SHOULD | Treat project knowledge as source-backed, supersedable, and non-authoritative | Knowledge guidance and source-field fixture |
 
+| DF-KNOW-02 | MUST | Maintain a scoped, source-backed standards navigation index without promoting unverified entries into authority | `tests/test_context_upgrades.py` and offline review |
+| DF-CON-06 | MUST | Provide bounded implementation inputs linking TASK/AC IDs, governing design, target code, exclusions and verification commands | `tests/test_context_upgrades.py` and offline review |
+| DF-KNOW-03 | MUST | Distinguish source-backed domain terminology, aliases, bounded contexts, conflicting meanings and supersession | `tests/test_context_upgrades.py` and offline review |
+| DF-CTX-09 | MUST | Preserve completed/pending tasks and source snapshot/recheck uncertainty across manual resumption | `tests/test_context_upgrades.py` and offline review |
+| DF-CTX-10 | SHOULD | Report observed excerpt metrics separately from host-reported model input tokens and prohibit guessed savings | `tests/test_context_upgrades.py` and offline review |
+| DF-CTX-11 | MUST | Evaluate context selection with offline positive and adversarial fixtures while preserving required-source coverage | `tests/test_context_upgrades.py` and offline review |
+| DF-CTX-12 | MUST | Only use technology-specific context and verified exemplar sources applicable to the selected task and proven stack | `tests/test_context_upgrades.py` and offline review |
 
 ## Boundary conditions
 - Skill behavior is normative guidance; CI and human review are the enforcement boundary.

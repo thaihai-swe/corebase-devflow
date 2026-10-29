@@ -11,12 +11,14 @@ DevFlow is a manually invoked engineering harness, **not** a model context-windo
 
 1. **Identify:** work ID, explicit skill, objective, output ownership, repository status, user permissions.
 2. **Bootstrap:** selected `SKILL.md`, `references/contract.json`, project instructions and minimal relevant `shared/` rules.
-3. **Resolve:** find `required` inputs by stable IDs and established project paths; decide applicability of `conditional` inputs and treat applicable ones as mandatory. A missing/ambiguous input is a blocker; do not fabricate it.
+3. **Resolve:** find `required` inputs by stable IDs and established project paths; decide applicability of `conditional` inputs and treat applicable ones as mandatory. Lookup order: explicit work ID → canonical tasks/requirements → matching standards and bounded-domain glossary entries → adjacent code/tests → justified broader search. Apply standards by verified scope, not mere presence. A missing/ambiguous input is a blocker; do not fabricate it.
 4. **Inspect:** read only necessary portions of current canonical sources and targeted symbols/tests. Separate observed behavior from intended behavior.
-5. **Expand:** load `on_demand` inputs for a named dependency, material conflict or unresolved fact; never bulk-ingest the repository, all skill references or raw logs without cause.
+5. **Expand:** load `on_demand` inputs for a named dependency, material conflict or unresolved fact; verify the technology using project files before loading language-specific conventions. Prefer 1–3 verified code exemplars if helpful. Never bulk-ingest the repository, all skill references or raw logs without cause, or read irrelevant domain standards for token savings claims.
 6. **Reconcile:** source state (`CURRENT_AS_CHECKED`, `CHANGED`, `UNKNOWN`, `CONFLICTED`, `MISSING`, `SUPERSEDED`), conflicts, working-tree dirtiness and evidence limitations. Recheck material sources before claims of freshness.
 7. **Produce:** write only the selected skill's owned deliverable or bounded gap report; preserve ID/decision/evidence status.
 8. **Handoff:** write concise continuity into the existing deliverable. State source path/revision or hash, current work, blockers, observed checks and next *suggested* manually invoked skill.
+
+Context efficiency is observable only when excerpts and measurement origin are recorded. Source byte/character counts are not tokens; host-reported token metrics require host and model identity. Compare the same source snapshot in any benchmark and preserve complete required-source coverage. Duplicate excerpts and irrelevant selected sources count against efficiency, but compacting them never permits dropping required context.
 
 ## Context necessity and stop rule
 

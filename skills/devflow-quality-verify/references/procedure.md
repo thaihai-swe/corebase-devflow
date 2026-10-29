@@ -2,6 +2,8 @@
 
 ## Work method
 
+When assessing context efficiency, distinguish observed excerpt bytes and characters from **host-reported input tokens**. Only report model tokens with identified host telemetry and model; otherwise use NOT_MEASURED. Verify required-source coverage and current source revisions before evaluating speed or size improvements. Do not equate excerpt reduction to improved engineering correctness.
+
 1. Start with the current specification, design, test specification, task plan, and implementation record.
 2. Inspect the code change and actual execution records. Check commands, environment, results, and the code revision or files covered by the evidence.
 3. Evaluate each acceptance criterion against observed behavior. Record PASS, FAIL, BLOCKED, or NOT_RUN without inferring success from a document.

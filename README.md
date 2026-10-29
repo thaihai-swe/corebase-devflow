@@ -34,6 +34,7 @@ Kit source `docs/` is **not** copied to adopter projects; those get independent 
 python3 -m unittest discover -s tests -v
 python3 tools/check_contracts.py
 python3 tools/assess_quality.py
+python3 tools/assess_quality.py --benchmark tests/fixtures/context_benchmark.json
 python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 

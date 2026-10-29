@@ -66,14 +66,68 @@ def assess(root):
        'numeric_quality_score':None,'external_host_discovery':'NOT_EVALUATED',
        'project_pilots':'NOT_EVALUATED','release_approval':'NOT_EVALUATED'}
 
+def benchmark_context(fixture):
+    """Offline comparison of selected excerpts, not model execution or tokens."""
+    tasks=fixture.get('tasks') if isinstance(fixture,dict) else None
+    if not isinstance(tasks,list) or not tasks:
+        raise ValueError('Benchmark must define nonempty tasks list')
+    results=[]
+    for task in tasks:
+        sources=task.get('sources',[])
+        if not isinstance(sources,list) or not sources:
+            raise ValueError('Each task requires source snapshot')
+        catalog={}
+        for src in sources:
+            if not isinstance(src,dict) or set(src)!={'id','content','required'} or not isinstance(src['id'],str) or not isinstance(src['content'],str) or type(src['required']) is not bool or src['id'] in catalog:
+                raise ValueError('Invalid or duplicate source in fixture')
+            catalog[src['id']]=src
+        required={sid for sid,src in catalog.items() if src['required']}
+        measured={}
+        for strategy in ('baseline','enhanced'):
+            selections=task.get(strategy)
+            if not isinstance(selections,list):raise ValueError('Missing '+strategy+' selections')
+            observed=set();dup=set(); irrelevant_bytes=0;repeat_bytes=0;total_bytes=0
+            for item in selections:
+                if not isinstance(item,dict) or set(item)!={'source_id','excerpt'} or not isinstance(item['excerpt'],str):
+                    raise ValueError('Selection must identify an exact source excerpt')
+                sid=item['source_id']; content=catalog.get(sid)
+                if not content or item['excerpt'] not in content['content']:
+                    raise ValueError('Selection excerpt absent from immutable source snapshot')
+                b=len(item['excerpt'].encode('utf-8'));total_bytes+=b
+                key=(sid,item['excerpt'])
+                if not content['required']:irrelevant_bytes+=b
+                elif key in dup:repeat_bytes+=b
+                dup.add(key);observed.add(sid)
+            if required-observed:
+                raise ValueError('Required sources omitted in '+strategy+': '+repr(sorted(required-observed)))
+            measured[strategy]={'required_coverage':len(required & observed),'required_count':len(required),
+                                'selected_excerpt_bytes':total_bytes,'unnecessary_excerpt_bytes':irrelevant_bytes+repeat_bytes,
+                                'duplicate_excerpt_bytes':repeat_bytes}
+        before=measured['baseline']['unnecessary_excerpt_bytes']
+        after=measured['enhanced']['unnecessary_excerpt_bytes']
+        reduction=(before-after)*100.0/before if before>0 else None
+        results.append({'task_id':task.get('id','UNKNOWN'),'baseline':measured['baseline'],
+                        'enhanced':measured['enhanced'],'unnecessary_byte_reduction_pct':reduction,
+                        'model_input_tokens':'NOT_MEASURED','output_correctness':'NOT_EVALUATED'})
+    measured=[r for r in results if r['unnecessary_byte_reduction_pct'] is not None]
+    meets=bool(measured) and all(r['unnecessary_byte_reduction_pct']>=15 for r in measured)
+    return {'schema':'devflow-context-benchmark-v1','kind':'controlled-offline-excerpt-fixture',
+            'results':results,'target_minimum_unnecessary_byte_reduction_pct':15,
+            'fixture_target_met':meets,'model_token_savings':'NOT_MEASURED',
+            'model_quality':'NOT_EVALUATED'}
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--root',default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument('--output')
+    parser.add_argument('--benchmark',help='Optional controlled source-excerpt benchmark JSON')
     args=parser.parse_args()
-    result=assess(args.root)
+    result=benchmark_context(json.loads(Path(args.benchmark).read_text(encoding='utf-8'))) if args.benchmark else assess(args.root)
     report=json.dumps(result,indent=2)+'\n'
     if args.output: Path(args.output).write_text(report)
     print(report,end='')
+    if args.benchmark:
+        return 0 if result['fixture_target_met'] else 1
     return 0 if result['structural_status']=='PASS' else 1
 if __name__=='__main__': raise SystemExit(main())

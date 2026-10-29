@@ -8,7 +8,8 @@
 | Structured skill contracts | 16 `references/contract.json` files, shared schema, required/conditional/optional inputs, stage-owned outputs, suggested next manual skill | Conditional applicability requires project judgment |
 | Scope-adaptive software workflows | Feature, milestone, brownfield, bug fix, decision/change, verification | No automatic phase transition |
 | Engineering traceability and handoffs | Stable IDs, source refs, stage-owned artifacts, optional inline continuity, evidence state and suggestion-only handoffs | Structural checks cannot prove meaning or authorization |
-| Project context and durable knowledge | Per-skill progressive context profiles, expand/stop rules, provenance and local SHA-256 checks, project memory starter | No hosted memory, context compiler or model-level enforcement |
+| Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
+| Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
 | Host aliases | Codex `.agents/`, Claude `.claude/`, custom relative root | Real host discovery is not independently established |
 | Provider integration | Registry and opt-in command utility | No automatic provider install, authentication or sandbox |

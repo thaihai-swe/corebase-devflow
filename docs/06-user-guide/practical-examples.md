@@ -12,7 +12,7 @@ These examples illustrate intended skill use. They are **not** reports of execut
 
 **Tasks:** “Use `devflow-development-tasks` for FEAT-001. Define small ordered tasks with dependency links and acceptance evidence.”
 
-**Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Change only affected source, run approved checks, and record exact command/exit code/revision. Never invent results.”
+**Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Use selected TASK/AC IDs, governing design and applicable indexed conventions; inspect 1–3 verified code patterns when available, preserve excluded paths, run approved checks, and record exact command/exit code/revision. Never invent results.”
 
 **Verify:** “Use `devflow-quality-verify` for FEAT-001. Compare AC/test links to actual output and identify FAIL/BLOCKED/NOT_RUN or stale evidence. Recommend disposition; do not claim human approval.”
 
@@ -23,6 +23,8 @@ These examples illustrate intended skill use. They are **not** reports of execut
 ## Milestone project — illustrative scenario
 
 For Universal Agent Harness M4-S01, first verify the current blueprint, milestone prerequisites and existing step identifiers. Do not assume prior milestones passed. Use `devflow-planning-milestone` only for missing milestone planning, then the feature cycle above. All project-specific examples are **illustrations**, not verified delivery claims.
+
+For resumed work, report completed/pending TASK IDs, original source snapshot, dirty/unknown changes, blockers and one next bounded action. Do not invoke the next skill without a new explicit user request. Context excerpt size must never be represented as measured model tokens.
 
 ## Handoff record
 

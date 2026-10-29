@@ -1,6 +1,6 @@
 # Acceptance criteria and verification map
 
-**Authority:** [29 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
+**Authority:** [36 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
@@ -8,6 +8,9 @@
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
 | DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `tools/validate_artifacts.py`, `tests/` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |
+| DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | `tests/test_context_upgrades.py` |
+| DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | `tests/test_context_upgrades.py` |
+| DF-CTX-09..11 | Recheck-aware resumption and origin-labeled excerpt metrics, source selection fixture | Dirty/unknown freshness, fabricated tokens, missing required source and unrelated excerpts rejected | `tests/test_context_upgrades.py`, controlled benchmark |
 | DF-CTX-01, DF-KNOW-01 | Sources and durable finding provenance recorded | Missing/stale source declared, not invented | Skill and template checks; real use unverified |
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |

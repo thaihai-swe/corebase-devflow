@@ -6,7 +6,7 @@
 3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.
 
 ## Work method
-For this skill, capture source-grounded findings, confidence, scope, expiration or review trigger, and source fingerprint.
+For this skill, maintain navigational standards and terminology indexes inside existing project-owned `engineering-conventions.md` and `glossary.md`. Each standard records ID, bounded scope, canonical reference, optional verified exemplar, review status, observed revision and review trigger. Each term records aliases, bounded context, canonical reference, last verification and supersession. Capture source-grounded findings and explicit conflicts; never promote a PROPOSED index entry into binding project authority.
 
 ## Boundaries
 - Never promote unverified claims to authoritative knowledge.

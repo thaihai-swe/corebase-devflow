@@ -203,6 +203,55 @@
       "verification": "ContinuityTests.test_no_untrusted_action_key",
       "verification_kind": "offline-structural",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-KNOW-02",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "ContextUpgradeRegression.test_standards_index_verified_source",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CON-06",
+      "owner_skill": "devflow-development-implement",
+      "verification": "ContextUpgradeRegression.test_bounded_implementation_input_valid",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-KNOW-03",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "ContextUpgradeRegression.test_glossary_conflict_same_domain",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CTX-09",
+      "owner_skill": "devflow-development-implement",
+      "verification": "ContextUpgradeRegression.test_resumption_rejects_false_freshness",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CTX-10",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "ContextUpgradeRegression.test_context_metrics_not_token_equivalence",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CTX-11",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "ContextUpgradeRegression.test_benchmark_rejects_missing_mandatory_source",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CTX-12",
+      "owner_skill": "devflow-engineering-design",
+      "verification": "ContextUpgradeRegression.test_implementation_rejects_unrelated_example",
+      "verification_kind": "offline-structural",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
     }
   ]
 }

@@ -39,6 +39,175 @@ EVIDENCE_STATES = {'PASS','FAIL','BLOCKED','NOT_RUN','DEFERRED','WAIVED'}
 CONTEXT_BLOCK = re.compile(r'```devflow-context-json\s*\n(.*?)\n```', re.S)
 
 
+def safe_local_path(root, locator, require_file=False):
+    """True only for safe project-relative locators; no symlink traversal."""
+    if not isinstance(locator,str) or not locator or locator.startswith('/') or '\\' in locator or '://' in locator:
+        return False
+    bits=Path(locator).parts
+    if '..' in bits or '.' in bits or not bits:
+        return False
+    root=Path(root).resolve()
+    current=root
+    for bit in bits:
+        current=current/bit
+        if current.is_symlink():
+            return False
+    if not current.resolve().is_relative_to(root):
+        return False
+    return current.is_file() if require_file else True
+
+
+def check_context_metrics(metrics):
+    if not isinstance(metrics,dict):
+        return [('ERROR','context_metrics must be an object')]
+    findings=[]
+    keys={'selected_source_count','selected_excerpt_chars','selected_excerpt_bytes',
+          'duplicate_excerpt_count','required_source_count','required_resolved_count',
+          'host_reported_input_tokens','host_model_id','measurement_origin'}
+    for extra in sorted(set(metrics)-keys):
+        findings.append(('ERROR','Unknown context metric: '+extra))
+    integers=keys-{'host_model_id','measurement_origin'}
+    for key in integers & set(metrics):
+        value=metrics[key]
+        if value=='NOT_MEASURED':
+            continue
+        if type(value) is not int or value<0:
+            findings.append(('ERROR',key+' must be nonnegative measured integer or NOT_MEASURED'))
+    if metrics.get('measurement_origin') not in ('observed-excerpts','host-telemetry','NOT_MEASURED'):
+        findings.append(('ERROR','context_metrics require declared measurement_origin'))
+    tokens=metrics.get('host_reported_input_tokens','NOT_MEASURED')
+    if tokens!='NOT_MEASURED':
+        if metrics.get('measurement_origin')!='host-telemetry' or not isinstance(metrics.get('host_model_id'),str) or not metrics.get('host_model_id').strip():
+            findings.append(('ERROR','Model tokens require actual host telemetry origin and host_model_id'))
+    if metrics.get('required_source_count','NOT_MEASURED')!='NOT_MEASURED' and metrics.get('required_resolved_count','NOT_MEASURED')!='NOT_MEASURED':
+        if type(metrics['required_source_count']) is int and type(metrics['required_resolved_count']) is int and metrics['required_resolved_count']>metrics['required_source_count']:
+            findings.append(('ERROR','Resolved source count exceeds required count'))
+    if all(type(metrics.get(k)) is int for k in ('duplicate_excerpt_count','selected_source_count')) and metrics['duplicate_excerpt_count']>metrics['selected_source_count']:
+        findings.append(('ERROR','Duplicate excerpt count exceeds selected sources'))
+    return findings
+
+
+def check_implementation_context(context, root, record):
+    if not isinstance(context,dict):
+        return [('ERROR','implementation_context must be an object')]
+    findings=[]
+    def issue(msg): findings.append(('ERROR',msg))
+    required={'task_ids','acceptance_ids','design_refs','target_paths','code_examples',
+              'prohibited_changes','validation_commands','unknowns','technology'}
+    missing=required-set(context)
+    if missing: issue('Missing implementation context fields: '+', '.join(sorted(missing)))
+    if set(context)-required: issue('Unknown implementation context fields: '+', '.join(sorted(set(context)-required)))
+    for field in ('task_ids','acceptance_ids','design_refs','target_paths','code_examples','prohibited_changes','validation_commands','unknowns'):
+        if field not in context:continue
+        if not isinstance(context[field],list):
+            issue('Implementation '+field+' must be a list');continue
+    for field in ('task_ids','acceptance_ids'):
+        for identifier in context.get(field,[]) if isinstance(context.get(field),list) else []:
+            pattern=r'TASK-[A-Za-z0-9-]+' if field=='task_ids' else r'AC-[A-Za-z0-9-]+'
+            if not isinstance(identifier,str) or not re.fullmatch(pattern,identifier):issue('Invalid implementation '+field+' identifier')
+    if not context.get('task_ids') or not context.get('design_refs'):
+        issue('Implementation requires selected task IDs and governing design references')
+    for field in ('design_refs','target_paths'):
+        for locator in context.get(field,[]) if isinstance(context.get(field),list) else []:
+            if not safe_local_path(root,locator):issue('Unsafe implementation '+field+' path: '+str(locator))
+    technology=context.get('technology')
+    if not isinstance(technology,dict) or set(technology)!={'name','evidence_path'}:
+        issue('Technology must give name and evidence_path (UNKNOWN permitted)')
+        technology={}
+    name=technology.get('name')
+    proof=technology.get('evidence_path')
+    if not isinstance(name,str) or not name:issue('Invalid technology name')
+    if name!='UNKNOWN' and not safe_local_path(root,proof,require_file=True):
+        issue('Technology must be supported by an existing safe repository evidence_path')
+    if name=='UNKNOWN' and proof!='UNKNOWN':issue('Unknown technology cannot claim verified evidence_path')
+    technology_files={
+        'python': {'pyproject.toml','requirements.txt','setup.py','tox.ini','Pipfile'},
+        'typescript': {'tsconfig.json','package.json'},
+        'javascript': {'package.json'},
+        'rust': {'Cargo.toml'},
+        'go': {'go.mod'},
+        'java': {'pom.xml','build.gradle','build.gradle.kts'}
+    }
+    if name in technology_files and isinstance(proof,str) and Path(proof).name not in technology_files[name]:
+        issue('Technology evidence filename does not support declared technology')
+    for example in context.get('code_examples',[]) if isinstance(context.get('code_examples'),list) else []:
+        if not isinstance(example,dict) or set(example)!={'path','scope','technology','status'}:
+            issue('Code example requires path, scope, technology, status');continue
+        if not safe_local_path(root,example['path'],require_file=True):issue('Code example path unsafe or missing')
+        if example['status']!='VERIFIED':issue('Only verified code examples may be selected as established patterns')
+        if not isinstance(example['scope'],str) or not example['scope'].strip():issue('Code example must have scope')
+        if name not in ('UNKNOWN',example.get('technology')):
+            issue('Code example technology does not match verified project technology')
+    for command in context.get('validation_commands',[]) if isinstance(context.get('validation_commands'),list) else []:
+        if not isinstance(command,dict) or set(command)!={'command','status','evidence_ref'}:
+            issue('Validation command requires command, status, evidence_ref');continue
+        if command.get('status') not in ('NOT_RUN','PASS','FAIL','BLOCKED'):
+            issue('Invalid validation command status')
+        if not isinstance(command.get('command'),str) or not command.get('command','').strip():
+            issue('Validation command must be exact text')
+        if command.get('status')=='PASS':
+            evidence=command.get('evidence_ref')
+            if not isinstance(evidence,str) or evidence in ('NOT_RUN','UNKNOWN',''):
+                issue('Executed PASS requires actual evidence_ref')
+            elif evidence.startswith(('https://','http://')):
+                findings.append(('WARNING','Remote PASS evidence cannot be authenticated offline'))
+            elif not safe_local_path(root,evidence,require_file=True):
+                issue('Executed PASS requires existing safe local evidence_ref')
+        if command.get('status')=='NOT_RUN' and command.get('evidence_ref') not in (None,'NOT_RUN'):
+            issue('NOT_RUN must not assert execution evidence')
+    # This is structural validation, not an executor or semantic technology detector.
+    return findings
+
+
+def check_project_indexes(root):
+    """Optional project-owned standards/glossary tables, checked without promoting contents."""
+    root=Path(root)
+    findings=[]
+    specs=[('engineering-conventions.md','## Standards Index',
+            ('Standard ID','Scope / paths','Canonical source','Representative code path','Status','Observed revision','Review trigger')),
+           ('glossary.md','## Domain Terminology Index',
+            ('Term','Aliases','Bounded context','Canonical source','Status','Last verified','Superseded by'))]
+    for filename,heading,columns in specs:
+        path=root/'docs/00-project'/filename
+        if not path.is_file():continue
+        content=path.read_text(encoding='utf-8')
+        if heading not in content:continue # existing projects may use their own structure
+        section=content.split(heading,1)[1].split('\n## ',1)[0]
+        lines=[line for line in section.splitlines() if line.strip().startswith('|')]
+        if not lines:continue
+        fields=lambda line:[v.strip().strip('`') for v in line.strip().strip('|').split('|')]
+        if tuple(fields(lines[0]))!=columns:
+            findings.append(('ERROR',filename+': incorrect index column schema'));continue
+        seen={}
+        for row in lines[2:]:
+            values=fields(row)
+            if len(values)!=len(columns):
+                findings.append(('ERROR',filename+': malformed index row'));continue
+            if values[0].startswith('['):continue  # starter placeholders are not verified facts
+            item=dict(zip(columns,values))
+            status=item['Status']
+            if status not in ('VERIFIED','PROPOSED','STALE','CONFLICTED','SUPERSEDED'):
+                findings.append(('ERROR',filename+': invalid record status'))
+            source=item['Canonical source']
+            if status=='VERIFIED' and not safe_local_path(root,source,require_file=True):
+                findings.append(('ERROR',filename+': VERIFIED entry lacks existing canonical source'))
+            if filename=='engineering-conventions.md':
+                scope=item['Scope / paths']
+                if status=='VERIFIED' and (not scope or scope in ('UNKNOWN','ALL')):
+                    findings.append(('ERROR','Verified standard requires bounded scope'))
+                example=item['Representative code path']
+                if example not in ('UNKNOWN','NONE','-') and not safe_local_path(root,example,require_file=True):
+                    findings.append(('ERROR','Standards exemplar path unsafe or missing'))
+            else:
+                key=(item['Term'].casefold(),item['Bounded context'].casefold())
+                if key in seen and status=='VERIFIED' and seen[key]=='VERIFIED':
+                    findings.append(('ERROR','Conflicting verified glossary meaning for term and bounded context: '+item['Term']))
+                seen[key]=status
+                if status=='SUPERSEDED' and item['Superseded by'] in ('UNKNOWN','NONE','-',''):
+                    findings.append(('ERROR','Superseded term requires replacement or documented external decision'))
+    return findings
+
+
 def check_context_record(data, root, work_id, rel):
     """Validate an *optional inline* continuity block; does not assert semantic truth.
 
@@ -55,7 +224,9 @@ def check_context_record(data, root, work_id, rel):
         issue('ERROR','Context record appears to contain a credential or private key')
     mandatory = {'work_id','producing_skill','artifact_path','output_status','evidence_status',
                  'working_tree','sources','blockers','suggested_next_manual_skill'}
-    unknown = set(data) - (mandatory | {'evidence_refs','changed_paths','decisions','input_resolution'})
+    unknown = set(data) - (mandatory | {'evidence_refs','changed_paths','decisions','input_resolution',
+                                   'completed_task_ids','pending_task_ids','next_bounded_action',
+                                   'source_snapshot','recheck_required','context_metrics','implementation_context'})
     if unknown:
         issue('ERROR','Unknown context keys: ' + ', '.join(sorted(unknown)))
     missing = mandatory - set(data)
@@ -80,7 +251,7 @@ def check_context_record(data, root, work_id, rel):
     next_skill=data['suggested_next_manual_skill']
     if next_skill is not None and (not isinstance(next_skill,str) or not re.fullmatch(r'devflow-[a-z]+(?:-[a-z]+)+',next_skill)):
         issue('ERROR','Invalid suggested next manual skill')
-    for field in ('blockers','evidence_refs','changed_paths','decisions'):
+    for field in ('blockers','evidence_refs','changed_paths','decisions','completed_task_ids','pending_task_ids'):
         if field in data and (not isinstance(data[field],list) or any(not isinstance(v,str) or not v.strip() for v in data[field])):
             issue('ERROR','Invalid context list ' + field)
     if data['evidence_status'] == 'PASS' or data['output_status'] == 'DONE_WITH_EVIDENCE':
@@ -126,6 +297,38 @@ def check_context_record(data, root, work_id, rel):
                 issue('WARNING','Input requires attention: {} ({})'.format(key,state))
                 if data['output_status']=='DONE_WITH_EVIDENCE':
                     issue('ERROR','Cannot declare output complete with unresolved input: '+str(key))
+    # Optional resumption metadata remains additive to legacy inline handoffs.
+    tasks_done=data.get('completed_task_ids', [])
+    tasks_pending=data.get('pending_task_ids', [])
+    if isinstance(tasks_done,list) and isinstance(tasks_pending,list):
+        if set(tasks_done) & set(tasks_pending):
+            issue('ERROR','Task IDs cannot be both completed and pending')
+    action=data.get('next_bounded_action')
+    if action is not None and (not isinstance(action,str) or not action.strip() or len(action)>500):
+        issue('ERROR','next_bounded_action must be short, nonempty text')
+    if 'recheck_required' in data and not isinstance(data['recheck_required'],bool):
+        issue('ERROR','recheck_required must be boolean')
+    snapshot=data.get('source_snapshot')
+    if snapshot is not None:
+        if not isinstance(snapshot,dict) or set(snapshot)!={'revision','working_tree'} or not isinstance(snapshot.get('revision'),str) or snapshot.get('working_tree') not in TREE_STATES:
+            issue('ERROR','source_snapshot requires revision and valid working_tree')
+        elif (snapshot['revision']=='UNKNOWN' or snapshot['working_tree']!='CLEAN') and data.get('recheck_required') is False:
+            issue('ERROR','Cannot suppress recheck with unknown revision or non-clean tree')
+    if data.get('recheck_required') is False and data['working_tree']!='CLEAN':
+        issue('ERROR','Unknown/dirty working tree requires recheck or unverified state')
+    if data.get('output_status')=='DONE_WITH_EVIDENCE' and (tasks_pending or data.get('recheck_required') is True):
+        issue('ERROR','Incomplete or recheck-required work cannot declare complete')
+    if 'context_metrics' in data:
+        for level,msg in check_context_metrics(data['context_metrics']):
+            issue(level,msg)
+    if 'implementation_context' in data:
+        for level,msg in check_implementation_context(data['implementation_context'],root,data):
+            issue(level,msg)
+    elif data.get('producing_skill')=='devflow-development-implement':
+        issue('WARNING','No bounded implementation_context; scope and examples not machine-checkable')
+    if snapshot is not None and isinstance(snapshot,dict) and isinstance(snapshot.get('revision'),str):
+        if data.get('recheck_required') is False and any(isinstance(src,dict) and src.get('observed_state') in ('CHANGED','UNKNOWN','CONFLICTED','SUPERSEDED','MISSING') for src in data.get('sources',[]) if isinstance(data.get('sources'),list)):
+            issue('ERROR','Cannot suppress recheck while sources are changed or unresolved')
     sources=data['sources']
     if not isinstance(sources,list) or not sources:
         issue('ERROR','Context sources must be a nonempty list')
@@ -208,6 +411,8 @@ def check(root, work_id):
     if not path.is_dir():
         record('ERROR', 'artifacts/' + work_id, 'Work folder does not exist')
         return results
+    for level, message in check_project_indexes(root):
+        record(level, 'docs/00-project/', message)
     texts = {}
     for name in STAGES:
         f = path / name

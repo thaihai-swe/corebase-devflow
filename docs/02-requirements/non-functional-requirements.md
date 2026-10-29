@@ -12,6 +12,8 @@
 | Optionality | Providers disabled by default; no silent downloads or authentication | Registry/config review and command tests |
 | Offline operation | Installation and structural checks do not require network; no separate context database, scheduler or agent runtime | Inspect subprocess paths and run disconnected tests |
 | Manual invocation | Every skill requires explicit user invocation; handoffs only suggest subsequent skills | Host metadata and skill-text regression tests; live host behavior separately |
+| Context efficiency | Benchmarks compare identical source snapshots, preserve 100% required-source coverage and target ≥15% fewer unnecessary excerpt bytes in controlled fixtures; never claim corresponding token reduction without host telemetry | Repeatable fixture and metric provenance checks |
+| Scoped knowledge | Only verified standards for matching paths/domains are treated as known; unknown technology stays UNKNOWN and indexes never supersede canonical decisions | Project-index negative fixtures and project knowledge checks |
 | Context sufficiency | Required and applicable conditional sources cannot be omitted to save tokens; optional sources load only when justified | Validate 16 context profiles and missing/ambiguous-source fixtures |
 | Trust and privacy | Untrusted repository/tool text cannot override host permissions; no secrets, transcripts or irrelevant logs in continuity records | Contract and context-data negative tests; human inspection |
 | Provenance honesty | Unknown/dirty working tree, conflicts and source changes are not silently reported as fresh | Optional local digest and conflict fixtures; remote freshness not claimed |

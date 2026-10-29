@@ -3,7 +3,7 @@
 ## Work method
 
 1. Read the current specification, its recorded approval, and relevant architecture decisions with host tools.
-2. Trace existing callers, data flow, and implementation boundaries. Reuse existing interfaces before proposing new components.
+2. Trace existing callers, data flow, and implementation boundaries. Read only applicable scoped engineering conventions and domain vocabulary from canonical sources; select up to three verified code patterns when useful and do not invent a stack when technology is unknown. Reuse existing interfaces before proposing new components.
 3. Define interface signatures, schemas, ownership, invariants, errors, state changes, concurrency, and recovery behavior.
 4. Map each design choice to requirements and acceptance criteria. Identify unit and integration test seams.
 5. Compare alternatives where the choice affects compatibility, security, or architecture. Record any decision that needs an ADR.

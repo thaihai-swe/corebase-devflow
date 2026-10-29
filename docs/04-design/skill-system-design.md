@@ -8,6 +8,8 @@ Each of sixteen folders has exactly one manually invoked `SKILL.md` with matchin
 
 Inputs are classified as `required`, `conditional` (human-readable applicability condition) or `optional`; an applicable conditional input must be resolved or blocked. The stage owns each declared output (`owner` equals the skill ID), while `default_path` is advisory when the adopter already has canonical locations. Each context profile declares `bootstrap`, `required`, `on_demand`, `expand_when` and `stop_when`, with required context aligned to contract inputs. `handoff.suggested_next` references known skills but may never auto-invoke one. Contract `checks` require provenance, explicit completion criteria and no invented approval. These are structural constraints; free-text applicability and actual model compliance cannot be inferred by the validator.
 
+Skill contracts can list applicable conventions, bounded-domain vocabulary and code exemplars as on-demand inputs; the selected skill loads them only when the user-invoked task and verified project stack warrant them. An unrelated index entry never forces context loading.
+
 ## Execution sequence
 
 1. The user explicitly selects and invokes one skill; read its entry file and structured contract.

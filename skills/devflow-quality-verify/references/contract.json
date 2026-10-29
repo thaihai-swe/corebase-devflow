@@ -36,7 +36,9 @@
     "on_demand": [
       "test_logs",
       "ci_details",
-      "source_revisions"
+      "source_revisions",
+      "selected_context_metrics",
+      "applicable_project_conventions"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",

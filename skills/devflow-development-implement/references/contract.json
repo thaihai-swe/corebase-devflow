@@ -42,7 +42,11 @@
     "on_demand": [
       "current_code",
       "test_suite",
-      "tools_and_permissions"
+      "tools_and_permissions",
+      "applicable_project_conventions",
+      "domain_glossary_for_selected_scope",
+      "verified_code_patterns",
+      "technology_evidence"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",

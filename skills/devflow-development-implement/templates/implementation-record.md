@@ -13,7 +13,15 @@
 **Upstream references:** [stable IDs]
 
 ## Objective and boundary
-[What this artifact decides, and what it does not decide.]
+[Selected TASK/AC IDs, governing design paths, target paths/symbols and prohibited changes; preserve the existing public interfaces outside scope.]
+
+| Context input | Scoped source / evidence | Status |
+|---|---|---|
+| Selected tasks and acceptance criteria | [TASK/AC IDs] | UNKNOWN |
+| Governing design and requirements | [relative path and revision] | UNKNOWN |
+| Technology and conventions | [verified manifest/standard ID or UNKNOWN] | UNKNOWN |
+| Relevant code examples (0–3) | [verified paths only, otherwise NONE] | UNKNOWN |
+| Permitted validation commands | [exact commands, not execution claims] | NOT_RUN |
 
 ## Findings / requirements / decisions
 [Use the focused procedure in ../references/procedure.md.]
@@ -27,7 +35,9 @@
 ## Resumption
 
 Completed task IDs: [IDs]. Pending task IDs: [IDs].
-Blockers: [observed blockers]. Decisions: [source references]. Next action: [bounded action].
+Source snapshot: [revision + CLEAN/DIRTY/UNKNOWN]. Recheck required: [true/false and why].
+Blockers: [observed blockers]. Decisions: [source references]. Next bounded action: [one task].
+Context efficiency: excerpt bytes/chars [observed or NOT_MEASURED]; model input tokens [host-reported with model or NOT_MEASURED].
 
 ## Traceability and verification
 | Stable ID | Source | Expected evidence | Status |

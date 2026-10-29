@@ -5,7 +5,9 @@
 | Tool | Input | Result | Explicit limitation |
 |---|---|---|---|
 | `tools/check_contracts.py` | Kit Markdown, 16 JSON contracts and host policy files | Broken links, malformed or mismatched contracts, output owner, context profiles, manual invocation, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
+| `tools/assess_quality.py --benchmark tests/fixtures/context_benchmark.json` | Controlled immutable source snapshot and baseline/enhanced excerpts | Required-source coverage, irrelevant/duplicate excerpt bytes and reproducible reduction | Fixture metrics are not model token usage or output correctness |
 | `tools/assess_quality.py` | Kit requirement mapping, baseline, skill sections and documented locations | JSON structural PASS/FAIL plus mapping counts; numeric score unset | Cannot infer quality score from structural completeness |
+| `tools/validate_artifacts.py` | `--root` adopter repository and `--work-id`; optional inline context, bounded implementation context, project indexes and metrics | Local source and scope safety, index status, resumption and measurement provenance, and existing artifact checks | Never executes declared commands or validates semantic truth |
 | `tools/validate_artifacts.py` | `--root` adopter repository and `--work-id`; optional inline `devflow-context-json` | Structural references, required/conditional input-resolution, local SHA-256 and context provenance findings | Cannot infer free-text condition applicability, remote freshness, semantic truth or actual test execution |
 | `tools/build_release.py` | Kit source tree | Deterministic filtered ZIP | Does not authorize release |
 | `python3 -m unittest discover -s tests -v` | Maintainer test fixtures | PASS/FAIL with test names | Does not prove real-host or project workflow behavior |

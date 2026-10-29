@@ -13,8 +13,8 @@
 | AD-02 | Host owns model, context window, tools, permissions | No DevFlow agent runtime |
 | AD-03 | Adopter repository owns project records and evidence | Contracts are kit-owned, deliverables project-owned |
 | AD-04 | Keep instruction trust separate from engineering source authority | Conflicts reported instead of silently resolved |
-| AD-05 | Progressive context loading with mandatory source priority | No eager repository-wide ingestion |
-| AD-06 | Continuity preserved in existing artifacts/handoffs | No shadow memory database |
+| AD-05 | Progressive context loading with mandatory source priority | No eager repository-wide ingestion; scoped standards and vocabulary only |
+| AD-06 | Continuity preserved in existing artifacts/handoffs | No shadow memory database; resumption records source snapshot and recheck state |
 | AD-07 | Validators prove only declared structural checks | No inferred tests, approvals or security certification |
 | AD-08 | Keep 16 IDs, installer ownership, Python 3.9 stdlib | Small backwards-compatible expansion |
 

@@ -4,11 +4,11 @@
 
 1. Start with the approved specification and design, test specification, and ordered implementation tasks.
 2. Select one ready task. Check its dependencies, current implementation, and expected behavior. For a defect, record the observed failure before editing.
-3. Identify relevant project check commands and affected code, tests, and configuration. Confirm permission before executing commands.
+3. Build a bounded context for the selected task: exact TASK/AC IDs, governing design refs, target paths/symbols, applicable verified standards and glossary terms, 1–3 relevant verified code examples if they exist, forbidden changes, and permitted check commands. Verify technology from repository files before loading stack-specific references; UNKNOWN is valid. Confirm permission before executing commands; examples are evidence of patterns, never new requirements.
 4. Apply only the selected task change. Add or update its meaningful tests. Preserve existing public behavior outside the approved scope.
 5. Execute relevant checks through permitted host tools or inspect current CI results. Record commands, environment, exit codes, results, and remaining failures.
 6. Review the diff for correctness and unnecessary changes. If implementation conflicts with an approved contract, block the task and route it back for review.
-7. Record completed and pending task IDs. Include progress, blockers, decisions, and the next action in the handoff. Re-read relevant files when resuming after context loss.
+7. Record completed and pending task IDs, source snapshot and working-tree state, blockers, decisions, and the next bounded action in the existing record. Re-read material sources when resuming after context loss or when revision/dirty state is unknown. Compare prior source digests before trusting old PASS results.
 8. Write the implementation record with actual execution results. Report the output path and quality-verify handoff only when the planned implementation work is reviewable.
 
 ## Output contract
