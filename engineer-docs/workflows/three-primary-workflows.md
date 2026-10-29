@@ -110,13 +110,15 @@ Every skill handoff records work item ID, source revisions, producing skill, out
 
 ---
 
-## 6. Change Impact and Invalidation Workflow
+## 6. Change Impact and Revalidation Workflow
 
-When an authoritative requirement, architecture decision, or design document changes:
+When an authoritative requirement, architecture decision or technical design changes:
 
-1. **Detect Change**: Compare modified file content with its recorded SHA-256 digest in `.devflow/project.json`.
-2. **Compile Context**: Run `specharness compile` to surface stale mandatory sources (`CONTEXT_INCOMPLETE`).
-3. **Trace Dependents**: Inspect `link` relationships to identify all downstream tasks and artifacts.
-4. **Invalidate Graph**: Execute `python -m specharness invalidate --source <path-or-ID>` to propagate stale status across the dependency graph.
-5. **Rerun & Re-verify**: Update affected specifications and code, re-execute automated checks via `run-check`, and record fresh verification evidence.
-6. **Gate Re-evaluation**: Re-run `gate` to confirm that all stale flags have cleared before accepting the change.
+1. **Identify delta:** Compare the edited source with its previous Git revision or an earlier preserved artifact; record exact paths, IDs and revisions. No `.devflow/project.json` is created.
+2. **Select required context:** Read the changed canonical source, affected component/code/test owners, and [context selection rules](../../shared/context-selection.md). If a mandatory source is missing, mark its impact UNKNOWN.
+3. **Trace dependencies:** Search stable IDs and explicit `source_refs` / `depends_on` in project documents, task plans, test cases, implementation records and past review reports. Record gaps and likely indirect dependencies.
+4. **Mark affected records:** Set `STALE` or `IN_REVIEW` in the actual project-owned documents, without deleting previous review evidence. Create an impact table using [change impact rules](../../shared/change-impact-rules.md).
+5. **Update and retest:** Revise affected specs, designs, scenarios, tasks and code. Run relevant test commands using the host's permitted shell and capture real logs, revision, environment and exit code.
+6. **Review the gate:** `devflow-quality-verify` reviews fresh evidence; CI and an authorized reviewer decide acceptance. There is **no** `specharness compile`, `invalidate`, `run-check` or `gate` command.
+
+Optional local structural inspection: `python3 tools/validate_artifacts.py --root <project> --work-id <work-id>` from the source kit. This checks declarations and links only, not dependency-graph reachability or engineering correctness.

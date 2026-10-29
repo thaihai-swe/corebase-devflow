@@ -19,3 +19,18 @@ Use a dedicated host directory. Host discovery differs by product; installing fi
 ## Write protection
 
 Managed files and the manifest use atomic replacement. Failed apply operations restore captured package and scaffold contents. Empty directories and backup files can remain. This is a single-writer installer; concurrent installation is not supported. Legacy migration and the previous uninstall compatibility behavior still require review.
+
+## Installer ownership and configuration
+
+The installer supports `--target` (default `.`), `--host` (default `.agents`), `--no-init`, and mutually exclusive `--apply`, `--dry-run`, `--validate`, and `--uninstall` modes. Set `PYTHON` to select a Python 3.9+ interpreter. The host path must remain within the project and outside protected directories. Managed assets are `<host>/skills/`, `<host>/shared/`, and `<host>/.devflow-skills.json`; project documents in `docs/` remain project-owned. No project workflow runtime or task database is created.
+
+## Maintainer commands
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 tools/check_contracts.py
+python3 tools/validate_artifacts.py --help
+python3 tools/build_release.py --output /tmp/corebase-devflow.zip
+```
+
+These tools validate structure or package behavior; none establishes semantic correctness of engineering decisions.

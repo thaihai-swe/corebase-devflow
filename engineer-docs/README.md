@@ -1,42 +1,21 @@
-# Maintainer documentation
+# CoreBase DevFlow — maintainer documentation
 
-DevFlow is a skills-only package. The host supplies context, file access, and command execution. The package does not include an engineering runtime, task database, context compiler, or acceptance gate.
+This is a **skills-first** kit, not an independent agent runtime. `shared/` defines operational conventions; `skills/` contains the executable host instructions.
 
-## Current use
+## Product and design
 
-- [Installation and upgrade behavior](guides/installation.md)
-- [Getting started](guides/getting-started.md)
-- [Current skill catalogue](guides/skill-catalogue.md)
-- [Current workflows and handoffs](workflows/three-primary-workflows.md)
-- [Target project structure](<workflows/Expected Target Repository Structure.md>)
-- [Troubleshooting](guides/troubleshooting.md)
-- [Current package test strategy](quality/testing-strategy.md)
-- [Current validation scope](release-operations/release-evidence.md)
+- [Product scope](product/product-overview.md) and [requirements](requirements/requirements-baseline.md)
+- [Architecture](architecture/architecture-overview.md), [decisions](architecture/decisions.md), [subsystem responsibilities](design/subsystem-designs.md), and [current Mermaid diagrams](architecture/diagrams/)
 
-## Preserved references
+## Usage and workflow
 
-These documents describe the previous Python runtime or its design. They are not current operating instructions. They may help with a future runtime rebuild.
+- [Getting started](guides/getting-started.md), [installation and maintainer utilities](guides/installation.md), [skill catalogue](guides/skill-catalogue.md), [troubleshooting](guides/troubleshooting.md)
+- [Three core workflows](workflows/three-primary-workflows.md), [target repository structure](<workflows/Expected Target Repository Structure.md>) and [Universal Agent Harness practical example](<workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>)
+- [Host-assisted context and memory guidance](guides/context-and-memory.md)
 
-- Previous product overview: [product overview](product/product-overview.md); [requirements baseline](requirements/requirements-baseline.md)
-- Previous architecture and design: [architecture overview](architecture/architecture-overview.md); [decisions](architecture/decisions.md); [subsystem designs](design/subsystem-designs.md)
-- Previous context and configuration: [context and memory](guides/context-and-memory.md); [configuration](guides/configuration.md); [context cost](guides/context-cost.md)
-- [Previous CLI reference](guides/cli-reference.md)
-- [Previous Python code map](guides/python-code-map.md)
-- [Previous runtime workflow](guides/runtime-workflow.md)
-- [Previous security and reliability design](quality/security-and-reliability.md)
-- Previous release operations: [readiness](release-operations/release-readiness.md); [maturity plan](release-operations/milestone-maturity-plan.md)
-- [Previous benchmark specification](quality/empirical-benchmark-specification.md)
-- [Lifecycle and architecture diagrams](architecture/diagrams/)
-- [Practical skill prompts for the example Universal Agent Harness project](<workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>)
+## Quality and release
 
-The practical guide preserves prompts and workflow examples. The example project, milestone status, ZIP verification, and successful host execution are not independently verified facts. See its scope note before using it.
+- [Testing strategy](quality/testing-strategy.md), [security](quality/security-and-reliability.md), [pilot protocol](quality/host-and-pilot-validation.md), [benchmark protocol](quality/empirical-benchmark-specification.md)
+- [Release readiness](release-operations/release-readiness.md), [evidence record](release-operations/release-evidence.md) and [milestone maturity](release-operations/milestone-maturity-plan.md)
 
-## Current executable tools
-
-- `install.sh` and `tools/install_skills.py` install and validate package files.
-- `tools/providers.py` checks or runs an explicitly selected provider action.
-- `tools/check_contracts.py` checks local Markdown references.
-
-Python 3.9 or later is required for these Python tools. The installed Markdown skills do not require Python. Provider actions are not sandboxed. Live third-party compatibility is [UNKNOWN] until tested.
-
-Existing installations are not migrated automatically. Historical documents and diagrams do not describe the current implementation.
+Project-specific content belongs in adopter `docs/` and `artifacts/`, not in these maintainer specifications.

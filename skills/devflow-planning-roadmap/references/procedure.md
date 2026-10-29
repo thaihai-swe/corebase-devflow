@@ -15,3 +15,9 @@ For this skill, order milestones by capability, architectural dependencies, risk
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+## Evidence-oriented handoff and context review
+
+Order milestones by prerequisites; define deliverable, exit evidence and integration dependency without inventing dates or resources.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

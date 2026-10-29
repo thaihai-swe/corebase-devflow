@@ -34,3 +34,7 @@ You may start at any skill whose prerequisites exist. Use `shared/workflow-and-h
 The skills do not run automatically and do not enforce acceptance. The host must run requested commands with appropriate permission. Record the actual command, environment, revision or files, result, and evidence location. Keep planned checks separate from executed checks. Use project CI and an authorized reviewer for approval.
 
 See [Current workflows and handoffs](../workflows/three-primary-workflows.md) for new-project, existing-project, feature, and release paths.
+
+## 5. Optional structural checks and manual qualification
+
+The package source provides `python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This utility is not installed in the adopter repository and cannot execute tests or approve a gate. For host-specific support claims, use the [host and pilot validation protocol](../quality/host-and-pilot-validation.md).

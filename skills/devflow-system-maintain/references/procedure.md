@@ -15,3 +15,9 @@ For this skill, audit skill references, contract drift, install manifest, contex
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+## Evidence-oriented handoff and context review
+
+Check skill links, documented contracts, actual package tests and host smoke evidence; do not conflate local linting with AI output correctness.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

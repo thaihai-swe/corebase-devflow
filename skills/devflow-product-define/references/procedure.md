@@ -15,3 +15,9 @@ For this skill, define stakeholders, business goals, PRD requirements, SRS funct
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+## Evidence-oriented handoff and context review
+
+Separate goals, in/out-of-scope functionality, FR/NFR and unapproved assumptions; preserve stable IDs and measurable acceptance criteria.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

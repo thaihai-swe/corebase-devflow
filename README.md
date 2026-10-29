@@ -47,6 +47,8 @@ python3 /path/to/devflow/tools/providers.py check --root /path/to/project --prov
 
 The utility can run a selected registry action with `run --provider NAME --action NAME`. Review commands and obtain host permission first. It installs nothing, does not sandbox commands, and records no harness state. Executable availability does not establish current provider compatibility.
 
+See [current product specification](engineer-docs/product/product-overview.md), [architecture](engineer-docs/architecture/architecture-overview.md), and [real-host pilot protocol](engineer-docs/quality/host-and-pilot-validation.md).
+
 ## Boundaries
 
 Skills guide the agent; they do not enforce compliance, authenticate reviewers, or sandbox commands. Use your existing Git, CI, and human review process. Reports must distinguish PASS, FAIL, BLOCKED, and NOT_RUN. A generated document is not an approval or evidence of execution.
@@ -56,6 +58,8 @@ Skills guide the agent; they do not enforce compliance, authenticate reviewers, 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 tools/check_contracts.py
+python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001
+python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 
 ## Layout
@@ -65,5 +69,5 @@ python3 tools/check_contracts.py
 - `workspace-assets/`: optional project-owned starter documents.
 - `tools/`: installation and package checks; not copied into adopter projects.
 - `engineer-docs/`: [maintainer documentation](engineer-docs/README.md).
-- `product-page/`: static product page.
-- `infographics/`: legacy illustrations; these are not current architecture specifications.
+- `tests/`: installer, validator, packaging and contract regression tests.
+- `engineer-docs/architecture/diagrams/`: current self-contained Mermaid diagrams. Historical PNG infographics are excluded from the main kit distribution.

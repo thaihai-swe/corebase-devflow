@@ -50,11 +50,23 @@ def within(root, relative):
 def install(root, host='.agents', mode='apply', initialize=True):
     root = Path(root).resolve()
     host_path = within(root, host)
-    if host_path == root or host_path.name in {'.git', '.devflow'}:
+    protected = {'.git', '.devflow', 'docs', 'artifacts', 'skills', 'shared', 'engineer-docs'}
+    # Every path component matters: `.git/devflow` is just as unsafe as `.git`.
+    if host_path == root or any(component in protected for component in Path(host).parts):
         raise ValueError('Use a dedicated host directory, such as .agents')
+    if host_path.exists() and not host_path.is_dir():
+        raise ValueError('Host path is not a directory: ' + host)
     manifest_path = within(root, str(Path(host) / '.devflow-skills.json'))
-    previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    try:
+        previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError('Invalid ownership manifest: ' + str(error)) from error
+    if not isinstance(previous, dict) or not isinstance(previous.get('files', {}), dict):
+        raise ValueError('Invalid ownership manifest schema')
     owned = previous.get('files', {})
+    for rel, value in owned.items():
+        if not isinstance(rel, str) or not isinstance(value, str) or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+            raise ValueError('Invalid ownership manifest entry')
     for relative in owned:
         destination = within(root, relative).resolve()
         if destination == host_path.resolve() or not destination.is_relative_to(host_path.resolve()):

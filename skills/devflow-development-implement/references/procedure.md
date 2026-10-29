@@ -14,3 +14,9 @@
 ## Output contract
 
 Use this skill's template. Check required headings, artifact ownership, and handoff against the skill checklist. These checks do not establish engineering quality or approval. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+
+## Evidence-oriented handoff and context review
+
+Do not implement outside approved scope. Record exact changed paths, evaluated revision, actual shell/test commands, exit statuses, logs and pending tasks; tests not run remain NOT_RUN.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

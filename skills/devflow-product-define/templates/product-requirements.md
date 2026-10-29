@@ -1,3 +1,13 @@
+---
+work_id: UNKNOWN
+id: UNKNOWN
+status: DRAFT
+owner: devflow-product-define
+source_refs: []
+depends_on: []
+last_reviewed: UNKNOWN
+---
+
 # Product Requirements — {{PRODUCT}}
 Status: DRAFT | Owner: {{OWNER}}
 ## Problem, goals and stakeholders
@@ -17,3 +27,14 @@ Status: DRAFT | Owner: {{OWNER}}
 
 ## Risks and blockers
 [Explicit unknowns, deferred checks and decisions requiring approval.]
+
+
+## Portable handoff
+- Work ID and scope: UNKNOWN
+- Producing skill and artifact path: devflow-product-define / UNKNOWN
+- Canonical sources, IDs and evaluated revision: UNKNOWN
+- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
+- Execution evidence status (if applicable): NOT_RUN
+- Changed files and impacted downstream IDs: UNKNOWN
+- Blockers, assumptions and decisions requiring review: UNKNOWN
+- Next skill and required prerequisites: UNKNOWN

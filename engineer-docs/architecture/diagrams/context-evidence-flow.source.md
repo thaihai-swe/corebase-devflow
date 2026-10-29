@@ -1,21 +1,15 @@
-> **Reference status:** This document preserves the previous design and workflow detail. The old context compiler and engineering harness are removed. Commands and machine-enforcement descriptions for those components are not current instructions. Provider catalogs and engineering methods remain part of the workflow. See [current documentation status](../../README.md).
-
-# Diagram: context-evidence-flow
+# Diagram: context-evidence-flow (host-assisted, no compiler or automatic gate)
 
 ```mermaid
 flowchart TD
-  Sources[Registered Sources + Trust Labels] --> Hash[Digest and Freshness Check]
-  Hash --> Pick[Required First, Optional Ranked]
-  Pick --> Budget{Context Fits?}
-  Budget -->|No mandatory source| Incomplete[CONTEXT_INCOMPLETE]
-  Budget -->|Yes| Bundle[Context Bundle]
-  Bundle --> Host[AI Host Skill Work]
-  Host --> Runner[Local Check Runner]
-  Runner --> Snap[Before/After Registered Source Digests]
-  Snap --> Evidence[(Evidence Records)]
-  Evidence --> Gate{Prerequisites / Checks / Reviews Valid?}
-  Gate -->|Yes| Accept[Local Acceptance]
-  Gate -->|No| Block[BLOCKED]
-  SourceChange[Changed Upstream Artifact] --> Impact[Explicit Dependency Invalidation]
-  Impact --> Block
+  Goal[Selected work scope] --> Sources[Select required canonical sources]
+  Sources --> Fresh{Sources present and current?}
+  Fresh -->|No| Gap[Mark unknown or blocked and request review]
+  Fresh -->|Yes| Host[Host loads relevant skill and context]
+  Host --> Artifact[Edit authorized artifact or code]
+  Artifact --> Checks[Host/CI executes selected checks]
+  Checks --> Evidence[Record actual command revision exit code and logs]
+  Evidence --> Reviewer[Authorized reviewer decides gate]
+  Change[Upstream source changed] --> Impact[Manually trace dependencies and flag stale evidence]
+  Impact --> Sources
 ```

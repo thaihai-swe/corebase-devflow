@@ -1,5 +1,14 @@
-# Validation scope
+# Release evidence record
 
-Use the package tests and local reference checker to collect current validation evidence. Record exact commands and results in the release process.
+Use exact command output and evaluated repository revision. Automated tests verify local tool behavior and package structure, not coding-host availability or generated code quality.
 
-Old runtime test counts and synthetic benchmarks are not evidence for this skills-only distribution. Host discovery, model output quality, token cost, and productivity require separate measurement.
+| Check | Evidence location | Result |
+|---|---|---|
+| Unit tests | CI run / command transcript | NOT_RUN |
+| Package reference check | CI run / command transcript | NOT_RUN |
+| Reproducible ZIP | Build log and digest | NOT_RUN |
+| Host smoke tests | Host/version-specific notes | NOT_RUN |
+| Three project pilots | Artifact and CI evidence links | NOT_RUN |
+| Maintainer approval | Authorized reviewer record | NOT_APPROVED |
+
+Populate after execution. Do not substitute unverified historical scores for current measurements.

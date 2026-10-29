@@ -15,3 +15,9 @@ For this skill, derive step scope, prerequisites, feature inventory, and integra
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+## Evidence-oriented handoff and context review
+
+Define bounded development steps, stable IDs, prerequisites, owners, requirements, step acceptance and milestone integration criteria.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

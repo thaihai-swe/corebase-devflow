@@ -15,3 +15,9 @@ For this skill, describe decision context, viable alternatives, tradeoffs, conse
 
 ## Review gate
 The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+
+## Evidence-oriented handoff and context review
+
+Record decision state, decision-maker, alternatives, consequences, source revision and when to revisit; never imply approval.
+
+Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `shared/context-selection.md` and `shared/workflow-and-handoffs.md`; do not assert unobserved results.

@@ -1,3 +1,13 @@
+---
+work_id: UNKNOWN
+id: UNKNOWN
+status: DRAFT
+owner: devflow-engineering-tests
+source_refs: []
+depends_on: []
+last_reviewed: UNKNOWN
+---
+
 # Test Specification — {{FEATURE_ID}}
 
 Status: PLANNED — scenarios are not evidence of execution.
@@ -30,3 +40,14 @@ Allowed status values: NOT_RUN, PASSED, FAILED, BLOCKED, DEFERRED. Never mark PA
 - Owner skill: devflow-engineering-tests
 - Approval: NOT_APPROVED
 - Next: devflow-development-implement / devflow-quality-verify
+
+
+## Portable handoff
+- Work ID and scope: UNKNOWN
+- Producing skill and artifact path: devflow-engineering-tests / UNKNOWN
+- Canonical sources, IDs and evaluated revision: UNKNOWN
+- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
+- Execution evidence status (if applicable): NOT_RUN
+- Changed files and impacted downstream IDs: UNKNOWN
+- Blockers, assumptions and decisions requiring review: UNKNOWN
+- Next skill and required prerequisites: UNKNOWN

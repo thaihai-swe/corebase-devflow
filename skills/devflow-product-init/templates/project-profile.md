@@ -1,3 +1,13 @@
+---
+work_id: UNKNOWN
+id: UNKNOWN
+status: DRAFT
+owner: devflow-product-init
+source_refs: []
+depends_on: []
+last_reviewed: UNKNOWN
+---
+
 # Project profile: [identifier]
 
 **Status:** DRAFT
@@ -24,3 +34,14 @@
 **Approval:** NOT_APPROVED
 **Next skill:** [skill]
 **Downstream impact:** [IDs]
+
+
+## Portable handoff
+- Work ID and scope: UNKNOWN
+- Producing skill and artifact path: devflow-product-init / UNKNOWN
+- Canonical sources, IDs and evaluated revision: UNKNOWN
+- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
+- Execution evidence status (if applicable): NOT_RUN
+- Changed files and impacted downstream IDs: UNKNOWN
+- Blockers, assumptions and decisions requiring review: UNKNOWN
+- Next skill and required prerequisites: UNKNOWN

@@ -21,7 +21,7 @@ Skills write project-owned Markdown into the adopter's existing documentation hi
 | Project knowledge | knowledge | `docs/00-project/memory/` (only if needed) |
 | Skill maintenance report | maintain | skills package maintenance report |
 
-Use frontmatter where supported: `id`, `title`, `status`, `owner`, `source_refs`, `depends_on`, `last_reviewed`. These are documentation metadata, not enforced permissions or approvals. Maintain links to existing canonical sources. A document can be DRAFT, IN_REVIEW, APPROVED, BLOCKED, STALE or SUPERSEDED; status must never be inferred as approved without a recorded decision. Do not create a second authoritative copy for convenience.
+Use minimal frontmatter when supported: `work_id`, `id`, `title`, `status`, `owner`, `source_refs`, `depends_on`, `last_reviewed`. Do not fabricate values; use `UNKNOWN` or `NOT_RUN` when applicable. These are documentation metadata, not enforced permissions or approvals. Maintain links to existing canonical sources. A document can be DRAFT, IN_REVIEW, APPROVED, BLOCKED, STALE or SUPERSEDED; status must never be inferred as approved without a recorded decision. Do not create a second authoritative copy for convenience.
 
 ## Planning terminology and artifact hierarchy
 
