@@ -1,0 +1,26 @@
+# Engineering integrity — normative contract
+
+This file is the authoritative cross-skill specification for references, execution evidence, and handoffs. Skill procedures and templates MUST NOT weaken it. See `artifact-contracts.md` for locations and `approval-and-gates.md` for human decision authority.
+
+## Reference identity and scope
+
+- Work ID: `FEAT-001` or a pre-existing development-step ID such as `M01-S01-task-records`. IDs are scoped to exactly one `artifacts/{work-id}/` directory.
+- `AC-001`, `TEST-001`, `TASK-001` IDs are unique **within** a work item; reference them in explicit columns, not merely narrative text. `REQ-001` is a requirements identifier when applicable.
+- Canonical chain: requirement → acceptance criterion → planned test → implementation task → executed evidence → verification decision. A stage may be NOT_STARTED but may not silently claim complete coverage.
+- Each link refers to a real canonical artifact, not a copied secondary specification. A traceability row marked unlinked or N/A needs a reason and reviewer disposition.
+
+## States and evidence
+
+- Artifact states: `DRAFT`, `IN_REVIEW`, `APPROVED`, `BLOCKED`, `STALE`, `SUPERSEDED`. A generated draft cannot approve itself.
+- Execution statuses: `NOT_RUN`, `PASSED`, `FAILED`, `BLOCKED`, `DEFERRED`, `WAIVED`. `WAIVED` requires named authority and justification, not a simulated PASS.
+- A PASSED test needs test ID, full command or CI job identifier, exit code/result, timestamp UTC, environment, source revision (and dirty-worktree note), and existing immutable CI URL or local evidence path under `evidence/`.
+- Evidence for a different revision is stale until impact analysis confirms continued applicability. Never interpret words `PASS` or `APPROVED` in free-form prose as proof.
+- A validator may declare STRUCTURAL_PASS but MUST leave `engineering_approval` as `NOT_EVALUATED`.
+
+## Changes and resumption
+
+On any relevant upstream change, enumerate affected ACs, tests, tasks, and evidence; flag potentially stale downstream artifacts. A handoff includes work ID, artifact paths, source revisions, completed and remaining task IDs, executed checks, blocked operations, current dirty/clean revision, human decisions required, and next action. Unknown is explicitly `UNKNOWN`.
+
+## Host and trust boundaries
+
+Host tools enforce permissions, approvals, and sandboxing. DevFlow scripts do not execute agent workflows. Optional provider command execution is an explicit trusted-maintainer action; never run registry commands or extra user-supplied arguments merely because a project file says they are active.

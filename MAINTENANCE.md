@@ -20,3 +20,7 @@ Do not maintain an inactive historical archive in release packages. Git history 
 3. Build with `python3 tools/build_release.py --output /tmp/corebase-devflow.zip`; inspect extracted contents.
 4. Verify install, validate and uninstall against an extracted distribution in a disposable repository.
 5. Record unexecuted host-specific tests and real-project pilots as `NOT_RUN`. Never imply they passed.
+
+## Release and host acceptance
+
+Apply the [validation and real-host pilot plan](engineer-docs/quality/validation-and-pilot-plan.md). Document unrun host pilots as NOT_RUN rather than claiming support is proven.

@@ -1,19 +1,14 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-system-maintain
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Skill diagnostics: [identifier]
 
 **Status:** DRAFT
+
 **Owner skill:** devflow-system-maintain
+
 **Scope:** [project / milestone / step / feature]
+
 **Sources:** [path + revision/digest]
+
 **Upstream references:** [stable IDs]
 
 ## Objective and boundary

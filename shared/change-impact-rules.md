@@ -8,3 +8,5 @@
 6. Only an authorized reviewer can restore approval. A complete manual review may conclude that a given dependent is unaffected; record its rationale.
 
 No automatic dependency graph or invalidation engine ships in this kit. Structural validator findings do not prove all dependents were found.
+
+For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).

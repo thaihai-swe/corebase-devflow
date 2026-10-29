@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-engineering-tests
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Test Specification — {{FEATURE_ID}}
 

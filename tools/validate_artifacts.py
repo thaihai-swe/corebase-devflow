@@ -95,6 +95,56 @@ def check(root, work_id):
         if re.search(r'\|\s*PASS\s*\|', t, re.I) and not re.search(r'(?i)(exit code|log path|evidence reference|ci run|artifact ref)', t):
             record('WARNING', 'artifacts/' + work_id + '/verification-report.md',
                    'PASS shown without discoverable execution evidence context')
+    # Parse structured table rows; mentions in prose never prove a link.
+    def rows(doc):
+        output = []
+        for line in texts.get(doc, '').splitlines():
+            if line.lstrip().startswith('|'):
+                fields = [x.strip().strip('`') for x in line.strip().strip('|').split('|')]
+                if not all(set(x) <= set('-: ') for x in fields):
+                    output.append(fields)
+        return output
+
+    ac_coverage_rows = rows('test-specification.md')
+    task_rows = rows('implementation-tasks.md')
+    evidence_rows = rows('verification-report.md')
+    specs = set(AC.findall(texts.get('feature-specification.md', '')))
+    tests_by_ac = {}
+    for fields in ac_coverage_rows:
+        for ac in AC.findall(' '.join(fields[:3])):
+            tests_by_ac.setdefault(ac, set()).update(re.findall(r'\bTEST-\d+\b', ' '.join(fields)))
+    for ac in sorted(specs):
+        if ac not in tests_by_ac or not tests_by_ac[ac]:
+            record('WARNING', 'test-specification.md', 'No structured test mapping for ' + ac)
+    planned = set(re.findall(r'\bTEST-\d+\b', texts.get('test-specification.md', '')))
+    implemented = set()
+    for fields in task_rows:
+        if any(re.fullmatch(r'TASK-\d+', v) for v in fields):
+            implemented.update(re.findall(r'\bTEST-\d+\b', ' '.join(fields)))
+    for test in sorted(planned - implemented):
+        if 'implementation-tasks.md' in texts:
+            record('WARNING', 'implementation-tasks.md', 'Planned test not linked from a structured implementation task: ' + test)
+    valid_evidence = set()
+    for fields in evidence_rows:
+        if len(fields) >= 9 and re.fullmatch(r'TEST-\d+', fields[0]):
+            test, ac, state, cmd, exitcode, timestamp, environment, revision, evidence = fields[:9]
+            if state.upper() in ('PASSED', 'PASS'):
+                missing = [key for key, value in [('command', cmd), ('exit code', exitcode),
+                    ('UTC timestamp', timestamp), ('environment', environment),
+                    ('revision', revision), ('evidence', evidence)]
+                    if not value or value.upper() in ('UNKNOWN', 'NOT_RUN', '—', '-', 'N/A')]
+                if missing:
+                    record('ERROR', 'verification-report.md', test + ' claims PASSED without ' + ', '.join(missing))
+                else:
+                    # Local relative evidence paths must actually exist. Immutable CI URLs need independent checking.
+                    if '://' not in evidence and not (path / evidence).is_file():
+                        record('ERROR', 'verification-report.md', test + ' evidence file is missing: ' + evidence)
+                    if test not in planned:
+                        record('ERROR', 'verification-report.md', 'Passed test missing from planned scenarios: ' + test)
+                    if not missing:
+                        valid_evidence.add(test)
+    if re.search(r'(?im)^\s*(?:approval|engineering_approval):\s*APPROVED\s*$', texts.get('verification-report.md', '')):
+        record('WARNING', 'verification-report.md', 'Approval field requires separately recorded reviewer identity and decision')
     return results
 
 

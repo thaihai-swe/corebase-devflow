@@ -53,3 +53,4 @@ Load progressively rather than loading every guide into the model context:
 
 
 When the active host cannot read these local files, report the missing resource explicitly.
+

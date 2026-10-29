@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-engineering-specify
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # {{FEATURE_ID}} — {{TITLE}}
 Status: DRAFT
@@ -41,3 +32,8 @@ Status: DRAFT
 - Changed files and impacted downstream IDs: UNKNOWN
 - Blockers, assumptions and decisions requiring review: UNKNOWN
 - Next skill and required prerequisites: UNKNOWN
+
+## Requirement-to-acceptance mapping
+| Requirement ID | AC ID | Requirement source and revision | Verification condition |
+|---|---|---|---|
+| REQ-001 | AC-001 | UNKNOWN | UNKNOWN |

@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-quality-verify
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Verification Report — {{SCOPE_ID}}
 Status: IN_REVIEW
@@ -43,3 +34,10 @@ A skill provides only a recommendation. If authorized approval is absent, mark `
 - Changed files and impacted downstream IDs: UNKNOWN
 - Blockers, assumptions and decisions requiring review: UNKNOWN
 - Next skill and required prerequisites: UNKNOWN
+
+## Execution evidence ledger (actual results only)
+| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |
+|---|---|---|---|---|---|---|---|---|
+| TEST-001 | AC-001 | NOT_RUN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN |
+
+Structural validation MUST NOT be reported as an engineering approval.

@@ -57,3 +57,4 @@ When the active host cannot read these local files, report the missing resource 
 
 ## Shared DevFlow execution guidance
 Load this skill's references and templates only when needed. Preserve canonical project documents and IDs. A milestone is optional for standalone features. Use host tools to inspect sources and run checks. The host controls execution permissions.
+

@@ -1,19 +1,15 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-system-knowledge
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
+
 
 # Engineering knowledge record: [identifier]
 
 **Status:** DRAFT
+
 **Owner skill:** devflow-system-knowledge
+
 **Scope:** [project / milestone / step / feature]
+
 **Sources:** [path + revision/digest]
+
 **Upstream references:** [stable IDs]
 
 ## Objective and boundary

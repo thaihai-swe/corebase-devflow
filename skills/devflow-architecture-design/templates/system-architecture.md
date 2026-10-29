@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-architecture-design
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # System Architecture — {{PRODUCT}}
 Status: DRAFT

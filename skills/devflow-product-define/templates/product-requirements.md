@@ -1,12 +1,4 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-product-define
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
+
 
 # Product Requirements — {{PRODUCT}}
 Status: DRAFT | Owner: {{OWNER}}

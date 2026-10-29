@@ -1,12 +1,4 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-quality-release
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
+
 
 # Release Readiness — {{VERSION_OR_CANDIDATE}}
 Status: IN_REVIEW

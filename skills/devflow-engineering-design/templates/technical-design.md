@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-engineering-design
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Technical Design — {{FEATURE_ID}}
 Status: DRAFT

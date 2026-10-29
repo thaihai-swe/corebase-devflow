@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-product-init
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Project profile: [identifier]
 

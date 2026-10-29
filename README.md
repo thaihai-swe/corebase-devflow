@@ -71,3 +71,7 @@ python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 - `engineer-docs/`: [maintainer documentation](engineer-docs/README.md).
 - `tests/`: installer, validator, packaging and contract regression tests.
 - `engineer-docs/architecture/diagrams/`: current self-contained Mermaid diagrams.
+
+## Engineering assurance
+
+The normative [engineering integrity contract](shared/engineering-integrity.md) defines evidence, references and resumption. The [validation and real-host pilot plan](engineer-docs/quality/validation-and-pilot-plan.md) lists outstanding real-host gates. Package checks do not imply engineering approval.

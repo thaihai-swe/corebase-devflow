@@ -60,3 +60,4 @@ When the active host cannot read these local files, report the missing resource 
 - Include positive, negative, boundary, integration, regression, failure and unauthorized/security cases when applicable; explain categories omitted.
 - Distinguish NOT_RUN/PLANNED from executed PASS/FAIL; never fabricate evidence.
 - Canonical template: `templates/test-specification.md`. Persistent evidence: `artifacts/{feature-or-step-id}/evidence/`; verification summary: `verification-report.md`.
+

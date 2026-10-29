@@ -54,3 +54,4 @@ Load progressively rather than loading every guide into the model context:
 3. Validate against `references/quality-checklist.md`.
 
 When the active host cannot read these local files, report the missing resource explicitly.
+

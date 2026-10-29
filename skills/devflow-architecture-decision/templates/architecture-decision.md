@@ -1,19 +1,14 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-architecture-decision
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Architecture decision record: [identifier]
 
 **Status:** DRAFT
+
 **Owner skill:** devflow-architecture-decision
+
 **Scope:** [project / milestone / step / feature]
+
 **Sources:** [path + revision/digest]
+
 **Upstream references:** [stable IDs]
 
 ## Objective and boundary

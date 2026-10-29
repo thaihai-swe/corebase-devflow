@@ -26,3 +26,5 @@ Each skill output should end with these fields (a table, YAML/frontmatter or sec
 | Next skill / acceptance conditions | Recommended next stage, required inputs, outstanding checks |
 
 A written handoff is not a permission grant. No scheduler or engine invokes the next skill automatically; the host/user decides.
+
+For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).

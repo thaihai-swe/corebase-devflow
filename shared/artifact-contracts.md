@@ -37,3 +37,5 @@ Use minimal frontmatter when supported: `work_id`, `id`, `title`, `status`, `own
 - The kit installs no task database, conversation cache, or execution launcher. The host manages context and command execution.
 - The installer records checksummed skill and shared files in `<host-root>/.devflow-skills.json`. Scaffolds are project-owned. Conflicts block upgrades and uninstall; never overwrite modified or unowned files.
 - Planned scenarios live in canonical `artifacts/{id}/test-specification.md`, with real execution evidence in `artifacts/{id}/evidence/` and summary in `verification-report.md`.
+
+For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).

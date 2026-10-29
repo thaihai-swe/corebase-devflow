@@ -1,12 +1,3 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-planning-milestone
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # {{MILESTONE}} — Milestone Requirements
 Status: DRAFT

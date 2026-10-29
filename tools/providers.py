@@ -66,7 +66,9 @@ def inspect(root, provider_id=None):
     return items
 
 
-def run(root, provider_id, action, timeout=60, extra_args=None):
+def run(root, provider_id, action, timeout=60, extra_args=None, trusted=False):
+    if not trusted:
+        raise ValueError("Provider execution requires explicit --trust-project-registry; review command and project registry first")
     provider = inspect(root, provider_id)[0]
     if not provider['active']:
         raise ValueError('Provider is not selected in docs/00-project/tool-providers.md')
@@ -96,6 +98,7 @@ def main():
     parser.add_argument('--provider')
     parser.add_argument('--action')
     parser.add_argument('--timeout', type=int, default=60)
+    parser.add_argument('--trust-project-registry', action='store_true', help='Explicitly acknowledge that the project registry supplies executable commands')
     argv = sys.argv[1:]
     separator = argv.index('--') if '--' in argv else len(argv)
     args = parser.parse_args(argv[:separator])
@@ -107,7 +110,7 @@ def main():
     if args.operation == 'run' and not args.action:
         parser.error('--action is required')
     try:
-        result = run(args.root.resolve(), args.provider, args.action, args.timeout, extra_args) if args.operation == 'run' else inspect(args.root.resolve(), args.provider)
+        result = run(args.root.resolve(), args.provider, args.action, args.timeout, extra_args, trusted=args.trust_project_registry) if args.operation == 'run' else inspect(args.root.resolve(), args.provider)
     except (OSError, ValueError) as error:
         parser.exit(1, str(error) + '\n')
     print(json.dumps(result, indent=2))

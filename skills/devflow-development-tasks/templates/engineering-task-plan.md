@@ -1,19 +1,14 @@
----
-work_id: UNKNOWN
-id: UNKNOWN
-status: DRAFT
-owner: devflow-development-tasks
-source_refs: []
-depends_on: []
-last_reviewed: UNKNOWN
----
 
 # Implementation task plan: [identifier]
 
 **Status:** DRAFT
+
 **Owner skill:** devflow-development-tasks
+
 **Scope:** [project / milestone / step / feature]
+
 **Sources:** [path + revision/digest]
+
 **Upstream references:** [stable IDs]
 
 ## Objective and boundary
