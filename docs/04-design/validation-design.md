@@ -4,16 +4,16 @@
 
 | Tool | Input | Result | Explicit limitation |
 |---|---|---|---|
-| `tools/check_contracts.py` | Active kit Markdown and skill folders | Broken link, missing skill/reference/template, obsolete active-command findings | No semantic behavior or host test |
+| `tools/check_contracts.py` | Kit Markdown, 16 JSON contracts and host policy files | Broken links, malformed or mismatched contracts, output owner, context profiles, manual invocation, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
 | `tools/assess_quality.py` | Kit requirement mapping, baseline, skill sections and documented locations | JSON structural PASS/FAIL plus mapping counts; numeric score unset | Cannot infer quality score from structural completeness |
-| `tools/validate_artifacts.py` | `--root` adopter repository and `--work-id` | Structural artifact and reference errors/warnings | Cannot execute application tests |
+| `tools/validate_artifacts.py` | `--root` adopter repository and `--work-id`; optional inline `devflow-context-json` | Structural references, required/conditional input-resolution, local SHA-256 and context provenance findings | Cannot infer free-text condition applicability, remote freshness, semantic truth or actual test execution |
 | `tools/build_release.py` | Kit source tree | Deterministic filtered ZIP | Does not authorize release |
 | `python3 -m unittest discover -s tests -v` | Maintainer test fixtures | PASS/FAIL with test names | Does not prove real-host or project workflow behavior |
 
 ## Failure reporting
 
-Use PASS only for actually checked conditions; FAIL for observed violations, BLOCKED for unmet prerequisites, and NOT_RUN for work not executed. Warn where a condition is advisory; `--strict` may treat warnings as failure in the artifact validator. Evidence should identify exact command, revision, environment and output.
+Use PASS only for actually checked conditions; FAIL for observed violations, BLOCKED for unmet prerequisites, and NOT_RUN for work not executed. Warn where a condition is advisory; `--strict` may treat warnings as failure in the artifact validator. Evidence should identify exact command, revision, environment and output. An unresolved mandatory input, stale digest or contradictory source cannot support `DONE_WITH_EVIDENCE`; legacy continuity records without `input_resolution` warn instead of being treated as complete.
 
 ## Security invariants
 
-No unexpected network install, unsafe host path, unowned overwrite or implicit third-party command execution. The host/user supplies permissions; CI and reviewers enforce quality. See [non-functional requirements](../02-requirements/non-functional-requirements.md).
+No unexpected network install, unsafe host path, unowned overwrite, implicit third-party command or implicit skill invocation. Validators never execute instructions in contract data. The host/user supplies permissions; CI and reviewers enforce quality. See [non-functional requirements](../02-requirements/non-functional-requirements.md).

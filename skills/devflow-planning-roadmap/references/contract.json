@@ -1,0 +1,73 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-planning-roadmap",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "product_scope",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "delivery_constraints",
+      "necessity": "conditional",
+      "source": "user",
+      "condition": "when dates, resources or deadlines are supplied"
+    },
+    {
+      "id": "architecture_dependencies",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when defined"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "product_scope"
+    ],
+    "on_demand": [
+      "priorities",
+      "dependency_evidence",
+      "open_risks"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "roadmap",
+      "owner": "devflow-planning-roadmap",
+      "default_path": "docs/05-delivery/roadmap.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-planning-milestone"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

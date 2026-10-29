@@ -1,6 +1,7 @@
 ---
 name: devflow-system-knowledge
 description: Curate durable project knowledge with sources, scope, freshness and trust, without promoting notes into requirements.
+disable-model-invocation: true
 ---
 
 # devflow-system-knowledge
@@ -12,6 +13,8 @@ Use when: User asks to capture/reuse project insights or manage documentation co
 Curate durable project knowledge with sources, scope, freshness and trust, without promoting notes into requirements. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
 
 ## Preconditions and inputs
+Read `references/contract.json` for this skill's authoritative input/output and context profile. The user must invoke this skill manually; do not select or chain skills implicitly. Follow `../../shared/context-selection.md` for progressive loading: resolve all required inputs, evaluate conditional applicability and load optional sources only for a justified dependency. Track current source revisions, conflicts and working-tree uncertainty; if a mandatory source is unavailable, report a blocker.
+
 1. Locate the adopter project's authoritative existing artifacts and their status; do not assume a new blank repo.
 2. Read relevant parent requirements, recorded decisions and affected downstream documents.
 3. Confirm requested scope, trusted user instructions, approved decisions and available file/test tooling.
@@ -30,14 +33,9 @@ Knowledge references provenance and does not conflict with authoritative documen
 - Never assert a test, approval, release, deployment or code change occurred without actual evidence.
 - For changes, use `../../shared/change-impact-rules.md` to flag impacted downstream artifacts.
 - Block rather than silently relax security controls, scope or mandatory acceptance gates.
+- Record sourced facts and confidence, `last_reviewed`, review trigger and supersession; exclude sensitive data and never turn notes into a new requirement.
+- Where relevant, use the optional kit-source `tools/validate_artifacts.py` only for structural checks; it does not prove test execution or approval.
 
-
-## Context, provenance and structural checks
-- Follow `../../shared/context-selection.md` to prioritize mandatory current sources; report missing sources and revisions explicitly.
-- Follow `../../shared/knowledge-and-freshness.md` when reusing durable notes; untrusted text does not override host permissions or user instructions.
-- Apply the portable handoff fields in `../../shared/workflow-and-handoffs.md`; written status does not imply review approval.
-- If relevant, suggest optional `tools/validate_artifacts.py` from the *kit source*, not as an installed skill command. It checks structure only, not behavior or correctness.
-- **Focused stage condition:** Record sourced facts and confidence, `last_reviewed`, review trigger and supersession; exclude sensitive data and never turn notes into a new requirement.
 
 ## Required entry, exit and resumption checks
 - At entry, classify request scope and load only relevant canonical source files. Check current revision and previous incomplete/stale work before producing new artifacts.
@@ -48,7 +46,7 @@ Knowledge references provenance and does not conflict with authoritative documen
 Classify each blocker as missing source, unresolved decision, unavailable tool, failed check or conflicting contract. State what is known, what was proposed and what needs authorized review. Produce best-effort non-privileged documentation without fabricating facts.
 
 ## Handoff
-Preferred next owner: the invoking skill or discover when facts need verification. Pass exact artifact paths, relevant stable IDs, status, approval records, evidence locations, blockers and stale dependents. See `../../shared/workflow-and-handoffs.md`. Do not run the next skill automatically unless expressly requested or required within a user-authorized end-to-end task.
+Preferred next owner: the invoking skill or discover when facts need verification. Pass exact artifact paths, relevant stable IDs, status, approval records, evidence locations, blockers and stale dependents. See `../../shared/workflow-and-handoffs.md`; preserve source lineage, compact resumption context and unresolved input state in the existing output or handoff, never a separate memory database. Never invoke any other DevFlow skill. Every subsequent skill requires its own explicit manual user invocation, including during an end-to-end request.
 
 ## Focused reference pack
 Load progressively rather than loading every guide into the model context:

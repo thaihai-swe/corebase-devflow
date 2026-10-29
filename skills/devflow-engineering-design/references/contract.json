@@ -1,0 +1,79 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-engineering-design",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "feature_specification",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "acceptance_criteria",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "architecture_constraints",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when governing system constraints apply"
+    },
+    {
+      "id": "existing_code_and_tests",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for brownfield changes"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "feature_specification",
+      "acceptance_criteria"
+    ],
+    "on_demand": [
+      "related_code",
+      "related_tests",
+      "project_memory"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "technical_design",
+      "owner": "devflow-engineering-design",
+      "default_path": "artifacts/{work_id}/technical-design.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-tests"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-planning-milestone",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "selected_milestone",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "roadmap",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when a formal roadmap exists"
+    },
+    {
+      "id": "readiness_evidence",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for continuing milestones"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "selected_milestone"
+    ],
+    "on_demand": [
+      "dependent_steps",
+      "integration_constraints",
+      "latest_checks"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "milestone_requirements",
+      "owner": "devflow-planning-milestone",
+      "default_path": "docs/02-requirements/milestone-requirements/{work_id}.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-specify",
+      "devflow-quality-verify"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

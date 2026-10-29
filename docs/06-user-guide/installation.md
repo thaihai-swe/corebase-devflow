@@ -34,3 +34,7 @@ python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 
 These tools validate structure or package behavior; none establishes semantic correctness of engineering decisions.
+
+## Manual invocation files
+
+All 16 managed skill bundles include `references/contract.json` and `agents/openai.yaml`. The latter sets `policy.allow_implicit_invocation: false` for Codex. Each `SKILL.md` includes Claude Code's `disable-model-invocation: true`. Both are copied under the existing `<host>/skills/` tree and tracked by the same manifest; neither starts a skill automatically. For unknown hosts, confirm how invocation and frontmatter are interpreted and keep user authorization explicit. The kit does not verify a real host's behavior during offline installation.

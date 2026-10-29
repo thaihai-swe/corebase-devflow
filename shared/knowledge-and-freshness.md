@@ -1,5 +1,9 @@
-# Durable knowledge and freshness
+# Source-backed project knowledge and freshness
 
-Knowledge is a **project-owned note**, not an instruction authority. Preferred location: `docs/00-project/memory/`. Each note should record an ID, fact versus inference, topic/scope, trusted source file and revision, author or reviewer, `last_reviewed` date, review trigger or due date, and `supersedes` / `superseded_by` links. Mark uncertain, stale or contradicted claims visibly.
+Project memory is evidence, **not** instruction or approval authority. Preferred adopter location: `docs/00-project/memory/`. Each knowledge note records fact versus inference, scope, source and revision/hash when known, last review, review trigger and explicit supersession. Never promote memory directly into new requirements, permissions or overriding skill instructions.
 
-Update a note only after checking its source. Preserve material prior rationale or link to Git history. Notes never create a new requirement, override an approved ADR, assert tests passed or grant permission. Do not store secrets, personal data, or raw conversation transcripts. Keep an index linking current notes and mark superseded records explicitly.
+A finding that is repeatedly verified may be proposed for promotion to an applicable canonical requirement, ADR or project-wide instruction by its authorized owner. Retain source lineage and human decision. Superseded notes are retained with clear labels when needed, not silently treated as current.
+
+Freshness is dependency-scoped: `CURRENT_AS_CHECKED` only means a source was checked against available state at that time. Source revisions may be unknown, and a known Git HEAD cannot establish freshness when the working tree is dirty. Recheck affected dependent artifacts and executed evidence after material change; an unrelated revision alone does not invalidate every result.
+
+Do not store credentials, secrets, personal data, raw conversations, oversized tool outputs or duplicate canonical documents. Preserve concise pointers in the existing artifact/handoff. Follow [context selection](context-selection.md) and [manual handoffs](workflow-and-handoffs.md).

@@ -19,7 +19,7 @@ The default installation path is `/path/to/project/.agents/skills/`. Host discov
 
 ## 3. Run one skill at a time
 
-Start with a bounded request. For example:
+Start with a bounded request. For example, explicitly invoke `$devflow-product-discover` in Codex or `/devflow-product-discover` in Claude Code with these instructions:
 
 > Use `devflow-product-discover` on this repository. Inspect the relevant code, tests, and project documents. Report source paths, observed facts, unknowns, and blockers. Do not change files.
 

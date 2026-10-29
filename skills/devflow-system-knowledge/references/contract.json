@@ -1,0 +1,73 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-system-knowledge",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "knowledge_topic",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "source_backed_finding",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "existing_memory",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when updating or superseding a note"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "knowledge_topic",
+      "source_backed_finding"
+    ],
+    "on_demand": [
+      "source_revisions",
+      "conflicting_notes",
+      "review_triggers"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "knowledge_record",
+      "owner": "devflow-system-knowledge",
+      "default_path": "docs/00-project/memory/{work_id}.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-product-discover"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

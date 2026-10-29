@@ -4,16 +4,18 @@
 
 ## Package contract
 
-Each of sixteen folders has exactly one `SKILL.md` with matching frontmatter `name`, `references/procedure.md`, `references/quality-checklist.md`, and one `templates/*.md`. Skills follow the common sections: Preconditions and inputs; Procedure; Deliverables; Quality and safety gate; Required entry, exit and resumption checks; Failure and ambiguity handling; Handoff.
+Each of sixteen folders has exactly one manually invoked `SKILL.md` with matching frontmatter `name`, `references/procedure.md`, `references/quality-checklist.md`, one `templates/*.md`, `agents/openai.yaml` for Codex explicit-only invocation, and `references/contract.json` validated against [`shared/skill-contract.schema.json`](../../shared/skill-contract.schema.json). Claude uses `disable-model-invocation: true`. Skills follow the common sections: Preconditions and inputs; Procedure; Deliverables; Quality and safety gate; Required entry, exit and resumption checks; Failure and ambiguity handling; Handoff. The supported contract fields are `schema_version`, `skill`, `invocation`, `inputs`, `context`, `outputs`, `handoff` and `checks`. The Python stdlib checker implements a documented subset of JSON Schema, not complete JSON Schema draft 2020-12 validation.
+
+Inputs are classified as `required`, `conditional` (human-readable applicability condition) or `optional`; an applicable conditional input must be resolved or blocked. The stage owns each declared output (`owner` equals the skill ID), while `default_path` is advisory when the adopter already has canonical locations. Each context profile declares `bootstrap`, `required`, `on_demand`, `expand_when` and `stop_when`, with required context aligned to contract inputs. `handoff.suggested_next` references known skills but may never auto-invoke one. Contract `checks` require provenance, explicit completion criteria and no invented approval. These are structural constraints; free-text applicability and actual model compliance cannot be inferred by the validator.
 
 ## Execution sequence
 
-1. Select by request scope; read the skill entry file.
-2. Inspect mandatory project sources and record missing, stale or contradictory inputs.
+1. The user explicitly selects and invokes one skill; read its entry file and structured contract.
+2. Inspect mandatory and applicable conditional sources before on-demand enrichment; record missing, stale or contradictory inputs and working-tree uncertainty.
 3. Use `references/procedure.md` to complete only the selected skill's responsibility.
 4. Write the owned artifact using the skill's template, preserving established project conventions and IDs.
 5. Apply the stage checklist; report blockers and actual evidence status.
-6. Handoff work ID, source revision, consumed and produced references, status and next stage.
+6. Handoff work ID, source revision, consumed and produced references, status, blockers and suggested **next manual** stage. Do not auto-invoke it.
 
 ## Skill responsibility partitions
 

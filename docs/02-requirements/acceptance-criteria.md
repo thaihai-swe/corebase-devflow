@@ -1,6 +1,6 @@
 # Acceptance criteria and verification map
 
-**Authority:** [17 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
+**Authority:** [29 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
@@ -14,5 +14,15 @@
 | DF-PORT-01..02 | Named host paths and stdlib scripts load | Unsupported environment is reported, not assumed | Local path tests; host discovery not assessed |
 | DF-SEC-01 | No implicit external execution in install path | Unapproved provider run and unsafe paths rejected | Installer/provider tests and code review |
 | DF-REL-01 | Deterministic clean ZIP generated | Cache/OS metadata excluded; input mutation affects checksum | Packaging tests |
+| AC-CON-01 (`DF-CON-01`) | 16 `contract.json` files conform to supported schema subset | Malformed, duplicate or mismatched contracts fail | Contract checker and negative fixtures |
+| AC-CON-02 (`DF-CON-02`) | Required/conditional/optional inputs differentiated and applicability documented | Invalid necessity and unjustified applicability fail or block | Contract and input-resolution fixtures |
+| AC-CON-03 (`DF-CON-03`) | Output owner equals selected skill; next suggestions are known | Foreign owner or unknown suggested next skill rejected | Contract negative fixtures |
+| AC-CON-04 (`DF-CON-04`) | Claude/Codex metadata explicitly disallow implicit invocation | Chaining exception or missing metadata rejected | Host policy and skill-text regression tests |
+| AC-CTX-01 (`DF-CTX-02`, `DF-CTX-04`) | 16 profiles define bootstrap/required/on-demand and expand/stop behavior | Missing mandatory profile fields rejected | Context contract fixtures |
+| AC-CTX-02 (`DF-CTX-03`, `DF-CTX-06`) | Missing/contradictory/stale sources produce non-success states | Unknown sources cannot justify DONE_WITH_EVIDENCE | Input-resolution and conflict fixtures |
+| AC-CTX-03 (`DF-CTX-05`, `DF-CTX-07`) | Optional inline continuity parses and verifies declared local digests | Malformed JSON or SHA-256 mismatch fails | Artifact validator and negative fixtures |
+| AC-CTX-04 (`DF-CON-05`, `DF-CTX-07`) | Handoff records work, producer, artifact, sources, statuses, blockers and next manual suggestion | Missing required fields rejected; next skill never auto-invoked | Continuity fixtures |
+| AC-CTX-05 (`DF-CTX-08`) | Project memory cites sources and supersession; has no independent authorization | Unsourced or overriding memory reported | Knowledge procedure and source-field review |
+| AC-PORT-01 (`DF-PORT-01`, `DF-INST-01`) | Existing install/validate/uninstall and original suite remain functional | Regression or unsupported interpreter fails relevant gate | Installer and package tests |
 
 **Evidence rule:** a structural pass is not a semantic acceptance or an authorized review. Record test name, environment, revision, expected result, actual result, and remaining gap. `NOT_RUN` is correct when execution was not observed.

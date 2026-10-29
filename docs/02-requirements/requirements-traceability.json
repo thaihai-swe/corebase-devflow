@@ -119,6 +119,90 @@
       "verification": "PackageContracts.test_release_reproducibility",
       "verification_kind": "offline-structural",
       "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-CON-01",
+      "owner_skill": "devflow-system-maintain",
+      "verification": "StructuredContractTests.test_all_16_contracts",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CON-02",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "StructuredContractTests.test_input_necessity_and_condition",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CON-03",
+      "owner_skill": "devflow-engineering-design",
+      "verification": "StructuredContractTests.test_primary_owner_and_path_rejected",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CON-04",
+      "owner_skill": "devflow-product-init",
+      "verification": "StructuredContractTests.test_manual_only_host_policies_installed",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CON-05",
+      "owner_skill": "devflow-development-tasks",
+      "verification": "ContinuityTests.test_missing_continuity_fields",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-02",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "StructuredContractTests.test_context_expansion_and_stop",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-03",
+      "owner_skill": "devflow-engineering-design",
+      "verification": "StructuredContractTests.test_missing_required_context_rejected",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-04",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "StructuredContractTests.test_context_expansion_and_stop",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-05",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "ContinuityTests.test_stale_digest_detected",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-06",
+      "owner_skill": "devflow-architecture-decision",
+      "verification": "ContinuityTests.test_conflicting_source_reported",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-07",
+      "owner_skill": "devflow-development-implement",
+      "verification": "ContinuityTests.test_valid_inline_continuity",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
+    },
+    {
+      "requirement_id": "DF-CTX-08",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "ContinuityTests.test_no_untrusted_action_key",
+      "verification_kind": "offline-structural",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval"
     }
   ]
 }

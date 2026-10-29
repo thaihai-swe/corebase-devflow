@@ -1,0 +1,73 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-product-discover",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "discovery_scope",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "project_evidence",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for existing projects"
+    },
+    {
+      "id": "stakeholder_inputs",
+      "necessity": "optional",
+      "source": "user"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "discovery_scope"
+    ],
+    "on_demand": [
+      "current_code",
+      "known_incidents",
+      "stakeholder_sources"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "discovery_report",
+      "owner": "devflow-product-discover",
+      "default_path": "docs/01-product/discovery-report.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-product-define",
+      "devflow-architecture-design"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

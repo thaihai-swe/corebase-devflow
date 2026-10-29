@@ -8,7 +8,7 @@ CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen 
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Verify host discovery separately.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Each skill includes explicit-only invocation metadata for Claude Code (`disable-model-invocation: true`) and Codex (`agents/openai.yaml`); verify actual host discovery and policy behavior separately.
 
 ## Choose an engineering workflow
 
@@ -16,9 +16,13 @@ Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `
 - **Known feature:** `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 - **Bug fix, architecture change, milestone or existing code:** select the shortest safe workflow using [skill selection](docs/06-user-guide/skill-selection.md). Verification and required approvals are never skipped.
 
+Every stage requires a separate explicit user invocation (`$devflow-*` in Codex or `/devflow-*` in Claude Code). A broad end-to-end request does not authorize chaining. Skills can only suggest the next manual stage.
+
 A useful first prompt: “Use `devflow-product-discover` to inspect this repository's existing code and project documents. State observed facts with source paths and revisions, open questions and blockers. Do not change code.”
 
 ## Documentation
+
+All 16 skills include `references/contract.json` with required/conditional inputs, output ownership, context profiles and suggestion-only handoffs. See [skill design](docs/04-design/skill-system-design.md) and [context and knowledge design](docs/04-design/context-knowledge-design.md). Mandatory sources are resolved before optional exploration; conflicts and blockers are reported, and continuity is kept in project-owned artifacts.
 
 [Documentation index](docs/README.md) · [Product](docs/01-product/product-overview.md) · [Requirements](docs/02-requirements/product-requirements.md) · [Architecture](docs/03-architecture/architecture-overview.md) · [Design](docs/04-design/skill-system-design.md) · [Workflows](docs/05-workflows/workflow-overview.md) · [Getting started](docs/06-user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md)
 
@@ -37,4 +41,4 @@ Use `python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-
 
 ## Boundaries
 
-This kit does not enforce permissions, invoke skills automatically, sandbox commands or grant approval. Planned checks and documentation reviews are not executed test evidence. Structural test PASS is not a production-readiness certification. Actual host discovery and project outcomes remain externally dependent.
+This kit does not enforce permissions, invoke skills automatically, sandbox commands, manage the host context window, store a context database or grant approval. Planned checks and documentation reviews are not executed test evidence. Structural test PASS is not a production-readiness certification. Actual host discovery and project outcomes remain externally dependent.

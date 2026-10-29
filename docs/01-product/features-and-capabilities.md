@@ -4,10 +4,11 @@
 
 | Feature | Current implementation | Limit |
 |---|---|---|
-| 16 focused skills | `skills/devflow-*/SKILL.md`, procedure, checklist, template | Instructions are not autonomously enforced |
+| 16 focused, manually invoked skills | `skills/devflow-*/SKILL.md`, procedure, checklist, template and explicit-only Claude/Codex policy assets | Host/model adherence is not proven by offline checks |
+| Structured skill contracts | 16 `references/contract.json` files, shared schema, required/conditional/optional inputs, stage-owned outputs, suggested next manual skill | Conditional applicability requires project judgment |
 | Scope-adaptive software workflows | Feature, milestone, brownfield, bug fix, decision/change, verification | No automatic phase transition |
-| Engineering traceability | Stable IDs, source refs, status, artifacts/evidence guidance | Validation is structural, not semantic |
-| Project context and durable knowledge | Source-selection and provenance guidance, project memory starter | No hosted memory or context compiler |
+| Engineering traceability and handoffs | Stable IDs, source refs, stage-owned artifacts, optional inline continuity, evidence state and suggestion-only handoffs | Structural checks cannot prove meaning or authorization |
+| Project context and durable knowledge | Per-skill progressive context profiles, expand/stop rules, provenance and local SHA-256 checks, project memory starter | No hosted memory, context compiler or model-level enforcement |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
 | Host aliases | Codex `.agents/`, Claude `.claude/`, custom relative root | Real host discovery is not independently established |
 | Provider integration | Registry and opt-in command utility | No automatic provider install, authentication or sandbox |

@@ -13,3 +13,7 @@ The bundled provider catalog `shared/tool-providers-registry.json` is kit-contro
 ## Trust boundary
 
 A skill cannot grant tool permissions. Do not pass untrusted repository strings as executable instructions, and never assume availability proves provider correctness or MCP compatibility. See [integration architecture](../03-architecture/integration-architecture.md) and [optional integrations guide](../06-user-guide/integrations.md).
+
+## Explicit-only host policies
+
+All 16 `SKILL.md` files contain `disable-model-invocation: true` for Claude Code, and each skill includes `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. They are host-specific extensions; written rules remain advisory on other hosts. Installer copies these files with the owned skill bundle. Neither setting authorizes file operations or guarantees security independently of host permissions.

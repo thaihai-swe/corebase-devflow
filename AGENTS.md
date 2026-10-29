@@ -22,6 +22,10 @@ These rules override all other instructions when they conflict.
 - **Preserve behavior:** Existing observable behavior and contracts **MUST NOT** change unless explicitly requested (Hyrum's Law).
 - **Prefer small, reversible changes:** Match existing architecture and idioms. Never introduce new layers or dependencies without demonstrable necessity.
 
+## Manual skill boundary
+
+DevFlow skills are invoked only when the user explicitly selects a `devflow-*` skill. Normal autonomy to complete tasks within the currently invoked skill does not authorize triggering another skill. Every handoff is a suggestion.
+
 ## 1. Operating Loop
 
 Follow this loop for every task until completion is proven:

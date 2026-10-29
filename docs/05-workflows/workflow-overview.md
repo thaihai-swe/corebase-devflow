@@ -1,6 +1,6 @@
 # Three Primary Development Workflows
 
-CoreBase DevFlow is an **AI Software Engineering Harness**. Developers and AI coding assistants enter at the engineering stage relevant to their change; milestones and product-wide planning are **optional unless required by the scope of work**.
+CoreBase DevFlow is an **AI Software Engineering Harness**. Developers and AI coding assistants enter at the engineering stage relevant to their change; milestones and product-wide planning are **optional unless required by the scope of work**. **Every stage is a separate user invocation**, including when the goal describes end-to-end delivery. Arrows and sequence tables recommend the order; they do not authorize automatic skill selection or chaining. The selected skill resolves the required sources in `references/contract.json` and leaves a compact, reviewable handoff.
 
 ---
 
@@ -93,7 +93,7 @@ For projects establishing full lifecycle traceability from inception to release:
 
 ## 5. Skill Handoff Contract Matrix
 
-Every skill handoff records work item ID, source revisions, producing skill, output paths, open assumptions, required approvals, and next skill:
+Every skill handoff records work item ID, source revisions, producing skill, output paths, open assumptions, required approvals, and **suggested** next manually invoked skill. Unresolved inputs or conflicts are reported, not guessed:
 
 | Producing Skill | Consuming Skill | Handoff Acceptance Condition |
 |---|---|---|

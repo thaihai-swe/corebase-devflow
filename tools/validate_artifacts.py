@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import hashlib
 from pathlib import Path
 
 STAGES = ('feature-specification.md', 'technical-design.md',
@@ -29,6 +30,169 @@ def frontmatter(text):
             values[key.strip()] = val.strip().strip('"\'')
     return values
 
+
+
+CONTEXT_STATES = {'CURRENT_AS_CHECKED','CHANGED','UNKNOWN','CONFLICTED','MISSING','SUPERSEDED'}
+TREE_STATES = {'CLEAN','DIRTY','UNKNOWN'}
+OUTPUT_STATES = {'DONE_WITH_EVIDENCE','PARTIAL','BLOCKED'}
+EVIDENCE_STATES = {'PASS','FAIL','BLOCKED','NOT_RUN','DEFERRED','WAIVED'}
+CONTEXT_BLOCK = re.compile(r'```devflow-context-json\s*\n(.*?)\n```', re.S)
+
+
+def check_context_record(data, root, work_id, rel):
+    """Validate an *optional inline* continuity block; does not assert semantic truth.
+
+    Findings are (severity, message). JSON-provided claims never grant permission.
+    """
+    findings = []
+    def issue(level, message):
+        findings.append((level, message))
+    if not isinstance(data, dict):
+        return [('ERROR','Context record must be a JSON object')]
+    # High-confidence examples only; not a comprehensive secrets scanner.
+    raw = json.dumps(data)
+    if re.search(r'-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bghp_[A-Za-z0-9]{20,}\b|\bsk-[A-Za-z0-9]{20,}\b', raw):
+        issue('ERROR','Context record appears to contain a credential or private key')
+    mandatory = {'work_id','producing_skill','artifact_path','output_status','evidence_status',
+                 'working_tree','sources','blockers','suggested_next_manual_skill'}
+    unknown = set(data) - (mandatory | {'evidence_refs','changed_paths','decisions','input_resolution'})
+    if unknown:
+        issue('ERROR','Unknown context keys: ' + ', '.join(sorted(unknown)))
+    missing = mandatory - set(data)
+    if missing:
+        issue('ERROR','Missing context keys: ' + ', '.join(sorted(missing)))
+        return findings
+    if data['work_id'] != work_id:
+        issue('ERROR','Context work_id mismatch')
+    if not isinstance(data['producing_skill'], str) or not re.fullmatch(r'devflow-[a-z]+(?:-[a-z]+)+', data['producing_skill']):
+        issue('ERROR','Invalid producing_skill')
+    if not isinstance(data['output_status'],str) or data['output_status'] not in OUTPUT_STATES or not isinstance(data['evidence_status'],str) or data['evidence_status'] not in EVIDENCE_STATES:
+        issue('ERROR','Invalid context output or evidence status')
+    if not isinstance(data['working_tree'],str) or data['working_tree'] not in TREE_STATES:
+        issue('ERROR','Invalid working_tree; unknown is not clean')
+    if data['working_tree'] == 'DIRTY' and data['output_status'] == 'DONE_WITH_EVIDENCE':
+        issue('WARNING','Working tree is dirty; verify material evidence against this state')
+    dest = data['artifact_path']
+    if not isinstance(dest,str) or dest.startswith('/') or '..' in Path(dest).parts or '\\' in dest or not dest.startswith(('docs/','artifacts/')):
+        issue('ERROR','Unsafe context artifact_path')
+    elif dest != rel:
+        issue('WARNING','Context artifact_path differs from containing document')
+    next_skill=data['suggested_next_manual_skill']
+    if next_skill is not None and (not isinstance(next_skill,str) or not re.fullmatch(r'devflow-[a-z]+(?:-[a-z]+)+',next_skill)):
+        issue('ERROR','Invalid suggested next manual skill')
+    for field in ('blockers','evidence_refs','changed_paths','decisions'):
+        if field in data and (not isinstance(data[field],list) or any(not isinstance(v,str) or not v.strip() for v in data[field])):
+            issue('ERROR','Invalid context list ' + field)
+    if data['evidence_status'] == 'PASS' or data['output_status'] == 'DONE_WITH_EVIDENCE':
+        if not data.get('evidence_refs'):
+            issue('ERROR','Success claims require explicit observed evidence_refs')
+    # The optional matrix allows deterministic assessment of the declared skill
+    # inputs. Free-text conditional applicability is not evaluated by this tool.
+    # A missing matrix remains compatible with older handoffs but is explicit.
+    resolution=data.get('input_resolution')
+    if resolution is None:
+        issue('WARNING','No input_resolution matrix; required-input completeness cannot be checked')
+    elif not isinstance(resolution,dict):
+        issue('ERROR','input_resolution must map contract input IDs to states')
+    else:
+        try:
+            contract_path = Path(__file__).resolve().parent.parent / 'skills' / data['producing_skill'] / 'references/contract.json'
+            declared = json.loads(contract_path.read_text(encoding='utf-8'))['inputs']
+        except (KeyError, TypeError, OSError, ValueError):
+            issue('WARNING','Selected skill contract unavailable for input_resolution validation')
+            declared = []
+        mandatory_inputs = {v['id'] for v in declared if v['necessity'] in ('required','conditional')}
+        valid_inputs = {v['id'] for v in declared}
+        for missing_id in sorted(mandatory_inputs - set(resolution)):
+            issue('ERROR','Missing required/conditional input resolution: '+missing_id)
+        for key, value in resolution.items():
+            if key not in valid_inputs:
+                issue('ERROR','Undeclared input_resolution ID: '+str(key))
+            if not isinstance(value,dict) or set(value) != {'state','source_refs'}:
+                issue('ERROR','Invalid input_resolution entry: '+str(key))
+                continue
+            state=value['state']
+            refs=value['source_refs']
+            if not isinstance(state,str) or state not in ('RESOLVED','MISSING','AMBIGUOUS','CONFLICTED','UNKNOWN','NOT_APPLICABLE'):
+                issue('ERROR','Invalid input state: '+str(key))
+            if not isinstance(refs,list) or any(not isinstance(v,str) or not v for v in refs):
+                issue('ERROR','Invalid source_refs for '+str(key))
+            is_required=any(v['id']==key and v['necessity']=='required' for v in declared)
+            if is_required and state=='NOT_APPLICABLE':
+                issue('ERROR','Required input cannot be NOT_APPLICABLE: '+str(key))
+            if state=='RESOLVED' and not refs:
+                issue('ERROR','Resolved input requires source_refs: '+str(key))
+            if state in ('MISSING','AMBIGUOUS','CONFLICTED','UNKNOWN'):
+                issue('WARNING','Input requires attention: {} ({})'.format(key,state))
+                if data['output_status']=='DONE_WITH_EVIDENCE':
+                    issue('ERROR','Cannot declare output complete with unresolved input: '+str(key))
+    sources=data['sources']
+    if not isinstance(sources,list) or not sources:
+        issue('ERROR','Context sources must be a nonempty list')
+        return findings
+    if isinstance(resolution,dict):
+        locators={src.get('path_or_uri') for src in sources if isinstance(src,dict) and isinstance(src.get('path_or_uri'),str)}
+        for key, value in resolution.items():
+            if isinstance(value,dict) and isinstance(value.get('source_refs'),list):
+                for ref in value['source_refs']:
+                    if isinstance(ref,str) and ref not in locators and ref!='user-request':
+                        issue('ERROR','Input {} references source absent from context.sources: {}'.format(key,ref))
+    for index, source in enumerate(sources):
+        label='source[{}]'.format(index)
+        if not isinstance(source,dict):
+            issue('ERROR',label+' must be an object')
+            continue
+        required={'path_or_uri','purpose','claimed_authority','revision_or_digest','observed_state'}
+        if required-set(source):
+            issue('ERROR',label+' missing: '+', '.join(sorted(required-set(source))))
+            continue
+        if set(source)-required:
+            issue('ERROR',label+' unknown source fields')
+        invalid_source = False
+        for field in required:
+            if not isinstance(source[field],str) or not source[field].strip():
+                issue('ERROR',label+' invalid '+field)
+                invalid_source = True
+        if invalid_source:
+            continue
+        status=source['observed_state']
+        if not isinstance(status,str) or status not in CONTEXT_STATES:
+            issue('ERROR',label+' invalid observed_state')
+        if status in ('UNKNOWN','CONFLICTED','MISSING','SUPERSEDED','CHANGED'):
+            issue('WARNING',label+' requires review: '+status)
+        locator=source['path_or_uri']
+        if not isinstance(locator,str):
+            continue
+        if locator.startswith(('https://','http://')):
+            if source['revision_or_digest'].startswith('sha256:'):
+                issue('WARNING',label+' cannot verify remote SHA-256 offline')
+            continue
+        if locator.startswith('/') or '\\' in locator or '..' in Path(locator).parts or '://' in locator:
+            issue('ERROR',label+' unsafe or unsupported source locator')
+            continue
+        file=root/locator
+        if not file.resolve().is_relative_to(root.resolve()) or file.is_symlink():
+            issue('ERROR',label+' source path escapes repository or is symlink')
+            continue
+        if not file.is_file():
+            issue('WARNING',label+' local source not available for verification')
+            continue
+        revision=source['revision_or_digest']
+        if revision.startswith('sha256:'):
+            hexdigest=revision.partition(':')[2]
+            if not re.fullmatch(r'[a-f0-9]{64}',hexdigest):
+                issue('ERROR',label+' invalid SHA-256 digest')
+            elif hashlib.sha256(file.read_bytes()).hexdigest() != hexdigest:
+                issue('ERROR',label+' source SHA-256 mismatch: changed or stale')
+        elif revision=='UNKNOWN':
+            if status=='CURRENT_AS_CHECKED':
+                issue('WARNING',label+' cannot establish freshness from UNKNOWN revision')
+        elif re.fullmatch(r'(?:git:)?[a-fA-F0-9]{7,64}', revision):
+            if status == 'CURRENT_AS_CHECKED':
+                issue('WARNING',label+' Git/reference value not independently checked against working tree')
+        else:
+            issue('WARNING',label+' revision is not a verifiable local SHA-256 (treated as claim)')
+    return findings
 
 def check(root, work_id):
     root = Path(root).resolve()
@@ -72,6 +236,17 @@ def check(root, work_id):
                 record('WARNING', rel, 'No concrete source_refs')
         if PLACEHOLDER.search(t) or re.search(r'\[(?:ID|source|actual environment|evidence|check|path|skill)\]', t, re.I):
             record('WARNING', rel, 'Template placeholders remain; review completeness')
+        context_blocks = list(CONTEXT_BLOCK.finditer(t))
+        if len(context_blocks) > 1:
+            record('ERROR', rel, 'More than one inline context record is ambiguous')
+        for match in context_blocks:
+            try:
+                context = json.loads(match.group(1))
+            except (ValueError, UnicodeError) as error:
+                record('ERROR', rel, 'Invalid inline context JSON: ' + str(error))
+                continue
+            for level, message in check_context_record(context, root, work_id, rel):
+                record(level, rel, message)
         for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', t):
             dest = raw.strip('<>').split('#')[0].strip()
             if not dest or '://' in dest or dest.startswith(('mailto:', '#', '{{')):

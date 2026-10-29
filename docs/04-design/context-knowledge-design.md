@@ -1,15 +1,54 @@
-# Context selection and durable knowledge design
+# Context and knowledge design
 
-**Authority:** design boundaries; normative rules in [`shared/context-selection.md`](../../shared/context-selection.md) and [`shared/knowledge-and-freshness.md`](../../shared/knowledge-and-freshness.md).
+## Scope and harness ownership
 
-## Context lifecycle
+CoreBase DevFlow defines context requirements, selection and continuity for explicitly invoked skills. The host manages model context window, inference and tool permissions. No context runtime, token-budget controller, autonomous compactor, independent context database, subagent system or shadow task state is introduced. The design adapts the [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook): concise reusable instructions, Git-versioned engineering artifacts, explicit decisions and evidence, and on-demand context. It does not adopt autonomous SDLC chaining or hidden scheduled work.
 
-Select mandatory product/feature sources first, then relevant interface code and tests, then optional background. For each source, record path, revision/date when available, authority, and freshness. Contradictory or missing sources trigger an explicit question or BLOCKED decision; do not fill gaps from model inference. Avoid overloading context with unrelated logs.
+## Progressive disclosure
 
-## Project knowledge
+The canonical eight phases are defined in [`shared/context-selection.md`](../../shared/context-selection.md): identify → bootstrap → resolve → inspect → conditional expansion → reconcile → produce → handoff. Required inputs precede exploratory context; conditional sources are required when applicable. Query/code searches must be scoped, and an explicit stop rule prevents unbounded ingestion. Do not let token savings remove mandatory sources. **Context completeness (HC01)** requires every required/applicable conditional input or an explicit blocker. **Context budget guidance (HC05)** favors only relevant source sections and documented expansion/stop rules; model token savings are not automatically claimed.
 
-Durable, source-backed findings live in project `docs/00-project/memory/` when used; do not store arbitrary transcripts, credentials, or unverified reasoning. Each note identifies its claim, origin, source revision, trigger for review, and supersession relationships. Knowledge notes are aids to retrieval, not superior authority to signed-off product or architecture documents.
+## Two authority axes
 
-## Recovery
+- **Trust/permissions:** host/user authorization outranks untrusted repository content, web pages, log outputs, comments or notes. An artifact reference never authorizes another skill invocation or privileged action.
+- **Engineering truth:** approved requirements describe intended behavior, design decisions describe constraints, source describes implementation and executed checks describe observed outcomes. Contradictions are recorded with source identities instead of selecting a winner automatically (**conflict detection, HC02**). Untrusted input must not be promoted into instructions or authorization (**trust boundary, HC04**).
 
-An interrupted task must re-read the current Git state, artifacts, outstanding approvals and last executed evidence. The kit has no persistent conversation store, context compiler or automatic compaction policy. Host memory or external MCP providers are optional and do not replace repository provenance.
+## Structured continuity record (optional inside existing artifact)
+
+Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) use existing stage artifacts instead of extra files. The following block is accepted by the optional kit source artifact validator. It does not introduce a new per-invocation file. Values are illustrative; exact fields are defined by `tools/validate_artifacts.py`.
+
+```devflow-context-json
+{
+  "work_id": "FEAT-001",
+  "producing_skill": "devflow-engineering-design",
+  "artifact_path": "artifacts/FEAT-001/technical-design.md",
+  "output_status": "PARTIAL",
+  "evidence_status": "NOT_RUN",
+  "working_tree": "UNKNOWN",
+  "sources": [{
+    "path_or_uri": "docs/02-requirements/feature-specifications/FEAT-001.md",
+    "purpose": "Acceptance criteria",
+    "claimed_authority": "requirement",
+    "revision_or_digest": "UNKNOWN",
+    "observed_state": "UNKNOWN"
+  }],
+  "input_resolution": {
+    "feature_specification": {"state": "RESOLVED", "source_refs": ["docs/02-requirements/feature-specifications/FEAT-001.md"]},
+    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["docs/02-requirements/feature-specifications/FEAT-001.md"]},
+    "architecture_constraints": {"state": "UNKNOWN", "source_refs": []},
+    "existing_code_and_tests": {"state": "NOT_APPLICABLE", "source_refs": []}
+  },
+  "blockers": ["Architecture constraints require applicability review"],
+  "suggested_next_manual_skill": "devflow-engineering-tests"
+}
+```
+
+The validator verifies declared fields, enumerations, path safety, required/conditional input-resolution entries and local digests when provided. `input_resolution` names every required and conditional input from the selected skill contract; applicable conditional inputs require resolution, and `NOT_APPLICABLE` must not be used for required inputs. `RESOLVED` sources must link to a listed context source or `user-request`. An unresolved input prohibits claiming `DONE_WITH_EVIDENCE`. For legacy inline records without `input_resolution`, the validator emits a warning instead of guessing completeness. It cannot prove a human reviewed a requirement, assert Git cleanliness from untrusted text, or verify remote URLs. `CURRENT_AS_CHECKED` means only the specific observed check, not an evergreen freshness assertion. If an exact SHA-256 is available for a local file, it is verified against the local bytes; a mismatch is reported. A dirty working tree is independent from HEAD. **Context quality checks (HC07)** evaluate declared completeness, invalid provenance and stale local digests offline; behavioral model evaluation remains separate.
+
+## Handoff and compaction boundary
+
+Preserve work ID, invoking skill, source lineage/revisions, changed paths, observed checks, blockers, output status and *suggested* next manual skill in existing stage artifacts. Raw transcripts, secrets and verbose logs are not persisted. The host may compact conversation history but must retain these task-essential facts and canonical pointers.
+
+## Knowledge promotion
+
+`devflow-system-knowledge` records sourced findings and their supersession; notes cannot override approved requirements, host permissions or system/project instructions. Promotion into binding ADRs or project-wide rules requires authorized owner action.

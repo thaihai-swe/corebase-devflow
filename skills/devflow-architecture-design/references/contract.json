@@ -1,0 +1,74 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-architecture-design",
+  "invocation": {
+    "mode": "manual",
+    "auto_next": false
+  },
+  "inputs": [
+    {
+      "id": "requirements",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "nonfunctional_constraints",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when requirements impose nonfunctional constraints"
+    },
+    {
+      "id": "existing_architecture",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for brownfield projects"
+    }
+  ],
+  "context": {
+    "bootstrap": [
+      "project_instructions",
+      "work_scope",
+      "selected_skill_contract"
+    ],
+    "required": [
+      "requirements"
+    ],
+    "on_demand": [
+      "code_boundaries",
+      "deployment_constraints",
+      "architecture_decisions"
+    ],
+    "on_missing_required": "report_blocker_without_fabricating_artifacts",
+    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+  },
+  "outputs": [
+    {
+      "id": "system_architecture",
+      "owner": "devflow-architecture-design",
+      "default_path": "docs/03-architecture/system-architecture.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-architecture-decision",
+      "devflow-planning-roadmap"
+    ],
+    "auto_invoke": false,
+    "minimum_fields": [
+      "work_id",
+      "producing_skill",
+      "artifact_path",
+      "sources",
+      "output_status",
+      "evidence_status",
+      "blockers",
+      "suggested_next_manual_skill"
+    ]
+  },
+  "checks": {
+    "requires_provenance": true,
+    "never_infer_approval": true,
+    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+  }
+}

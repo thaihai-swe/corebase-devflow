@@ -1,19 +1,19 @@
-# Diagram: host-harness-boundary (added)
+# Diagram: host-harness-boundary (manual F02/F04)
 
 ```mermaid
 flowchart LR
-  subgraph Kit[DevFlow package]
-    Skills[Skill contracts]
-    Templates[Templates]
-    Installer[Installer]
-    Validators[Optional checks]
+  User[User explicitly invokes one skill] --> Host[AI coding host: model context tools permissions]
+  Host --> Skill[Selected SKILL.md and contract.json]
+  subgraph Harness[Shared DevFlow harness rules]
+    Contract[Structured input/output contracts]
+    Context[Progressive context selection]
+    Provenance[Provenance and handoffs]
   end
-  Host[AI coding host] --> Skills
-  Host --> Shell[Permission-controlled tools]
-  Shell --> Repo[(Project-owned work)]
-  Templates --> Repo
-  Installer --> Hosted[(Package-owned host assets)]
-  Hosted --> Host
-  Validators -. read/check .-> Repo
-  Repo --> CI[CI and authorized reviewers]
+  Skill --> Contract
+  Skill --> Context
+  Context --> Repository[(Adopter-owned code documents evidence)]
+  Skill --> Provenance
+  Provenance --> Repository
+  Validator[Optional offline structural checks] -. inspect .-> Repository
+  Skill -. suggest next manual invocation .-> User
 ```

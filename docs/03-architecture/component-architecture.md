@@ -1,7 +1,7 @@
 # Engineering contract and failure semantics
 
 ## Authority and boundaries
-The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls tool execution; a skills package cannot assert that permissions were granted.
+The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls inference, context-window allocation and tool execution; a skills package cannot assert that permissions were granted. Each manually invoked `SKILL.md` follows its `references/contract.json`, and cross-skill context and provenance rules are defined in `shared/`. The project retains canonical requirements, decisions, tests and knowledge; optional Python checkers only inspect declared structure. Instruction trust and engineering-source authority are distinct (see [context design](../04-design/context-knowledge-design.md)).
 
 ## Configuration precedence
 Explicit install flags take precedence over documented defaults. Named host aliases are normalized to a dedicated project-relative host directory. Existing adopter documents are preserved, never overwritten by scaffolding. There is no independent kit configuration registry.
@@ -10,7 +10,7 @@ Explicit install flags take precedence over documented defaults. Named host alia
 A document may be NOT_STARTED, DRAFT, IN_REVIEW, BLOCKED, or REVIEWED; REVIEWED denotes reviewed documentation, not release authorization. Execution evidence must separately contain exact command, exit code, timestamp, environment, revision, and reference to immutable or retained output. Stale evidence must be marked STALE, never automatically refreshed.
 
 ## Handoff contract
-A handoff states source revision, work ID, upstream artifact paths, consumed AC/TEST/TASK identifiers, produced artifacts, blockers, verification status, and next stage. Missing fields are reported, not guessed. If preconditions fail, write an explicit blocker report without fabricating implementation evidence.
+A handoff states source revision, work ID, upstream artifact paths, consumed AC/TEST/TASK identifiers, produced artifacts, blockers, verification status, and next stage. Missing fields are reported, not guessed. A `suggested_next_manual_skill` is a suggestion only; the user explicitly invokes each subsequent skill. If preconditions fail, write an explicit blocker report without fabricating implementation evidence.
 
 ## Failure and recovery
 Installer preflight identifies unowned paths, modified ownership entries, unsafe symlinks and manifests. Writes use atomic replacement; errors attempt compensating rollback. A system crash or power interruption cannot be claimed transactional: inspect managed-file hashes and rerun validate before further actions. Never automatically delete an unowned artifact. An interrupted engineering stage resumes from repository revision and artifact provenance, not assistant conversation memory.

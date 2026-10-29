@@ -21,6 +21,19 @@
 | DF-PORT-02 | SHOULD | Document and smoke-test host discovery with real supported hosts | Manual smoke test evidence |
 | DF-SEC-01 | MUST | No hidden network access, unsafe auto-execution, secret storage or implicit approval; provider execution requires user/host permission | Code review and pilot |
 | DF-REL-01 | MUST | Distribution excludes OS metadata and historical misrepresentations from current entry points | Packaging test and docs checker |
+| DF-CON-01 | MUST | Provide 16 structurally valid individual JSON contracts and an explicitly supported schema subset | Contract checker and negative fixtures |
+| DF-CON-02 | MUST | Distinguish required, conditional and optional inputs and document applicability | Required and conditional input fixture tests |
+| DF-CON-03 | MUST | Require each primary output to be owned by the selected skill | Ownership mismatch fixture |
+| DF-CON-04 | MUST | Require user manual invocation for every skill and forbid implicit chaining | Host policy and skill-text regression tests |
+| DF-CON-05 | MUST | Require compact resumption-ready handoffs with explicit statuses | Continuity fixture |
+| DF-CTX-02 | MUST | Provide bootstrap/required/on-demand context profiles for all 16 skills | Contract context validator |
+| DF-CTX-03 | MUST | Report missing or ambiguous required sources before unsupported completion | Missing-source fixture and procedure review |
+| DF-CTX-04 | MUST | Require progressive loading with justified expansion and stop rule | Contract profile checks |
+| DF-CTX-05 | MUST | Represent provenance, working-tree uncertainty and source freshness honestly | Digest/working-tree fixtures |
+| DF-CTX-06 | MUST | Report contradictory intended and observed behavior without silently deciding authority | Conflict state fixture |
+| DF-CTX-07 | MUST | Provide compact continuity without transcript storage or hidden memory database | Continuity shape and privacy fixtures |
+| DF-CTX-08 | SHOULD | Treat project knowledge as source-backed, supersedable, and non-authoritative | Knowledge guidance and source-field fixture |
+
 
 ## Boundary conditions
 - Skill behavior is normative guidance; CI and human review are the enforcement boundary.
