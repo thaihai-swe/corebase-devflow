@@ -70,4 +70,4 @@ python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 - `tools/`: installation and package checks; not copied into adopter projects.
 - `engineer-docs/`: [maintainer documentation](engineer-docs/README.md).
 - `tests/`: installer, validator, packaging and contract regression tests.
-- `engineer-docs/architecture/diagrams/`: current self-contained Mermaid diagrams. Historical PNG infographics are excluded from the main kit distribution.
+- `engineer-docs/architecture/diagrams/`: current self-contained Mermaid diagrams.

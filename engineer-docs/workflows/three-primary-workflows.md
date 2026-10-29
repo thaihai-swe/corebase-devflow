@@ -29,7 +29,7 @@ CoreBase DevFlow is an **AI Software Engineering Harness**. Developers and AI co
 ## 2. Milestone-Driven Development (Roadmap Delivery)
 
 **Trigger:** A multi-module project delivers sequenced development steps toward planned milestones.  
-**Example:** Universal Agent Harness Milestone M4, Step M4-S01 — Tool Descriptor & Registration.
+**Example:** A planned milestone with sequenced feature steps.
 
 ### Execution Path
 1. `devflow-product-define`: Establishes product baseline, user personas, and system requirements.

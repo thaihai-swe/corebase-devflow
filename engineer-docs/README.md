@@ -10,7 +10,7 @@ This is a **skills-first** kit, not an independent agent runtime. `shared/` defi
 ## Usage and workflow
 
 - [Getting started](guides/getting-started.md), [installation and maintainer utilities](guides/installation.md), [skill catalogue](guides/skill-catalogue.md), [troubleshooting](guides/troubleshooting.md)
-- [Three core workflows](workflows/three-primary-workflows.md), [target repository structure](<workflows/Expected Target Repository Structure.md>) and [Universal Agent Harness practical example](<workflows/CoreBase DevFlow Complete Practical Guide for Universal Agent Harness.md>)
+- [Three core workflows](workflows/three-primary-workflows.md) and [target repository structure](<workflows/Expected Target Repository Structure.md>)
 - [Host-assisted context and memory guidance](guides/context-and-memory.md)
 
 ## Quality and release
