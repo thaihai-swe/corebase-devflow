@@ -1,0 +1,124 @@
+{
+  "schema": "devflow-requirement-coverage-v1",
+  "requirements": [
+    {
+      "requirement_id": "DF-PROD-01",
+      "owner_skill": "devflow-product-define",
+      "verification": "PackageContracts.test_skill_count",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-PROD-02",
+      "owner_skill": "devflow-product-define",
+      "verification": "QualityRegression.test_required_workflow_paths",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes"
+    },
+    {
+      "requirement_id": "DF-PROD-03",
+      "owner_skill": "devflow-product-define",
+      "verification": "QualityRegression.test_required_workflow_paths",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes"
+    },
+    {
+      "requirement_id": "DF-ART-01",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "ArtifactRegression.test_ac_traceability_negative",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-ART-02",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "ArtifactRegression.test_pass_without_provenance_fails",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-ART-03",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "QualityRegression.test_required_workflow_paths",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes"
+    },
+    {
+      "requirement_id": "DF-CTX-01",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "QualityRegression.test_reject_missing_skill_section",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes"
+    },
+    {
+      "requirement_id": "DF-KNOW-01",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "QualityRegression.test_reject_missing_skill_section",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes"
+    },
+    {
+      "requirement_id": "DF-INST-01",
+      "owner_skill": "devflow-product-init",
+      "verification": "InstallerRegression.test_codex_alias_and_scaffolds",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-INST-02",
+      "owner_skill": "devflow-product-init",
+      "verification": "InstallerRegression.test_modified_managed_file_blocks_upgrade_and_uninstall",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-INST-03",
+      "owner_skill": "devflow-product-init",
+      "verification": "InstallerRegression.test_reject_symlink_escape",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-VAL-01",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "PackageContracts.test_package_contracts",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-VAL-02",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "ArtifactRegression.test_ac_traceability_negative",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-PORT-01",
+      "owner_skill": "devflow-product-init",
+      "verification": "PackageContracts.test_package_contracts",
+      "verification_kind": "offline-structural",
+      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent"
+    },
+    {
+      "requirement_id": "DF-PORT-02",
+      "owner_skill": "devflow-product-init",
+      "verification": "InstallerRegression.test_codex_alias_and_scaffolds",
+      "verification_kind": "offline-structural",
+      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent"
+    },
+    {
+      "requirement_id": "DF-SEC-01",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "InstallerRegression.test_reject_unsafe_host_paths",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    },
+    {
+      "requirement_id": "DF-REL-01",
+      "owner_skill": "devflow-quality-release",
+      "verification": "PackageContracts.test_release_reproducibility",
+      "verification_kind": "offline-structural",
+      "limitations": "Does not prove AI behavior or host integration"
+    }
+  ]
+}

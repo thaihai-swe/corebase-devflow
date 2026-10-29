@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 SKIP_PARTS = {'__MACOSX', '.git', '__pycache__', '.pytest_cache', '.mypy_cache',
-              '.DS_Store', '.ruff_cache', '.venv', '.tox', 'infographics', 'specharness'}
+              '.DS_Store', '.ruff_cache', '.venv', '.tox', 'infographics', 'specharness', '.coverage'}
 SKIP_SUFFIXES = {'.pyc', '.pyo', '.swp'}
 
 

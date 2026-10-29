@@ -25,7 +25,7 @@ def active_files(root):
     for base in ('README.md', 'AGENTS.md'):
         if (root / base).is_file():
             yield root / base
-    for sub in ('engineer-docs', 'shared', 'skills', 'docs', 'workspace-assets'):
+    for sub in ('docs', 'shared', 'skills', 'workspace-assets'):
         for p in sorted((root / sub).rglob('*.md')):
             if 'archive' not in p.relative_to(root).parts:
                 yield p

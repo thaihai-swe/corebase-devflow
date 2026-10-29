@@ -8,6 +8,9 @@ description: "Maintain the skills package itself: naming, triggers, ownership, c
 ## Activation
 Use when: User asks to maintain, refactor or audit the skills kit.
 
+## Ownership boundary
+This skill maintains the **CoreBase DevFlow kit** (skills, shared contracts, installer and test tooling), not the adopter application. For adopter software maintenance use the applicable engineering and development skills.
+
 ## Single authoritative responsibility
 Maintain the skills package itself: naming, triggers, ownership, consistency and portability. Do not create or approve artifacts primarily owned by another skill. Collaborate through explicit references and handoffs.
 
@@ -38,6 +41,11 @@ No duplicate skill ownership, links resolve, no mandatory CLI assumptions, docum
 - Apply the portable handoff fields in `../../shared/workflow-and-handoffs.md`; written status does not imply review approval.
 - If relevant, suggest optional `tools/validate_artifacts.py` from the *kit source*, not as an installed skill command. It checks structure only, not behavior or correctness.
 - **Focused stage condition:** Check skill links, documented contracts, actual package tests and host smoke evidence; do not conflate local linting with AI output correctness.
+
+## Required entry, exit and resumption checks
+- At entry, classify request scope and load only relevant canonical source files. Check current revision and previous incomplete/stale work before producing new artifacts.
+- At exit, check stage-owned output against explicit acceptance conditions and test/evidence mapping; flag absent upstream inputs and downstream impact.
+- Hand off exact paths, IDs, approval status and next-owner preconditions. Never silently infer approval, execution, or freshness from a prior conversation.
 
 ## Failure and ambiguity handling
 Classify each blocker as missing source, unresolved decision, unavailable tool, failed check or conflicting contract. State what is known, what was proposed and what needs authorized review. Produce best-effort non-privileged documentation without fabricating facts.

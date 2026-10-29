@@ -1,0 +1,16 @@
+# Workflow decisions and exceptional paths
+
+| Request condition | Required minimum activity | Next step when verification fails |
+|---|---|---|
+| New feature | Specification → design → test scenarios → tasks → implementation → verification | Reopen failed scenario and affected upstream contract only |
+|---|---|---|
+| Milestone | Milestone prerequisites → independent feature cycles → integration verification | Block milestone readiness and list impacted feature IDs |
+| Existing code modification | Inspect existing interfaces → impact analysis → focused tests → change → regression evidence | Preserve interfaces or record authorized compatibility decision |
+| Focused bug fix | Reproduce failure → linked regression test → fix → rerun affected tests | Keep defect OPEN, capture exact failing command |
+| Architecture change | Architecture decision → requirement impact → affected stages → verification | Record superseded decision and blocked dependent artifacts |
+| Interrupted task | Inspect current revision, artifact status and test logs; resume incomplete owned step only | Mark stale evidence and rebuild only affected links |
+| Stale source evidence | Identify source revision change → impact assessment → revalidate dependent artifacts | Block claims depending on superseded source |
+| Approval required | Provide evidence and request authorized reviewer; do not infer approval | Mark status AWAITING_REVIEW |
+
+## Human review checklist
+Check scope and idempotent ownership, source references, negative/error cases, source revision, test-to-AC mapping, change-impact links, evidence provenance, and rollback/recovery consequences. Condensing steps does not waive mandatory security or verification checks.

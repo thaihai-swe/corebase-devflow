@@ -1,0 +1,20 @@
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| Skill | A host-consumed Markdown instruction bundle with one scoped responsibility |
+| Host | External AI coding product that supplies model/context/files/tools/permissions |
+| Shared contract | Common, normative naming/evidence/handoff rule for DevFlow skills |
+| Adopter project | Repository where skills are installed and project artifacts are generated |
+| Managed asset | Installed kit skill/shared file tracked by SHA-256 ownership manifest |
+| Scaffold | Missing project-owned starter file created without overwriting existing content |
+| Artifact | Durable project work product with an identifiable owner and source references |
+| Work ID | Stable identifier connecting specification, scenarios, tasks and evidence |
+| Acceptance criterion (AC) | Observable required behavior for the work item |
+| Test scenario | Planned positive/negative case; not executed evidence |
+| Evidence | Observed command/CI result with source revision and reproducible reference |
+| Handoff | Recorded inputs, outputs, state, blockers and next skill |
+| Stale | Evidence or artifact requires reassessment after its source changed |
+| Reviewer approval | Authorized decision made outside DevFlow skill text |
+
+**Status vocabulary:** `NOT_STARTED`, `DRAFT`, `IN_REVIEW`, `REVIEWED`, `BLOCKED` for document progress; `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN` for test results; `STALE` for superseded evidence. Do not treat a `REVIEWED` document as released or approved code.

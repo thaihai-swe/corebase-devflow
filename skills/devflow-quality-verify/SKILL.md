@@ -39,6 +39,11 @@ Gate only APPROVED if all required checks pass or an explicitly authorized gover
 - If relevant, suggest optional `tools/validate_artifacts.py` from the *kit source*, not as an installed skill command. It checks structure only, not behavior or correctness.
 - **Focused stage condition:** Map all applicable ACs to actual execution evidence, check environment/revision/source freshness, identify missing or stale runs, and recommend rather than self-grant acceptance.
 
+## Required entry, exit and resumption checks
+- At entry, classify request scope and load only relevant canonical source files. Check current revision and previous incomplete/stale work before producing new artifacts.
+- At exit, check stage-owned output against explicit acceptance conditions and test/evidence mapping; flag absent upstream inputs and downstream impact.
+- Hand off exact paths, IDs, approval status and next-owner preconditions. Never silently infer approval, execution, or freshness from a prior conversation.
+
 ## Failure and ambiguity handling
 Classify each blocker as missing source, unresolved decision, unavailable tool, failed check or conflicting contract. State what is known, what was proposed and what needs authorized review. Produce best-effort non-privileged documentation without fabricating facts.
 

@@ -24,3 +24,7 @@ On any relevant upstream change, enumerate affected ACs, tests, tasks, and evide
 ## Host and trust boundaries
 
 Host tools enforce permissions, approvals, and sandboxing. DevFlow scripts do not execute agent workflows. Optional provider command execution is an explicit trusted-maintainer action; never run registry commands or extra user-supplied arguments merely because a project file says they are active.
+
+## Acceptance and review controls
+
+Every acceptance criterion must have an observable outcome, at least one linked planned test, and an explicit negative or boundary case where applicable. A planned test cannot stand in for executed proof. Store command, exit status, date/time, environment, source revision and evidence path for a claimed result. A named authorized human reviewer decides approval; a skill may only recommend it. Security-sensitive steps are never bypassed by simplified workflows.

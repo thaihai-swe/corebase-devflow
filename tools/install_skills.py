@@ -9,6 +9,13 @@ import tempfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
+
+# Named host aliases resolve to conventional project skill-discovery roots.
+# Explicit relative paths remain supported for custom hosts.
+HOST_ALIASES = {'codex': '.agents', 'claude': '.claude', 'claude-code': '.claude'}
+
+def resolve_host(host):
+    return HOST_ALIASES.get(host, host)
 FOLDERS = (
     'docs/00-project', 'docs/00-project/providers', 'docs/00-project/memory',
     'docs/01-product', 'docs/02-requirements/feature-specifications',
@@ -49,8 +56,11 @@ def within(root, relative):
 
 def install(root, host='.agents', mode='apply', initialize=True):
     root = Path(root).resolve()
+    if not root.is_dir():
+        raise ValueError('Target project directory does not exist: ' + str(root))
+    host = resolve_host(host)
     host_path = within(root, host)
-    protected = {'.git', '.devflow', 'docs', 'artifacts', 'skills', 'shared', 'engineer-docs'}
+    protected = {'.git', '.devflow', 'docs', 'artifacts', 'skills', 'shared'}
     # Every path component matters: `.git/devflow` is just as unsafe as `.git`.
     if host_path == root or any(component in protected for component in Path(host).parts):
         raise ValueError('Use a dedicated host directory, such as .agents')
@@ -119,7 +129,7 @@ def install(root, host='.agents', mode='apply', initialize=True):
         for source in sorted((KIT / 'workspace-assets/project-foundation').glob('*.md')):
             scaffolds['docs/00-project/' + source.name] = source.read_bytes()
         for name in ('open-code-review.md', 'gitnexus.md', 'codebase-memory-mcp.md'):
-            scaffolds['docs/00-project/providers/' + name] = (KIT / 'docs/00-project/providers' / name).read_bytes()
+            scaffolds['docs/00-project/providers/' + name] = (KIT / 'workspace-assets/project-foundation/providers' / name).read_bytes()
         for relative in scaffolds:
             destination = within(root, relative)
             if destination.exists() and not destination.is_file():
@@ -189,7 +199,7 @@ def apply_changes(root, host, mode, desired, actions, scaffolds, folders, manife
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', default='.')
-    parser.add_argument('--host', default='.agents')
+    parser.add_argument('--host', default='codex', help='codex (default), claude, or custom project-relative host directory')
     modes = parser.add_mutually_exclusive_group()
     for name in ('apply', 'dry-run', 'validate', 'uninstall'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)

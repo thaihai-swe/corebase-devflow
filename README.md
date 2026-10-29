@@ -1,77 +1,40 @@
 # CoreBase DevFlow
 
-Engineering skills for AI coding hosts. Use 16 focused skills to move from an idea or change request to requirements, design, implementation, and verification.
+CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen host-consumed engineering skill bundles, shared artifact contracts, local installer and optional checks. It provides procedures, not a separate AI execution runtime. The host supplies model, context, file tools and execution permissions; the adopter repository owns code, documents and evidence.
 
-DevFlow provides Markdown instructions, procedures, checklists, and templates. Your host supplies the model, file tools, command execution, and conversation context. DevFlow installs no Python runtime, task database, context compiler, or acceptance gate.
-
-## Install into a project
+## Install skills in an existing project
 
 ```bash
-bash /absolute/path/to/devflow/install.sh --target /path/to/project
+bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Python 3.9+ is required to run the installer and the optional provider utility. Maintainer checks also use Python. Installed Markdown skills do not require Python. Nothing is downloaded automatically. The default host directory is `.agents`; use `--host .claude` or another dedicated relative directory if needed. Host skill discovery must be verified in your host.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Verify host discovery separately.
 
-```bash
-bash /absolute/path/to/devflow/install.sh --target /path/to/project --dry-run
-bash /absolute/path/to/devflow/install.sh --target /path/to/project --no-init
-bash /absolute/path/to/devflow/install.sh --target /path/to/project --validate
-bash /absolute/path/to/devflow/install.sh --target /path/to/project --uninstall
-```
+## Choose an engineering workflow
 
-The installer copies `skills/` and `shared/` into the host directory. By default it also creates the full `docs/00-project/` through `docs/07-release-operations/` directory layout, `artifacts/`, missing project foundations, a memory index, and product-document scaffolding. See the [complete target structure](<engineer-docs/workflows/Expected Target Repository Structure.md>). Existing project documents are preserved. A checksummed `<host>/.devflow-skills.json` tracks installed package files, not engineering work. Modified or unowned package paths block installation and uninstall. Uninstall preserves project documents and leaves upgrade backups under `<host>/.devflow-install-backups/`. Keep or remove those backups after review.
+- **New project:** `devflow-product-init` → `devflow-product-discover` → `devflow-product-define` → `devflow-architecture-design` → optional planning.
+- **Known feature:** `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
+- **Bug fix, architecture change, milestone or existing code:** select the shortest safe workflow using [skill selection](docs/06-user-guide/skill-selection.md). Verification and required approvals are never skipped.
 
-A legacy `.devflow/devflow-installations.json` does not block installation. The installer does not read, migrate, or remove it. Existing package files without a current ownership manifest still block installation to prevent overwrites.
+A useful first prompt: “Use `devflow-product-discover` to inspect this repository's existing code and project documents. State observed facts with source paths and revisions, open questions and blockers. Do not change code.”
 
-## Choose a workflow
+## Documentation
 
-- **New project:** product-init → product-discover → product-define → architecture-design → planning-roadmap.
-- **Existing application:** product-discover → engineering-specify → engineering-design → engineering-tests → development-tasks → development-implement → quality-verify.
-- **Known feature:** engineering-specify → engineering-design → engineering-tests → development-tasks → development-implement → quality-verify.
-- **Release assessment:** quality-verify → quality-release.
+[Documentation index](docs/README.md) · [Product](docs/01-product/product-overview.md) · [Requirements](docs/02-requirements/product-requirements.md) · [Architecture](docs/03-architecture/architecture-overview.md) · [Design](docs/04-design/skill-system-design.md) · [Workflows](docs/05-workflows/workflow-overview.md) · [Getting started](docs/06-user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md)
 
-Use the full `devflow-` skill name in your host's skill picker. Slash-command support varies by host. Review each output before continuing; no scheduler invokes the next skill.
-
-Example request for `devflow-product-init`:
-
-> Inspect this repository for a personal task tracker. Identify starter documents, known facts, and missing decisions. Create a draft project profile. Do not choose a stack or write application code.
-
-## Optional third-party integrations
-
-The kit retains OpenCodeReview, GitNexus, CodebaseMemoryMCP, and Ruff in `shared/tool-providers-registry.json`. Project selection remains in `docs/00-project/tool-providers.md`. Use host-native integration or the standalone kit utility:
-
-```bash
-python3 /path/to/devflow/tools/providers.py list --root /path/to/project
-python3 /path/to/devflow/tools/providers.py check --root /path/to/project --provider open-code-review
-```
-
-The utility can run a selected registry action with `run --provider NAME --action NAME`. Review commands and obtain host permission first. It installs nothing, does not sandbox commands, and records no harness state. Executable availability does not establish current provider compatibility.
-
-See [current product specification](engineer-docs/product/product-overview.md), [architecture](engineer-docs/architecture/architecture-overview.md), and [real-host pilot protocol](engineer-docs/quality/host-and-pilot-validation.md).
-
-## Boundaries
-
-Skills guide the agent; they do not enforce compliance, authenticate reviewers, or sandbox commands. Use your existing Git, CI, and human review process. Reports must distinguish PASS, FAIL, BLOCKED, and NOT_RUN. A generated document is not an approval or evidence of execution.
+Kit source `docs/` is **not** copied to adopter projects; those get independent project-owned `docs/` and `artifacts/` scaffolding from `workspace-assets/`.
 
 ## Maintainer checks
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 tools/check_contracts.py
-python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001
+python3 tools/assess_quality.py
 python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 
-## Layout
+Use `python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001` for optional generated-artifact structural checks. Optional provider tooling is described in [integrations](docs/06-user-guide/integrations.md).
 
-- `skills/`: 16 skill entry files, procedures, checklists, and templates.
-- `shared/`: artifact, evidence, traceability, and handoff conventions.
-- `workspace-assets/`: optional project-owned starter documents.
-- `tools/`: installation and package checks; not copied into adopter projects.
-- `engineer-docs/`: [maintainer documentation](engineer-docs/README.md).
-- `tests/`: installer, validator, packaging and contract regression tests.
-- `engineer-docs/architecture/diagrams/`: current self-contained Mermaid diagrams.
+## Boundaries
 
-## Engineering assurance
-
-The normative [engineering integrity contract](shared/engineering-integrity.md) defines evidence, references and resumption. The [validation and real-host pilot plan](engineer-docs/quality/validation-and-pilot-plan.md) lists outstanding real-host gates. Package checks do not imply engineering approval.
+This kit does not enforce permissions, invoke skills automatically, sandbox commands or grant approval. Planned checks and documentation reviews are not executed test evidence. Structural test PASS is not a production-readiness certification. Actual host discovery and project outcomes remain externally dependent.

@@ -28,3 +28,23 @@ Each skill output should end with these fields (a table, YAML/frontmatter or sec
 A written handoff is not a permission grant. No scheduler or engine invokes the next skill automatically; the host/user decides.
 
 For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).
+
+## Scope-adaptive stage selection (normative)
+
+Before selecting a skill, classify the request as **new feature**, **bounded bug fix**, **architecture change**, **milestone integration**, or **release check**. Select only affected stages, but preserve acceptance tests, security decisions, provenance and independent verification. A shortcut reduces ceremony; it never waives a mandatory gate.
+
+| Work category | Entry stage | Required follow-through |
+|---|---|---|
+| New feature | engineering-specify | design, tests, tasks, implement, verify |
+| Bounded bug fix | engineering-tests for observed regression; specify if AC missing | implement and verify; record affected design/requirements |
+| Architecture change | architecture-decision | design + impact analysis, affected tests, verify |
+| Milestone integration | planning-milestone | dependent step cycles plus integration verification |
+| Release check | quality-verify | quality-release with authorized decision |
+
+## Resume and change control (normative)
+
+On resume, inspect current Git revision, task and evidence states, upstream sources, changed source hashes where available, and pending human decisions. When an authoritative source changes, mark impacted dependent evidence `STALE` pending revalidation; never convert earlier PASS into a current PASS by copying it. Rework only affected stages and record the change impact. If source revision cannot be determined, report `UNKNOWN` and block unsupported freshness claims.
+
+## Handoff entry/exit check
+
+Every producing skill must state (a) the exact input files and IDs inspected; (b) output filename and owning skill; (c) structured requirements/tests/tasks references; (d) evidence state and missing tools; (e) unresolved security/approval gates; (f) explicit next owner. Consumers must refuse missing required inputs rather than invent them.
