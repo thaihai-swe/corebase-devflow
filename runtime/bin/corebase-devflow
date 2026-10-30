@@ -19,8 +19,16 @@ case "${1:-}" in
       *) echo 'Usage: corebase-devflow validate artifacts --work-id ID [--strict] [--json]' >&2; exit 2 ;;
     esac
     ;;
+  doctor)
+    shift
+    exec "$PYTHON" "$RUNTIME_DIR/assurance/engineering_assurance.py" --project "$(dirname "$RUNTIME_DIR")" doctor "$@"
+    ;;
+  assurance)
+    shift
+    exec "$PYTHON" "$RUNTIME_DIR/assurance/engineering_assurance.py" --project "$(dirname "$RUNTIME_DIR")" "$@"
+    ;;
   --help|-h|help|'')
-    echo 'Usage: corebase-devflow {context <plan|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts} [options]'
+    echo 'Usage: corebase-devflow {context <plan|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|evaluate|feedback>} [options]'
     echo 'Run context subcommands with --help for exact options. No automatic skill invocation.'
     ;;
   *) echo 'Unknown command. Run corebase-devflow --help.' >&2; exit 2 ;;

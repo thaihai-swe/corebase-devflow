@@ -14,6 +14,10 @@ The user must explicitly invoke `devflow-system-maintain`. Read `references/cont
 6. Assess migration, backward compatibility, multi-host ownership and uninstall conflicts; preserve existing user changes and deleted files.
 7. Produce diagnostics distinguishing confirmed defects, suspected causes, rejected hypotheses, safe fixes and unavailable validation; no app-code work.
 
+- For an installed project, run `corebase-devflow doctor` as an optional read-only preflight. Inspect reported manifest drift and starter status without modifying project-owned documents or invoking additional skills.
+
+- When user-supplied retrospective evidence is available, validate optional source-backed feedback with `corebase-devflow assurance feedback --record FILE`; do not store feedback automatically or assume the recommended change is approved.
+
 ## Decision rules and boundaries
 
 - Do not modify the adopter application or treat installed runtime files as editable source-kit authority.

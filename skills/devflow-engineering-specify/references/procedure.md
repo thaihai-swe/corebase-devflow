@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-engineering-specify`. Read `references/
 6. Check for missing information or conflicting authority; block disputed acceptance criteria rather than invent decisions.
 7. Produce a focused specification with a clear manual handoff to design or test specification, as appropriate.
 
+- When requirements change, compare actual acceptance IDs against downstream design and test references for the same work ID; `corebase-devflow assurance consistency --work-id WORK_ID` identifies structural gaps but cannot prove semantic equivalence.
+
 ## Decision rules and boundaries
 
 - Do not prescribe implementation details or invent a missing product approval.

@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-engineering-design`. Read `references/c
 6. Map each design element to AC IDs and prospective test seams; identify test fixtures and validation commands without asserting they executed.
 7. Record code locations, migration/backwards-compatibility effects and unimplemented decisions for the next manually invoked test-design stage.
 
+- Use scoped source/symbol inspection and record the source rationale. Where available, run `corebase-devflow assurance consistency --work-id WORK_ID` and investigate reported acceptance-criteria coverage gaps; do not mistake no structural findings for semantic approval.
+
 ## Decision rules and boundaries
 
 - Do not implement code, generate a replacement system architecture, or silently accept ambiguous behavior.

@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-architecture-design`. Read `references/
 6. Specify migration/rollout considerations and how each architectural driver will be assessed through tests or design review.
 7. Keep diagrams as self-contained Mermaid `*.source.md` sources if needed; report unresolved decisions and affected downstream designs.
 
+- Respect existing architecture-overview starter and its document status. Use the read-only assurance lifecycle check before declaring completion; do not treat the presence of a starter as approved architecture.
+
 ## Decision rules and boundaries
 
 - Do not generate a feature implementation plan or record an unapproved ADR as binding.

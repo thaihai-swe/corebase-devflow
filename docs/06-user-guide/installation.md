@@ -45,3 +45,5 @@ Maintainer-only packaging, assessment, provider and self-test scripts stay in th
 
 
 The default initialized project now includes non-destructive, `NOT_STARTED` starter documents in `docs/01-product/`, `docs/02-requirements/`, `docs/03-architecture/`, `docs/04-design/`, and `docs/05-delivery/`. These are project-owned and are never overwritten on reinstall. Work-specific documents and decisions are still created only by manually invoked skills.
+
+Template changes can be inspected without modifying project-owned documents using `python3 tools/install_skills.py --target /path/to/project --host codex --template-diff` from the kit checkout. The comparison reports MISSING, UNCHANGED, or CUSTOMIZED and never overwrites existing starter files.

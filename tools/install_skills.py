@@ -21,6 +21,7 @@ LEGACY_MANIFEST = '.devflow-skills.json'
 RUNTIME_SOURCES = {
     'context_harness/cli.py': 'tools/context_harness.py',
     'validators/validate_artifacts.py': 'tools/validate_artifacts.py',
+    'assurance/engineering_assurance.py': 'tools/engineering_assurance.py',
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
 }
 FOLDERS = (
@@ -179,7 +180,7 @@ def install(root, host='codex', mode='apply', initialize=True):
     if not root.is_dir():
         raise ValueError('Target project does not exist')
     host = safe_host(root, host)
-    if mode not in ('apply', 'validate', 'dry-run', 'uninstall'):
+    if mode not in ('apply', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
     state = load_state(root)
     legacy, legacy_path = load_legacy(root, host)
@@ -247,6 +248,10 @@ def install(root, host='codex', mode='apply', initialize=True):
             if not within(root, p).is_dir(): conflicts.append(p)
         for p in scaffold:
             if not within(root, p).is_file(): conflicts.append(p)
+    if mode == 'template-diff':
+        return {'mode': mode, 'status': 'PASS' if not conflicts else 'WARN',
+                'starter_comparison': [{'path': p, 'status': ('MISSING' if not within(root,p).exists() else 'UNCHANGED' if within(root,p).is_file() and within(root,p).read_bytes()==content else 'CUSTOMIZED'), 'source_sha256': digest(content)} for p, content in sorted(scaffold.items())],
+                'files_modified': 0}
     if conflicts:
         raise ValueError('Installation blocked: ' + ', '.join(sorted(set(conflicts))))
     if mode in ('apply', 'uninstall'):
@@ -301,7 +306,7 @@ def main():
     parser.add_argument('--target', default='.')
     parser.add_argument('--host', default='codex')
     modes = parser.add_mutually_exclusive_group()
-    for name in ('apply', 'dry-run', 'validate', 'uninstall'):
+    for name in ('apply', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
     parser.add_argument('--init', dest='initialize', action='store_true')
     parser.add_argument('--no-init', dest='initialize', action='store_false')

@@ -38,3 +38,7 @@ See [Current workflows and handoffs](../05-workflows/workflow-overview.md) for n
 ## 5. Optional structural checks and manual qualification
 
 From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This read-only utility is installed under `.corebase-devflow/` and cannot execute tests or approve a gate. The [acceptance criteria](../02-requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.
+
+The optional `corebase-devflow doctor` command checks installed manifest digests and starter document status without writing files. `corebase-devflow assurance lifecycle`, `consistency`, `metrics`, and `evaluate` provide further read-only checks; all skill invocation remains manual.
+
+Retrospective feedback may be written within the current work record or a user-selected JSON record, then checked with `corebase-devflow assurance feedback --record FILE`. The check is read-only and does not automatically update a skill.

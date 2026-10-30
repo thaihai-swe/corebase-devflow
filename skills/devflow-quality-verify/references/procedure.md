@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-quality-verify`. Read `references/contr
 6. Reconcile contradictions and risks across both passes; recommend release consideration, remediation or additional evidence without granting human approval.
 7. Create distinct two-axis findings, coverage summary and honest reviewer handoff. Leave authorized approval NOT_APPROVED until actually recorded.
 
+- Treat `corebase-devflow assurance consistency --work-id WORK_ID` as structural evidence only. Independently review specification correctness and engineering correctness; retain NOT_RUN for unexecuted checks.
+
 ## Decision rules and boundaries
 
 - Do not grant release approval, claim unrun checks passed or modify implementation as part of verification.

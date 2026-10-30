@@ -34,3 +34,5 @@ Skill contracts can list applicable conventions, bounded-domain vocabulary and c
 | `system-knowledge`, `system-maintain` | Source-linked project memory; separately, DevFlow kit diagnostics |
 
 The `devflow-system-maintain` skill owns **kit maintenance**, not unrequested edits to an adopter's app. There is no automatic invocation router. User/host must select and approve each step. See [skill catalog](../06-user-guide/skill-catalog.md).
+
+Skill outcomes may be checked using deterministic output fixtures (`assurance evaluate`) and separately with supervised model-behavior evaluations. A deterministic PASS means only that supplied checks succeeded; it cannot establish engineering correctness. Keep feedback in the current work record and let `devflow-system-maintain` propose changes upon manual invocation.

@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-planning-roadmap`. Read `references/con
 6. Identify critical path, external blockers and re-planning triggers; do not convert rough estimates into promises.
 7. Publish a roadmap table and dependency narrative, with a manual handoff to milestone planning for the selected milestone.
 
+- Reconcile the preinitialized milestone-roadmap starter without overwriting its project-owned content. Document the real stage and do not set ACCEPTED from script output.
+
 ## Decision rules and boundaries
 
 - Do not require a roadmap for a standalone feature or claim milestone acceptance without evidence.

@@ -53,3 +53,5 @@ For the shorter command `corebase-devflow`, opt in to `export PATH="$(pwd)/.core
 ## Boundaries
 
 This kit does not enforce permissions, invoke skills automatically, sandbox commands, manage the host context window, store a context database or grant approval. Planned checks and documentation reviews are not executed test evidence. Structural test PASS is not a production-readiness certification. Actual host discovery and project outcomes remain externally dependent.
+
+The project-local `corebase-devflow doctor` and `corebase-devflow assurance` commands provide read-only diagnostics, lifecycle, consistency, measurement and deterministic evaluation checks. They do not invoke skills or approve engineering outputs.

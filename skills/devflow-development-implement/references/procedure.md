@@ -14,6 +14,8 @@ The user must explicitly invoke `devflow-development-implement`. Read `reference
 6. Review diff for unintended changes, security issues, architecture conflicts and requirement coverage. When contract conflicts appear, report a blocker rather than redefine requirements.
 7. Record completed/pending tasks, change paths, revisions and unresolved failures in the implementation record for a later manual verification invocation.
 
+- When available, compare explicitly selected baseline and scoped context records with `corebase-devflow assurance metrics --selection FILE --baseline FILE`. Do not call byte savings model token savings; preserve required sources and test correctness.
+
 ## Decision rules and boundaries
 
 - Do not perform unrelated refactors, invent test results or auto-invoke verification.
