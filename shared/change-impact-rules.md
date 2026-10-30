@@ -10,3 +10,5 @@
 No automatic dependency graph or invalidation engine ships in this kit. Structural validator findings do not prove all dependents were found.
 
 For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).
+
+For a proposed specification change, identify `ADDED`, `MODIFIED`, `REMOVED` and `RENAMED` requirements/ACs, their before/after canonical pointers, impacted designs, code and tests, and unknown edges. Keep this analysis within the existing work artifact (optional `change_assessment`), not a parallel `changes/` tree. Missing impact edges remain unresolved; structural checks do not determine semantic equivalence.

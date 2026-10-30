@@ -24,6 +24,8 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
+- Use observed context failures and separate quality evidence to propose skill/contract corrections; never self-update instructions without authorized review.
 Inventory SKILL.md files, frontmatter, responsibility boundaries, broken references, examples and dependency assumptions; compare against shared contracts; run static validation if available; preserve meaningful upstream instructions; assess portability across supported hosts and update migration map; never modify unrelated product code without request.
 
 ## Deliverables

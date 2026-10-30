@@ -1,6 +1,8 @@
 # Product baseline — focused procedure
 
 ## Required context
+
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
 1. Resolve the selected scope and upstream authoritative artifacts.
 2. Identify exact IDs, source paths, revisions and decision status.
 3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.

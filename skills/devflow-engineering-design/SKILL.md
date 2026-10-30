@@ -21,6 +21,8 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
+- Prefer precise class/function definitions and actual interface references over bulk code loading. Where the host lacks semantic tools, use bounded text/AST results without calling them verified cross-file dependencies.
 Read feature spec, system architecture, ADRs and existing code; define API shapes, data types/schemas, error mapping, algorithms, concurrency, state persistence and integrations; map each design element to requirements and constraints; list alternatives and decisions; identify migration/backward compatibility; flag any requirement conflict instead of silently changing behavior.
 
 ## Deliverables

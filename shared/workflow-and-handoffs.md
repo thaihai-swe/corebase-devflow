@@ -32,3 +32,5 @@ A feature commonly uses specify → design → tests → tasks → implement →
 ## Resume and change control
 
 When resuming, compare source references, Git revision and working-tree state where available. Check completed and pending task IDs, source revisions, evidence and blockers before continuing; a handoff cannot invoke another skill. Treat stale results as historical until revalidated. If freshness cannot be checked, report `UNKNOWN` instead of reusing a prior PASS as current. Keep the handoff concise and preserve exact paths and blockers.
+
+Read-only resumption may compare recorded SHA-256 digests and working-tree state before the user-invoked skill continues. Use the optional embedded `context_assurance` and `change_assessment` metadata when appropriate; do not create separate mandatory records, invoke a next skill or infer completion from a fresh hash alone.

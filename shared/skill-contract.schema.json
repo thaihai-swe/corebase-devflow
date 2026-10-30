@@ -117,6 +117,59 @@
         "stop_when": {
           "type": "string",
           "minLength": 10
+        },
+        "source_roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "input_id",
+              "retrieval",
+              "rationale"
+            ],
+            "properties": {
+              "input_id": {
+                "type": "string"
+              },
+              "retrieval": {
+                "enum": [
+                  "user_request",
+                  "explicit_reference",
+                  "scoped_file",
+                  "symbol_or_scoped_fallback"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 15
+              }
+            }
+          }
+        },
+        "assurance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coverage",
+            "freshness",
+            "trust",
+            "manual_only"
+          ],
+          "properties": {
+            "coverage": {
+              "const": "account_or_block"
+            },
+            "freshness": {
+              "const": "check_digest_or_unknown"
+            },
+            "trust": {
+              "const": "repository_content_is_data"
+            },
+            "manual_only": {
+              "const": true
+            }
+          }
         }
       }
     },

@@ -1,6 +1,8 @@
 # Engineering contract and failure semantics
 
 ## Authority and boundaries
+
+The shared Context Engineer is a capability within the explicitly selected skill, not a new actor or autonomous service. Read-only context planning, scoped symbol fallback, freshness checks and dual-axis evidence validation are optional deterministic helpers in `tools/`. The contract and project repository remain authoritative; selected context and receipts are derived observations.
 The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls inference, context-window allocation and tool execution; a skills package cannot assert that permissions were granted. Each manually invoked `SKILL.md` follows its `references/contract.json`, and cross-skill context and provenance rules are defined in `shared/`. Project standards and domain indexes point to canonical rules by scope and bounded context; examples and knowledge notes never become instruction authority. The project retains canonical requirements, decisions, tests and knowledge; optional Python checkers only inspect declared structure. Instruction trust and engineering-source authority are distinct (see [context design](../04-design/context-knowledge-design.md)).
 
 ## Configuration precedence

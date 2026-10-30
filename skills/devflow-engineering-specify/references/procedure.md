@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 1. Identify the selected work item and cite its request source. Identify actors, goals, existing behavior, and relevant parent requirements.
 2. Read relevant sources with host file tools. Stop the affected scope if a required source is absent, conflicting, or known to be stale.
 3. Inspect current code and contracts. Separate observed behavior, approved requirements, and proposed changes.

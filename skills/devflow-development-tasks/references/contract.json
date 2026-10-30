@@ -40,7 +40,30 @@
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
+    "source_roles": [
+      {
+        "input_id": "technical_design",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Resolve technical design only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "test_specification",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Resolve test specification only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "existing_plan",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve existing plan only when applicable to the explicitly selected work."
+      }
+    ],
+    "assurance": {
+      "coverage": "account_or_block",
+      "freshness": "check_digest_or_unknown",
+      "trust": "repository_content_is_data",
+      "manual_only": true
+    }
   },
   "outputs": [
     {

@@ -8,9 +8,9 @@
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
 | DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `tools/validate_artifacts.py`, `tests/` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |
-| DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | `tests/test_context_upgrades.py` |
-| DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | `tests/test_context_upgrades.py` |
-| DF-CTX-09..11 | Recheck-aware resumption and origin-labeled excerpt metrics, source selection fixture | Dirty/unknown freshness, fabricated tokens, missing required source and unrelated excerpts rejected | `tests/test_context_upgrades.py`, controlled benchmark |
+| DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
+| DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
+| DF-CTX-09..11 | Recheck-aware resumption and origin-labeled excerpt metrics, source selection fixture | Dirty/unknown freshness, fabricated tokens, missing required source and unrelated excerpts rejected | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present), controlled benchmark |
 | DF-CTX-01, DF-KNOW-01 | Sources and durable finding provenance recorded | Missing/stale source declared, not invented | Skill and template checks; real use unverified |
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |
@@ -29,3 +29,6 @@
 | AC-PORT-01 (`DF-PORT-01`, `DF-INST-01`) | Existing install/validate/uninstall and original suite remain functional | Regression or unsupported interpreter fails relevant gate | Installer and package tests |
 
 **Evidence rule:** a structural pass is not a semantic acceptance or an authorized review. Record test name, environment, revision, expected result, actual result, and remaining gap. `NOT_RUN` is correct when execution was not observed.
+
+| DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | `tools/context_harness_selftest.py` |
+| DF-ART-04, DF-VAL-03, DF-CTX-17 | Spec deltas track affected edges; specification and engineering review statuses are separate; three-strategy context comparison never equates bytes with tokens | Unknown edges and PASS without evidence fail; unproven token telemetry rejected | `tools/context_harness_selftest.py` |

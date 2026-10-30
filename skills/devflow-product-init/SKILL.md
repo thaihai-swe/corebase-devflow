@@ -21,6 +21,7 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
 Read existing `docs/00-project/` foundations if present; assess missing or incomplete defaults without fabricating content. The installer creates defaults automatically; the skill is not required for scaffolding. Inspect repository layout, docs and source/test folders; detect greenfield versus brownfield; list known toolchains and constraints; ask only for truly blocking missing information; create or update a project profile identifying owners, artifact locations, status and gaps; avoid speculative technology selection.
 
 ## Deliverables

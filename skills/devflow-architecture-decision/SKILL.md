@@ -21,6 +21,8 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
+- Record change impact and architecture constraints with canonical references; mark disagreements with requirements or observed behavior unresolved.
 Identify decision context, constraints, alternatives, rationale, consequences, stakeholders and status; distinguish proposed from accepted; link affected requirements and design; on supersession maintain historical chain and mark impacted documents for review.
 
 ## Deliverables

@@ -28,3 +28,5 @@ Host tools enforce permissions, approvals, and sandboxing. DevFlow scripts do no
 ## Acceptance and review controls
 
 Every acceptance criterion must have an observable outcome, at least one linked planned test, and an explicit negative or boundary case where applicable. A planned test cannot stand in for executed proof. Store command, exit status, date/time, environment, source revision and evidence path for a claimed result. A named authorized human reviewer decides approval; a skill may only recommend it. Security-sensitive steps are never bypassed by simplified workflows.
+
+For independent review, keep **specification correctness** (accepted requirements and ACs) and **engineering correctness** (architecture, conventions, safety and actual evidence) as distinct findings. The optional `verification_axes` metadata records both with explicit evidence or `NOT_RUN` and does not grant approval.

@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 1. Start with the approved specification and design, test specification, and ordered implementation tasks.
 2. Select one ready task. Check its dependencies, current implementation, and expected behavior. For a defect, record the observed failure before editing.
 3. Build a bounded context for the selected task: exact TASK/AC IDs, governing design refs, target paths/symbols, applicable verified standards and glossary terms, 1–3 relevant verified code examples if they exist, forbidden changes, and permitted check commands. Verify technology from repository files before loading stack-specific references; UNKNOWN is valid. Confirm permission before executing commands; examples are evidence of patterns, never new requirements.

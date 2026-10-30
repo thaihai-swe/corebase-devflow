@@ -16,4 +16,4 @@ A skill cannot grant tool permissions. Do not pass untrusted repository strings 
 
 ## Explicit-only host policies
 
-All 16 `SKILL.md` files contain `disable-model-invocation: true` for Claude Code, and each skill includes `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex. They are host-specific extensions; written rules remain advisory on other hosts. Installer copies these files with the owned skill bundle. Neither setting authorizes file operations or guarantees security independently of host permissions.
+All 16 `SKILL.md` files contain `disable-model-invocation: true` for Claude Code, and this package intentionally does not include `agents/openai.yaml` for Codex. Explicit user control is a DevFlow contract; check the current coding host’s actual invocation behavior and permissions separately. The Claude flag is host-specific, while the manual-only DevFlow contract remains advisory on hosts without equivalent native controls. The installer copies only present managed skill files. Neither a flag nor a contract grants tool permission or proves host compliance.

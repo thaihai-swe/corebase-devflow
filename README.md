@@ -8,7 +8,7 @@ CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen 
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Each skill includes explicit-only invocation metadata for Claude Code (`disable-model-invocation: true`) and Codex (`agents/openai.yaml`); verify actual host discovery and policy behavior separately.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Skill frontmatter contains the Claude manual-invocation flag. This version intentionally omits `agents/openai.yaml`; enforce explicit user invocation through DevFlow procedures and verify each host's actual discovery and policy behavior separately.
 
 ## Choose an engineering workflow
 
@@ -31,10 +31,11 @@ Kit source `docs/` is **not** copied to adopter projects; those get independent 
 ## Maintainer checks
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 tools/context_harness_selftest.py  # focused checks; removed legacy tests/ are not part of this version
 python3 tools/check_contracts.py
 python3 tools/assess_quality.py
-python3 tools/assess_quality.py --benchmark tests/fixtures/context_benchmark.json
+python3 tools/context_harness_selftest.py
+python3 tools/assess_quality.py --compare-context <fixture.json>
 python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 

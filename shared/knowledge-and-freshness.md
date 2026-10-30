@@ -10,3 +10,5 @@ Freshness is dependency-scoped: `CURRENT_AS_CHECKED` only means a source was che
 
 Do not store credentials, secrets, personal data, raw conversations, oversized tool outputs or duplicate canonical documents. Preserve concise pointers in the existing artifact/handoff. Follow [context selection](context-selection.md) and [manual handoffs](workflow-and-handoffs.md).
 
+
+Local source hashes can be rechecked read-only with `tools/context_harness.py resume` after a manually selected skill resumes. No previous conversation, cached retrieval, or Git HEAD alone proves a working tree is unchanged. All changed, missing, unverified, conflicted or superseded sources need human/model review rather than silent reuse.

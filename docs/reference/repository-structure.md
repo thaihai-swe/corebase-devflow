@@ -18,7 +18,7 @@ corebase-devflow/
 ├── shared/                  # Canonical multi-skill operational contracts
 ├── workspace-assets/        # Installed project-owned foundations and providers
 ├── tools/                   # Installer, validators, provider helper, ZIP builder
-├── tests/                   # Offline tests
+├── tools/context_harness_selftest.py   # Focused standalone offline harness tests
 └── .github/                 # CI validation workflow
 ```
 

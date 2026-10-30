@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 1. Start with the approved specification and design. Verify that their reviews still cover the current sources.
 2. Map every acceptance criterion to named test scenarios. Report ambiguous or untestable criteria.
 3. Define deterministic fixtures, preconditions, actions, and observable expected results.

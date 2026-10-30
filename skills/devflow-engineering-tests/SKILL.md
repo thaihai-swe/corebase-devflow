@@ -21,6 +21,7 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
 Read FR/NFR, ACs and design; write given-when-then or setup/action/expected assertions, dependencies, data fixtures, mocks, environments and evidence format; cover failures, unauthorized actions and regressions; distinguish planned from executed tests; link each test to AC IDs; highlight untestable wording.
 
 ## Deliverables

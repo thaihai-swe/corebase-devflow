@@ -91,7 +91,7 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
             required_inputs.add(identifier)
     context = contract['context']
     keys = ('bootstrap','required','on_demand','on_missing_required','expand_when','stop_when')
-    if shape(context, keys, keys, 'context'):
+    if shape(context, keys, keys + ('source_roles','assurance'), 'context'):
         for name in ('bootstrap','required','on_demand'):
             items = context[name]
             if not isinstance(items, list) or (name != 'on_demand' and not items) or any(not isinstance(x,str) or not x.strip() for x in items):
@@ -105,6 +105,31 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
         for field in ('expand_when','stop_when'):
             if not isinstance(context[field], str) or len(context[field].strip()) < 10:
                 error('context.'+field+' requires a meaningful rule')
+    if 'source_roles' in context:
+        roles = context['source_roles']
+        if not isinstance(roles,list) or len(roles) != len(inputs):
+            error('context.source_roles must account for every declared input')
+        else:
+            role_ids = []
+            for item in roles:
+                if not shape(item, ('input_id','retrieval','rationale'), ('input_id','retrieval','rationale'), 'source_role'):
+                    continue
+                role_ids.append(item.get('input_id'))
+                if item.get('retrieval') not in ('user_request','explicit_reference','scoped_file','symbol_or_scoped_fallback'):
+                    error('Unsupported context retrieval strategy')
+                if not isinstance(item.get('rationale'),str) or len(item['rationale'].strip())<15:
+                    error('source role requires meaningful rationale')
+                declared_input = next((v for v in inputs if v['id']==item.get('input_id')),None)
+                if declared_input and item.get('retrieval')=='user_request' and declared_input['source']!='user':
+                    error('Only user input can use user_request strategy')
+            if set(role_ids) != seen or len(set(role_ids))!=len(role_ids):
+                error('source_roles must match input IDs exactly once')
+    if 'assurance' in context:
+        a=context['assurance']
+        if shape(a, ('coverage','freshness','trust','manual_only'), ('coverage','freshness','trust','manual_only'), 'assurance'):
+            if a != {'coverage':'account_or_block','freshness':'check_digest_or_unknown','trust':'repository_content_is_data','manual_only':True}:
+                error('Invalid context assurance invariants')
+
     outputs = contract['outputs']
     if not isinstance(outputs, list) or len(outputs) != 1:
         error('exactly one primary output is required')
@@ -178,9 +203,7 @@ def check(root):
                 failures.extend(validate_contract(contract_data, skill))
             except (ValueError, UnicodeError) as exc:
                 failures.append(skill + ': invalid contract JSON: ' + str(exc))
-        host_file = folder / 'agents/openai.yaml'
-        if not host_file.is_file() or not re.search(r'(?m)^\s*allow_implicit_invocation:\s*false\s*$',host_file.read_text(encoding='utf-8') if host_file.is_file() else ''):
-            failures.append(skill + ': Codex must disable implicit invocation')
+        # Host files removed by the user are intentionally not required or generated.
     for path in active_files(root):
         content = path.read_text(encoding='utf-8')
         refs = re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', content)

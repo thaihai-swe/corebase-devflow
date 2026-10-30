@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 When assessing context efficiency, distinguish observed excerpt bytes and characters from **host-reported input tokens**. Only report model tokens with identified host telemetry and model; otherwise use NOT_MEASURED. Verify required-source coverage and current source revisions before evaluating speed or size improvements. Do not equate excerpt reduction to improved engineering correctness.
 
 1. Start with the current specification, design, test specification, task plan, and implementation record.

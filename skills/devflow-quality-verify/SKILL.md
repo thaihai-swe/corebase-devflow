@@ -21,6 +21,8 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
+- Report specification correctness and engineering correctness in separate evidence-backed findings. Do not declare either PASS from structural context validation alone.
 Identify requested gate scope and exact requirements; inspect executed test logs, code diffs, review records and approvals; classify each check PASS/FAIL/BLOCKED/NOT_RUN/DEFERRED/WAIVED; establish coverage; for milestone gates verify integration, prior prerequisites and regressions; invalidate stale evidence after upstream changes; give actionable blockers and explicit pass conditions.
 
 ## Deliverables

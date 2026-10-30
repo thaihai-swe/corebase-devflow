@@ -1,6 +1,6 @@
 # CoreBase DevFlow — Requirements baseline
 
-**Status:** CURRENT DESIGN BASELINE. These requirements govern the kit, not generated application requirements. Evidence of implementation is separately recorded in tests/reports.
+**Status:** CURRENT DESIGN BASELINE. These requirements govern the kit, not generated application requirements. Implementation checks are recorded by executable tools and external evidence; test methods referenced by the historical traceability map may be absent from this source package.
 
 | ID | Priority | Requirement | Verification |
 |---|---|---|---|
@@ -34,13 +34,21 @@
 | DF-CTX-07 | MUST | Provide compact continuity without transcript storage or hidden memory database | Continuity shape and privacy fixtures |
 | DF-CTX-08 | SHOULD | Treat project knowledge as source-backed, supersedable, and non-authoritative | Knowledge guidance and source-field fixture |
 
-| DF-KNOW-02 | MUST | Maintain a scoped, source-backed standards navigation index without promoting unverified entries into authority | `tests/test_context_upgrades.py` and offline review |
-| DF-CON-06 | MUST | Provide bounded implementation inputs linking TASK/AC IDs, governing design, target code, exclusions and verification commands | `tests/test_context_upgrades.py` and offline review |
-| DF-KNOW-03 | MUST | Distinguish source-backed domain terminology, aliases, bounded contexts, conflicting meanings and supersession | `tests/test_context_upgrades.py` and offline review |
-| DF-CTX-09 | MUST | Preserve completed/pending tasks and source snapshot/recheck uncertainty across manual resumption | `tests/test_context_upgrades.py` and offline review |
-| DF-CTX-10 | SHOULD | Report observed excerpt metrics separately from host-reported model input tokens and prohibit guessed savings | `tests/test_context_upgrades.py` and offline review |
-| DF-CTX-11 | MUST | Evaluate context selection with offline positive and adversarial fixtures while preserving required-source coverage | `tests/test_context_upgrades.py` and offline review |
-| DF-CTX-12 | MUST | Only use technology-specific context and verified exemplar sources applicable to the selected task and proven stack | `tests/test_context_upgrades.py` and offline review |
+| DF-KNOW-02 | MUST | Maintain a scoped, source-backed standards navigation index without promoting unverified entries into authority | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-CON-06 | MUST | Provide bounded implementation inputs linking TASK/AC IDs, governing design, target code, exclusions and verification commands | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-KNOW-03 | MUST | Distinguish source-backed domain terminology, aliases, bounded contexts, conflicting meanings and supersession | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-CTX-09 | MUST | Preserve completed/pending tasks and source snapshot/recheck uncertainty across manual resumption | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-CTX-10 | SHOULD | Report observed excerpt metrics separately from host-reported model input tokens and prohibit guessed savings | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-CTX-11 | MUST | Evaluate context selection with offline positive and adversarial fixtures while preserving required-source coverage | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+| DF-CTX-12 | MUST | Only use technology-specific context and verified exemplar sources applicable to the selected task and proven stack | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) and offline review |
+
+| DF-CTX-13 | MUST | Make per-skill source-role context plans explicit, with source selection rationale and a blocker for omitted required inputs | `ContextHarnessTests.test_context_plan_required_roles` and `test_missing_mandatory_input_blocks` |
+| DF-CTX-14 | SHOULD | Prefer verified symbol-level source inspection with bounded AST/text fallback; avoid claiming text matches prove semantic references | `ContextHarnessTests.test_scoped_python_symbol` and `test_scoped_text_fallback_not_semantic` |
+| DF-CTX-15 | MUST | Verify declared source roles, inclusion/exclusion rationale, digest freshness and blocked context before claiming completion | `ContextHarnessTests.test_assurance_stale_digest_fails` and `test_assurance_reject_unverified_ready` |
+| DF-CTX-16 | MUST | Support read-only resumption against source snapshots without invoking another skill or treating unknown Git state as clean | `ContextHarnessTests.test_resume_changed_digest_detected` |
+| DF-ART-04 | SHOULD | Record specification deltas and affected/unknown dependency edges in existing artifacts without a shadow change store | `ContextHarnessTests.test_change_assessment_requires_review` |
+| DF-VAL-03 | MUST | Assess specification correctness and engineering correctness separately, requiring evidence for either PASS claim | `ContextHarnessTests.test_verification_two_axes_evidence` |
+| DF-CTX-17 | SHOULD | Benchmark three comparable context-selection strategies with mandatory coverage, precision and token provenance distinguished from byte proxies | `ContextHarnessTests.test_context_benchmark_three_strategies` and `test_token_origin_not_accepted_without_provenance` |
 
 ## Boundary conditions
 - Skill behavior is normative guidance; CI and human review are the enforcement boundary.

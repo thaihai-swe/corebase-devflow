@@ -21,6 +21,7 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
 Inspect accepted milestone gates, dependencies, packaging, supported environments, security/regression reports, docs, rollback/upgrade and changelog; classify checks with evidence references; flag unknowns; present release decision for authorized owner; do not publish or assert deployment unless actually performed and authorized.
 
 ## Deliverables

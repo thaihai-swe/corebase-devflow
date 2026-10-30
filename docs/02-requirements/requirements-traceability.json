@@ -252,6 +252,55 @@
       "verification": "ContextUpgradeRegression.test_implementation_rejects_unrelated_example",
       "verification_kind": "offline-structural",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy"
+    },
+    {
+      "requirement_id": "DF-CTX-13",
+      "owner_skill": "devflow-engineering-design",
+      "verification": "ContextHarnessTests.test_context_plan_required_roles",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-CTX-14",
+      "owner_skill": "devflow-development-implement",
+      "verification": "ContextHarnessTests.test_scoped_python_symbol",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-CTX-15",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "ContextHarnessTests.test_assurance_stale_digest_fails",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-CTX-16",
+      "owner_skill": "devflow-development-implement",
+      "verification": "ContextHarnessTests.test_resume_changed_digest_detected",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-ART-04",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "ContextHarnessTests.test_change_assessment_requires_review",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-VAL-03",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "ContextHarnessTests.test_verification_two_axes_evidence",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
+    },
+    {
+      "requirement_id": "DF-CTX-17",
+      "owner_skill": "devflow-system-maintain",
+      "verification": "ContextHarnessTests.test_context_benchmark_three_strategies",
+      "verification_kind": "offline-structural",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven"
     }
   ]
 }

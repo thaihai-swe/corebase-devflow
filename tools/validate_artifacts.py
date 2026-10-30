@@ -208,6 +208,145 @@ def check_project_indexes(root):
     return findings
 
 
+def check_context_assurance(assurance, root, record):
+    """Check declared source selection, not truth/semantic relevance or host behavior."""
+    findings=[]
+    def error(msg): findings.append(('ERROR','context_assurance: '+msg))
+    if not isinstance(assurance,dict):return [('ERROR','context_assurance must be an object')]
+    allowed={'required_source_roles','source_decisions','excluded_candidates','coverage_status','blocking_questions','note'}
+    if set(assurance)-allowed:error('unknown fields')
+    for field in ('required_source_roles','source_decisions','excluded_candidates','coverage_status','blocking_questions'):
+        if field not in assurance:error('missing '+field)
+    required=assurance.get('required_source_roles',[])
+    decisions=assurance.get('source_decisions',[])
+    excluded=assurance.get('excluded_candidates',[])
+    blockers=assurance.get('blocking_questions',[])
+    coverage=assurance.get('coverage_status')
+    if not isinstance(required,list) or any(not isinstance(x,str) for x in required):error('invalid required_source_roles');required=[]
+    if not isinstance(decisions,list):error('invalid source_decisions');decisions=[]
+    if not isinstance(excluded,list):error('invalid excluded_candidates');excluded=[]
+    if not isinstance(blockers,list) or any(not isinstance(x,str) or not x.strip() for x in blockers):error('invalid blocking_questions');blockers=[]
+    if coverage not in ('READY_AS_DECLARED','BLOCKED'):error('invalid coverage_status')
+    try:
+        package=Path(__file__).resolve().parent.parent
+        contract=json.loads((package/'skills'/record.get('producing_skill','')/'references/contract.json').read_text(encoding='utf-8'))
+        declared={x['id']:x for x in contract['inputs']}
+        required_contract={x['id'] for x in contract['inputs'] if x['necessity']=='required'}
+    except (ValueError,OSError,TypeError,KeyError):
+        declared={};required_contract=set();findings.append(('WARNING','context_assurance contract not independently available'))
+    if declared and not required_contract.issubset(set(required)):
+        error('required roles omit a mandatory contract input')
+    seen_roles=set(); selected=set(); unresolved=[]
+    for i,item in enumerate(decisions):
+        if not isinstance(item,dict):error('source decision must be object');continue
+        role=item.get('role');state=item.get('state'); applicability=item.get('applicability')
+        if not isinstance(role,str) or (declared and role not in declared):error('unknown source role '+str(role));continue
+        if role in seen_roles:error('duplicate source role '+role)
+        seen_roles.add(role)
+        if state not in ('RESOLVED','MISSING','UNKNOWN','CONFLICTED','NOT_APPLICABLE'):
+            error('invalid source state for '+role)
+        if applicability not in ('REQUIRED','NOT_APPLICABLE','OPTIONAL','UNKNOWN','SELECTED'):
+            error('invalid applicability for '+role)
+        if declared:
+            expected=declared[role]['necessity']
+            if expected=='required' and applicability!='REQUIRED':error('required role misclassified '+role)
+            if expected=='conditional' and applicability not in ('REQUIRED','NOT_APPLICABLE','UNKNOWN'):
+                error('conditional role misclassified '+role)
+        reason=item.get('reason')
+        if not isinstance(reason,str) or len(reason.strip())<12:error('missing relevance rationale '+role)
+        entries=item.get('sources',[])
+        if not isinstance(entries,list):error('invalid sources for '+role);continue
+        if state=='RESOLVED' and not entries:error('resolved role has no source '+role)
+        if state=='NOT_APPLICABLE' and entries:error('not applicable role has sources '+role)
+        if applicability in ('REQUIRED','UNKNOWN') and state!='RESOLVED':unresolved.append(role)
+        if applicability=='UNKNOWN':unresolved.append(role)
+        for source in entries:
+            if not isinstance(source,dict) or set(source)!={'path','revision_or_digest','status'}:
+                error('invalid source evidence shape for '+role);continue
+            locator=source.get('path');digest=source.get('revision_or_digest');status=source.get('status')
+            if locator=='user-request':
+                if declared and declared[role]['source']!='user':error('invalid user-request binding '+role)
+                continue
+            if not safe_local_path(root,locator):error('unsafe source locator '+str(locator));continue
+            if locator in selected:findings.append(('WARNING','Context source is repeated: '+locator))
+            selected.add(locator)
+            file=Path(root)/locator
+            if not file.is_file():error('referenced context source missing '+locator);continue
+            if not isinstance(digest,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',digest):
+                if status=='CURRENT_AS_CHECKED':error('unsupported freshness claim '+locator)
+            elif hashlib.sha256(file.read_bytes()).hexdigest()!=digest[7:]:
+                error('stale or changed context source '+locator)
+            if status not in CONTEXT_STATES:error('invalid source status '+locator)
+            elif status!='CURRENT_AS_CHECKED' and state=='RESOLVED':unresolved.append(role)
+    if declared and set(declared)-seen_roles:error('source decisions missing contract roles')
+    if declared:
+        actual_required={x.get('role') for x in decisions if isinstance(x,dict) and x.get('applicability')=='REQUIRED'}
+        if set(required)!=actual_required:error('required roles mismatch applicability decisions')
+    for ex in excluded:
+        if not isinstance(ex,dict) or set(ex)!={'path','reason'}:
+            error('excluded candidate needs path and reason');continue
+        path=ex['path'];reason=ex['reason']
+        if not safe_local_path(root,path):error('unsafe excluded candidate path')
+        if not isinstance(reason,str) or len(reason.strip())<8:error('missing exclusion rationale')
+        if path in selected:error('source included and excluded: '+path)
+    if coverage=='READY_AS_DECLARED' and (unresolved or blockers):
+        error('READY_AS_DECLARED has unresolved mandatory roles or blockers')
+    if coverage=='BLOCKED' and not blockers:
+        error('BLOCKED requires explicit blocking questions')
+    if coverage=='READY_AS_DECLARED' and record.get('output_status')=='BLOCKED':
+        findings.append(('WARNING','Context may be ready even though engineering output remains blocked'))
+    if unresolved and record.get('output_status')=='DONE_WITH_EVIDENCE':
+        error('Cannot complete with unresolved context roles')
+    return findings
+
+
+def check_change_assessment(assessment, root, record):
+    """Inspect declared spec deltas; cannot judge semantic correctness."""
+    problems=[]
+    def error(msg):problems.append(('ERROR','change_assessment: '+msg))
+    if not isinstance(assessment,dict) or set(assessment)!={'changes','unknown_edges'}:
+        return [('ERROR','change_assessment requires changes and unknown_edges')]
+    if not isinstance(assessment['changes'],list) or not isinstance(assessment['unknown_edges'],list):
+        return [('ERROR','change_assessment lists invalid')]
+    for item in assessment['changes']:
+        if not isinstance(item,dict) or set(item)!={'change_type','identifier','before_ref','after_ref','affected_refs','assessment_status'}:
+            error('change item has invalid shape');continue
+        if item['change_type'] not in ('ADDED','MODIFIED','REMOVED','RENAMED'):
+            error('invalid change_type')
+        if not isinstance(item['identifier'],str) or not re.fullmatch(r'[A-Z][A-Z0-9-]{1,100}',item['identifier']):
+            error('invalid change identifier')
+        for key in ('before_ref','after_ref'):
+            ref=item[key]
+            if ref!='NONE' and not safe_local_path(root,ref):error('unsafe '+key)
+        if not isinstance(item['affected_refs'],list):error('invalid affected_refs');continue
+        for ref in item['affected_refs']:
+            if not safe_local_path(root,ref):error('unsafe affected ref')
+        if item['assessment_status'] not in ('REVIEW_REQUIRED','REVIEWED_WITH_EVIDENCE','UNKNOWN'):
+            error('invalid assessment status')
+        if item['assessment_status']=='REVIEWED_WITH_EVIDENCE' and not item['affected_refs']:
+            error('reviewed change requires referenced impact evidence')
+    if assessment['unknown_edges'] and record.get('output_status')=='DONE_WITH_EVIDENCE':
+        error('cannot declare complete while change impact edges remain unresolved')
+    return problems
+
+
+def check_verification_axes(axes, root):
+    if not isinstance(axes,dict) or set(axes)!={'specification','engineering'}:
+        return [('ERROR','verification_axes must define specification and engineering reviews')]
+    issues=[]
+    for name,value in axes.items():
+        if not isinstance(value,dict) or set(value)!={'status','evidence_refs','limitations'}:
+            issues.append(('ERROR','invalid verification axis '+name));continue
+        status=value['status'];refs=value['evidence_refs']
+        if status not in EVIDENCE_STATES:issues.append(('ERROR','invalid review status '+name))
+        if not isinstance(refs,list):issues.append(('ERROR','invalid evidence references '+name));continue
+        if status=='PASS' and not refs:issues.append(('ERROR','PASS axis without execution/review evidence '+name))
+        for ref in refs:
+            if not safe_local_path(root,ref,require_file=True):issues.append(('ERROR','invalid review evidence path '+str(ref)))
+        if not isinstance(value['limitations'],str):issues.append(('ERROR','review limitations must be text'))
+    return issues
+
+
 def check_context_record(data, root, work_id, rel):
     """Validate an *optional inline* continuity block; does not assert semantic truth.
 
@@ -226,7 +365,8 @@ def check_context_record(data, root, work_id, rel):
                  'working_tree','sources','blockers','suggested_next_manual_skill'}
     unknown = set(data) - (mandatory | {'evidence_refs','changed_paths','decisions','input_resolution',
                                    'completed_task_ids','pending_task_ids','next_bounded_action',
-                                   'source_snapshot','recheck_required','context_metrics','implementation_context'})
+                                   'source_snapshot','recheck_required','context_metrics','implementation_context',
+                                   'context_assurance','change_assessment','verification_axes'})
     if unknown:
         issue('ERROR','Unknown context keys: ' + ', '.join(sorted(unknown)))
     missing = mandatory - set(data)
@@ -318,6 +458,12 @@ def check_context_record(data, root, work_id, rel):
         issue('ERROR','Unknown/dirty working tree requires recheck or unverified state')
     if data.get('output_status')=='DONE_WITH_EVIDENCE' and (tasks_pending or data.get('recheck_required') is True):
         issue('ERROR','Incomplete or recheck-required work cannot declare complete')
+    if 'context_assurance' in data:
+        for level,msg in check_context_assurance(data['context_assurance'],root,data):issue(level,msg)
+    if 'change_assessment' in data:
+        for level,msg in check_change_assessment(data['change_assessment'],root,data):issue(level,msg)
+    if 'verification_axes' in data:
+        for level,msg in check_verification_axes(data['verification_axes'],root):issue(level,msg)
     if 'context_metrics' in data:
         for level,msg in check_context_metrics(data['context_metrics']):
             issue(level,msg)

@@ -9,6 +9,8 @@ DevFlow is a manually invoked engineering harness, **not** a model context-windo
 
 ## Eight-phase protocol (one manually invoked skill)
 
+For complex work, the selected skill can call the optional, read-only `tools/context_harness.py plan` with explicit scope and bindings. The tool emits a task-specific, explainable source-role plan and path/digest evidence; it does not decide source truth, invoke skills, run a semantic server or open arbitrary repository files. An unbound required role is blocked, not silently inferred. Applicable conditional inputs must be resolved; unresolved applicability is a blocker. A source role can be resolved from the explicit user objective only when its contract source is `user`—this is not an approval. The `context.source_roles` field in each `references/contract.json` describes the expected retrieval strategy and rationale, and `context.assurance` describes invariant checks.
+
 1. **Identify:** work ID, explicit skill, objective, output ownership, repository status, user permissions.
 2. **Bootstrap:** selected `SKILL.md`, `references/contract.json`, project instructions and minimal relevant `shared/` rules.
 3. **Resolve:** find `required` inputs by stable IDs and established project paths; decide applicability of `conditional` inputs and treat applicable ones as mandatory. Lookup order: explicit work ID → canonical tasks/requirements → matching standards and bounded-domain glossary entries → adjacent code/tests → justified broader search. Apply standards by verified scope, not mere presence. A missing/ambiguous input is a blocker; do not fabricate it.
@@ -22,6 +24,8 @@ Context efficiency is observable only when excerpts and measurement origin are r
 
 ## Context necessity and stop rule
 
+Retrieval preference is: specific work ID and canonical artifacts → scoped project rules/glossary → specific source symbols, callers and tests → named dependencies → broader search only when explicitly necessary. Use host semantic capabilities if actually available; otherwise use bounded textual search or `tools/context_harness.py symbol` (Python AST definitions, bounded text fallback elsewhere). Text matches never prove symbol identity or references. For evaluated optional sources, record why they were included or excluded; do not maintain an exhaustive retrieval log. Never drop required sources merely to fit a context budget.
+
 - `required`: never drop for a token budget; report a blocker when unavailable.
 - `conditional`: record condition applicability; when true, treat it as required.
 - `optional` / `on_demand`: fetch only when a named unresolved dependency makes it relevant.
@@ -29,6 +33,8 @@ Context efficiency is observable only when excerpts and measurement origin are r
 - **Stop:** when all mandatory sources are resolved, material conflicts recorded or resolved, and the selected output is supportable. More context is not automatically better.
 
 ## Provenance and freshness
+
+Where a structured `context_assurance` block is recorded, its declared roles and source decisions must match the selected skill contract, required roles must be accounted for, inclusion/exclusion must be explainable, and locally verified SHA-256 values must match. `READY_AS_DECLARED` means declared paths and digests were checked; it does not certify relevance, approval, security, or that the host actually read the contents. A `BLOCKED` result must retain explicit blockers.
 
 For material sources record `path_or_uri`, `purpose`, `claimed_authority`, `revision_or_digest` if available, and `observed_state`. `CURRENT_AS_CHECKED` is a time-bounded claim, never indefinite freshness. If HEAD is known but files are uncommitted, state dirty working tree separately; unknown is **not** current. On changed inputs, review relevant dependents before reusing earlier evidence. A pointer proves neither truth nor authorization.
 

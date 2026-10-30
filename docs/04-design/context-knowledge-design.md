@@ -2,6 +2,8 @@
 
 ## Scope and harness ownership
 
+Within each manually invoked skill, the Context Engineer is a shared responsibility, not another agent. It constructs a task-specific context plan from existing JSON input roles, explicitly supplied source bindings, evidence-backed relevance rationale and a bounded retrieval strategy. The read-only `tools/context_harness.py` provides `plan`, `symbol`, and `resume` helpers and returns JSON to stdout; no file writes, model calls, network queries or automatic routing. `symbol` provides AST location for Python definitions or a bounded textual fallback that cannot establish cross-file semantics. Source digests and Git state are observations, not model permissions or judgments about correctness.
+
 CoreBase DevFlow defines context requirements, selection and continuity for explicitly invoked skills. The host manages model context window, inference and tool permissions. No context runtime, token-budget controller, autonomous compactor, independent context database, subagent system or shadow task state is introduced. The design adapts the [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook): concise reusable instructions, Git-versioned engineering artifacts, explicit decisions and evidence, and on-demand context. It does not adopt autonomous SDLC chaining or hidden scheduled work.
 
 Repository understanding starts with a selected work ID and its canonical requirements, then retrieves only applicable standards, bounded-domain vocabulary, and adjacent code/tests. The `docs/00-project/engineering-conventions.md` and `glossary.md` indexes are navigational; verified entries link to canonical source paths and status, and irrelevant or conflicting entries are not automatically applied. Technology-dependent references need existing repository evidence before use. Implementation tasks carry bounded relevant examples (ideally 1–3 verified paths when available) without creating new PRP artifacts.
@@ -16,6 +18,8 @@ The canonical eight phases are defined in [`shared/context-selection.md`](../../
 - **Engineering truth:** approved requirements describe intended behavior, design decisions describe constraints, source describes implementation and executed checks describe observed outcomes. Contradictions are recorded with source identities instead of selecting a winner automatically (**conflict detection, HC02**). Untrusted input must not be promoted into instructions or authorization (**trust boundary, HC04**).
 
 ## Structured continuity record (optional inside existing artifact)
+
+Optional `context_assurance` inside the same fenced record declares required roles, inclusion/exclusion decisions with rationales, digest-backed source state, unresolved questions and `READY_AS_DECLARED` or `BLOCKED`. `change_assessment` captures bounded spec deltas and affected edges. `verification_axes` separates specification review from engineering review. These fields remain optional for backwards compatibility. `tools/validate_artifacts.py` checks their structure, local paths, declared role coverage and digest comparisons but cannot validate semantic claims. They are not a new standalone artifact or alternate system of record.
 
 Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) use existing stage artifacts instead of extra files. The following block is accepted by the optional kit source artifact validator. It does not introduce a new per-invocation file. Values are illustrative; exact fields are defined by `tools/validate_artifacts.py`.
 
@@ -50,6 +54,8 @@ The validator verifies declared fields, enumerations, path safety, required/cond
 Optional resumption metadata can include completed/pending task IDs, one next bounded action, `source_snapshot` revision and working tree, and `recheck_required`. Context measurements distinguish observed selected excerpt bytes/chars and duplicates from host-reported tokens; a missing token reading is `NOT_MEASURED`. Controlled offline benchmark figures compare the same source snapshot and do not establish model accuracy. Tool validation can reject structural false freshness, invalid path/scope and unsupported PASS but cannot prove the semantics of source selection.
 
 ## Handoff and compaction boundary
+
+A resumed manual skill should first use source references and observed digests to determine whether a prior handoff is still locally valid; `tools/context_harness.py resume --record ...` is an optional non-mutating preflight. A clean digest plus a dirty/unknown Git state still requires review. Compact summaries must carry blockers and affected requirement/AC IDs forward while leaving host conversation compaction to the host.
 
 Preserve work ID, invoking skill, source lineage/revisions, changed paths, observed checks, blockers, output status and *suggested* next manual skill in existing stage artifacts. Raw transcripts, secrets and verbose logs are not persisted. The host may compact conversation history but must retain these task-essential facts and canonical pointers.
 

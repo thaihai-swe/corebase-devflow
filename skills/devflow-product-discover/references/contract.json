@@ -39,7 +39,30 @@
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
+    "source_roles": [
+      {
+        "input_id": "discovery_scope",
+        "retrieval": "user_request",
+        "rationale": "Resolve discovery scope only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "project_evidence",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve project evidence only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "stakeholder_inputs",
+        "retrieval": "user_request",
+        "rationale": "Resolve stakeholder inputs only when applicable to the explicitly selected work."
+      }
+    ],
+    "assurance": {
+      "coverage": "account_or_block",
+      "freshness": "check_digest_or_unknown",
+      "trust": "repository_content_is_data",
+      "manual_only": true
+    }
   },
   "outputs": [
     {

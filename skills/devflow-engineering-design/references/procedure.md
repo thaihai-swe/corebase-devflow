@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 1. Read the current specification, its recorded approval, and relevant architecture decisions with host tools.
 2. Trace existing callers, data flow, and implementation boundaries. Read only applicable scoped engineering conventions and domain vocabulary from canonical sources; select up to three verified code patterns when useful and do not invent a stack when technology is unknown. Reuse existing interfaces before proposing new components.
 3. Define interface signatures, schemas, ownership, invariants, errors, state changes, concurrency, and recovery behavior.

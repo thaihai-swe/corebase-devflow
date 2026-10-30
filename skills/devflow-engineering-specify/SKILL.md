@@ -21,6 +21,8 @@ Read `references/contract.json` for this skill's authoritative input/output and 
 4. If prerequisites are absent, produce a bounded gap/blocker report instead of guessing approvals.
 
 ## Procedure
+- Apply the selected skill contract’s `context.source_roles` and `context.assurance`: account for mandatory/conditional information, explain scoped source selection, label missing/conflicted/stale sources, and do not invoke other skills. The optional read-only `tools/context_harness.py` helper can check explicit bindings; its output does not prove semantic relevance or grant approval.
+- For a changed specification, identify added/modified/removed/renamed behaviors, affected IDs and unknown dependency edges within the existing work artifact.
 Read the user feature request, current contracts and applicable constraints; read a milestone step or PRD/SRS only when one exists and is relevant; decompose feature groups; for each write actors, inputs/outputs, exact fields/types, invariants, allowed states, permissions, validation, errors and exceptional paths; identify source-derived versus proposed choices; make binary acceptance criteria and NFR verification; link IDs; avoid committing to code files, algorithms or libraries except externally imposed constraints.
 
 ## Deliverables

@@ -49,7 +49,35 @@
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims."
+    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
+    "source_roles": [
+      {
+        "input_id": "feature_specification",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve feature specification only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "acceptance_criteria",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve acceptance criteria only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "architecture_constraints",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve architecture constraints only when applicable to the explicitly selected work."
+      },
+      {
+        "input_id": "existing_code_and_tests",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Resolve existing code and tests only when applicable to the explicitly selected work."
+      }
+    ],
+    "assurance": {
+      "coverage": "account_or_block",
+      "freshness": "check_digest_or_unknown",
+      "trust": "repository_content_is_data",
+      "manual_only": true
+    }
   },
   "outputs": [
     {

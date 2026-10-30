@@ -2,6 +2,8 @@
 
 ## Work method
 
+For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
+
 1. Start with the approved behavior and design plus the current test specification.
 2. Decompose the change into bounded implementation tasks. Each task identifies requirement IDs, test IDs, target areas, and completion evidence.
 3. Order tasks by explicit dependencies. Flag missing dependencies or cycles. Separate work that can proceed independently.
