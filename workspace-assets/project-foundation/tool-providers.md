@@ -39,7 +39,7 @@ Configure active providers and execution modes in this file's frontmatter:
 
 All supported providers, executable commands, and action mappings are declared in `shared/tool-providers-registry.json`.
 
-The utility first uses the project registry at `<root>/shared/tool-providers-registry.json`. If it is absent, the utility uses a single host registry at `<root>/*/shared/tool-providers-registry.json`. If multiple host registries exist, it fails instead of choosing one. Create an explicit project registry to resolve the ambiguity. If no project or host registry exists, the utility uses the kit registry.
+The project may supply an explicitly reviewed local provider registry. The installed reference registry is `.corebase-devflow/shared/tool-providers-registry.json`; provider execution is optional and does not come from the context launcher. Use a maintainer-selected provider utility when available, with explicit host tool authorization. No provider is activated by installing skills.
 
 ---
 

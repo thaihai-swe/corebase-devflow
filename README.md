@@ -31,15 +31,23 @@ Kit source `docs/` is **not** copied to adopter projects; those get independent 
 ## Maintainer checks
 
 ```bash
-python3 tools/context_harness_selftest.py  # focused checks; removed legacy tests/ are not part of this version
+python3 tools/context_harness_selftest.py
+python3 tools/runtime_harness_selftest.py
 python3 tools/check_contracts.py
 python3 tools/assess_quality.py
-python3 tools/context_harness_selftest.py
 python3 tools/assess_quality.py --compare-context <fixture.json>
 python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 ```
 
-Use `python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001` for optional generated-artifact structural checks. Optional provider tooling is described in [integrations](docs/06-user-guide/integrations.md).
+The installer puts the 16 skills in `<host>/skills/`, and one shared, host-independent context harness under `.corebase-devflow/`. The central ownership manifest protects updates across multiple hosts. The executable launcher calls only allowlisted, read-only Python utilities; it never invokes skills. Run from the adopter project root:
+
+```bash
+./.corebase-devflow/bin/corebase-devflow --help
+./.corebase-devflow/bin/corebase-devflow context symbol --file src/module.py --name function_name
+./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001
+```
+
+For the shorter command `corebase-devflow`, opt in to `export PATH="$(pwd)/.corebase-devflow/bin:$PATH"` while in the project root; the installer does not change your shell settings. Optional provider tooling is described in [integrations](docs/06-user-guide/integrations.md).
 
 ## Boundaries
 

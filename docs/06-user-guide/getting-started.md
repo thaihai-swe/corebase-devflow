@@ -37,4 +37,4 @@ See [Current workflows and handoffs](../05-workflows/workflow-overview.md) for n
 
 ## 5. Optional structural checks and manual qualification
 
-The package source provides `python3 tools/validate_artifacts.py --root /path/to/project --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This utility is not installed in the adopter repository and cannot execute tests or approve a gate. The [acceptance criteria](../02-requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.
+From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This read-only utility is installed under `.corebase-devflow/` and cannot execute tests or approve a gate. The [acceptance criteria](../02-requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.

@@ -6,13 +6,17 @@ Legend: `[I]` installed package; `[S]` project-owned starter file; `[D]` directo
 
 ```text
 project/
-├── .agents/                                      [I] Or the selected host root
-│   ├── .devflow-skills.json                       [I] Package ownership checksums
-│   ├── skills/devflow-*/                         [I] All 16 skills
-│   │   ├── SKILL.md
-│   │   ├── references/
-│   │   └── templates/
-│   └── shared/                                   [I] Shared conventions
+├── .agents/                                      [I] Codex host (or .claude/)
+│   └── skills/devflow-*/                         [I] All 16 manually invoked skills
+│       ├── SKILL.md
+│       ├── references/
+│       └── templates/
+├── .corebase-devflow/                           [I] One shared, host-independent runtime
+│   ├── manifest.json                            [I] Central multi-host SHA-256 ownership
+│   ├── bin/corebase-devflow                     [I] Executable utility entry point
+│   ├── context_harness/cli.py                   [I] Read-only context helper
+│   ├── validators/validate_artifacts.py         [I] Read-only artifact checks
+│   └── shared/                                  [I] Shared skill and engineering contracts
 ├── AGENTS.md                                     [S] Created only when absent
 ├── docs/
 │   ├── README.md                                 [S] Documentation navigation
@@ -61,7 +65,7 @@ Run `bash /path/to/kit/install.sh --target /path/to/project`. The default is app
 
 Existing project documents are preserved. Re-running installation creates missing directories and missing starter files. It does not overwrite project-owned files, even if the starter template has changed. Uninstall preserves all project documentation and workspace directories.
 
-Python 3.9 or later is required for the installer, provider utility, and maintainer checks. Installed Markdown skills do not require Python. The package has no context compiler, conversation cache, task database, or engineering launcher. The host reads files and runs tools. Use CI and human review for acceptance.
+Python 3.9 or later is required for the installer, optional installed Python harness helpers, provider utility, and maintainer checks. Installed Markdown skills remain usable without Python, but unrun helper checks must be reported as NOT_RUN. The installed `corebase-devflow` launcher dispatches optional read-only Python utilities; it does not invoke AI skills. There is no context compiler, conversation cache, task database, or orchestration service. The coding host reads skill files, controls permissions, and may run the shared launcher when authorized. Developers can invoke `./.corebase-devflow/bin/corebase-devflow --help` directly; unqualified `corebase-devflow` requires opting in to PATH configuration. Use CI and human review for acceptance.
 
 ## Artifact ownership
 

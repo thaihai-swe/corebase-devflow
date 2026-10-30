@@ -121,4 +121,4 @@ When an authoritative requirement, architecture decision or technical design cha
 5. **Update and retest:** Revise affected specs, designs, scenarios, tasks and code. Run relevant test commands using the host's permitted shell and capture real logs, revision, environment and exit code.
 6. **Review the gate:** `devflow-quality-verify` reviews fresh evidence; CI and an authorized reviewer decide acceptance. There is **no** `specharness compile`, `invalidate`, `run-check` or `gate` command.
 
-Optional local structural inspection: `python3 tools/validate_artifacts.py --root <project> --work-id <work-id>` from the source kit. This checks declarations and links only, not dependency-graph reachability or engineering correctness.
+Optional local structural inspection: `python3 tools/validate_artifacts.py --root <project> --work-id <work-id>` from the installed host directory (or from kit source for maintainers). This checks declarations and links only, not dependency-graph reachability or engineering correctness.

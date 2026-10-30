@@ -1,0 +1,27 @@
+#!/bin/sh
+# Project-local DevFlow utility dispatcher. Does not invoke any AI skill.
+set -eu
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+RUNTIME_DIR=$(dirname "$BIN_DIR")
+PYTHON=${PYTHON:-python3}
+case "${1:-}" in
+  context)
+    shift
+    exec "$PYTHON" "$RUNTIME_DIR/context_harness/cli.py" "$@"
+    ;;
+  validate)
+    shift
+    case "${1:-}" in
+      artifacts)
+        shift
+        exec "$PYTHON" "$RUNTIME_DIR/validators/validate_artifacts.py" --root "$(dirname "$RUNTIME_DIR")" "$@"
+        ;;
+      *) echo 'Usage: corebase-devflow validate artifacts --work-id ID [--strict] [--json]' >&2; exit 2 ;;
+    esac
+    ;;
+  --help|-h|help|'')
+    echo 'Usage: corebase-devflow {context <plan|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts} [options]'
+    echo 'Run context subcommands with --help for exact options. No automatic skill invocation.'
+    ;;
+  *) echo 'Unknown command. Run corebase-devflow --help.' >&2; exit 2 ;;
+esac

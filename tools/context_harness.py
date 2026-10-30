@@ -5,6 +5,7 @@ claims semantic correctness, or performs model-context compaction. Python 3.9+ s
 """
 from __future__ import annotations
 import argparse
+import sys
 import ast
 import hashlib
 import json
@@ -12,9 +13,27 @@ import re
 import subprocess
 from pathlib import Path
 
+# Read-only installed helpers must not create __pycache__ on importing validators.
+sys.dont_write_bytecode = True
+# In installed projects validators live beside the shared runtime, not in a
+# coding-host directory. The source kit continues to use tools/ directly.
+_installed_validator = Path(__file__).resolve().parent.parent / 'validators'
+if _installed_validator.is_dir():
+    sys.path.insert(0, str(_installed_validator))
+
+
+def runtime_project_root():
+    here = Path(__file__).resolve()
+    if here.parent.name == 'context_harness' and here.parent.parent.name == '.corebase-devflow':
+        return here.parent.parent.parent
+    return Path.cwd()
+
 WORK_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,100}$')
 SKILL_ID = re.compile(r'^devflow-[a-z]+(?:-[a-z]+)+$')
 STATES = {'RESOLVED','MISSING','UNKNOWN','CONFLICTED','NOT_APPLICABLE'}
+# Never emit raw credentials or unbounded source data. These checks are best effort;
+# project owners should still restrict the code host's filesystem permissions.
+SENSITIVE_NAMES = {'.env', '.env.local', '.env.production', 'id_rsa', 'id_ed25519'}
 READABLE_SUFFIX = {'.py','.js','.jsx','.ts','.tsx','.go','.rs','.java','.md','.json','.yaml','.yml','.toml','.txt','.sh','.sql'}
 
 
@@ -35,6 +54,8 @@ def safe_file(root, relative, must_exist=True):
         raise ValueError('Source escapes repository: '+relative)
     if must_exist and not cursor.is_file():
         raise ValueError('File not found: '+relative)
+    if cursor.name.lower() in SENSITIVE_NAMES or cursor.suffix.lower() in ('.pem', '.key', '.p12'):
+        raise ValueError('Sensitive source type is not inspectable: '+relative)
     return cursor
 
 
@@ -60,6 +81,22 @@ def git_snapshot(project):
 def load_contract(kit,skill):
     if not SKILL_ID.fullmatch(skill): raise ValueError('Invalid skill name')
     path=Path(kit)/'skills'/skill/'references/contract.json'
+    if not path.is_file() and (Path(kit) / 'manifest.json').is_file():
+        manifest = json.loads((Path(kit) / 'manifest.json').read_text(encoding='utf-8'))
+        if manifest.get('schema') != 2 or not isinstance(manifest.get('hosts'), dict):
+            raise ValueError('Invalid installed harness manifest')
+        project = Path(kit).resolve().parent
+        candidates = []
+        for host in sorted(manifest['hosts']):
+            # Only manifest-registered hosts are eligible; never follow symlinks.
+            candidate = safe_file(project, host + '/skills/' + skill + '/references/contract.json', must_exist=False)
+            if candidate.is_file():
+                candidates.append(candidate)
+        if candidates:
+            digests = {hashlib.sha256(x.read_bytes()).hexdigest() for x in candidates}
+            if len(digests) != 1:
+                raise ValueError('Installed hosts have mismatched skill contracts: '+skill)
+            path = candidates[0]
     if not path.is_file(): raise ValueError('Unknown or unavailable selected skill: '+skill)
     data=json.loads(path.read_text(encoding='utf-8'))
     if data.get('skill')!=skill or data.get('invocation')!={'mode':'manual','auto_next':False}:
@@ -220,25 +257,153 @@ def resume(project,record):
             'note':'Does not invoke skills, assert semantic consistency, or approve outputs.'}
 
 
+def bounded_json(path, maximum=262144):
+    """Read a user-supplied request or receipt with a strict byte bound."""
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > maximum:
+        raise ValueError('JSON input missing or exceeds size limit')
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(data, dict):
+        raise ValueError('JSON input must be an object')
+    return data
+
+
+def inspect_excerpt(project, locator, start_line=1, lines=25):
+    """Bounded, numbered, best-effort-redacted excerpt from one explicit file."""
+    if type(start_line) is not int or type(lines) is not int or not 1 <= start_line <= 1000000 or not 1 <= lines <= 80:
+        raise ValueError('Invalid excerpt line range')
+    source = safe_file(project, locator)
+    if source.suffix.lower() not in READABLE_SUFFIX or source.stat().st_size > 512000:
+        raise ValueError('Unsupported or oversized source')
+    content = source.read_text(encoding='utf-8')
+    relevant = content.splitlines()[start_line - 1:start_line - 1 + lines]
+    redacted = []
+    for number, line in enumerate(relevant, start_line):
+        if re.search(r'-----BEGIN .{0,40}PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bghp_[A-Za-z0-9]{20,}\b|\bsk-[A-Za-z0-9]{20,}\b', line):
+            safe = '[REDACTED POTENTIAL SECRET]'
+        else:
+            safe = re.sub(r'(?i)\b(password|api[_-]?key|access[_-]?token|secret|authorization)\b(\s*[:=]\s*)([^\s,;]+)',r'\1\2[REDACTED]',line)
+        redacted.append({'line': number, 'text': safe[:320]})
+    # Even already-selected context must stay bounded at the tool-output boundary.
+    while len(json.dumps(redacted).encode('utf-8')) > 8192:
+        redacted.pop()
+    return {'schema':'devflow-bounded-excerpt-v1','path':locator,'start_line':start_line,
+            'lines':redacted,'truncated':len(redacted) < len(relevant) or any(len(x)>320 for x in relevant),
+            'sha256':'sha256:'+hashlib.sha256(source.read_bytes()).hexdigest(),
+            'note':'Best-effort redaction only; host permissions must protect sensitive files. No semantic assertion.'}
+
+
+def context_metrics(project, selection):
+    """Measure declared source excerpts only. Input-token values remain NOT_MEASURED unless explicitly supplied."""
+    if not isinstance(selection, dict) or set(selection)-{'excerpts','required_source_count','required_resolved_count','host_telemetry'}:
+        raise ValueError('Unknown context selection fields')
+    excerpts = selection.get('excerpts', [])
+    if not isinstance(excerpts,list) or len(excerpts)>32:
+        raise ValueError('Maximum 32 selected excerpts')
+    collected=[]; total=0; sources=set()
+    for item in excerpts:
+        if not isinstance(item,dict) or set(item)!={'path','start_line','end_line'}:
+            raise ValueError('Excerpt must declare path, start_line and end_line')
+        first,last=item['start_line'],item['end_line']
+        if type(first) is not int or type(last) is not int or not 1<=first<=last or last-first>=80:
+            raise ValueError('Invalid measured excerpt range')
+        source=safe_file(project,item['path'])
+        if source.suffix.lower() not in READABLE_SUFFIX or source.stat().st_size>512000:
+            raise ValueError('Unsupported measured source')
+        lines=source.read_text(encoding='utf-8').splitlines(keepends=True)
+        if last>len(lines): raise ValueError('Excerpt exceeds end of source')
+        excerpt=''.join(lines[first-1:last]); data=excerpt.encode('utf-8')
+        total+=len(data)
+        if total>65536:raise ValueError('Measured excerpts exceed 64 KiB')
+        collected.append(excerpt);sources.add(item['path'])
+    required=selection.get('required_source_count',0)
+    resolved=selection.get('required_resolved_count',0)
+    if any(type(v) is not int or v<0 for v in (required,resolved)) or resolved>required:
+        raise ValueError('Invalid required source coverage counts')
+    telemetry=selection.get('host_telemetry')
+    if telemetry is not None:
+        if not isinstance(telemetry,dict) or set(telemetry)!={'model_id','input_tokens'} or not isinstance(telemetry['model_id'],str) or not telemetry['model_id'].strip() or type(telemetry['input_tokens']) is not int or telemetry['input_tokens']<0:
+            raise ValueError('Host telemetry requires explicit model_id and nonnegative input_tokens')
+    return {'selected_source_count':len(sources),'selected_excerpt_chars':sum(map(len,collected)),
+            'selected_excerpt_bytes':total,'duplicate_excerpt_count':len(collected)-len(set(collected)),
+            'required_source_count':required,'required_resolved_count':resolved,
+            'host_reported_input_tokens':telemetry['input_tokens'] if telemetry else 'NOT_MEASURED',
+            'host_model_id':telemetry['model_id'] if telemetry else 'NOT_MEASURED',
+            'measurement_origin':'host-telemetry' if telemetry else 'observed-excerpts'}
+
+
+def assure_plan(project, receipt):
+    """Structural assurance, not semantic verification or approval."""
+    if not isinstance(receipt,dict) or not isinstance(receipt.get('selected_skill'),str) or not isinstance(receipt.get('context_assurance'),dict):
+        raise ValueError('Expected context plan receipt')
+    from validate_artifacts import check_context_assurance
+    findings=check_context_assurance(receipt['context_assurance'],project,
+                                     {'producing_skill':receipt['selected_skill'],'output_status':'PARTIAL'})
+    errors=[message for severity,message in findings if severity=='ERROR']
+    if receipt['context_assurance'].get('coverage_status')!='READY_AS_DECLARED':
+        errors.append('Declared context not ready')
+    return {'status':'BLOCKED' if errors else 'STRUCTURALLY_READY',
+            'findings':[{'severity':severity,'message':message} for severity,message in findings],
+            'blockers':errors, 'approval':'NOT_EVALUATED',
+            'note':'No confirmation of relevance, security of execution, actual source reading or correctness.'}
+
+
+def handoff_preflight(project, receipt):
+    """Check a structured handoff without modifying files or invoking another skill."""
+    if not isinstance(receipt,dict):raise ValueError('Expected handoff object')
+    from validate_artifacts import check_context_record
+    work_id=receipt.get('work_id','')
+    path=receipt.get('artifact_path','')
+    if not isinstance(work_id,str) or not WORK_ID.fullmatch(work_id):
+        raise ValueError('Invalid handoff work ID')
+    if not isinstance(path,str):raise ValueError('Invalid artifact path')
+    safe_file(project,path,must_exist=False)
+    findings=check_context_record(receipt,project,work_id,path)
+    blockers=[msg for level,msg in findings if level=='ERROR']
+    result=resume(project,receipt)
+    if result['recheck_required']:
+        blockers.append('Sources or working-tree require review before resumption')
+    return {'status':'REVIEW_REQUIRED' if blockers else 'STRUCTURALLY_READY',
+            'blockers':blockers,'findings':[{'severity':k,'message':v} for k,v in findings],
+            'resumption':result,'next_skill_auto_invoked':False,
+            'approval':'NOT_EVALUATED'}
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--kit',default=str(Path(__file__).resolve().parent.parent))
     sub=ap.add_subparsers(dest='command',required=True)
-    p=sub.add_parser('plan');p.add_argument('--project',required=True);p.add_argument('--skill',required=True);p.add_argument('--work-id',required=True);p.add_argument('--request',required=True)
-    p=sub.add_parser('resume');p.add_argument('--project',required=True);p.add_argument('--record',required=True)
-    p=sub.add_parser('symbol');p.add_argument('--project',required=True);p.add_argument('--file',required=True);p.add_argument('--name',required=True)
+    p=sub.add_parser('plan');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--skill',required=True);p.add_argument('--work-id',required=True);p.add_argument('--request',required=True)
+    p=sub.add_parser('resume');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--record',required=True)
+    p=sub.add_parser('symbol');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--file',required=True);p.add_argument('--name',required=True)
+    p=sub.add_parser('inspect');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--file',required=True);p.add_argument('--start-line',type=int,default=1);p.add_argument('--lines',type=int,default=25)
+    p=sub.add_parser('metrics');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--selection',required=True)
+    p=sub.add_parser('assure');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--record',required=True)
+    p=sub.add_parser('handoff');p.add_argument('--project',default=str(runtime_project_root()));p.add_argument('--record',required=True)
     args=ap.parse_args()
     try:
         if args.command=='plan':
-            request=json.loads(Path(args.request).read_text(encoding='utf-8'))
+            request=bounded_json(args.request)
             result=plan(args.kit,args.project,args.skill,args.work_id,request)
             status=2 if result['context_assurance']['blocking_questions'] else 0
         elif args.command=='resume':
-            result=resume(args.project,json.loads(Path(args.record).read_text(encoding='utf-8')))
+            result=resume(args.project,bounded_json(args.record))
             status=2 if result['recheck_required'] else 0
-        else:
+        elif args.command=='symbol':
             result=inspect_symbol(args.project,args.file,args.name)
             status=0
+        elif args.command=='inspect':
+            result=inspect_excerpt(args.project,args.file,args.start_line,args.lines)
+            status=0
+        elif args.command=='metrics':
+            result=context_metrics(args.project,bounded_json(args.selection))
+            status=0
+        elif args.command=='assure':
+            result=assure_plan(args.project,bounded_json(args.record))
+            status=2 if result['status']=='BLOCKED' else 0
+        else:
+            result=handoff_preflight(args.project,bounded_json(args.record))
+            status=2 if result['status']=='REVIEW_REQUIRED' else 0
         print(json.dumps(result,indent=2,sort_keys=True));return status
     except (OSError,ValueError,KeyError,TypeError) as exc:
         print(json.dumps({'status':'ERROR','message':str(exc)}));return 1

@@ -14,8 +14,9 @@ KIT = Path(__file__).resolve().parent.parent
 
 def registry(root):
     project = root / 'shared/tool-providers-registry.json'
-    candidates = [project]
-    if not project.is_file():
+    central = root / '.corebase-devflow/shared/tool-providers-registry.json'
+    candidates = [project, central]
+    if not project.is_file() and not central.is_file():
         hosts = sorted(path for path in root.glob('*/shared/tool-providers-registry.json') if path.is_file())
         if len(hosts) > 1:
             raise ValueError('Found multiple host registries; create an explicit project registry at ' + str(project))

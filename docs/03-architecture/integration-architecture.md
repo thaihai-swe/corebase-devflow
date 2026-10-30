@@ -4,7 +4,7 @@
 
 ## Host boundary
 
-`install.sh` launches Python's installer. Named host aliases resolve to project-local `.agents/` or `.claude/` directories. `skills/devflow-*` and `shared/` are installed beneath that host root. The host, not DevFlow, discovers and invokes the skill, supplies models, file access and shell permission. Installation success does not demonstrate successful host discovery.
+`install.sh` launches Python's installer. Named host aliases resolve to project-local `.agents/` or `.claude/` directories. `skills/devflow-*` is installed beneath the host root. Shared contracts and the single runtime live under project-root `.corebase-devflow/`, independently of host discovery. The host, not DevFlow, discovers and invokes the skill, supplies models, file access and shell permission. Installation success does not demonstrate successful host discovery.
 
 ## Provider boundary
 

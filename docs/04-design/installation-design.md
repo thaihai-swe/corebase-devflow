@@ -8,11 +8,11 @@
 
 ## Package ownership
 
-The managed file set is `<host>/skills/` and `<host>/shared/`. SHA-256 values are stored in `<host>/.devflow-skills.json`. The manifest is **not** a task, conversation or approval store. Existing unowned or modified managed paths are conflicts. Scaffolds such as project `AGENTS.md`, `docs/` and `artifacts/` become project-owned and are preserved on upgrade/uninstall.
+The managed file set separates `<host>/skills/` (host discovery) from one project-root `.corebase-devflow/` (shared context harness, validators, contracts, and launcher). `.corebase-devflow/manifest.json` records SHA-256 ownership for each host and common files; the manifest is not a work-state or approval database. A host uninstall never removes the shared runtime while another managed host depends on it. The launcher is a shell wrapper for optional Python 3.9+ read-only tools and never invokes a skill. Unowned or modified managed paths block changes; project-owned scaffolds remain untouched. Maintainer-only utilities, removed `tests/` tree and deleted host policy files are not installed.
 
 ## Write semantics and failures
 
-Validate host/manifest paths and preflight conflicts before apply. Write managed files atomically, maintain backups of replaced owned files, and attempt compensation on a caught exception. Crash durability, concurrent installer coordination and seamless migration of legacy manifests are **not guaranteed**. Re-run `--validate` and inspect managed hashes after abnormal termination. `--dry-run` must not modify the target.
+Validate host/manifest paths and preflight conflicts before apply. Write managed files atomically, preserve locally modified files by blocking replacement, and attempt compensation on a caught exception. Crash durability, concurrent installer coordination and migration of unrelated legacy manifest formats are **not guaranteed**. Re-run `--validate` and inspect managed hashes after abnormal termination. `--dry-run` must not modify the target.
 
 ## Project scaffold
 

@@ -34,8 +34,8 @@ Use minimal frontmatter when supported: `work_id`, `id`, `title`, `status`, `own
 ## Persistence, evidence and ownership boundaries
 - `docs/`: developer-owned, durable project documents, including memory in `docs/00-project/memory/`; `code-design.md` belongs at project level.
 - `artifacts/{id}/`: developer-owned, durable feature or step specifications, designs, tasks, implementation records and verification reports; `evidence/` contains actual execution artifacts or persistent references.
-- The kit installs no task database, conversation cache, or execution launcher. The host manages context and command execution.
-- The installer records checksummed skill and shared files in `<host-root>/.devflow-skills.json`. Scaffolds are project-owned. Conflicts block upgrades and uninstall; never overwrite modified or unowned files.
+- The kit installs a lightweight read-only utility launcher, not a task database, conversation cache, or skill execution engine. The host manages context and command execution.
+- The installer records each host’s owned skills and a single shared `.corebase-devflow/` utility runtime in `.corebase-devflow/manifest.json`. Scaffolds are project-owned. Conflicts block upgrades and uninstall; never overwrite modified or unowned files.
 - Planned scenarios live in canonical `artifacts/{id}/test-specification.md`, with real execution evidence in `artifacts/{id}/evidence/` and summary in `verification-report.md`.
 
 For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).
