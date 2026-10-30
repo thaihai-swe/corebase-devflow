@@ -41,4 +41,4 @@ flowchart TB
     class limit warning;
 ```
 
-> Source: `corebase-devflow(4).zip`. This is a DevFlow documentation diagram; it does not imply autonomous execution or granted approval.
+
