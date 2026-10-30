@@ -45,17 +45,17 @@
       {
         "input_id": "requirements",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve requirements only when applicable to the explicitly selected work."
+        "rationale": "Derive system boundaries and quality drivers from the governing requirements."
       },
       {
         "input_id": "nonfunctional_constraints",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve nonfunctional constraints only when applicable to the explicitly selected work."
+        "rationale": "Use applicable measurable NFRs to justify system tradeoffs and assurance boundaries."
       },
       {
         "input_id": "existing_architecture",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve existing architecture only when applicable to the explicitly selected work."
+        "rationale": "Inspect existing components and dependencies to avoid designing over implemented interfaces."
       }
     ],
     "assurance": {
@@ -69,13 +69,14 @@
     {
       "id": "system_architecture",
       "owner": "devflow-architecture-design",
-      "default_path": "docs/03-architecture/system-architecture.md"
+      "default_path": "docs/03-architecture/architecture-overview.md"
     }
   ],
   "handoff": {
     "suggested_next": [
       "devflow-architecture-decision",
-      "devflow-planning-roadmap"
+      "devflow-planning-roadmap",
+      "devflow-engineering-design"
     ],
     "auto_invoke": false,
     "minimum_fields": [
@@ -92,6 +93,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

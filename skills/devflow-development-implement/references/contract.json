@@ -55,22 +55,22 @@
       {
         "input_id": "approved_or_authorized_task",
         "retrieval": "user_request",
-        "rationale": "Resolve approved or authorized task only when applicable to the explicitly selected work."
+        "rationale": "Verify that the user authorized the specific code change before any modification."
       },
       {
         "input_id": "implementation_tasks",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve implementation tasks only when applicable to the explicitly selected work."
+        "rationale": "Select the intended tasks, AC IDs, and affected code areas for bounded implementation."
       },
       {
         "input_id": "relevant_design",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve relevant design only when applicable to the explicitly selected work."
+        "rationale": "Apply interface and data constraints from the accepted technical design."
       },
       {
         "input_id": "planned_tests",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve planned tests only when applicable to the explicitly selected work."
+        "rationale": "Run and record relevant planned test checks only when applicable to this work item."
       }
     ],
     "assurance": {
@@ -106,6 +106,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

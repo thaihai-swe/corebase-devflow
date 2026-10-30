@@ -54,22 +54,22 @@
       {
         "input_id": "feature_specification",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve feature specification only when applicable to the explicitly selected work."
+        "rationale": "Use current feature behavior to determine bounded interface and data contract changes."
       },
       {
         "input_id": "acceptance_criteria",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve acceptance criteria only when applicable to the explicitly selected work."
+        "rationale": "Map design decisions directly to acceptance criteria and failure cases."
       },
       {
         "input_id": "architecture_constraints",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve architecture constraints only when applicable to the explicitly selected work."
+        "rationale": "Honor applicable system architecture and recorded design constraints."
       },
       {
         "input_id": "existing_code_and_tests",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve existing code and tests only when applicable to the explicitly selected work."
+        "rationale": "Inspect verified existing symbols and tests to preserve compatibility and avoid duplicate solutions."
       }
     ],
     "assurance": {
@@ -105,6 +105,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

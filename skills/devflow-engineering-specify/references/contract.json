@@ -45,17 +45,17 @@
       {
         "input_id": "feature_scope",
         "retrieval": "user_request",
-        "rationale": "Resolve feature scope only when applicable to the explicitly selected work."
+        "rationale": "Use the selected feature objective to define bounded user-visible behavior."
       },
       {
         "input_id": "governing_requirements",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve governing requirements only when applicable to the explicitly selected work."
+        "rationale": "Preserve parent requirement intent and established acceptance authority."
       },
       {
         "input_id": "existing_behavior",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve existing behavior only when applicable to the explicitly selected work."
+        "rationale": "Compare observed implementation with desired delta for brownfield and regression coverage."
       }
     ],
     "assurance": {
@@ -92,6 +92,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

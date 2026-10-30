@@ -1,44 +1,50 @@
+# Test Specification — [work ID]
 
-# Test Specification — {{FEATURE_ID}}
+**Status:** DRAFT  
+**Owner skill:** `devflow-engineering-tests`  
+**Canonical output (default):** `artifacts/{work_id}/test-specification.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-Status: PLANNED — scenarios are not evidence of execution.
+## Test basis and coverage objective
+| Requirement ID | AC ID | Testability / outstanding ambiguity |
+|---|---|---|
 
-## Scope and source traceability
-- Feature: {{FEATURE_ID}}
-- Requirements and acceptance criteria: [IDs and revision]
-- Design references: [paths/revisions]
-- Environment, fixtures and mocks: [deterministic definitions]
+## Scenario inventory
+| Test ID | AC ID | Level | Positive/negative/boundary/security | Priority |
+|---|---|---|---|---|
 
-## Acceptance criteria coverage
-| AC ID | Scenario IDs | Coverage | Open gaps |
-|---|---|---|---|
-| [AC-001] | [TEST-001] | PLANNED | [none / gap] |
+## Executable scenario contracts
+| Test ID | Setup/fixture | Input/action | Expected observable oracle | Cleanup | Command if known |
+|---|---|---|---|---|---|
 
-## Explicit test scenarios
-| Test ID | Category | AC / Requirement | Preconditions and test data | Given / setup | When / action | Then / observable expected result | Execution status | Evidence reference |
-|---|---|---|---|---|---|---|---|---|
-| TEST-001 | Positive | AC-001 | [concrete reproducible fixture] | [known state] | [specific action] | [assertable result] | NOT_RUN | — |
+## Environment, data and dependency controls
+| Dependency | Test isolation approach | Failure condition |
+|---|---|---|
 
-Include applicable negative, boundary, failure/recovery, unauthorized/security, integration, concurrency and regression scenarios. Mark N/A with a reason rather than inventing irrelevant cases.
+## Acceptance coverage and excluded cases
+| AC ID | Covered test IDs | Missing scenario / reason |
+|---|---|---|
 
-## Execution and evidence contract
-Allowed status values: NOT_RUN, PASSED, FAILED, BLOCKED, DEFERRED. Never mark PASSED without execution evidence. Save persistent execution evidence under `artifacts/{{FEATURE_ID}}/evidence/` or link to immutable CI evidence. Reference commands, revision, execution time, result and evidence location from `verification-report.md`.
+## Execution status
+All test scenarios start **NOT_RUN**. No test passes based on specification alone.
 
-## Uncovered and untestable criteria
-[Record blockers and ambiguity explicitly; do not fabricate acceptance criteria.]
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
 
-## Review and handoff
-- Owner skill: devflow-engineering-tests
-- Approval: NOT_APPROVED
-- Next: devflow-development-implement / devflow-quality-verify
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
 
-
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-engineering-tests / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-engineering-tests` / `artifacts/{work_id}/test-specification.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-development-tasks
+- Required prerequisites for that skill: UNKNOWN

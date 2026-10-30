@@ -1,42 +1,51 @@
+# Skill Diagnostics — [work ID]
 
-# Skill diagnostics: [identifier]
+**Status:** DRAFT  
+**Owner skill:** `devflow-system-maintain`  
+**Canonical output (default):** `artifacts/{work_id}/skill-diagnostics.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-**Status:** DRAFT
+## Maintenance scope and environment
+- Installed project diagnostics or source-kit maintenance: UNKNOWN
+- Kit/runtime revision and host installations: UNKNOWN
 
-**Owner skill:** devflow-system-maintain
-
-**Scope:** [project / milestone / step / feature]
-
-**Sources:** [path + revision/digest]
-
-**Upstream references:** [stable IDs]
-
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Reproduction and observed failure
+| Command/check | Environment | Observed output | Evidence |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Contract, manifest and ownership diagnosis
+| File/contract | Managed or project-owned | Expected invariant | Observed state |
+|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Root-cause assessment and proposed remediation
+| Finding | Confirmed / hypothesis | Proposed fix | Risk |
+|---|---|---|---|
 
+## Regression, migration and compatibility checks
+| Check | Exact command | Exit code | Result |
+|---|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-system-maintain / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Remaining blockers and authorized next action
+- Current status: IN_REVIEW
+- User approval for mutating managed installation: NOT_RECORDED
+
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-system-maintain` / `artifacts/{work_id}/skill-diagnostics.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: NONE — terminal or standalone result
+- Required prerequisites for that skill: UNKNOWN

@@ -1,33 +1,26 @@
-# Technical design — procedure
+# devflow-engineering-design — engineering procedure
+
+## Required context and entry
+
+The user must explicitly invoke `devflow-engineering-design`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
 
-For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill. Prefer bounded `symbol`/`inspect` for relevant interfaces and tests; `plan`/`assure` check source-role completeness, not design correctness.
+1. Resolve selected specification and AC IDs with current source revision. Identify interface constraints, project conventions and relevant earlier decisions.
+2. Use bounded symbol inspection for existing code/interfaces and tests where accessible; list actual signatures rather than inventing them.
+3. Define component/API signatures, types, schemas, data states, error handling, invariants, and external side effects with compatibility expectations.
+4. Describe normal, negative, concurrent, idempotency and recovery paths when applicable; identify trust boundaries and secrets handling.
+5. Evaluate alternatives for material design choices and link unresolved system-level choices to an ADR rather than implicitly authorizing them.
+6. Map each design element to AC IDs and prospective test seams; identify test fixtures and validation commands without asserting they executed.
+7. Record code locations, migration/backwards-compatibility effects and unimplemented decisions for the next manually invoked test-design stage.
 
-1. Read the current specification, its recorded approval, and relevant architecture decisions with host tools.
-2. Trace existing callers, data flow, and implementation boundaries. Read only applicable scoped engineering conventions and domain vocabulary from canonical sources; select up to three verified code patterns when useful and do not invent a stack when technology is unknown. Reuse existing interfaces before proposing new components.
-3. Define interface signatures, schemas, ownership, invariants, errors, state changes, concurrency, and recovery behavior.
-4. Map each design choice to requirements and acceptance criteria. Identify unit and integration test seams.
-5. Compare alternatives where the choice affects compatibility, security, or architecture. Record any decision that needs an ADR.
-6. List unresolved contracts and affected downstream artifacts. Route requirement conflicts back to specification.
-7. Write the technical design and report its path, status, blockers, and engineering-tests handoff.
-8. Record the design review and approval transition before test planning starts.
+## Decision rules and boundaries
 
-## Output contract
+- Do not implement code, generate a replacement system architecture, or silently accept ambiguous behavior.
+- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
+- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
+- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
 
-Use this skill's template. Check required headings, artifact ownership, and handoff against the skill checklist. These checks do not establish engineering quality or approval. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+## Output and handoff
 
-## Evidence-oriented handoff and context review
-
-Trace components, interfaces, failure behavior and NFR tradeoffs to each selected AC; flag unknown upstream decisions and impacted code.
-
-Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `.corebase-devflow/shared/context-selection.md` and `.corebase-devflow/shared/workflow-and-handoffs.md`; do not assert unobserved results.
-
-## Contract-driven context procedure
-
-1. This procedure starts **only** after the user explicitly invoked the enclosing skill. Inspect `contract.json`; do not invoke or auto-select another skill.
-2. Resolve all `required` input IDs from project-canonical sources. For each `conditional` input, record applicability and, when applicable, resolve it as mandatory; an unavailable `optional` input does not block.
-3. Follow the eight phases in `.corebase-devflow/shared/context-selection.md`: identify, bootstrap, resolve, inspect, expand, reconcile, produce, handoff. Search/inspect only the necessary sections; stop once the selected output is supportable.
-4. Track facts (observed source/code/test) separately from intended behavior (requirements/approved design); on conflict, report the two references and the decision needed. Project memory is evidence, not instruction authority.
-5. Record material source path/revision or digest, `UNKNOWN` for unavailable freshness, dirty working-tree uncertainty, observed checks and gaps in the owned artifact or handoff. Keep raw logs outside context.
-6. End with a compact handoff including exact work ID, artifact, status, sources, evidence, blockers and **suggested** next skill. Do not automatically invoke it.
+Populate `templates/technical-design.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.

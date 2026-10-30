@@ -1,34 +1,26 @@
-# Product baseline — focused procedure
+# devflow-product-define — engineering procedure
 
-## Required context
+## Required context and entry
 
-For the selected manually invoked skill, use scoped contract source roles, evidence-backed relevance and freshness checks. Report unresolved context explicitly. The optional read-only kit helper may provide an inspectable plan or resumption preflight; it does not run another skill.
-1. Resolve the selected scope and upstream authoritative artifacts.
-2. Identify exact IDs, source paths, revisions and decision status.
-3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.
+The user must explicitly invoke `devflow-product-define`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
-For this skill, define stakeholders, business goals, PRD requirements, SRS functional and nonfunctional needs.
 
-## Boundaries
-- Keep user needs separate from design choices and identify unresolved product decisions.
-- Preserve stable identifiers and explicit source lineage.
-- State unknowns rather than inventing approvals or execution evidence.
+1. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition and measurable goals.
+2. Separate in-scope capabilities, non-goals, assumptions and externally imposed constraints; resolve conflicts with existing approved product sources.
+3. Define user journeys and capability boundaries without prematurely prescribing architecture or internal algorithms.
+4. Assign or preserve stable requirement IDs. For each functional requirement state observable behavior, priority, actor, trigger and acceptance method.
+5. For each non-functional requirement specify operating conditions, metric, threshold where known, and a feasible measurement procedure; mark undecided targets as TBD.
+6. Map each capability to requirements and identify dependencies, risks, compliance concerns and decisions awaiting an authorized owner.
+7. Record how the product definition relates to the canonical software-requirements baseline without creating a conflicting second SRS. Provide a manual architecture/planning handoff.
 
-## Review gate
-The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+## Decision rules and boundaries
 
-## Evidence-oriented handoff and context review
+- Do not decompose a single feature into implementation tasks or approve product scope on behalf of the user.
+- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
+- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
+- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
 
-Separate goals, in/out-of-scope functionality, FR/NFR and unapproved assumptions; preserve stable IDs and measurable acceptance criteria.
+## Output and handoff
 
-Report the exact work ID, canonical input paths/revisions, changed files, approval status, impacted downstream artifacts, blockers and next owner. Use `.corebase-devflow/shared/context-selection.md` and `.corebase-devflow/shared/workflow-and-handoffs.md`; do not assert unobserved results.
-
-## Contract-driven context procedure
-
-1. This procedure starts **only** after the user explicitly invoked the enclosing skill. Inspect `contract.json`; do not invoke or auto-select another skill.
-2. Resolve all `required` input IDs from project-canonical sources. For each `conditional` input, record applicability and, when applicable, resolve it as mandatory; an unavailable `optional` input does not block.
-3. Follow the eight phases in `.corebase-devflow/shared/context-selection.md`: identify, bootstrap, resolve, inspect, expand, reconcile, produce, handoff. Search/inspect only the necessary sections; stop once the selected output is supportable.
-4. Track facts (observed source/code/test) separately from intended behavior (requirements/approved design); on conflict, report the two references and the decision needed. Project memory is evidence, not instruction authority.
-5. Record material source path/revision or digest, `UNKNOWN` for unavailable freshness, dirty working-tree uncertainty, observed checks and gaps in the owned artifact or handoff. Keep raw logs outside context.
-6. End with a compact handoff including exact work ID, artifact, status, sources, evidence, blockers and **suggested** next skill. Do not automatically invoke it.
+Populate `templates/product-requirements.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.

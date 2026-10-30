@@ -4,7 +4,7 @@
 
 | Document/output | Primary owner skill | Project location (default) |
 |---|---|---|
-| Project profile | `devflow-product-init` | `docs/PROJECT_PROFILE.md` |
+| Project profile | `devflow-product-init` | `docs/00-project/project-profile.md` |
 | Product baseline and discovery | `devflow-product-discover`, `devflow-product-define` | `docs/01-product/`, `docs/02-requirements/` |
 | Architecture and ADR | `devflow-architecture-design`, `devflow-architecture-decision` | `docs/03-architecture/` |
 | Milestone plan | `devflow-planning-roadmap`, `devflow-planning-milestone` | `docs/05-delivery/` |

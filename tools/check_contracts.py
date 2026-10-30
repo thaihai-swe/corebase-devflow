@@ -188,8 +188,10 @@ def check(root):
             skill_text = skill_file.read_text(encoding='utf-8')
             if not re.search(r'^name:\s*' + re.escape(skill) + r'\s*$', skill_text, re.M):
                 failures.append(skill + ': frontmatter name does not match folder')
-            if not re.search(r'^disable-model-invocation:\s*true\s*$', skill_text, re.M):
-                failures.append(skill + ': Claude must disable model invocation')
+            # Explicit user preference: do not restore optional host policy metadata.
+            # Manual-only is checked in the JSON contract and skill procedure.
+            if re.search(r'^disable-model-invocation:\s*false\s*$', skill_text, re.M):
+                failures.append(skill + ': frontmatter explicitly allows implicit invocation')
             if 'references/contract.json' not in skill_text:
                 failures.append(skill + ': SKILL.md must reference its contract')
             if re.search(r'(?i)do not run the next skill automatically unless|user-authorized end-to-end task',skill_text):

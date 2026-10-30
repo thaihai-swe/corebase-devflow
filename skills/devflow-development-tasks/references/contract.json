@@ -45,17 +45,17 @@
       {
         "input_id": "technical_design",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve technical design only when applicable to the explicitly selected work."
+        "rationale": "Decompose the current technical design into ordered bounded implementation deliverables."
       },
       {
         "input_id": "test_specification",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve test specification only when applicable to the explicitly selected work."
+        "rationale": "Attach concrete tests and oracles to each task completion condition."
       },
       {
         "input_id": "existing_plan",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve existing plan only when applicable to the explicitly selected work."
+        "rationale": "Reconcile existing task IDs and partial work rather than duplicating the backlog."
       }
     ],
     "assurance": {
@@ -91,6 +91,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

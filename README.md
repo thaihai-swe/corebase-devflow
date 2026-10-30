@@ -8,7 +8,7 @@ CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen 
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Skill frontmatter contains the Claude manual-invocation flag. This version intentionally omits `agents/openai.yaml`; enforce explicit user invocation through DevFlow procedures and verify each host's actual discovery and policy behavior separately.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Manual-only invocation is specified in every skill and its JSON contract. Optional host-specific policy metadata omitted from this user baseline is not restored; actual host policy enforcement must be checked separately.
 
 ## Choose an engineering workflow
 
@@ -31,6 +31,7 @@ Kit source `docs/` is **not** copied to adopter projects; those get independent 
 ## Maintainer checks
 
 ```bash
+python3 tools/skill_quality_selftest.py
 python3 tools/context_harness_selftest.py
 python3 tools/runtime_harness_selftest.py
 python3 tools/check_contracts.py

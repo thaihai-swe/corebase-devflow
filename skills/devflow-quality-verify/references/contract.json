@@ -47,17 +47,17 @@
       {
         "input_id": "acceptance_criteria",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve acceptance criteria only when applicable to the explicitly selected work."
+        "rationale": "Build specification-correctness coverage from the applicable accepted ACs."
       },
       {
         "input_id": "implemented_change",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve implemented change only when applicable to the explicitly selected work."
+        "rationale": "Inspect the actual implementation diff and evaluated source revision."
       },
       {
         "input_id": "actual_execution_evidence",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve actual execution evidence only when applicable to the explicitly selected work."
+        "rationale": "Use actual test and CI evidence to support conclusions without inventing PASS states."
       }
     ],
     "assurance": {
@@ -94,6 +94,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

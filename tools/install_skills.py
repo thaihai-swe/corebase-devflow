@@ -24,12 +24,13 @@ RUNTIME_SOURCES = {
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
 }
 FOLDERS = (
-    'docs/00-project', 'docs/00-project/providers', 'docs/00-project/memory',
-    'docs/01-product', 'docs/02-requirements/feature-specifications',
-    'docs/02-requirements/milestone-requirements', 'docs/03-architecture/decisions',
-    'docs/04-design/component-designs', 'docs/05-delivery/development-steps',
-    'docs/06-quality/test-specifications', 'docs/06-quality/verification-reports',
-    'docs/07-release-operations', 'artifacts',
+    'docs/00-project', 'docs/00-project/memory',
+    'docs/01-product', 'docs/02-requirements',
+    'docs/02-requirements/milestone-requirements',
+    'docs/03-architecture', 'docs/03-architecture/decisions',
+    'docs/03-architecture/diagrams', 'docs/04-design',
+    'docs/04-design/component-designs', 'docs/05-delivery',
+    'docs/05-delivery/development-steps', 'artifacts',
 )
 
 
@@ -159,13 +160,17 @@ def starter_files():
     scaffolds = {
         'AGENTS.md': (KIT / 'AGENTS.md').read_bytes(),
         'docs/README.md': b'# Engineering documentation\n\nStarter documents are not approved requirements.\n\nFeature delivery artifacts belong in ../artifacts/{work-id}/.\n',
-        'docs/00-project/memory/README.md': b'# Project memory\n\nStore durable, source-linked findings here when needed.\n',
-        'docs/01-product/product-definition.md': b'# Product definition\n\nStatus: NOT_STARTED\n\n## Problem and users\n\n## Scope\n\n## Non-goals\n\n## Open questions\n',
+    }
+    document_paths = {
+        'product-definition.md': 'docs/01-product/product-definition.md',
+        'software-requirements.md': 'docs/02-requirements/software-requirements.md',
+        'architecture-overview.md': 'docs/03-architecture/architecture-overview.md',
+        'design-overview.md': 'docs/04-design/design-overview.md',
+        'milestone-roadmap.md': 'docs/05-delivery/milestone-roadmap.md',
     }
     for source in sorted(assets.glob('*.md')):
-        scaffolds['docs/00-project/' + source.name] = source.read_bytes()
-    for name in ('open-code-review.md', 'gitnexus.md', 'codebase-memory-mcp.md'):
-        scaffolds['docs/00-project/providers/' + name] = (assets / 'providers' / name).read_bytes()
+        destination = document_paths.get(source.name, 'docs/00-project/' + source.name)
+        scaffolds[destination] = source.read_bytes()
     return scaffolds
 
 
@@ -264,7 +269,8 @@ def install(root, host='codex', mode='apply', initialize=True):
                 elif item['action'] == 'create':
                     atomic_write(path, scaffold[item['path']])
             if mode == 'apply':
-                for p in FOLDERS: within(root, p).mkdir(parents=True, exist_ok=True)
+                if initialize:
+                    for p in FOLDERS: within(root, p).mkdir(parents=True, exist_ok=True)
                 state['hosts'][host] = {'files': {p: digest(x) for p, x in host_desired.items()}}
                 state['shared'] = {'files': {p: digest(x) for p, x in shared_desired.items()}}
                 atomic_write(manifest, (json.dumps(state, indent=2, sort_keys=True) + '\n').encode())

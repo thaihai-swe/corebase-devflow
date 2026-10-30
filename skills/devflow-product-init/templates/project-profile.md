@@ -1,38 +1,49 @@
+# Project Profile — [work ID]
 
-# Project profile: [identifier]
+**Status:** DRAFT  
+**Owner skill:** `devflow-product-init`  
+**Canonical output (default):** `docs/00-project/project-profile.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-**Status:** DRAFT
-**Owner skill:** devflow-product-init
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
+## Project identity and objective
+- Project / work ID: UNKNOWN
+- User objective and scope: UNKNOWN
+- Greenfield / brownfield basis: UNKNOWN
 
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Observed repository inventory
+| Area | Observed path | Evidence/revision | Status or gap |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Project-owned versus DevFlow-managed assets
+| Path | Ownership | Preserve / proposed action | Conflict |
+|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Technology and development entry points
+| Language/build/test command | Source | Verified or UNKNOWN |
+|---|---|---|
 
+## Document authority and unresolved setup
+- Canonical documentation: UNKNOWN
+- Missing prerequisites and responsible party: UNKNOWN
+- Suggested non-destructive next actions: UNKNOWN
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-product-init / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-product-init` / `docs/00-project/project-profile.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-product-discover, devflow-product-define
+- Required prerequisites for that skill: UNKNOWN

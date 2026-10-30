@@ -45,17 +45,17 @@
       {
         "input_id": "product_scope",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve product scope only when applicable to the explicitly selected work."
+        "rationale": "Derive milestone outcomes from the authorized product capabilities and scope."
       },
       {
         "input_id": "delivery_constraints",
         "retrieval": "user_request",
-        "rationale": "Resolve delivery constraints only when applicable to the explicitly selected work."
+        "rationale": "Use capacity or delivery restrictions when they change sequencing feasibility."
       },
       {
         "input_id": "architecture_dependencies",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve architecture dependencies only when applicable to the explicitly selected work."
+        "rationale": "Order work using actual upstream component and integration dependencies."
       }
     ],
     "assurance": {
@@ -69,7 +69,7 @@
     {
       "id": "roadmap",
       "owner": "devflow-planning-roadmap",
-      "default_path": "docs/05-delivery/roadmap.md"
+      "default_path": "docs/05-delivery/milestone-roadmap.md"
     }
   ],
   "handoff": {
@@ -91,6 +91,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

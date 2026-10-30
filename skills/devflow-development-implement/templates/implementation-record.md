@@ -1,64 +1,52 @@
+# Implementation Record — [work ID]
 
+**Status:** DRAFT  
+**Owner skill:** `devflow-development-implement`  
+**Canonical output (default):** `artifacts/{work_id}/implementation-record.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-# Implementation record: [identifier]
+## Authorized scope and task status
+- Work/task ID and approving user instruction: UNKNOWN
+- Governing AC/design references and evaluated revision: UNKNOWN
 
-**Status:** DRAFT
-
-**Owner skill:** devflow-development-implement
-
-**Scope:** [project / milestone / step / feature]
-
-**Sources:** [path + revision/digest]
-
-**Upstream references:** [stable IDs]
-
-## Objective and boundary
-[Selected TASK/AC IDs, governing design paths, target paths/symbols and prohibited changes; preserve the existing public interfaces outside scope.]
-
-| Context input | Scoped source / evidence | Status |
-|---|---|---|
-| Selected tasks and acceptance criteria | [TASK/AC IDs] | UNKNOWN |
-| Governing design and requirements | [relative path and revision] | UNKNOWN |
-| Technology and conventions | [verified manifest/standard ID or UNKNOWN] | UNKNOWN |
-| Relevant code examples (0–3) | [verified paths only, otherwise NONE] | UNKNOWN |
-| Permitted validation commands | [exact commands, not execution claims] | NOT_RUN |
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Execution results
-
-| Task ID | Check | Environment / revision | Exact command | Evidence reference | Observed result | Remaining failures |
-|---|---|---|---|---|---|---|
-| TASK-001 | [check] | [actual environment] | [executed command] | [log or CI link] | NOT_RUN | [gap] |
-
-## Resumption
-
-Completed task IDs: [IDs]. Pending task IDs: [IDs].
-Source snapshot: [revision + CLEAN/DIRTY/UNKNOWN]. Recheck required: [true/false and why].
-Blockers: [observed blockers]. Decisions: [source references]. Next bounded action: [one task].
-Context efficiency: excerpt bytes/chars [observed or NOT_MEASURED]; model input tokens [host-reported with model or NOT_MEASURED].
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Source inspection and targeted change
+| Path/symbol | Observed baseline | Change applied | Intended AC |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Task-by-task implementation ledger
+| Task ID | Changed paths | Evidence / affected tests | State |
+|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Actual test and command execution
+| Command | Environment/revision | Exit code | Observed output/evidence path | Result |
+|---|---|---|---|---|
 
+## Diff review and compatibility risks
+| Concern / invariant | Inspection evidence | Result or blocker |
+|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-development-implement / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Resumption and pending work
+- Completed IDs: NONE
+- Pending IDs: UNKNOWN
+- Uncommitted changes and source freshness: UNKNOWN
+
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-development-implement` / `artifacts/{work_id}/implementation-record.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-quality-verify
+- Required prerequisites for that skill: UNKNOWN

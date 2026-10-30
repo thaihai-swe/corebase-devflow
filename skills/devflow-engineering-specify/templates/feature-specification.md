@@ -1,39 +1,51 @@
+# Feature Specification — [work ID]
 
-# {{FEATURE_ID}} — {{TITLE}}
-Status: DRAFT
-## Sources / parent step / actors and use cases
-## Scope and explicit exclusions
-## Data contracts (fields, types, required/optional, defaults, ranges)
-## Functional requirements (FR IDs; inputs, outputs, validation)
-## Non-functional requirements (measures and evidence)
-## Invariants, states, trust/security and concurrency rules
-## Errors, retries, abnormal/edge scenarios
-## Acceptance criteria (binary observable AC IDs)
-## Open decisions and source-to-proposal distinctions
+**Status:** DRAFT  
+**Owner skill:** `devflow-engineering-specify`  
+**Canonical output (default):** `artifacts/{work_id}/feature-specification.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-## Source control and review
-**Owner skill:** devflow-engineering-specify
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+## Feature intent, scope and actors
+- Work ID / source request: UNKNOWN
+- User-visible behavior and out-of-scope changes: UNKNOWN
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Behavioral scenarios
+| Scenario ID | Trigger/preconditions | Action | Observable result | Negative/edge condition |
+|---|---|---|---|---|
 
+## Requirement and acceptance criteria matrix
+| Requirement ID | Behavior | AC ID | Given/When/Then or measurable assertion | Priority |
+|---|---|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-engineering-specify / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Compatibility, security and non-functional constraints
+| Constraint ID | Invariant / threshold | Verification approach |
+|---|---|---|
 
-## Requirement-to-acceptance mapping
-| Requirement ID | AC ID | Requirement source and revision | Verification condition |
+## Change delta (brownfield when applicable)
+| Existing ID | ADDED/MODIFIED/REMOVED/UNCHANGED | Rationale | Impacted source/test |
 |---|---|---|---|
-| REQ-001 | AC-001 | UNKNOWN | UNKNOWN |
+
+## Open questions and approved baseline references
+- Ambiguities requiring decision: UNKNOWN
+- Upstream status: UNKNOWN
+
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-engineering-specify` / `artifacts/{work_id}/feature-specification.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-engineering-design, devflow-engineering-tests
+- Required prerequisites for that skill: UNKNOWN

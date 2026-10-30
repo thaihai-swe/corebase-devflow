@@ -4,10 +4,10 @@ Skills write project-owned Markdown into the adopter's existing documentation hi
 
 | Artifact | Primary owner | Default location |
 |---|---|---|
-| Project profile | init | `docs/PROJECT_PROFILE.md` |
+| Project profile | init | `docs/00-project/project-profile.md` |
 | Discovery report | discover | `docs/01-product/discovery.md` |
-| Product vision/PRD/SRS baseline | product | `docs/01-product/`, `docs/02-requirements/` |
-| System architecture | architecture | `docs/03-architecture/` |
+| Product definition (links to the canonical SRS when present) | product | `docs/01-product/product-definition.md` |
+| System architecture | architecture | `docs/03-architecture/architecture-overview.md` |
 | Milestone roadmap | roadmap | `docs/05-delivery/milestone-roadmap.md` |
 | Milestone requirements and development steps | milestone | `docs/02-requirements/milestone-requirements/`; `docs/05-delivery/development-steps/{milestone-name}/{development-step-name}.md` |
 | Feature specification | specify | `artifacts/{feature-or-step-id}/feature-specification.md` |
@@ -16,10 +16,10 @@ Skills write project-owned Markdown into the adopter's existing documentation hi
 | Engineering tasks | tasks | `artifacts/{feature-or-step-id}/implementation-tasks.md` |
 | Code and implementation report | implement | existing source tree and `artifacts/{feature-or-step-id}/implementation-record.md` |
 | Verification evidence | verify | `artifacts/{feature-or-step-id}/verification-report.md` |
-| Release assessment | release | `docs/07-release-operations/` |
+| Release readiness assessment (advisory; never approval) | release | `artifacts/{work-id}/release-readiness.md` |
 | Architecture decision | decision | `docs/03-architecture/decisions/` |
 | Project knowledge | knowledge | `docs/00-project/memory/` (only if needed) |
-| Skill maintenance report | maintain | skills package maintenance report |
+| Skill diagnostics (kit-only) | maintain | `artifacts/{work-id}/skill-diagnostics.md` |
 
 Use minimal frontmatter when supported: `work_id`, `id`, `title`, `status`, `owner`, `source_refs`, `depends_on`, `last_reviewed`. Do not fabricate values; use `UNKNOWN` or `NOT_RUN` when applicable. These are documentation metadata, not enforced permissions or approvals. Maintain links to existing canonical sources. A document can be DRAFT, IN_REVIEW, APPROVED, BLOCKED, STALE or SUPERSEDED; status must never be inferred as approved without a recorded decision. Do not create a second authoritative copy for convenience.
 

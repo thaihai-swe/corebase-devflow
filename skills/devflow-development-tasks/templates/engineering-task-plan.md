@@ -1,48 +1,47 @@
+# Engineering Task Plan — [work ID]
 
-# Implementation task plan: [identifier]
+**Status:** DRAFT  
+**Owner skill:** `devflow-development-tasks`  
+**Canonical output (default):** `artifacts/{work_id}/implementation-tasks.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-**Status:** DRAFT
+## Design and test basis
+- Work ID, approved scope and revision: UNKNOWN
+- Design / test-specification paths: UNKNOWN
 
-**Owner skill:** devflow-development-tasks
+## Dependency-ordered implementation tasks
+| Task ID | Bounded outcome | Required design/AC IDs | Test IDs | Target code | Depends on | State |
+|---|---|---|---|---|---|---|
 
-**Scope:** [project / milestone / step / feature]
-
-**Sources:** [path + revision/digest]
-
-**Upstream references:** [stable IDs]
-
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Ordered tasks
-
-| Task ID | Requirements / ACs | Dependencies | Target areas | Expected change | Test IDs | Check and affected files | Completion evidence | Status |
-|---|---|---|---|---|---|---|---|---|
-| TASK-001 | AC-001 | none | [existing modules] | [bounded change] | TEST-001 | [command and inputs] | [observable result] | NOT_STARTED |
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Task completion evidence
+| Task ID | Code or artifact change | Verification command/evidence | Definition of done |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Integration, migration and regression work
+| Check | Owning task | Affected interface | Evidence |
+|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Readiness blockers and sequencing assumptions
+| Blocker | Affected task | Decision owner |
+|---|---|---|
 
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-development-tasks / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-development-tasks` / `artifacts/{work_id}/implementation-tasks.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-development-implement
+- Required prerequisites for that skill: UNKNOWN

@@ -16,7 +16,7 @@ The order is a guide, not a scheduler. Start at a later skill when its prerequis
 |---|---|---|
 | [devflow-product-init](../../skills/devflow-product-init/SKILL.md) | Orient in a repository and identify missing project foundations | Project profile and onboarding findings |
 | [devflow-product-discover](../../skills/devflow-product-discover/SKILL.md) | Inspect existing code, tests, configuration, and documentation | Source-linked discovery report |
-| [devflow-product-define](../../skills/devflow-product-define/SKILL.md) | Define product goals, scope, users, and requirements | Product definition and software requirements |
+| [devflow-product-define](../../skills/devflow-product-define/SKILL.md) | Define product goals, scope, users, and requirements | Product definition with links to canonical requirements |
 | [devflow-architecture-design](../../skills/devflow-architecture-design/SKILL.md) | Describe system boundaries, components, and data flows | Architecture overview |
 | [devflow-architecture-decision](../../skills/devflow-architecture-decision/SKILL.md) | Compare options and record an architecture decision | Decision record |
 | [devflow-planning-roadmap](../../skills/devflow-planning-roadmap/SKILL.md) | Sequence outcomes into milestones | Roadmap |
@@ -26,10 +26,10 @@ The order is a guide, not a scheduler. Start at a later skill when its prerequis
 | [devflow-engineering-tests](../../skills/devflow-engineering-tests/SKILL.md) | Plan tests for requirements and design | Test specification; this is a plan, not execution evidence |
 | [devflow-development-tasks](../../skills/devflow-development-tasks/SKILL.md) | Break approved work into ordered implementation tasks | Implementation task plan |
 | [devflow-development-implement](../../skills/devflow-development-implement/SKILL.md) | Implement code and record actual commands and results | Code changes and implementation record |
-| [devflow-quality-verify](../../skills/devflow-quality-verify/SKILL.md) | Compare acceptance criteria with actual evidence | Verification report and recommendation |
+| [devflow-quality-verify](../../skills/devflow-quality-verify/SKILL.md) | Review specification correctness and engineering correctness separately | Verification report and recommendation |
 | [devflow-quality-release](../../skills/devflow-quality-release/SKILL.md) | Assess release evidence, compatibility, and open risks | Release-readiness assessment |
 | [devflow-system-knowledge](../../skills/devflow-system-knowledge/SKILL.md) | Store durable, source-linked project findings | Project knowledge record |
-| [devflow-system-maintain](../../skills/devflow-system-maintain/SKILL.md) | Review skill-package consistency and report findings | Diagnostics and repair recommendations; it does not enforce drift prevention |
+| [devflow-system-maintain](../../skills/devflow-system-maintain/SKILL.md) | Review skill-package consistency and report findings | Kit diagnostics and optional repair guidance; not application maintenance |
 
 ## Project entry paths
 

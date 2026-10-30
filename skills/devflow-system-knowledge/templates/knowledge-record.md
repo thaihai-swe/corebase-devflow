@@ -1,52 +1,47 @@
+# Knowledge Record — [work ID]
 
+**Status:** DRAFT  
+**Owner skill:** `devflow-system-knowledge`  
+**Canonical output (default):** `docs/00-project/memory/{work_id}.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-# Engineering knowledge record: [identifier]
+## Knowledge question and bounded applicability
+- Topic / domain / intended consumers: UNKNOWN
+- Record classification: OBSERVED / PROPOSED / SUPERSEDED
 
-**Status:** DRAFT
-
-**Owner skill:** devflow-system-knowledge
-
-**Scope:** [project / milestone / step / feature]
-
-**Sources:** [path + revision/digest]
-
-**Upstream references:** [stable IDs]
-
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Source-backed finding
+| Finding ID | Exact claim | Canonical source + revision | Status |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Standards index updates
+| Standard ID | Applicability | Canonical link | Verified example | Review trigger |
+|---|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Glossary and terminology changes
+| Term | Aliases | Bounded context | Definition source | Supersedes |
+|---|---|---|---|---|
 
+## Conflict, provenance and revalidation
+| Conflict or stale source | Impacted entry | Required decision/check |
+|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-system-knowledge / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
 
-## Provenance and freshness
-- Fact versus inference: UNKNOWN
-- Exact source and revision: UNKNOWN
-- Source authority/trust boundary: UNKNOWN
-- Last verified: UNKNOWN
-- Review trigger/date: UNKNOWN
-- Supersedes / superseded by: NONE
-- Contradictions / sensitive data check: UNKNOWN
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-system-knowledge` / `docs/00-project/memory/{work_id}.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: NONE — terminal or standalone result
+- Required prerequisites for that skill: UNKNOWN

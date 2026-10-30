@@ -45,17 +45,17 @@
       {
         "input_id": "repository_snapshot",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve repository snapshot only when applicable to the explicitly selected work."
+        "rationale": "Inspect actual project files and managed installations to describe current workspace state."
       },
       {
         "input_id": "user_objective",
         "retrieval": "user_request",
-        "rationale": "Resolve user objective only when applicable to the explicitly selected work."
+        "rationale": "Use the user’s stated setup objective to avoid inventing project decisions."
       },
       {
         "input_id": "existing_project_docs",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve existing project docs only when applicable to the explicitly selected work."
+        "rationale": "Check existing project instructions and profiles before suggesting non-destructive additions."
       }
     ],
     "assurance": {
@@ -74,7 +74,8 @@
   ],
   "handoff": {
     "suggested_next": [
-      "devflow-product-discover"
+      "devflow-product-discover",
+      "devflow-product-define"
     ],
     "auto_invoke": false,
     "minimum_fields": [
@@ -91,6 +92,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

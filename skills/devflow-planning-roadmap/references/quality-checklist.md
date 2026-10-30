@@ -1,19 +1,16 @@
-# Delivery roadmap — quality checklist
+# devflow-planning-roadmap — quality checklist
 
-- [ ] Selected scope, upstream references and intended audience are explicit.
-- [ ] Authoritative facts and proposals are visibly distinguished.
-- [ ] Required context is complete or the artifact is BLOCKED.
-- [ ] Do not mark milestone complete from document presence.
-- [ ] IDs, acceptance criteria and dependencies are traceable.
-- [ ] Actual execution evidence is separated from intended tests.
-- [ ] Handoff includes exact paths, statuses, blockers and required approval.
+## Stage-specific acceptance
 
-## Shared checks
-- [ ] Mandatory context sources inspected with their known revisions; stale or missing inputs identified.
-- [ ] Existing IDs, artifact owners and project conventions preserved.
-- [ ] Exact output path, review state, evidence status, impacted dependents and next-owner handoff recorded.
-- [ ] Claims of execution, approvals and closure supported by independent evidence or marked NOT_RUN/NOT_APPROVED.
-- [ ] This skill was explicitly invoked by the user; no subsequent skill was started.
-- [ ] Required inputs in `references/contract.json` resolved or blocked; conditional applicability evaluated and missing applicable inputs reported.
-- [ ] On-demand context was read only for relevant dependencies, with source lineage, observed/intended conflicts and working-tree uncertainty recorded where applicable.
-- [ ] Stage-owned output includes enough source and status information for resumption; the compact handoff only suggests the next manually invoked skill.
+- [ ] Milestones represent measurable outcomes rather than task bundles.
+- [ ] Dependency edges have reasons; cycles and missing prerequisites are flagged.
+- [ ] Exit criteria require concrete evidence, not elapsed time.
+- [ ] Estimated dates and capacities have stated assumptions and are not represented as commitments.
+
+## Shared integrity and review
+
+- [ ] All applicable required and conditional input roles are resolved or recorded as BLOCKED, never fabricated.
+- [ ] Output follows this skill's unique template and its contractual destination (or a reconciled project-owned path).
+- [ ] Evidence and source freshness are cited; NOT_RUN, UNKNOWN and NOT_APPROVED are not converted into PASS.
+- [ ] No unrelated artifacts are created, no approval is inferred, and no next skill is automatically invoked.
+- [ ] Handoff identifies current work ID, artifacts, blockers, actual status and prerequisites for the next user invocation.

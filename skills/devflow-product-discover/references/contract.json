@@ -44,17 +44,17 @@
       {
         "input_id": "discovery_scope",
         "retrieval": "user_request",
-        "rationale": "Resolve discovery scope only when applicable to the explicitly selected work."
+        "rationale": "Use the user’s discovery question to limit exploration to relevant evidence."
       },
       {
         "input_id": "project_evidence",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve project evidence only when applicable to the explicitly selected work."
+        "rationale": "Inspect actual code, workflows, and documents as observations rather than assumed intent."
       },
       {
         "input_id": "stakeholder_inputs",
         "retrieval": "user_request",
-        "rationale": "Resolve stakeholder inputs only when applicable to the explicitly selected work."
+        "rationale": "Attribute stakeholder claims to their supplied source and never imply unperformed interviews."
       }
     ],
     "assurance": {
@@ -68,13 +68,13 @@
     {
       "id": "discovery_report",
       "owner": "devflow-product-discover",
-      "default_path": "docs/01-product/discovery-report.md"
+      "default_path": "docs/01-product/discovery.md"
     }
   ],
   "handoff": {
     "suggested_next": [
       "devflow-product-define",
-      "devflow-architecture-design"
+      "devflow-engineering-specify"
     ],
     "auto_invoke": false,
     "minimum_fields": [
@@ -91,6 +91,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Required context resolved or blocker reported; output owns only selected skill stage."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
   }
 }

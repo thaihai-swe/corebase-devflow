@@ -1,31 +1,52 @@
+# System Architecture — [work ID]
 
-# System Architecture — {{PRODUCT}}
-Status: DRAFT
-## Architecture drivers and context
-## Component ownership and dependencies
-## Trust boundaries / security controls
-## Runtime interactions and failure modes
-## Quality attributes / tradeoffs / ADR links
-## Open decisions and conformance checks
+**Status:** DRAFT  
+**Owner skill:** `devflow-architecture-design`  
+**Canonical output (default):** `docs/03-architecture/architecture-overview.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-## Source control and review
-**Owner skill:** devflow-architecture-design
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+## Drivers, constraints and quality scenarios
+| Driver/NFR ID | Scenario | Priority | Verification |
+|---|---|---|---|
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Current and target system boundaries
+| Component | Responsibility/owner | Dependency | Existing or proposed |
+|---|---|---|---|
 
+## Interfaces, data ownership and trust boundaries
+| Interface / data flow | Producer | Consumer | Contract and security boundary |
+|---|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-architecture-design / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Operational behavior and failure paths
+| Scenario | Expected behavior | Recovery or fallback | Evidence |
+|---|---|---|---|
+
+## Structural alternatives and tradeoffs
+| Option | Benefits | Costs/risks | ADR or open decision |
+|---|---|---|---|
+
+## Migration, conformance and diagram references
+- Existing behavior to preserve: UNKNOWN
+- Diagram source paths: NONE
+- Architecture conformance checks: NOT_RUN
+
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-architecture-design` / `docs/03-architecture/architecture-overview.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-architecture-decision, devflow-planning-roadmap, devflow-engineering-design
+- Required prerequisites for that skill: UNKNOWN

@@ -17,7 +17,7 @@ From the adopter project root, invoke the stable local launcher:
 
 For an unqualified `corebase-devflow` command in the current shell, opt in to adding the project's launcher to PATH: `export PATH="$(pwd)/.corebase-devflow/bin:$PATH"` (run in the project root). The installer never edits PATH or shell profiles. When changing repositories, refresh this entry; the launcher always uses its own project's runtime. The helper commands operate only inside the manually invoked skill or on explicit developer request. Python 3.9+ is needed for these optional checks.
 
-Default scaffolding creates the engineering directory layout, missing foundation files, documentation navigation, memory index, `AGENTS.md`, and a product-definition starter. Other documents are created by skills when needed. Existing documents are preserved. Use `--no-init` to skip scaffolding.
+Default scaffolding creates only `AGENTS.md`, `docs/README.md`, five core project foundation files under `docs/00-project/`, and the initial `artifacts/` directory. Product definitions, memory entries, provider-specific documents, and other engineering directories are created only when needed by a manually invoked skill or explicit project decision. Existing project-owned files and legacy directories are preserved, not moved or overwritten. Use `--no-init` to skip scaffolding.
 
 The installer recognizes the immediately preceding `<host>/.devflow-skills.json` ownership format and safely migrates unchanged owned host `tools/` and `shared/` files into the central runtime on apply. Modified legacy-owned files or unowned paths block migration. The older unrelated `.devflow/devflow-installations.json` is not adopted. Back up a project before migrating old installations. The installer does not recreate deliberately removed host policy files or a `tests/` directory.
 
@@ -42,3 +42,6 @@ python3 tools/build_release.py --output /tmp/corebase-devflow.zip
 Maintainer-only packaging, assessment, provider and self-test scripts stay in the source kit. The installed runtime contains only the allowlisted `context_harness/cli.py`, `validators/validate_artifacts.py`, launcher, and shared contracts. No removed Codex policy file or `tests/` directory is recreated. If Python is unavailable, automated checks must be reported NOT_RUN.
 
 
+
+
+The default initialized project now includes non-destructive, `NOT_STARTED` starter documents in `docs/01-product/`, `docs/02-requirements/`, `docs/03-architecture/`, `docs/04-design/`, and `docs/05-delivery/`. These are project-owned and are never overwritten on reinstall. Work-specific documents and decisions are still created only by manually invoked skills.

@@ -1,38 +1,47 @@
+# Discovery Report — [work ID]
 
-# Discovery report: [identifier]
+**Status:** DRAFT  
+**Owner skill:** `devflow-product-discover`  
+**Canonical output (default):** `docs/01-product/discovery.md`  
+**Scope and work ID:** UNKNOWN  
+**Input sources (path + revision or digest):** UNKNOWN  
+**Approval:** NOT_APPROVED (until authorized evidence exists)
 
-**Status:** DRAFT
-**Owner skill:** devflow-product-discover
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
+## Discovery questions and scope
+| Question | Why it matters | Evidence required |
+|---|---|---|
 
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
-
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Source and observation register
+| Source path/interview/command | Observed result | Revision/date | Reliability |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Findings versus hypotheses
+| ID | Finding or hypothesis | Evidence | Confidence | Conflicting view |
+|---|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## User problems, existing behavior and constraints
+| Actor | Observed problem | Current workaround | Impact |
+|---|---|---|---|
 
+## Open questions and research follow-up
+| Question | Priority | Needed source/owner | Status |
+|---|---|---|---|
 
-## Portable handoff
-- Work ID and scope: UNKNOWN
-- Producing skill and artifact path: devflow-product-discover / UNKNOWN
-- Canonical sources, IDs and evaluated revision: UNKNOWN
-- Artifact state and actual approval authority: DRAFT / NOT_APPROVED
-- Execution evidence status (if applicable): NOT_RUN
-- Changed files and impacted downstream IDs: UNKNOWN
-- Blockers, assumptions and decisions requiring review: UNKNOWN
-- Next skill and required prerequisites: UNKNOWN
+## Risks, assumptions and blockers
+| Issue or unknown | Source | Impact | Owner / next decision | Status |
+|---|---|---|---|---|
+
+## Review and evidence status
+- Actual checks executed (command, exit code, source revision): NOT_RUN
+- Review authority / recorded decision: NOT_APPROVED
+- Changed or impacted downstream documents: UNKNOWN
+
+## Portable handoff (next manual invocation only)
+- Work ID: UNKNOWN
+- Producing skill / output path: `devflow-product-discover` / `docs/01-product/discovery.md`
+- Authoritative sources and evaluated revision: UNKNOWN
+- Output status / actual evidence status: DRAFT / NOT_RUN
+- Completed and pending work IDs: UNKNOWN
+- Unresolved dependencies / blockers: UNKNOWN
+- Suggested next manual skill: devflow-product-define, devflow-engineering-specify
+- Required prerequisites for that skill: UNKNOWN

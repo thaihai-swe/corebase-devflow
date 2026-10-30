@@ -1,18 +1,16 @@
-# Feature specification — quality checklist
+# devflow-engineering-specify — quality checklist
 
-- [ ] Request source is current.
-- [ ] Actors, scope, contracts, errors, and invariants are explicit.
-- [ ] FR, NFR, and acceptance IDs are stable.
-- [ ] Acceptance criteria have observable results.
-- [ ] Proposals and unresolved decisions are visible.
-- [ ] Output ownership, source references, blockers, and the next handoff are explicit.
+## Stage-specific acceptance
 
-## Shared checks
-- [ ] Mandatory context sources inspected with their known revisions; stale or missing inputs identified.
-- [ ] Existing IDs, artifact owners and project conventions preserved.
-- [ ] Exact output path, review state, evidence status, impacted dependents and next-owner handoff recorded.
-- [ ] Claims of execution, approvals and closure supported by independent evidence or marked NOT_RUN/NOT_APPROVED.
-- [ ] This skill was explicitly invoked by the user; no subsequent skill was started.
-- [ ] Required inputs in `references/contract.json` resolved or blocked; conditional applicability evaluated and missing applicable inputs reported.
-- [ ] On-demand context was read only for relevant dependencies, with source lineage, observed/intended conflicts and working-tree uncertainty recorded where applicable.
-- [ ] Stage-owned output includes enough source and status information for resumption; the compact handoff only suggests the next manually invoked skill.
+- [ ] Each requirement maps to an independently testable acceptance criterion.
+- [ ] Normal, alternate, negative and boundary conditions are considered.
+- [ ] Existing behavior and proposed change are distinguished with stable IDs.
+- [ ] Unresolved authority conflicts or unverifiable acceptance criteria remain BLOCKED.
+
+## Shared integrity and review
+
+- [ ] All applicable required and conditional input roles are resolved or recorded as BLOCKED, never fabricated.
+- [ ] Output follows this skill's unique template and its contractual destination (or a reconciled project-owned path).
+- [ ] Evidence and source freshness are cited; NOT_RUN, UNKNOWN and NOT_APPROVED are not converted into PASS.
+- [ ] No unrelated artifacts are created, no approval is inferred, and no next skill is automatically invoked.
+- [ ] Handoff identifies current work ID, artifacts, blockers, actual status and prerequisites for the next user invocation.
