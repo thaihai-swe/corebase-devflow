@@ -1,5 +1,3 @@
-# Traceability and change impact
+# Traceability rules
 
-Maintain explicit relationships: goal -> PRD/SRS requirement -> milestone requirement -> step -> feature requirement -> acceptance criterion -> technical design -> engineering task -> test case -> observed evidence -> step/milestone gate. A graph may contain many-to-many relations and cross-cutting NFRs. For each selected scope identify: orphan requirements, requirements without acceptance criteria, accepted requirements lacking test evidence, tasks without requirement references, and stale downstream artifacts. Changes to source requirements must trigger *review required* status on affected design, tasks, tests and prior gate evidence until revalidated. No silent auto-approval. If documents are unavailable, report unknown coverage rather than claiming completeness.
-
-For canonical cross-skill ID, evidence, change-impact and resume rules, see [engineering integrity](engineering-integrity.md).
+`REQ-*` → milestone requirement `MR-*` → milestone feature `M*-F*` → acceptance criterion `AC-*` → planned `TEST-*` → implementation `TASK-*` → executed evidence. Preserve stable IDs; provide canonical source paths and revisions. An identifier mention alone is not proof of a validated link or actual test execution. The feature plan and specification share a **single** `feature.md` while maintaining section ownership. Non-feature work uses `type: enabler|defect|verification` and the same work-item lifecycle. See [artifact ownership](artifact-contracts.md).

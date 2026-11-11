@@ -10,10 +10,12 @@ import re
 import hashlib
 from pathlib import Path
 
-STAGES = ('feature-specification.md', 'technical-design.md',
+STAGES = ('feature.md', 'technical-design.md',
           'test-specification.md', 'implementation-tasks.md',
           'implementation-record.md', 'verification-report.md')
-AC = re.compile(r'\bAC-\d+\b')
+AC = re.compile(r'\bAC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
+TEST_ID = re.compile(r'\bTEST-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
+TASK_ID = re.compile(r'\bTASK-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
 PLACEHOLDER = re.compile(r'\{\{[^{}]+\}\}')
 
 
@@ -384,7 +386,7 @@ def check_context_record(data, root, work_id, rel):
     if data['working_tree'] == 'DIRTY' and data['output_status'] == 'DONE_WITH_EVIDENCE':
         issue('WARNING','Working tree is dirty; verify material evidence against this state')
     dest = data['artifact_path']
-    if not isinstance(dest,str) or dest.startswith('/') or '..' in Path(dest).parts or '\\' in dest or not dest.startswith(('docs/','artifacts/')):
+    if not isinstance(dest,str) or dest.startswith('/') or '..' in Path(dest).parts or '\\' in dest or not dest.startswith(('docs/','milestones/')):
         issue('ERROR','Unsafe context artifact_path')
     elif dest != rel:
         issue('WARNING','Context artifact_path differs from containing document')
@@ -543,26 +545,68 @@ def check_context_record(data, root, work_id, rel):
             issue('WARNING',label+' revision is not a verifiable local SHA-256 (treated as claim)')
     return findings
 
-def check(root, work_id):
+def resolve_feature_workspace(root, feature_id, milestone_id=None):
+    """Resolve one existing milestone feature by stable ID; reject ambiguous or unsafe paths."""
+    root=Path(root).resolve()
+    def valid_id(value):
+        return isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}',value)
+    if not valid_id(feature_id) or (milestone_id is not None and not valid_id(milestone_id)):
+        raise ValueError('Unsafe feature or milestone ID')
+    parent=root/'milestones'
+    if not parent.is_dir() or parent.is_symlink():
+        raise ValueError('Milestones directory not found or unsafe')
+    matches=[]
+    for milestone in sorted(parent.iterdir()):
+        if milestone.is_symlink() or not milestone.is_dir():continue
+        if milestone_id and not (milestone.name==milestone_id or milestone.name.startswith(milestone_id+'-')):continue
+        feature_root=milestone/'features'
+        if feature_root.is_symlink() or not feature_root.is_dir():continue
+        for candidate in sorted(feature_root.iterdir()):
+            if candidate.is_symlink() or not candidate.is_dir():continue
+            if candidate.name == feature_id or candidate.name.startswith(feature_id+'-'):
+                if not candidate.resolve().is_relative_to(root):raise ValueError('Unsafe feature path')
+                matches.append(candidate)
+    if not matches:raise ValueError('Feature workspace not found for '+feature_id)
+    if len(matches)!=1:raise ValueError('Ambiguous feature workspace for '+feature_id+'; pass --milestone-id')
+    return matches[0]
+
+
+def check(root, work_id, milestone_id=None):
     root = Path(root).resolve()
-    if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}', work_id):
-        raise ValueError('Invalid work ID')
-    path = root / 'artifacts' / work_id
-    # Reject directory symlink traversal and any path outside project.
-    if not path.resolve().is_relative_to(root) or path.is_symlink():
-        raise ValueError('Unsafe work folder')
     results = []
     def record(level, file, issue):
         results.append({'level': level, 'path': str(file), 'message': issue})
-    if not path.is_dir():
-        record('ERROR', 'artifacts/' + work_id, 'Work folder does not exist')
+    try:
+        path = resolve_feature_workspace(root, work_id, milestone_id)
+    except ValueError as error:
+        record('ERROR', 'milestones/', str(error))
         return results
+    base = path.relative_to(root).as_posix()
+    feature = path / 'feature.md'
+    if feature.is_symlink() or not feature.is_file():
+        record('ERROR', base + '/feature.md', 'Missing or unsafe canonical feature record')
+    else:
+        planning = feature.read_text(encoding='utf-8')
+        for heading in ('## Feature identity and planning allocation', '## Behavioral specification'):
+            if heading not in planning:
+                record('ERROR', base + '/feature.md', 'Missing required section: ' + heading)
+        if work_id not in planning:
+            record('WARNING', base + '/feature.md', 'Canonical feature record does not mention feature ID')
+        mroot=path.parent.parent
+        mplan=mroot/'milestone-plan.md'
+        if not mplan.is_file():
+            record('WARNING', mplan.relative_to(root).as_posix(), 'Missing milestone plan; cannot establish milestone allocation')
+        elif work_id not in mplan.read_text(encoding='utf-8'):
+            record('WARNING', mplan.relative_to(root).as_posix(), 'Milestone plan does not reference feature ID')
+        req=root/'docs/02-requirements/milestone-requirements'/ (mroot.name+'.md')
+        if req.is_file() and work_id not in req.read_text(encoding='utf-8'):
+            record('WARNING', req.relative_to(root).as_posix(), 'Milestone requirements do not reference feature ID')
     for level, message in check_project_indexes(root):
         record(level, 'docs/00-project/', message)
     texts = {}
     for name in STAGES:
         f = path / name
-        rel = 'artifacts/' + work_id + '/' + name
+        rel = base + '/' + name
         if not f.is_file():
             record('WARNING', rel, 'Missing stage artifact (may be work in progress)')
             continue
@@ -575,11 +619,11 @@ def check(root, work_id):
         if meta is None:
             record('WARNING', rel, 'No parseable YAML-style frontmatter; use project convention or add metadata')
         else:
-            current_id = meta.get('work_id', 'UNKNOWN')
+            current_id = meta.get('feature_id', meta.get('work_id', 'UNKNOWN'))
             if current_id not in (work_id, 'UNKNOWN', 'TBD'):
-                record('ERROR', rel, 'work_id does not match requested folder')
+                record('ERROR', rel, 'feature_id does not match selected feature')
             if current_id in ('UNKNOWN', 'TBD'):
-                record('WARNING', rel, 'work_id unresolved')
+                record('WARNING', rel, 'feature ID unresolved')
             for field in ('status', 'owner', 'source_refs', 'last_reviewed'):
                 if not meta.get(field):
                     record('WARNING', rel, 'Missing metadata field: ' + field)
@@ -604,22 +648,22 @@ def check(root, work_id):
                 continue
             if not (f.parent / dest).exists():
                 record('WARNING', rel, 'Broken local Markdown link: ' + dest)
-    if 'feature-specification.md' in texts and 'test-specification.md' in texts:
-        acs = set(AC.findall(texts['feature-specification.md']))
+    if 'feature.md' in texts and 'test-specification.md' in texts:
+        acs = set(AC.findall(texts['feature.md']))
         tests = set(AC.findall(texts['test-specification.md']))
         for ac in sorted(acs - tests):
-            record('WARNING', 'artifacts/' + work_id + '/test-specification.md',
+            record('WARNING', base + '/test-specification.md',
                    'No planned test reference for acceptance criterion ' + ac)
         if not acs:
-            record('WARNING', 'artifacts/' + work_id + '/feature-specification.md',
+            record('WARNING', base + '/feature.md',
                    'No numbered AC identifiers found; cannot assess linkage')
     if 'verification-report.md' in texts:
         t = texts['verification-report.md']
         if re.search(r'\bAPPROVED\b', t, re.I) and not re.search(r'\bNOT_APPROVED\b', t, re.I):
-            record('WARNING', 'artifacts/' + work_id + '/verification-report.md',
+            record('WARNING', base + '/verification-report.md',
                    'Approval claim requires independent authorized reviewer evidence')
         if re.search(r'\|\s*PASS\s*\|', t, re.I) and not re.search(r'(?i)(exit code|log path|evidence reference|ci run|artifact ref)', t):
-            record('WARNING', 'artifacts/' + work_id + '/verification-report.md',
+            record('WARNING', base + '/verification-report.md',
                    'PASS shown without discoverable execution evidence context')
     # Parse structured table rows; mentions in prose never prove a link.
     def rows(doc):
@@ -634,25 +678,25 @@ def check(root, work_id):
     ac_coverage_rows = rows('test-specification.md')
     task_rows = rows('implementation-tasks.md')
     evidence_rows = rows('verification-report.md')
-    specs = set(AC.findall(texts.get('feature-specification.md', '')))
+    specs = set(AC.findall(texts.get('feature.md', '')))
     tests_by_ac = {}
     for fields in ac_coverage_rows:
         for ac in AC.findall(' '.join(fields[:3])):
-            tests_by_ac.setdefault(ac, set()).update(re.findall(r'\bTEST-\d+\b', ' '.join(fields)))
+            tests_by_ac.setdefault(ac, set()).update(TEST_ID.findall(' '.join(fields)))
     for ac in sorted(specs):
         if ac not in tests_by_ac or not tests_by_ac[ac]:
             record('WARNING', 'test-specification.md', 'No structured test mapping for ' + ac)
-    planned = set(re.findall(r'\bTEST-\d+\b', texts.get('test-specification.md', '')))
+    planned = set(TEST_ID.findall(texts.get('test-specification.md', '')))
     implemented = set()
     for fields in task_rows:
-        if any(re.fullmatch(r'TASK-\d+', v) for v in fields):
-            implemented.update(re.findall(r'\bTEST-\d+\b', ' '.join(fields)))
+        if any(TASK_ID.fullmatch(v) for v in fields):
+            implemented.update(TEST_ID.findall(' '.join(fields)))
     for test in sorted(planned - implemented):
         if 'implementation-tasks.md' in texts:
             record('WARNING', 'implementation-tasks.md', 'Planned test not linked from a structured implementation task: ' + test)
     valid_evidence = set()
     for fields in evidence_rows:
-        if len(fields) >= 9 and re.fullmatch(r'TEST-\d+', fields[0]):
+        if len(fields) >= 9 and TEST_ID.fullmatch(fields[0]):
             test, ac, state, cmd, exitcode, timestamp, environment, revision, evidence = fields[:9]
             if state.upper() in ('PASSED', 'PASS'):
                 missing = [key for key, value in [('command', cmd), ('exit code', exitcode),
@@ -677,17 +721,18 @@ def check(root, work_id):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', default='.')
-    parser.add_argument('--work-id', required=True)
+    parser.add_argument('--feature-id', '--work-id', dest='feature_id', required=True)
+    parser.add_argument('--milestone-id', help='Disambiguate the selected milestone')
     parser.add_argument('--strict', action='store_true', help='Treat warnings as failures')
     parser.add_argument('--json', action='store_true', help='Print a JSON report')
     args = parser.parse_args()
     try:
-        findings = check(args.root, args.work_id)
+        findings = check(args.root, args.feature_id, args.milestone_id)
     except (OSError, ValueError) as error:
         parser.exit(2, 'Artifact validation failed: ' + str(error) + '\n')
     errors = sum(f['level'] == 'ERROR' for f in findings)
     warnings = sum(f['level'] == 'WARNING' for f in findings)
-    result = {'work_id': args.work_id, 'errors': errors, 'warnings': warnings,
+    result = {'feature_id': args.feature_id, 'milestone_id': args.milestone_id, 'errors': errors, 'warnings': warnings,
               'structural_status': 'FAIL' if errors or (args.strict and warnings) else 'PASS',
               'engineering_approval': 'NOT_EVALUATED', 'findings': findings}
     if args.json:

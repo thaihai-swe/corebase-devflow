@@ -261,7 +261,7 @@ usage: corebase-devflow ...
 **Command**
 
 ```bash
-./.corebase-devflow/bin/corebase-devflow context plan --skill devflow-engineering-design --work-id FEAT-001 --request request.json
+./.corebase-devflow/bin/corebase-devflow context plan --skill devflow-engineering-design --work-id M1-F01 --request request.json
 ```
 
 **Example input / prerequisites**
@@ -492,7 +492,7 @@ usage: corebase-devflow ...
 **Command**
 
 ```bash
-./.corebase-devflow/bin/corebase-devflow assurance consistency --work-id FEAT-001
+./.corebase-devflow/bin/corebase-devflow assurance consistency --work-id M1-F01
 ```
 
 **Illustrative result**
@@ -526,7 +526,7 @@ usage: corebase-devflow ...
 **Example input / prerequisites**
 
 ```json
-{"selected":["artifacts/FEAT-001/feature-specification.md","src/auth/session.py"],"required":["artifacts/FEAT-001/feature-specification.md","src/auth/session.py"]}
+{"selected":["milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md","src/auth/session.py"],"required":["milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md","src/auth/session.py"]}
 ```
 
 **Illustrative result**
@@ -560,13 +560,13 @@ usage: corebase-devflow ...
 **Example input / prerequisites**
 
 ```json
-{"checks":[{"path":"artifacts/FEAT-001/feature-specification.md","contains":["## Acceptance Criteria","AC-002"],"must_not_contain":["TODO"]}]}
+{"checks":[{"path":"milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md","contains":["## Acceptance Criteria","AC-002"],"must_not_contain":["TODO"]}]}
 ```
 
 **Illustrative result**
 
 ```json
-{"status":"FAIL","operation":"evaluate","findings":[{"level":"ERROR","code":"MISSING_EXPECTATION","path":"artifacts/FEAT-001/feature-specification.md","detail":"AC-002"}],"evaluation_type":"deterministic_only","model_behavior":"NOT_RUN"}
+{"status":"FAIL","operation":"evaluate","findings":[{"level":"ERROR","code":"MISSING_EXPECTATION","path":"milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md","detail":"AC-002"}],"evaluation_type":"deterministic_only","model_behavior":"NOT_RUN"}
 ```
 
 **How to interpret:** The file lacks the literal expected marker AC-002.
@@ -594,7 +594,7 @@ usage: corebase-devflow ...
 **Example input / prerequisites**
 
 ```json
-{"skill":"devflow-engineering-design","work_id":"FEAT-001","observed_issue":"Missing timeout scenario","source_refs":["artifacts/FEAT-001/technical-design.md"],"suggested_improvement":"Add failure-path checklist","review_state":"PROPOSED"}
+{"skill":"devflow-engineering-design","work_id":"M1-F01","observed_issue":"Missing timeout scenario","source_refs":["milestones/M1-core-runtime/features/M1-F01-lifecycle/technical-design.md"],"suggested_improvement":"Add failure-path checklist","review_state":"PROPOSED"}
 ```
 
 **Illustrative result**
@@ -650,14 +650,14 @@ usage: corebase-devflow ...
 **Command**
 
 ```bash
-./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001 --json
-./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001 --strict --json
+./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id M1-F01 --json
+./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id M1-F01 --strict --json
 ```
 
 **Illustrative result**
 
 ```json
-{"work_id":"FEAT-001","errors":0,"warnings":1,"structural_status":"PASS","engineering_approval":"NOT_EVALUATED","findings":[{"level":"WARNING","path":"...","message":"..."}]}
+{"work_id":"M1-F01","errors":0,"warnings":1,"structural_status":"PASS","engineering_approval":"NOT_EVALUATED","findings":[{"level":"WARNING","path":"...","message":"..."}]}
 ```
 
 **How to interpret:** Without --strict, warnings do not cause FAIL; with --strict they do.
@@ -882,14 +882,14 @@ OK
 ```json
 {
   "skill": "devflow-engineering-tests",
-  "work_id": "FEAT-001",
+  "work_id": "M1-F01",
   "checks": [
     {
-      "command": "./.corebase-devflow/bin/corebase-devflow assurance consistency --work-id FEAT-001",
+      "command": "./.corebase-devflow/bin/corebase-devflow assurance consistency --work-id M1-F01",
       "status": "WARN",
       "exit_code": 0,
       "finding_codes": ["TEST_AC_GAP"],
-      "evidence_ref": "artifacts/FEAT-001/verification-report.md"
+      "evidence_ref": "milestones/M1-core-runtime/features/M1-F01-lifecycle/verification-report.md"
     }
   ],
   "engineering_approval": "NOT_EVALUATED",

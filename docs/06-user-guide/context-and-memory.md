@@ -1,19 +1,19 @@
 # Context and memory — host-assisted practice
 
-For explicit source-bound contexts, run the optional read-only helper through `./.corebase-devflow/bin/corebase-devflow context` from the project root; maintainers can run the same script from the kit checkout: `python3 tools/context_harness.py plan --project /path/to/project --skill devflow-engineering-design --work-id FEAT-001 --request /path/to/request.json`. The request JSON declares an `objective` and `bindings` keyed by input ID in the chosen skill contract; optional `scope_paths`, excluded candidates with reasons, and `semantic_tools_available` inform (but do not execute) scoped retrieval. Exit code 2 means source completeness is blocked, not failed execution. `symbol` inspects one scoped source; `inspect` returns a bounded numbered excerpt; `assure` structurally checks a plan; `resume` rechecks a prior JSON receipt; `handoff` validates a handoff/resumption; and `metrics` measures selected excerpts, with no automatic skill invocation.
+For explicit source-bound contexts, run the optional read-only helper through `./.corebase-devflow/bin/corebase-devflow context` from the project root; maintainers can run the same script from the kit checkout: `python3 tools/context_harness.py plan --project /path/to/project --skill devflow-engineering-design --work-id M1-F01 --request /path/to/request.json`. The request JSON declares an `objective` and `bindings` keyed by input ID in the chosen skill contract; optional `scope_paths`, excluded candidates with reasons, and `semantic_tools_available` inform (but do not execute) scoped retrieval. Exit code 2 means source completeness is blocked, not failed execution. `symbol` inspects one scoped source; `inspect` returns a bounded numbered excerpt; `assure` structurally checks a plan; `resume` rechecks a prior JSON receipt; `handoff` validates a handoff/resumption; and `metrics` measures selected excerpts, with no automatic skill invocation.
 
 A request for the selected design skill can look like this (paths must exist within the adopter project):
 
 ```json
 {
-  "objective": "Design FEAT-001",
+  "objective": "Design M1-F01",
   "bindings": {
-    "feature_specification": {"paths": ["artifacts/FEAT-001/feature-specification.md"], "reason": "Governing scope"},
-    "acceptance_criteria": {"paths": ["artifacts/FEAT-001/feature-specification.md"], "reason": "Governing acceptance criteria"},
+    "feature_specification": {"paths": ["milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md"], "reason": "Governing scope"},
+    "acceptance_criteria": {"paths": ["milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md"], "reason": "Governing acceptance criteria"},
     "architecture_constraints": {"applicable": false},
     "existing_code_and_tests": {"applicable": false}
   },
-  "scope_paths": ["artifacts/FEAT-001/feature-specification.md"]
+  "scope_paths": ["milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md"]
 }
 ```
 

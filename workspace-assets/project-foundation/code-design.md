@@ -1,8 +1,8 @@
 # Code-Design Principles
 
-> Ownership: `Kit-managed`
+> Ownership: Project-owned starter (created only when absent; never overwritten by kit upgrades).
 
-Same priority as `AGENTS.md` Section 0.
+Follow the repository's existing approved engineering standards and `AGENTS.md` instructions. This page provides defaults, not an independent higher-priority instruction source.
 
 ## Read before you write
 
@@ -36,18 +36,22 @@ Same priority as `AGENTS.md` Section 0.
 - Interface is the test surface: callers and tests cross the same seam. Do not invent internal mock seams when the public interface is testable.
 - Require two distinct adapters before a permanent seam abstraction. One adapter is a hypothetical seam.
 
-## Clean Architecture & Layering
+## Conditional architectural patterns (only where justified)
+
+Do not impose Clean Architecture, ports and adapters, or Domain-Driven Design on a simple codebase merely because they appear below. Adopt a pattern only where existing architecture, complexity, coupling, or an approved decision warrants it. Match the project's established approach.
+
+### Clean Architecture & Layering
 
 - **Dependency Direction:** Source dependencies point inward toward core domain logic. Entities do not import persistence, HTTP frameworks, or UI libs.
 - **Separation of Concerns:** Isolate business rules from persistence and transport. DB handles or HTTP objects do not pass into pure domain entities.
-- **Ports & Adapters:** When domain needs external capabilities, declare ports in domain; outer layers implement adapters.
-- **No Anemic Models:** Domain entities own their invariants, state transitions, and validation rules rather than acting as bare data holders.
+- **Ports & Adapters:** Where a stable external boundary needs independent implementations or testing, consider a domain port with an outer adapter; do not introduce speculative ports.
+- **Rich Models When Needed:** Domain entities with business invariants may own their transitions and validation. Simple transport/data records can remain simple records.
 
-## Domain-Driven Design (DDD)
+### Domain-Driven Design (DDD)
 
 - **Ubiquitous Language:** Code identifiers match `docs/00-project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
-- **Aggregate Roots:** Group coupled entities under a root entity. External callers modify child state through methods on the root.
-- **Value Objects:** Use immutable value objects for validated concepts (amounts, emails, ranges) instead of primitive types.
+- **Aggregate Roots:** When transactional invariants span several entities, consider a root that controls consistency and child changes.
+- **Value Objects:** Consider immutable value objects for repeatedly validated domain concepts; avoid wrappers that add no invariants.
 - **Bounded Contexts:** Do not force a monolithic entity across divergent domains. Use separate models with explicit boundary mappings.
 
 ## Verify the path you claim to have fixed

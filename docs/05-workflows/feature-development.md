@@ -1,10 +1,9 @@
-# Feature-first development
+# Feature development
 
-**Trigger:** bounded change request with a known owner and sources. Roadmaps are optional.
+For a bounded milestone feature identified by `M*-F*`, all work begins at `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md`. The milestone planner creates its identity and initial scope. The specify skill writes only behavioral specification sections of **the same** feature.md. Design, tests, tasks, implementation and verification records live alongside it, and application code remains in its established repository location.
 
-`devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
+Recommended **manual-only** stage sequence:
 
-**Entry:** Inspect the request, existing requirements, relevant interfaces and code, acceptance scope and source revisions. For implementation, assemble only verified applicable conventions, bounded vocabulary, relevant code exemplars, prohibited changes and exact permitted checks from current project sources. Existing approved design/scenarios can be reused if current; record why. **Handoffs:** pass work ID, AC/TEST/TASK links, source paths, blockers and next skill. **Exit:** implementation evidence reviewed against every applicable AC. Verification skill recommends disposition; an authorized reviewer/CI supplies actual approval.
+`devflow-planning-milestone` → `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify` → `devflow-quality-release` (milestone closure).
 
-**Failure:** unmet prerequisites → BLOCKED; failed test → targeted rework from affected stage; changed upstream source → impacted artifacts/evidence STALE. No generated report may claim successful execution without output.
-
+Skip an inapplicable artifact only with a reason; never present NOT_RUN checks as PASS or assume acceptance from a stage completion. See [milestone workflow](milestone-development.md).

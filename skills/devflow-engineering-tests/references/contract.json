@@ -69,7 +69,7 @@
     {
       "id": "test_specification",
       "owner": "devflow-engineering-tests",
-      "default_path": "artifacts/{work_id}/test-specification.md"
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md"
     }
   ],
   "handoff": {

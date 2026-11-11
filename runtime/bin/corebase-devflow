@@ -16,7 +16,7 @@ case "${1:-}" in
         shift
         exec "$PYTHON" "$RUNTIME_DIR/validators/validate_artifacts.py" --root "$(dirname "$RUNTIME_DIR")" "$@"
         ;;
-      *) echo 'Usage: corebase-devflow validate artifacts --work-id ID [--strict] [--json]' >&2; exit 2 ;;
+      *) echo 'Usage: corebase-devflow validate artifacts --feature-id ID [--milestone-id M1] [--strict] [--json]' >&2; exit 2 ;;
     esac
     ;;
   doctor)

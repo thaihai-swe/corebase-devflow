@@ -83,7 +83,7 @@
     {
       "id": "technical_design",
       "owner": "devflow-engineering-design",
-      "default_path": "artifacts/{work_id}/technical-design.md"
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md"
     }
   ],
   "handoff": {

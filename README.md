@@ -8,7 +8,7 @@ CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen 
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Manual-only invocation is specified in every skill and its JSON contract. Optional host-specific policy metadata omitted from this user baseline is not restored; actual host policy enforcement must be checked separately.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Manual-only invocation is specified in every skill and its JSON contract. Each skill declares explicit manual invocation, including a `` frontmatter hint for compatible hosts. Actual host loading and policy enforcement must still be checked in each installed host.
 
 ## Choose an engineering workflow
 
@@ -26,7 +26,7 @@ All 16 skills include `references/contract.json` with required/conditional input
 
 [Documentation index](docs/README.md) · [Product](docs/01-product/product-overview.md) · [Requirements](docs/02-requirements/product-requirements.md) · [Architecture](docs/03-architecture/architecture-overview.md) · [Design](docs/04-design/skill-system-design.md) · [Workflows](docs/05-workflows/workflow-overview.md) · [Getting started](docs/06-user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md)
 
-Kit source `docs/` is **not** copied to adopter projects; those get independent project-owned `docs/` and `artifacts/` scaffolding from `workspace-assets/`.
+Kit source `docs/` is **not** copied to adopter projects. A project receives independently owned `docs/` starter files, one empty `milestones/` directory for the unified milestone/feature workspaces. See [target project structure](docs/reference/target-project-structure.md).
 
 ## Maintainer checks
 
@@ -55,3 +55,9 @@ For the shorter command `corebase-devflow`, opt in to `export PATH="$(pwd)/.core
 This kit does not enforce permissions, invoke skills automatically, sandbox commands, manage the host context window, store a context database or grant approval. Planned checks and documentation reviews are not executed test evidence. Structural test PASS is not a production-readiness certification. Actual host discovery and project outcomes remain externally dependent.
 
 The project-local `corebase-devflow doctor` and `corebase-devflow assurance` commands provide read-only diagnostics, lifecycle, consistency, measurement and deterministic evaluation checks. They do not invoke skills or approve engineering outputs.
+
+## Unified milestone features (vNext)
+
+Default delivery hierarchy: **Project → Milestone → Feature → Implementation Tasks → Verification**. Installing the kit creates only empty `milestones/` and project-owned `docs/` starters. `devflow-planning-milestone` creates the milestone plan and feature identity; `devflow-engineering-specify` fills the **same** `feature.md` with behavior and ACs. All feature-specific technical design, tests, task plan, implementation record and verification reports share the same feature folder. `devflow-quality-release` composes the milestone verification with integration evidence. Legacy `development-steps/` and `artifacts/` are preserved for explicit owner-approved reconciliation and are not silently migrated.
+
+See [target project structure](docs/reference/target-project-structure.md) and [artifact contracts](shared/artifact-contracts.md).

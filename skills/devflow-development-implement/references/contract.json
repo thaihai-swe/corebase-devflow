@@ -84,7 +84,7 @@
     {
       "id": "implementation_record",
       "owner": "devflow-development-implement",
-      "default_path": "artifacts/{work_id}/implementation-record.md"
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md"
     }
   ],
   "handoff": {

@@ -27,7 +27,7 @@ Also record completed/pending task IDs, one next bounded action, source snapshot
 
 ## Scope-adaptive working paths
 
-A feature commonly uses specify → design → tests → tasks → implement → verify. Bug fixes, brownfield changes, architecture decisions and milestone cycles may enter at other stages when prerequisites already exist. **Every arrow is a separately invoked skill**, not a state machine or automated task runner. Never bypass essential security, evidence or independent approval checks.
+Milestone planning creates one feature identity and scoped `feature.md`. The chosen feature then uses specify (completes `feature.md` behavior sections) → design → tests → tasks → implement → verify; milestone verification aggregates feature and integration evidence. A feature is the delivery unit, tasks are its implementation activities. Bug fixes, brownfield changes, architecture decisions and milestone cycles may enter at other stages when prerequisites already exist. **Every arrow is a separately invoked skill**, not a state machine or automated task runner. Never bypass essential security, evidence or independent approval checks.
 
 ## Resume and change control
 

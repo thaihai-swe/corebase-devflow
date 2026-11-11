@@ -2,6 +2,11 @@
 
 ## Stage-specific acceptance
 
+- [ ] Complete feature allocation and every feature verification report examined against the milestone plan.
+- [ ] Cross-feature integration tests and acceptance gates checked with actual source-backed evidence.
+- [ ] Milestone verification stored only in `milestones/{milestone-id-and-name}/milestone-verification.md`.
+- [ ] Release recommendation is distinct from authorized approval, and missing tests never mean PASS.
+
 - [ ] Readiness includes cross-feature integration, migration and rollback evidence.
 - [ ] Release candidate revision, environment and included work scope are explicit.
 - [ ] Unrun checks and unapproved risks remain visible.

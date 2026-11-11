@@ -2,19 +2,20 @@
 name: devflow-engineering-design
 description: Convert approved feature behavior into detailed engineering design without altering requirements silently.
 
+
 ---
 
 # devflow-engineering-design
 
 ## When to use
 
-User requests implementation-level technical contracts for a selected approved feature or development step.
+User requests implementation-level technical contracts for a selected approved feature or feature.
 
 **Do not use for:** Do not implement code, generate a replacement system architecture, or silently accept ambiguous behavior.
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work_id}/technical-design.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 

@@ -45,7 +45,7 @@
       {
         "input_id": "product_intent",
         "retrieval": "user_request",
-        "rationale": "Use the user’s target outcomes and audience to bound product-level requirements."
+        "rationale": "Use the user\u2019s target outcomes and audience to bound product-level requirements."
       },
       {
         "input_id": "discovery_findings",

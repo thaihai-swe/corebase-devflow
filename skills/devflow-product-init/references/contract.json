@@ -50,7 +50,7 @@
       {
         "input_id": "user_objective",
         "retrieval": "user_request",
-        "rationale": "Use the user’s stated setup objective to avoid inventing project decisions."
+        "rationale": "Use the user\u2019s stated setup objective to avoid inventing project decisions."
       },
       {
         "input_id": "existing_project_docs",

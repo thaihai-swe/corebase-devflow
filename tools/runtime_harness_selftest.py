@@ -26,13 +26,13 @@ class CentralRuntimeTests(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
-        (self.root/'artifacts/FEAT-001').mkdir(parents=True)
+        (self.root/'milestones/M1-core-runtime/features/M1-F01-lifecycle').mkdir(parents=True)
         (self.root/'src').mkdir()
         (self.root/'src/auth.py').write_text('def expire_session():\n    return 42\n', encoding='utf-8')
-        (self.root/'artifacts/FEAT-001/feature-specification.md').write_text('REQ-01\nAC-01\n')
+        (self.root/'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md').write_text('REQ-01\nAC-01\n')
         self.request = {'objective': 'Design session expiration', 'bindings': {
-            'feature_specification': {'paths': ['artifacts/FEAT-001/feature-specification.md'], 'reason': 'Feature scope'},
-            'acceptance_criteria': {'paths': ['artifacts/FEAT-001/feature-specification.md'], 'reason': 'Acceptance criteria'},
+            'feature_specification': {'paths': ['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'], 'reason': 'Feature scope'},
+            'acceptance_criteria': {'paths': ['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'], 'reason': 'Acceptance criteria'},
             'architecture_constraints': {'applicable': False},
             'existing_code_and_tests': {'applicable': False}}}
 
@@ -67,7 +67,7 @@ class CentralRuntimeTests(unittest.TestCase):
         self.apply()
         (self.root/'request.json').write_text(json.dumps(self.request))
         r=self.launcher('context','plan','--skill','devflow-engineering-design',
-                        '--work-id','FEAT-001','--request','request.json')
+                        '--work-id','M1-F01','--request','request.json')
         self.assertEqual(r.returncode, 0, r.stdout+r.stderr)
         receipt=json.loads(r.stdout)
         self.assertEqual(receipt['context_assurance']['coverage_status'], 'READY_AS_DECLARED')
@@ -95,7 +95,7 @@ class CentralRuntimeTests(unittest.TestCase):
         self.assertTrue((self.root/'.corebase-devflow/context_harness/cli.py').is_file())
         self.assertTrue((self.root/'.claude/skills/devflow-product-init/SKILL.md').is_file())
         self.assertEqual(self.launcher('context','plan','--skill','devflow-engineering-design',
-                          '--work-id','FEAT-001','--request','request.json').returncode, 1)  # missing request
+                          '--work-id','M1-F01','--request','request.json').returncode, 1)  # missing request
         install(self.root,'claude','validate',initialize=False)
         install(self.root,'claude','uninstall',initialize=False)
         self.assertFalse((self.root/MANIFEST).exists())
@@ -163,7 +163,7 @@ class CentralRuntimeTests(unittest.TestCase):
         self.request['bindings'].pop('acceptance_criteria')
         (self.root/'request.json').write_text(json.dumps(self.request))
         r=self.launcher('context','plan','--skill','devflow-engineering-design',
-                        '--work-id','FEAT-001','--request','request.json')
+                        '--work-id','M1-F01','--request','request.json')
         self.assertEqual(r.returncode,2,r.stdout+r.stderr)
         r=self.launcher('context','inspect','--file','../outside')
         self.assertEqual(r.returncode,1,r.stdout+r.stderr)

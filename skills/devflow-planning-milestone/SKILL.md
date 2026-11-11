@@ -1,6 +1,7 @@
 ---
 name: devflow-planning-milestone
-description: Own milestone outcomes, milestone requirements and ordered development-step packages.
+description: Plan milestone requirements and one canonical feature workspace per milestone deliverable.
+
 
 ---
 
@@ -8,13 +9,13 @@ description: Own milestone outcomes, milestone requirements and ordered developm
 
 ## When to use
 
-User selects a roadmap milestone to derive bounded, sequenced development steps.
+User selects a milestone to create an integrated milestone plan and scoped, independently verifiable feature records.
 
 **Do not use for:** Do not write per-feature implementation tasks or certify milestone completion.
 
 ## Responsibility and boundaries
 
-This skill owns `docs/02-requirements/milestone-requirements/{work_id}.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns milestone requirements, `milestone-plan.md` and the planning sections of each `feature.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -27,7 +28,7 @@ Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded co
 
 ## Deliverable and review
 
-Use `templates/milestone-requirements.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
+Use `templates/milestone-requirements.md`, `templates/milestone-plan.md` and `templates/feature.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
 
 ## Manual handoff
 

@@ -184,19 +184,22 @@
       "required_headings": [
         "Milestone outcome and boundaries",
         "Milestone requirements",
-        "Sequenced development steps",
-        "Cross-step integration and exit gates",
-        "Risks, ownership and unresolved decisions"
+        "Allocated milestone features",
+        "Cross-feature integration and exit gates",
+        "Risks, assumptions and blockers",
+        "Review and evidence status",
+        "Portable handoff (next manual invocation only)"
       ],
-      "expected_output": "docs/02-requirements/milestone-requirements/{work_id}.md",
+      "expected_output": "docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md",
       "expected_next": [
         "devflow-engineering-specify"
       ],
       "checklist_rules": [
-        "Every step has a distinct deliverable, stable ID and linked canonical step plan with inputs, outputs and acceptance evidence.",
-        "Milestone requirement-to-step links are complete or explicitly blocked.",
-        "Step dependencies form a coherent, testable sequence.",
-        "Integration/security/regression acceptance is not confused with single-step completion."
+        "Selected milestone and canonical requirement sources identified with revisions; readiness gaps reported.",
+        "Milestone requirement allocations, milestone plan and feature records use stable, unique IDs and resolvable paths.",
+        "Every feature has bounded independent acceptance, assigned milestone, dependencies and declared type (`feature`, `enabler`, `defect`, `verification`).",
+        "Exactly one canonical `feature.md` exists for each allocated feature, under `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/`.",
+        "All feature paths are linked from `milestone-plan.md`, with cross-feature integration gates documented."
       ],
       "procedure_min_steps": 7,
       "cases": {
@@ -208,25 +211,23 @@
       }
     },
     "devflow-engineering-specify": {
-      "template": "skills/devflow-engineering-specify/templates/feature-specification.md",
+      "template": "skills/devflow-engineering-specify/templates/feature-behavior-sections.md",
       "required_headings": [
-        "Feature intent, scope and actors",
-        "Behavioral scenarios",
-        "Requirement and acceptance criteria matrix",
-        "Compatibility, security and non-functional constraints",
-        "Change delta (brownfield when applicable)",
-        "Open questions and approved baseline references"
+        "Behavioral specification",
+        "Risks, assumptions and blockers",
+        "Portable handoff (next manual invocation only)"
       ],
-      "expected_output": "artifacts/{work_id}/feature-specification.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md",
       "expected_next": [
         "devflow-engineering-design",
         "devflow-engineering-tests"
       ],
       "checklist_rules": [
-        "Each requirement maps to an independently testable acceptance criterion.",
-        "Normal, alternate, negative and boundary conditions are considered.",
-        "Existing behavior and proposed change are distinguished with stable IDs.",
-        "Unresolved authority conflicts or unverifiable acceptance criteria remain BLOCKED."
+        "An existing canonical `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` was resolved.",
+        "Feature identity, milestone ID, planning allocation, scope and dependency fields were preserved (or upstream reconciliation explicitly authorized).",
+        "Observable scenarios, negative/edge cases, contract invariants and measurable AC IDs added to `## Behavioral specification`.",
+        "Requirement/AC traceability is explicit and does not duplicate SRS authority.",
+        "No second `feature-specification.md` or parallel artifacts directory created."
       ],
       "procedure_min_steps": 7,
       "cases": {
@@ -247,7 +248,7 @@
         "Security, operational and migration constraints",
         "Tradeoffs, unresolved decisions and verification mapping"
       ],
-      "expected_output": "artifacts/{work_id}/technical-design.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md",
       "expected_next": [
         "devflow-engineering-tests"
       ],
@@ -276,7 +277,7 @@
         "Acceptance coverage and excluded cases",
         "Execution status"
       ],
-      "expected_output": "artifacts/{work_id}/test-specification.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md",
       "expected_next": [
         "devflow-development-tasks"
       ],
@@ -304,7 +305,7 @@
         "Integration, migration and regression work",
         "Readiness blockers and sequencing assumptions"
       ],
-      "expected_output": "artifacts/{work_id}/implementation-tasks.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md",
       "expected_next": [
         "devflow-development-implement"
       ],
@@ -333,7 +334,7 @@
         "Diff review and compatibility risks",
         "Resumption and pending work"
       ],
-      "expected_output": "artifacts/{work_id}/implementation-record.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md",
       "expected_next": [
         "devflow-quality-verify"
       ],
@@ -362,7 +363,7 @@
         "Missing, stale, deferred and waived checks",
         "Gate recommendation \u2014 not approval"
       ],
-      "expected_output": "artifacts/{work_id}/verification-report.md",
+      "expected_output": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/verification-report.md",
       "expected_next": [
         "devflow-quality-release",
         "devflow-development-implement"
@@ -384,16 +385,16 @@
       }
     },
     "devflow-quality-release": {
-      "template": "skills/devflow-quality-release/templates/release-readiness.md",
+      "template": "skills/devflow-quality-release/templates/milestone-verification.md",
       "required_headings": [
         "Candidate identity and included changes",
-        "Verification evidence and integration coverage",
+        "Verified feature coverage and cross-feature integration gates",
         "Packaging, compatibility, migration and rollback",
         "Documentation, operational and security readiness",
         "Release blockers and accepted risks",
         "Advisory release recommendation and authority"
       ],
-      "expected_output": "artifacts/{work_id}/release-readiness.md",
+      "expected_output": "milestones/{milestone-id-and-name}/milestone-verification.md",
       "expected_next": [],
       "checklist_rules": [
         "Readiness includes cross-feature integration, migration and rollback evidence.",
@@ -447,7 +448,7 @@
         "Regression, migration and compatibility checks",
         "Remaining blockers and authorized next action"
       ],
-      "expected_output": "artifacts/{work_id}/skill-diagnostics.md",
+      "expected_output": "docs/00-project/maintenance/{work_id}/skill-diagnostics.md",
       "expected_next": [],
       "checklist_rules": [
         "The maintenance target is the kit, not the adopter application.",

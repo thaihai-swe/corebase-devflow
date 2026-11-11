@@ -2,25 +2,25 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-planning-milestone`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+The user must explicitly invoke `devflow-planning-milestone`. Read `references/contract.json`, resolve the selected milestone, roadmap, canonical requirements and actual prerequisite evidence. Missing or conflicting required sources block unsupported claims. Reconcile existing milestones and feature IDs, including legacy step records; do not silently migrate files or transfer approval.
 
 ## Work method
 
-1. Resolve selected milestone ID, intended outcome, parent requirement references and recorded prerequisites; assess roadmap dependency readiness.
-2. Partition capability into bounded development steps with stable IDs and explicit input/output boundaries; avoid overlapping ownership.
-3. Define for each step its prerequisites, feature/requirement references, integration touch points and acceptance evidence.
-4. Sort steps topologically and note parallelizable work only where integration contracts are stable.
-5. Record shared infrastructure, compatibility, security and regression gates that must be checked at milestone integration time.
-6. Preserve existing development-step paths and identities; reconcile updates instead of generating duplicate plans. Write one plan per step at `docs/05-delivery/development-steps/{milestone-name}/{development-step-name}.md`, or its established canonical path. Record its ID, bounded deliverable, inputs and outputs, prerequisites, requirement references, integration touch points and acceptance evidence. Do not duplicate the milestone requirements.
-7. Publish the step matrix with each step-plan path, unresolved dependencies and manual handoff to `devflow-engineering-specify` for one selected step.
+1. Identify the milestone's measurable outcome, parent `REQ-*` references, allocated `MR-*` identifiers, dependencies and integration gates.
+2. Divide the outcome into **milestone-sized, independently verifiable features** with stable `M*-F*` IDs; one accountable milestone per feature. Assign type `feature`, `enabler`, `defect` or `verification` and give a rationale for non-feature types.
+3. Record feature-level scope, exclusions, prerequisites, requirement IDs, interfaces and expected acceptance evidence without inventing implementation-ready behavioral scenarios.
+4. Create or reconcile `docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md` using `templates/milestone-requirements.md`. Keep requirement texts authoritative in the SRS.
+5. Create or reconcile `milestones/{milestone-id-and-name}/milestone-plan.md` using `templates/milestone-plan.md`, including feature dependency order and milestone integration checks.
+6. Create **one canonical** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` per feature using `templates/feature.md`. Own `## Feature identity and planning allocation` and the planning identity metadata; leave `## Behavioral specification` clearly NOT_STARTED for the engineering-specify owner. Do not create extra engineering artifacts, implementation tasks or duplicate specifications.
+7. Validate unique IDs, document and ownership links, cross-feature gates, and prerequisite state. Provide a handoff to explicitly invoke `devflow-engineering-specify` for a chosen feature.
 
 ## Decision rules and boundaries
 
-- Do not write per-feature implementation tasks or certify milestone completion.
-- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
-- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
-- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
+- A feature is a bounded milestone deliverable, not an implementation task. Do not turn every coding activity into a feature; coding tasks belong in `implementation-tasks.md` later. Non-feature deliverables use the same feature directory with a declared type.
+- Preserve `development-steps/` and `artifacts/` **only as untouched legacy inputs** when present. Map old steps to new features explicitly with owner approval; multiple steps may correspond to one new feature.
+- Do not fill behavioral specification sections, run tests, close a milestone, or invoke the next skill automatically.
+- Require source provenance, accurate status, no inferred approvals and no fabricated verification.
 
 ## Output and handoff
 
-Populate `templates/milestone-requirements.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Create or reconcile the separate step plans named in the matrix. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Apply `templates/milestone-requirements.md`, `templates/milestone-plan.md` and `templates/feature.md`. Confirm all three contract output types are present when applicable. Report changed paths, feature IDs/types, actual checks, unresolved dependencies and the next **manually invoked** engineering-specify skill. No implicit migration or auto-chaining.

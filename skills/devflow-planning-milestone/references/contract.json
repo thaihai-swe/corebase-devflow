@@ -34,7 +34,7 @@
       "selected_milestone"
     ],
     "on_demand": [
-      "dependent_steps",
+      "dependent_features",
       "integration_constraints",
       "latest_checks"
     ],
@@ -45,7 +45,7 @@
       {
         "input_id": "selected_milestone",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve the named milestone and its acceptance boundaries before creating steps."
+        "rationale": "Resolve the named milestone and its acceptance boundaries before creating bounded milestone features."
       },
       {
         "input_id": "roadmap",
@@ -55,7 +55,7 @@
       {
         "input_id": "readiness_evidence",
         "retrieval": "explicit_reference",
-        "rationale": "Validate prerequisite gate evidence before treating a dependent development step as ready."
+        "rationale": "Validate prerequisite gate evidence before treating a dependent feature as ready."
       }
     ],
     "assurance": {
@@ -69,7 +69,17 @@
     {
       "id": "milestone_requirements",
       "owner": "devflow-planning-milestone",
-      "default_path": "docs/02-requirements/milestone-requirements/{work_id}.md"
+      "default_path": "docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md"
+    },
+    {
+      "id": "milestone_plan",
+      "owner": "devflow-planning-milestone",
+      "default_path": "milestones/{milestone-id-and-name}/milestone-plan.md"
+    },
+    {
+      "id": "feature_plans",
+      "owner": "devflow-planning-milestone",
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md"
     }
   ],
   "handoff": {

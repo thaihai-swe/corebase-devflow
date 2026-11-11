@@ -2,6 +2,7 @@
 name: devflow-development-tasks
 description: Decompose an accepted technical design into dependency-ordered, verifiable engineering tasks.
 
+
 ---
 
 # devflow-development-tasks
@@ -14,7 +15,7 @@ User wants an executable implementation task plan for an existing technical desi
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work_id}/implementation-tasks.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 

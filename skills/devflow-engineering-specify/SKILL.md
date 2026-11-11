@@ -1,6 +1,7 @@
 ---
 name: devflow-engineering-specify
-description: Write implementation-ready feature behavior for a standalone feature or selected development step; single owner of feature FR/NFR and acceptance criteria.
+description: Write implementation-ready feature behavior for a standalone feature or selected milestone feature; single owner of feature FR/NFR and acceptance criteria.
+
 
 ---
 
@@ -8,13 +9,13 @@ description: Write implementation-ready feature behavior for a standalone featur
 
 ## When to use
 
-User asks to define or change observable behavior and acceptance criteria for a particular feature or step.
+User selects an existing milestone feature to complete its behavioral requirements and acceptance criteria.
 
 **Do not use for:** Do not prescribe implementation details or invent a missing product approval.
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work_id}/feature-specification.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns **only the behavioral sections** of `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -22,12 +23,12 @@ Read `references/contract.json` for required and conditional inputs, task-specif
 
 ## Execution
 
-Follow `references/procedure.md` for the stage-specific method. Begin with: Identify selected feature/step, authorized requested behavior, governing scope and existing requirement IDs; distinguish new feature from change delta.
+Follow `references/procedure.md` for the stage-specific method. Begin with: Identify selected feature, authorized requested behavior, governing scope and existing requirement IDs; distinguish new feature from change delta.
 Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded context discovery or assurance materially helps. The helper does not certify semantic correctness; record NOT_RUN if it is unavailable. Only execute actions permitted by the host and user.
 
 ## Deliverable and review
 
-Use `templates/feature-specification.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
+Use `templates/feature-behavior-sections.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
 
 ## Manual handoff
 

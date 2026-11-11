@@ -7,13 +7,17 @@
 | Project profile | `devflow-product-init` | `docs/00-project/project-profile.md` |
 | Product baseline and discovery | `devflow-product-discover`, `devflow-product-define` | `docs/01-product/`, `docs/02-requirements/` |
 | Architecture and ADR | `devflow-architecture-design`, `devflow-architecture-decision` | `docs/03-architecture/` |
-| Milestone plan | `devflow-planning-roadmap`, `devflow-planning-milestone` | `docs/05-delivery/` |
-| Feature specification | `devflow-engineering-specify` | `artifacts/{work-id}/feature-specification.md` |
-| Technical design | `devflow-engineering-design` | `artifacts/{work-id}/technical-design.md` |
-| Test specification | `devflow-engineering-tests` | `artifacts/{work-id}/test-specification.md` |
-| Task plan | `devflow-development-tasks` | `artifacts/{work-id}/implementation-tasks.md` |
-| Implementation record | `devflow-development-implement` | `artifacts/{work-id}/implementation-record.md` |
-| Verification report | `devflow-quality-verify` | `artifacts/{work-id}/verification-report.md` |
+| Milestone roadmap | `devflow-planning-roadmap` | `docs/05-delivery/milestone-roadmap.md` |
+| Milestone requirements | `devflow-planning-milestone` | `docs/02-requirements/milestone-requirements/` |
+| Feature planning section of `feature.md` | `devflow-planning-milestone` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` |
+| Behavior section of **the same** `feature.md` | `devflow-engineering-specify` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` |
+| Technical design | `devflow-engineering-design` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md` |
+| Test specification | `devflow-engineering-tests` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md` |
+| Task plan | `devflow-development-tasks` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md` |
+| Implementation record | `devflow-development-implement` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md` |
+| Verification report | `devflow-quality-verify` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/verification-report.md` |
+| Milestone plan | `devflow-planning-milestone` | `milestones/{milestone-id-and-name}/milestone-plan.md` |
+| Milestone verification | `devflow-quality-release` | `milestones/{milestone-id-and-name}/milestone-verification.md` |
 | Durable finding | `devflow-system-knowledge` | `docs/00-project/memory/` |
 
 Existing project conventions override these suggested paths when they are authoritative and traceable. `devflow-quality-release` creates project-owned readiness assessment, not an approval. See [verification workflow](../05-workflows/verification-workflow.md).

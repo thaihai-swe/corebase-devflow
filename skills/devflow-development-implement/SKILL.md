@@ -2,6 +2,7 @@
 name: devflow-development-implement
 description: Implement approved work and collect actual test evidence using the host tools available.
 
+
 ---
 
 # devflow-development-implement
@@ -14,7 +15,7 @@ User explicitly authorizes implementing a selected ready task or bounded softwar
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work_id}/implementation-record.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 

@@ -29,7 +29,7 @@ Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) 
 {
   "work_id": "FEAT-001",
   "producing_skill": "devflow-engineering-design",
-  "artifact_path": "artifacts/FEAT-001/technical-design.md",
+  "artifact_path": "milestones/M1-core-runtime/features/M1-F01-lifecycle/technical-design.md",
   "output_status": "PARTIAL",
   "evidence_status": "NOT_RUN",
   "working_tree": "UNKNOWN",

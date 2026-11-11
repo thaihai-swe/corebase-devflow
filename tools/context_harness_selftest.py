@@ -26,14 +26,14 @@ class ContextHarnessTests(unittest.TestCase):
         self.t=tempfile.TemporaryDirectory()
         self.addCleanup(self.t.cleanup)
         self.project=Path(self.t.name)
-        (self.project/'artifacts/FEAT-001').mkdir(parents=True)
+        (self.project/'milestones/M1-core-runtime/features/M1-F01-lifecycle').mkdir(parents=True)
         (self.project/'docs').mkdir()
-        (self.project/'artifacts/FEAT-001/feature-specification.md').write_text('REQ-01\nAC-01\n',encoding='utf-8')
+        (self.project/'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md').write_text('REQ-01\nAC-01\n',encoding='utf-8')
         (self.project/'src').mkdir()
         (self.project/'src/auth.py').write_text('def expire_session():\n    return True\n',encoding='utf-8')
         self.req={'objective':'Design authentication', 'bindings':{
-            'feature_specification':{'paths':['artifacts/FEAT-001/feature-specification.md'],'reason':'Governing feature scope'},
-            'acceptance_criteria':{'paths':['artifacts/FEAT-001/feature-specification.md'],'reason':'Governing acceptance criteria'},
+            'feature_specification':{'paths':['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'],'reason':'Governing feature scope'},
+            'acceptance_criteria':{'paths':['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'],'reason':'Governing acceptance criteria'},
             'architecture_constraints':{'applicable':False},
             'existing_code_and_tests':{'applicable':False}}}
         self.skill='devflow-engineering-design'
@@ -89,7 +89,7 @@ class ContextHarnessTests(unittest.TestCase):
 
     def test_resume_changed_digest_detected(self):
         record=self.good_plan()
-        (self.project/'artifacts/FEAT-001/feature-specification.md').write_text('changed',encoding='utf-8')
+        (self.project/'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md').write_text('changed',encoding='utf-8')
         self.assertIn('CHANGED',[x['observed_state'] for x in resume(self.project,record)['source_rechecks']])
 
     def test_assurance_reject_unverified_ready(self):
@@ -104,12 +104,12 @@ class ContextHarnessTests(unittest.TestCase):
         self.assertFalse([m for level,m in findings if level=='ERROR'],findings)
 
     def test_assurance_stale_digest_fails(self):
-        a=self.good_plan()['context_assurance'];(self.project/'artifacts/FEAT-001/feature-specification.md').write_text('changed')
+        a=self.good_plan()['context_assurance'];(self.project/'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md').write_text('changed')
         findings=check_context_assurance(a,self.project,{'producing_skill':self.skill,'output_status':'PARTIAL'})
         self.assertTrue(any('stale' in msg for _,msg in findings))
 
     def test_assurance_conflicting_exclusion_fails(self):
-        a=self.good_plan()['context_assurance'];a['excluded_candidates']=[{'path':'artifacts/FEAT-001/feature-specification.md','reason':'not relevant'}]
+        a=self.good_plan()['context_assurance'];a['excluded_candidates']=[{'path':'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md','reason':'not relevant'}]
         findings=check_context_assurance(a,self.project,{'producing_skill':self.skill,'output_status':'PARTIAL'})
         self.assertTrue(any('included and excluded' in msg for _,msg in findings))
 

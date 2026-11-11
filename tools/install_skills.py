@@ -31,7 +31,7 @@ FOLDERS = (
     'docs/03-architecture', 'docs/03-architecture/decisions',
     'docs/03-architecture/diagrams', 'docs/04-design',
     'docs/04-design/component-designs', 'docs/05-delivery',
-    'docs/05-delivery/development-steps', 'artifacts',
+    'milestones',
 )
 
 
@@ -78,7 +78,7 @@ def within(root, relative):
 def safe_host(root, name):
     name = resolve_host(name)
     path = within(root, name)
-    reserved = {'.git', '.devflow', SHARED_HOME, 'docs', 'artifacts', 'skills', 'shared', 'tools'}
+    reserved = {'.git', '.devflow', SHARED_HOME, 'docs', 'milestones', 'development-steps', 'artifacts', 'skills', 'shared', 'tools'}
     if path == root or any(part in reserved for part in Path(name).parts):
         raise ValueError('Host directory overlaps a protected project area: ' + name)
     if path.exists() and not path.is_dir():
@@ -160,7 +160,7 @@ def starter_files():
     assets = KIT / 'workspace-assets/project-foundation'
     scaffolds = {
         'AGENTS.md': (KIT / 'AGENTS.md').read_bytes(),
-        'docs/README.md': b'# Engineering documentation\n\nStarter documents are not approved requirements.\n\nFeature delivery artifacts belong in ../artifacts/{work-id}/.\n',
+        'docs/README.md': (assets / 'docs-readme.md').read_bytes(),
     }
     document_paths = {
         'product-definition.md': 'docs/01-product/product-definition.md',
@@ -170,6 +170,8 @@ def starter_files():
         'milestone-roadmap.md': 'docs/05-delivery/milestone-roadmap.md',
     }
     for source in sorted(assets.glob('*.md')):
+        if source.name == 'docs-readme.md':
+            continue  # dedicated docs/README.md starter, never a second copy
         destination = document_paths.get(source.name, 'docs/00-project/' + source.name)
         scaffolds[destination] = source.read_bytes()
     return scaffolds

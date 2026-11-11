@@ -1,6 +1,6 @@
 # Choose the next DevFlow skill
 
-Start by inspecting the current source tree and `artifacts/{work-id}/` before writing new artifacts. Use the shortest route that still meets security and evidence requirements.
+Start by inspecting the current source tree and `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/` before writing new artifacts. Use the shortest route that still meets security and evidence requirements.
 
 | Intent | Begin with | Follow through | Stop if |
 |---|---|---|---|

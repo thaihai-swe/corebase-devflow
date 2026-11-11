@@ -4,7 +4,7 @@
 flowchart LR
     govern["Canonical project documents<br/>docs/01-product • docs/02-requirements<br/>docs/03-architecture • docs/05-delivery"]
     ids["Stable work / requirement IDs<br/>source references and change impact"]
-    spec["artifacts/{work-id}/<br/>feature-specification.md"]
+    spec["milestones/{milestone-id-and-name}/features/{feature-id-and-name}/<br/>feature.md"]
     design["technical-design.md"]
     tests["test-specification.md"]
     tasks["implementation-tasks.md"]

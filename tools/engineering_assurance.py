@@ -77,14 +77,41 @@ def lifecycle(root, requested=None, proposed=None, authority=None):
             else: changes.append({'path':name,'from':current,'proposed':proposed,'applied':False})
     return results,changes
 
-def consistency(root,work_id):
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,100}',work_id):
-        raise ValueError('Unsafe work ID')
-    work=project_path(root,'artifacts/'+work_id)
-    stages=['feature-specification.md','technical-design.md','test-specification.md','implementation-tasks.md','implementation-record.md','verification-report.md']
+def resolve_feature_workspace(root, feature_id, milestone_id=None):
+    """Resolve one existing milestone feature by stable ID; reject ambiguous or unsafe paths."""
+    root=Path(root).resolve()
+    def valid_id(value):
+        return isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}',value)
+    if not valid_id(feature_id) or (milestone_id is not None and not valid_id(milestone_id)):
+        raise ValueError('Unsafe feature or milestone ID')
+    parent=root/'milestones'
+    if not parent.is_dir() or parent.is_symlink():
+        raise ValueError('Milestones directory not found or unsafe')
+    matches=[]
+    for milestone in sorted(parent.iterdir()):
+        if milestone.is_symlink() or not milestone.is_dir():continue
+        if milestone_id and not (milestone.name==milestone_id or milestone.name.startswith(milestone_id+'-')):continue
+        feature_root=milestone/'features'
+        if feature_root.is_symlink() or not feature_root.is_dir():continue
+        for candidate in sorted(feature_root.iterdir()):
+            if candidate.is_symlink() or not candidate.is_dir():continue
+            if candidate.name == feature_id or candidate.name.startswith(feature_id+'-'):
+                if not candidate.resolve().is_relative_to(root):raise ValueError('Unsafe feature path')
+                matches.append(candidate)
+    if not matches:raise ValueError('Feature workspace not found for '+feature_id)
+    if len(matches)!=1:raise ValueError('Ambiguous feature workspace for '+feature_id+'; pass --milestone-id')
+    return matches[0]
+
+
+def consistency(root,work_id,milestone_id=None):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}',work_id):
+        raise ValueError('Unsafe feature ID')
+    feature_workspace=resolve_feature_workspace(root,work_id,milestone_id)
+    prefix=feature_workspace.relative_to(Path(root).resolve()).as_posix()
+    stages=['feature.md','technical-design.md','test-specification.md','implementation-tasks.md','implementation-record.md','verification-report.md']
     present={}; findings=[]
     for name in stages:
-        relative='artifacts/'+work_id+'/'+name
+        relative=prefix+'/'+name
         try: p=project_path(root,relative)
         except ValueError as exc:findings.append(finding('ERROR','UNSAFE_PATH',relative,str(exc)));continue
         if p.is_file():
@@ -98,9 +125,9 @@ def consistency(root,work_id):
                 except ValueError:findings.append(finding('ERROR','UNSAFE_REFERENCE',relative,ref));continue
                 if not target.is_file(): findings.append(finding('WARNING','UNRESOLVED_REFERENCE',relative,ref))
     if not present:
-        findings.append(finding('ERROR','WORK_NOT_FOUND','artifacts/'+work_id,'No work artifacts present'))
+        findings.append(finding('ERROR','WORK_NOT_FOUND',prefix,'No work artifacts present'))
     else:
-        feature=set(present.get('feature-specification.md',{}).get('ids',[]))
+        feature=set(present.get('feature.md',{}).get('ids',[]))
         design=set(present.get('technical-design.md',{}).get('ids',[]))
         tests=set(present.get('test-specification.md',{}).get('ids',[]))
         for ac in sorted(x for x in feature if x.startswith('AC-')):
@@ -201,7 +228,7 @@ def main(argv=None):
     parser.add_argument('--project',default='.')
     sub=parser.add_subparsers(dest='operation',required=True)
     x=sub.add_parser('lifecycle');x.add_argument('--file');x.add_argument('--propose');x.add_argument('--authority')
-    x=sub.add_parser('consistency');x.add_argument('--work-id',required=True)
+    x=sub.add_parser('consistency');x.add_argument('--work-id',required=True);x.add_argument('--milestone-id')
     sub.add_parser('doctor')
     x=sub.add_parser('metrics');x.add_argument('--selection',required=True);x.add_argument('--baseline')
     x=sub.add_parser('evaluate');x.add_argument('--case-file',required=True)
@@ -209,7 +236,7 @@ def main(argv=None):
     args=parser.parse_args(argv);root=Path(args.project).resolve()
     try:
         if args.operation=='lifecycle':findings,extras=lifecycle(root,args.file,args.propose,args.authority);extras={'proposals':extras}
-        elif args.operation=='consistency':findings,items=consistency(root,args.work_id);extras={'artifacts':items}
+        elif args.operation=='consistency':findings,items=consistency(root,args.work_id,args.milestone_id);extras={'artifacts':items}
         elif args.operation=='doctor':findings=doctor(root);extras={}
         elif args.operation=='metrics':data,comparison=context_score(root,args.selection,args.baseline);findings=[];extras={'selection':data,'comparison':comparison}
         elif args.operation=='evaluate':findings=evaluate(root,args.case_file);extras={'evaluation_type':'deterministic_only','model_behavior':'NOT_RUN'}

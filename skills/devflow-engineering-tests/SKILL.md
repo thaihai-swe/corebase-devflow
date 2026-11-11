@@ -2,6 +2,7 @@
 name: devflow-engineering-tests
 description: Specify repeatable tests and test data for requirements before or during coding.
 
+
 ---
 
 # devflow-engineering-tests
@@ -14,7 +15,7 @@ User requests test scenario and oracle design for specific acceptance criteria.
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work_id}/test-specification.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 

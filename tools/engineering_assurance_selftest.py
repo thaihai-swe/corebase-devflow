@@ -31,17 +31,17 @@ class AssuranceTests(unittest.TestCase):
         findings,_=lifecycle(self.root,'docs/01-product/product-definition.md')
         self.assertEqual(findings[0]['code'],'UNSUPPORTED_ACCEPTANCE')
     def test_consistency_marks_missing_ac_references(self):
-        self.write('artifacts/FEAT-1/feature-specification.md','AC-10 expected')
-        self.write('artifacts/FEAT-1/technical-design.md','# Design')
-        self.write('artifacts/FEAT-1/test-specification.md','# Tests')
-        findings,_=consistency(self.root,'FEAT-1')
+        self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md','AC-10 expected')
+        self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/technical-design.md','# Design')
+        self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/test-specification.md','# Tests')
+        findings,_=consistency(self.root,'M1-F01')
         self.assertEqual({x['code'] for x in findings},{'DESIGN_AC_GAP','TEST_AC_GAP'})
     def test_consistency_rejects_traversal(self):
         with self.assertRaises(ValueError): consistency(self.root,'../oops')
     def test_consistency_does_not_claim_semantic_pass(self):
-        self.write('artifacts/FEAT-1/feature-specification.md','AC-10')
-        self.write('artifacts/FEAT-1/technical-design.md','AC-10')
-        findings,data=consistency(self.root,'FEAT-1')
+        self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md','AC-10')
+        self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/technical-design.md','AC-10')
+        findings,data=consistency(self.root,'M1-F01')
         self.assertEqual(findings,[]);self.assertIn('digest',data['technical-design.md'])
     def test_doctor_missing_runtime(self):
         self.assertIn('MISSING_RUNTIME',{f['code'] for f in doctor(self.root)})

@@ -21,14 +21,24 @@ def assess(root):
         issues.append('Requirement mappings are duplicated, missing or orphaned')
     if len(skills) != 16:
         issues.append('Expected 16 skill contracts')
-    required_sections = ('## Preconditions and inputs','## Procedure','## Deliverables',
-      '## Quality and safety gate','## Required entry, exit and resumption checks',
-      '## Failure and ambiguity handling','## Handoff')
+    # SKILL.md is deliberately concise. Stage-specific instructions live in a
+    # separate procedure and quality checklist; validate the actual package design.
+    required_sections = ('## Required context and entry', '## Work method',
+      '## Decision rules and boundaries', '## Output and handoff')
     for skill in skills:
-        content = skill.read_text()
+        folder = skill.parent
+        procedure = folder / 'references/procedure.md'
+        checklist = folder / 'references/quality-checklist.md'
+        contract = folder / 'references/contract.json'
+        if not all(p.is_file() for p in (procedure, checklist, contract)):
+            issues.append(str(folder.relative_to(root))+': incomplete skill package')
+            continue
+        content = procedure.read_text()
         for section in required_sections:
             if section not in content:
-                issues.append(str(skill.relative_to(root))+': missing '+section)
+                issues.append(str(procedure.relative_to(root))+': missing '+section)
+        if '## Stage-specific acceptance' not in checklist.read_text():
+            issues.append(str(checklist.relative_to(root))+': no stage acceptance checklist')
     # Verify that traceability entries name actual test methods; a nonempty string is not evidence.
     declared_tests = set()
     for file in sorted((root / 'tests').glob('test_*.py')) + sorted((root / 'tools').glob('*selftest*.py')):
@@ -69,6 +79,7 @@ def assess(root):
        'verification_unavailable':missing_verification,
        'verification_coverage':'PARTIAL' if missing_verification else 'MAPPED_TO_PRESENT_TESTS',
        'structural_status':'PASS' if not issues else 'FAIL',
+       'quality_gate':'PASS' if not issues and not missing_verification else 'FAIL',
        'numeric_quality_score':None,'external_host_discovery':'NOT_EVALUATED',
        'project_pilots':'NOT_EVALUATED','release_approval':'NOT_EVALUATED'}
 
@@ -205,5 +216,5 @@ def main():
         return 0 if all(v['strategies']['scoped']['coverage_sufficient'] for v in result['results']) else 2
     if args.benchmark:
         return 0 if result['fixture_target_met'] else 1
-    return 0 if result['structural_status']=='PASS' else 1
+    return 0 if result['quality_gate']=='PASS' else 1
 if __name__=='__main__': raise SystemExit(main())

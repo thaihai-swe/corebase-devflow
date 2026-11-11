@@ -1,33 +1,29 @@
-# Practical prompts and example handoffs
+# Practical CoreBase DevFlow prompts (vNext)
 
-These examples illustrate intended skill use. They are **not** reports of executed external projects. Replace work IDs with existing project identifiers when available.
+These are illustrations, **not** claims of work completed in a real repository. Replace milestone IDs with the IDs already adopted by your project. Invoke one skill at a time.
 
-## Known feature — sample prompts
+## New milestone feature
 
-**Specify:** “Use `devflow-engineering-specify` for FEAT-001. Read our current API contract and tests. Define observable acceptance criteria, error cases, source references and unknown decisions. Do not write code.”
+**Plan:** “Use `devflow-planning-milestone` for M1. Allocate requirements into independent `M1-F*` features, create milestone-plan.md and a single canonical feature.md for each deliverable. Mark all behavioral specifications NOT_STARTED, and do not create implementation artifacts.”
 
-**Design:** “Use `devflow-engineering-design` for FEAT-001. Consume the approved spec, preserve current interfaces, describe affected components, alternatives, security boundaries and implementation risks.”
+**Specify:** “Use `devflow-engineering-specify` for M1-F01 in M1. Read its existing feature.md and project requirements. Complete only its `## Behavioral specification` sections with measurable ACs, negatives and edge cases; preserve planning fields.”
 
-**Plan scenarios:** “Use `devflow-engineering-tests` for FEAT-001. Map every AC to at least one positive or negative scenario, including regressions. Mark execution NOT_RUN.”
+**Design:** “Use `devflow-engineering-design` for M1-F01. Use the approved feature behavior, architecture and current code to create technical-design.md in the feature's own directory.”
 
-**Tasks:** “Use `devflow-development-tasks` for FEAT-001. Define small ordered tasks with dependency links and acceptance evidence.”
+**Tests:** “Use `devflow-engineering-tests` for M1-F01. Map AC IDs to positive, negative, boundary and regression scenarios in test-specification.md. Planned tests remain NOT_RUN.”
 
-**Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Use selected TASK/AC IDs, governing design and applicable indexed conventions; inspect 1–3 verified code patterns when available, preserve excluded paths, run approved checks, and record exact command/exit code/revision. Never invent results.”
+**Tasks:** “Use `devflow-development-tasks` for M1-F01. Break the approved design into bounded implementation tasks, with test and AC links, in implementation-tasks.md.”
 
-**Verify:** “Use `devflow-quality-verify` for FEAT-001. Compare AC/test links to actual output and identify FAIL/BLOCKED/NOT_RUN or stale evidence. Recommend disposition; do not claim human approval.”
+**Implement:** “Use `devflow-development-implement` for authorized M1-F01 tasks. Edit only applicable code, run permitted validation commands, and record actual results, exact source revisions and blockers in implementation-record.md.”
 
-## Existing codebase — sample prompt
+**Verify:** “Use `devflow-quality-verify` for M1-F01. Verify each AC against real executed evidence, report missing/stale checks and create verification-report.md without claiming reviewer approval.”
 
-“Use `devflow-product-discover` to inventory the current service interface and test coverage before changing it. Report behavior with file paths/revisions and separate observed facts from proposed behavior. Then recommend the shortest safe delivery path.”
+**Milestone closure:** “Use `devflow-quality-release` for M1. Read M1's milestone-plan.md, reconcile every required feature report and execute/inspect cross-feature integration gates. Produce milestone-verification.md with a GO/NO-GO recommendation, not an invented release approval.”
 
-## Milestone project — illustrative scenario
+## Standalone enhancement or brownfield defect
 
-For Universal Agent Harness M4-S01, first verify the current blueprint, milestone prerequisites and existing step identifiers. Do not assume prior milestones passed. Use `devflow-planning-milestone` only for missing milestone planning, then the feature cycle above. All project-specific examples are **illustrations**, not verified delivery claims.
+If no milestone exists, request the planner to establish a minimal `M0-maintenance` milestone with one `M0-F01-*` feature (`type: defect` or `enabler` as appropriate). This is an organizational unit, not a demand for an unnecessary full roadmap. Preserve preexisting sources and legacy paths.
 
-For resumed work, report completed/pending TASK IDs, original source snapshot, dirty/unknown changes, blockers and one next bounded action. Do not invoke the next skill without a new explicit user request. Context excerpt size must never be represented as measured model tokens.
+## Handoff sample
 
-## Handoff record
-
-`Work ID: FEAT-001; source revision: <git sha or UNKNOWN>; consumed: AC-1, AC-2; produced: artifacts/FEAT-001/test-specification.md; evidence: NOT_RUN; blockers: none or listed; next: devflow-development-tasks.`
-
-For other routing choices see [skill selection](skill-selection.md) and [workflow overview](../05-workflows/workflow-overview.md).
+`Feature ID: M1-F01; milestone: M1; source revision: UNKNOWN; produced: milestones/M1-core-runtime/features/M1-F01-lifecycle/test-specification.md; evidence: NOT_RUN; blockers: recorded; suggested next manually invoked skill: devflow-development-tasks.`

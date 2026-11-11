@@ -131,9 +131,11 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
                 error('Invalid context assurance invariants')
 
     outputs = contract['outputs']
-    if not isinstance(outputs, list) or len(outputs) != 1:
-        error('exactly one primary output is required')
+    if not isinstance(outputs, list) or not outputs:
+        error('at least one declared output is required')
         outputs = []
+    output_ids = set()
+    output_paths = set()
     for output in outputs:
         if shape(output, ('id','owner','default_path'), ('id','owner','default_path'), 'output'):
             if output['owner'] != skill:
@@ -145,8 +147,12 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
                 error('invalid output path')
             else:
                 segments = PurePosixPath(dest).parts
-                if dest.startswith('/') or '..' in segments or not dest.startswith(('docs/','artifacts/')):
+                if dest.startswith('/') or '..' in segments or not dest.startswith(('docs/','milestones/')):
                     error('unsafe or unscoped output path')
+            if output['id'] in output_ids or dest in output_paths:
+                error('duplicate output ID or default path')
+            output_ids.add(output['id'])
+            output_paths.add(dest)
     handoff = contract['handoff']
     if shape(handoff, ('suggested_next','auto_invoke','minimum_fields'), ('suggested_next','auto_invoke','minimum_fields'), 'handoff'):
         if handoff['auto_invoke'] is not False:
@@ -181,8 +187,9 @@ def check(root):
             if not (folder / relative).is_file():
                 failures.append(skill + ': missing ' + relative)
         templates = sorted((folder / 'templates').glob('*.md'))
-        if len(templates) != 1:
-            failures.append(skill + ': expected exactly one template')
+        expected_template_count = 3 if skill == 'devflow-planning-milestone' else 1
+        if len(templates) != expected_template_count:
+            failures.append(skill + ': expected {} template(s)'.format(expected_template_count))
         skill_file = folder / 'SKILL.md'
         if skill_file.is_file():
             skill_text = skill_file.read_text(encoding='utf-8')

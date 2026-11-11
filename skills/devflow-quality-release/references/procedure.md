@@ -6,6 +6,9 @@ The user must explicitly invoke `devflow-quality-release`. Read `references/cont
 
 ## Work method
 
+Start by resolving `milestones/{milestone-id-and-name}/milestone-plan.md`, its complete feature allocation and all available `verification-report.md` evidence. Independently check cross-feature integration gates; do not close a milestone merely because its feature reports indicate PASS. Create or reconcile `milestone-verification.md` in the selected milestone. Missing or stale evidence is a blocker, not approval.
+
+
 1. Identify release candidate, included work IDs, evaluated revision, target environment and intended delivery mode.
 2. Aggregate current verification reports and unresolved risk/acceptance gaps; distinguish feature pass states from whole-system release readiness.
 3. Review packaging integrity, compatibility matrix, migrations, observability, operational rollback and recovery readiness with actual source evidence.
@@ -23,4 +26,4 @@ The user must explicitly invoke `devflow-quality-release`. Read `references/cont
 
 ## Output and handoff
 
-Populate `templates/release-readiness.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/milestone-verification.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.

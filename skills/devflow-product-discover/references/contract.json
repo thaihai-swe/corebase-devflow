@@ -44,7 +44,7 @@
       {
         "input_id": "discovery_scope",
         "retrieval": "user_request",
-        "rationale": "Use the user’s discovery question to limit exploration to relevant evidence."
+        "rationale": "Use the user\u2019s discovery question to limit exploration to relevant evidence."
       },
       {
         "input_id": "project_evidence",

@@ -2,7 +2,7 @@
 
 **Status:** DRAFT  
 **Owner skill:** `devflow-engineering-design`  
-**Canonical output (default):** `artifacts/{work_id}/technical-design.md`  
+**Canonical output (default):** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md`  
 **Scope and work ID:** UNKNOWN  
 **Input sources (path + revision or digest):** UNKNOWN  
 **Approval:** NOT_APPROVED (until authorized evidence exists)
@@ -42,7 +42,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-engineering-design` / `artifacts/{work_id}/technical-design.md`
+- Producing skill / output path: `devflow-engineering-design` / `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

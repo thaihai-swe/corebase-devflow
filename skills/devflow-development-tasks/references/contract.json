@@ -69,7 +69,7 @@
     {
       "id": "implementation_tasks",
       "owner": "devflow-development-tasks",
-      "default_path": "artifacts/{work_id}/implementation-tasks.md"
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md"
     }
   ],
   "handoff": {

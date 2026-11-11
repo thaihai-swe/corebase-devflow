@@ -2,7 +2,7 @@
 
 **Status:** DRAFT  
 **Owner skill:** `devflow-development-tasks`  
-**Canonical output (default):** `artifacts/{work_id}/implementation-tasks.md`  
+**Canonical output (default):** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md`  
 **Scope and work ID:** UNKNOWN  
 **Input sources (path + revision or digest):** UNKNOWN  
 **Approval:** NOT_APPROVED (until authorized evidence exists)
@@ -38,7 +38,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-development-tasks` / `artifacts/{work_id}/implementation-tasks.md`
+- Producing skill / output path: `devflow-development-tasks` / `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

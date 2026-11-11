@@ -67,9 +67,18 @@ class SkillQualityTests(unittest.TestCase):
         milestone=ROOT/'skills/devflow-planning-milestone'
         procedure=(milestone/'references/procedure.md').read_text()
         template=(milestone/'templates/milestone-requirements.md').read_text()
-        self.assertIn('docs/05-delivery/development-steps/{milestone-name}/{development-step-name}.md',procedure)
-        self.assertIn('inputs and outputs, prerequisites, requirement references, integration touch points and acceptance evidence',procedure)
-        self.assertIn('| Step ID | Step-plan path |',template)
+        self.assertIn('milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md',procedure)
+        self.assertIn('NOT_STARTED',procedure)
+        self.assertIn('| Feature ID | Feature path |',template)
+        self.assertTrue((milestone/'templates/milestone-plan.md').is_file())
+        self.assertTrue((milestone/'templates/feature.md').is_file())
+        contract=json.loads((milestone/'references/contract.json').read_text())
+        self.assertEqual(len(contract['outputs']),3)
+        self.assertEqual(contract['outputs'][2]['default_path'],
+            'milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md')
+        specify=json.loads((ROOT/'skills/devflow-engineering-specify/references/contract.json').read_text())
+        self.assertEqual(specify['outputs'][0]['default_path'],contract['outputs'][2]['default_path'])
+        self.assertTrue((ROOT/'skills/devflow-engineering-specify/templates/feature-behavior-sections.md').is_file())
         evidence=(ROOT/'skills/devflow-quality-verify/templates/verification-report.md').read_text()
         self.assertIn('| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |',evidence)
 

@@ -4,7 +4,7 @@ DevFlow provides 16 Markdown skills. Each skill contains its own instructions an
 
 ## Delivery workflow
 
-For a feature or development step, use the relevant skills in this order:
+For a feature or feature, use the relevant skills in this order:
 
 `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 
@@ -20,7 +20,7 @@ The order is a guide, not a scheduler. Start at a later skill when its prerequis
 | [devflow-architecture-design](../../skills/devflow-architecture-design/SKILL.md) | Describe system boundaries, components, and data flows | Architecture overview |
 | [devflow-architecture-decision](../../skills/devflow-architecture-decision/SKILL.md) | Compare options and record an architecture decision | Decision record |
 | [devflow-planning-roadmap](../../skills/devflow-planning-roadmap/SKILL.md) | Sequence outcomes into milestones | Roadmap |
-| [devflow-planning-milestone](../../skills/devflow-planning-milestone/SKILL.md) | Break a milestone into bounded development steps | Milestone requirements and development-step plan |
+| [devflow-planning-milestone](../../skills/devflow-planning-milestone/SKILL.md) | Break a milestone into bounded features | Milestone requirements and feature plan |
 | [devflow-engineering-specify](../../skills/devflow-engineering-specify/SKILL.md) | Define behavior, boundaries, and acceptance criteria | Feature specification |
 | [devflow-engineering-design](../../skills/devflow-engineering-design/SKILL.md) | Design implementation contracts and component changes | Technical design |
 | [devflow-engineering-tests](../../skills/devflow-engineering-tests/SKILL.md) | Plan tests for requirements and design | Test specification; this is a plan, not execution evidence |

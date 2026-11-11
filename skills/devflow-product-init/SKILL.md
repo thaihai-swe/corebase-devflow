@@ -2,6 +2,7 @@
 name: devflow-product-init
 description: Inspect, validate, and reconcile a DevFlow workspace already scaffolded by install.sh, or advise on adoption of an existing project without overwriting its content.
 
+
 ---
 
 # devflow-product-init

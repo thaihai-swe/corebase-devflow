@@ -7,7 +7,7 @@
   },
   "inputs": [
     {
-      "id": "verification_report",
+      "id": "feature_verification_reports",
       "necessity": "required",
       "source": "project-canonical"
     },
@@ -30,7 +30,7 @@
       "selected_skill_contract"
     ],
     "required": [
-      "verification_report",
+      "feature_verification_reports",
       "release_scope"
     ],
     "on_demand": [
@@ -43,7 +43,7 @@
     "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
-        "input_id": "verification_report",
+        "input_id": "feature_verification_reports",
         "retrieval": "explicit_reference",
         "rationale": "Aggregate the currently evaluated feature and integration verification reports."
       },
@@ -69,7 +69,7 @@
     {
       "id": "release_readiness",
       "owner": "devflow-quality-release",
-      "default_path": "artifacts/{work_id}/release-readiness.md"
+      "default_path": "milestones/{milestone-id-and-name}/milestone-verification.md"
     }
   ],
   "handoff": {

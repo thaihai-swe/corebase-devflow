@@ -7,7 +7,7 @@
   },
   "inputs": [
     {
-      "id": "feature_scope",
+      "id": "planned_feature",
       "necessity": "required",
       "source": "user"
     },
@@ -30,7 +30,7 @@
       "selected_skill_contract"
     ],
     "required": [
-      "feature_scope",
+      "planned_feature",
       "governing_requirements"
     ],
     "on_demand": [
@@ -43,7 +43,7 @@
     "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
-        "input_id": "feature_scope",
+        "input_id": "planned_feature",
         "retrieval": "user_request",
         "rationale": "Use the selected feature objective to define bounded user-visible behavior."
       },
@@ -69,7 +69,7 @@
     {
       "id": "feature_specification",
       "owner": "devflow-engineering-specify",
-      "default_path": "artifacts/{work_id}/feature-specification.md"
+      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md"
     }
   ],
   "handoff": {

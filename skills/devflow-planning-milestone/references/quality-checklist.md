@@ -2,15 +2,12 @@
 
 ## Stage-specific acceptance
 
-- [ ] Every step has a distinct deliverable, stable ID and linked canonical step plan with inputs, outputs and acceptance evidence.
-- [ ] Milestone requirement-to-step links are complete or explicitly blocked.
-- [ ] Step dependencies form a coherent, testable sequence.
-- [ ] Integration/security/regression acceptance is not confused with single-step completion.
-
-## Shared integrity and review
-
-- [ ] All applicable required and conditional input roles are resolved or recorded as BLOCKED, never fabricated.
-- [ ] Output follows this skill's unique template and its contractual destination (or a reconciled project-owned path).
-- [ ] Evidence and source freshness are cited; NOT_RUN, UNKNOWN and NOT_APPROVED are not converted into PASS.
-- [ ] No unrelated artifacts are created, no approval is inferred, and no next skill is automatically invoked.
-- [ ] Handoff identifies current work ID, artifacts, blockers, actual status and prerequisites for the next user invocation.
+- [ ] Selected milestone and canonical requirement sources identified with revisions; readiness gaps reported.
+- [ ] Milestone requirement allocations, milestone plan and feature records use stable, unique IDs and resolvable paths.
+- [ ] Every feature has bounded independent acceptance, assigned milestone, dependencies and declared type (`feature`, `enabler`, `defect`, `verification`).
+- [ ] Exactly one canonical `feature.md` exists for each allocated feature, under `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/`.
+- [ ] Feature `## Behavioral specification` remains NOT_STARTED until the specify skill is explicitly invoked.
+- [ ] All feature paths are linked from `milestone-plan.md`, with cross-feature integration gates documented.
+- [ ] No duplicate feature plans, implementation tasks or verification evidence fabricated during planning.
+- [ ] Existing approved documents and any legacy step/artifact records preserved without implicit migration.
+- [ ] Review, evidence and approval status are not invented. Only next manual skill suggested.
