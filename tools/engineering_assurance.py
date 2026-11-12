@@ -12,11 +12,11 @@ import sys
 from pathlib import Path
 
 STARTERS = {
- 'docs/01-product/product-definition.md':'devflow-product-define',
- 'docs/02-requirements/software-requirements.md':'devflow-product-define',
- 'docs/03-architecture/architecture-overview.md':'devflow-architecture-design',
- 'docs/04-design/design-overview.md':'devflow-engineering-design',
- 'docs/05-delivery/milestone-roadmap.md':'devflow-planning-roadmap',
+ 'docs/product/product-definition.md':'devflow-product-define',
+ 'docs/requirements/software-requirements.md':'devflow-product-define',
+ 'docs/architecture/architecture-overview.md':'devflow-architecture-design',
+ 'docs/design/design-overview.md':'devflow-engineering-design',
+ 'docs/delivery/milestone-roadmap.md':'devflow-planning-roadmap',
 }
 STATES = {'NOT_STARTED','DRAFT','IN_REVIEW','ACCEPTED','BLOCKED','SUPERSEDED'}
 ALLOWED = {

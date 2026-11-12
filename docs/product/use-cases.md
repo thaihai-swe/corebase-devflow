@@ -13,4 +13,4 @@
 | Interrupted work | Inspect current revision and artifacts | Resume from earliest affected stage | Revalidate stale evidence |
 | Kit maintenance | `devflow-system-maintain` | Kit diagnostics or targeted repair | Maintainer tests and review |
 
-Representative project prompts are in [practical examples](../06-user-guide/practical-examples.md). These are examples, not evidence that an external project was executed.
+Representative project prompts are in [practical examples](../user-guide/practical-examples.md). These are examples, not evidence that an external project was executed.

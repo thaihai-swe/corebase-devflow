@@ -49,7 +49,7 @@ Do not impose Clean Architecture, ports and adapters, or Domain-Driven Design on
 
 ### Domain-Driven Design (DDD)
 
-- **Ubiquitous Language:** Code identifiers match `docs/00-project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
+- **Ubiquitous Language:** Code identifiers match `docs/project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
 - **Aggregate Roots:** When transactional invariants span several entities, consider a root that controls consistency and child changes.
 - **Value Objects:** Consider immutable value objects for repeatedly validated domain concepts; avoid wrappers that add no invariants.
 - **Bounded Contexts:** Do not force a monolithic entity across divergent domains. Use separate models with explicit boundary mappings.

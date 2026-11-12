@@ -1,10 +1,10 @@
 # Project Profile — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-product-init`  
-**Canonical output (default):** `docs/00-project/project-profile.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-product-init`
+**Canonical output (default):** `docs/project/project-profile.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Project identity and objective
@@ -40,7 +40,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-product-init` / `docs/00-project/project-profile.md`
+- Producing skill / output path: `devflow-product-init` / `docs/project/project-profile.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

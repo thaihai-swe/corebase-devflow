@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-    govern["Canonical project documents<br/>docs/01-product • docs/02-requirements<br/>docs/03-architecture • docs/05-delivery"]
+    govern["Canonical project documents<br/>docs/product • docs/requirements<br/>docs/architecture • docs/delivery"]
     ids["Stable work / requirement IDs<br/>source references and change impact"]
     spec["milestones/{milestone-id-and-name}/features/{feature-id-and-name}/<br/>feature.md"]
     design["technical-design.md"]
@@ -11,7 +11,7 @@ flowchart LR
     code["Existing project source tree<br/>implementation-record.md"]
     evidence["evidence/ actual run outputs<br/>verification-report.md"]
     release["release-readiness.md<br/>advisory, not approval"]
-    memory["Project-owned knowledge<br/>docs/00-project/memory/ if needed"]
+    memory["Project-owned knowledge<br/>docs/project/memory/ if needed"]
     govern -->|defines| ids
     ids -->|trace| spec
     spec -->|informs| design

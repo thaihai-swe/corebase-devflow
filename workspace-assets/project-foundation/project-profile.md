@@ -24,16 +24,16 @@ _UNKNOWN — Link to the project's authoritative instructions and conventions, w
 
 | Concern | Canonical path | Verified status |
 |---|---|---|
-| Product | `docs/01-product/product-definition.md` | NOT_STARTED |
-| Requirements | `docs/02-requirements/software-requirements.md` | NOT_STARTED |
-| Architecture | `docs/03-architecture/architecture-overview.md` | NOT_STARTED |
-| Shared component designs | `docs/04-design/design-overview.md` | NOT_STARTED |
-| Delivery roadmap | `docs/05-delivery/milestone-roadmap.md` | NOT_STARTED |
+| Product | `docs/product/product-definition.md` | NOT_STARTED |
+| Requirements | `docs/requirements/software-requirements.md` | NOT_STARTED |
+| Architecture | `docs/architecture/architecture-overview.md` | NOT_STARTED |
+| Shared component designs | `docs/design/design-overview.md` | NOT_STARTED |
+| Delivery roadmap | `docs/delivery/milestone-roadmap.md` | NOT_STARTED |
     | Milestone feature work | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/` | NOT_STARTED |
 
 ## Legacy document reconciliation
 
-Inspect any existing `docs/00-project/project-context.md`, `docs/PROJECT_PROFILE.md`, or project-specific equivalent before treating this starter as authoritative. Link to or consolidate existing content only with the project's approval; never overwrite or silently create a second source of truth.
+Inspect any existing `docs/project/project-context.md`, `docs/PROJECT_PROFILE.md`, or project-specific equivalent before treating this starter as authoritative. Link to or consolidate existing content only with the project's approval; never overwrite or silently create a second source of truth.
 
 ## Open questions and provenance
 

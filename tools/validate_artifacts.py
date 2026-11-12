@@ -170,7 +170,7 @@ def check_project_indexes(root):
            ('glossary.md','## Domain Terminology Index',
             ('Term','Aliases','Bounded context','Canonical source','Status','Last verified','Superseded by'))]
     for filename,heading,columns in specs:
-        path=root/'docs/00-project'/filename
+        path=root/'docs/project'/filename
         if not path.is_file():continue
         content=path.read_text(encoding='utf-8')
         if heading not in content:continue # existing projects may use their own structure
@@ -598,11 +598,11 @@ def check(root, work_id, milestone_id=None):
             record('WARNING', mplan.relative_to(root).as_posix(), 'Missing milestone plan; cannot establish milestone allocation')
         elif work_id not in mplan.read_text(encoding='utf-8'):
             record('WARNING', mplan.relative_to(root).as_posix(), 'Milestone plan does not reference feature ID')
-        req=root/'docs/02-requirements/milestone-requirements'/ (mroot.name+'.md')
+        req=root/'docs/requirements/milestone-requirements'/ (mroot.name+'.md')
         if req.is_file() and work_id not in req.read_text(encoding='utf-8'):
             record('WARNING', req.relative_to(root).as_posix(), 'Milestone requirements do not reference feature ID')
     for level, message in check_project_indexes(root):
-        record(level, 'docs/00-project/', message)
+        record(level, 'docs/project/', message)
     texts = {}
     for name in STAGES:
         f = path / name

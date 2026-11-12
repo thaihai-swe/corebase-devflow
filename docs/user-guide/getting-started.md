@@ -33,11 +33,11 @@ You may start at any skill whose prerequisites exist. Use `shared/workflow-and-h
 
 The skills do not run automatically and do not enforce acceptance. The host must run requested commands with appropriate permission. Record the actual command, environment, revision or files, result, and evidence location. Keep planned checks separate from executed checks. Use project CI and an authorized reviewer for approval.
 
-See [Current workflows and handoffs](../05-workflows/workflow-overview.md) for new-project, existing-project, feature, and release paths.
+See [Current workflows and handoffs](../workflows/workflow-overview.md) for new-project, existing-project, feature, and release paths.
 
 ## 5. Optional structural checks and manual qualification
 
-From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This read-only utility is installed under `.corebase-devflow/` and cannot execute tests or approve a gate. The [acceptance criteria](../02-requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.
+From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This read-only utility is installed under `.corebase-devflow/` and cannot execute tests or approve a gate. The [acceptance criteria](../requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.
 
 The optional `corebase-devflow doctor` command checks installed manifest digests and starter document status without writing files. `corebase-devflow assurance lifecycle`, `consistency`, `metrics`, and `evaluate` provide further read-only checks; all skill invocation remains manual.
 

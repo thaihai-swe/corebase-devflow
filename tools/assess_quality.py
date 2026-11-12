@@ -11,8 +11,8 @@ DOMAINS = {'product_requirements':15, 'architecture':20, 'skill_contracts':20,
 
 def assess(root):
     root = Path(root)
-    mapping = json.loads((root/'docs/02-requirements/requirements-traceability.json').read_text())['requirements']
-    baseline = (root/'docs/02-requirements/product-requirements.md').read_text()
+    mapping = json.loads((root/'docs/requirements/requirements-traceability.json').read_text())['requirements']
+    baseline = (root/'docs/requirements/product-requirements.md').read_text()
     defined = set(re.findall(r'^\| (DF-[A-Z]+-\d+) \|', baseline, re.M))
     actual = [r['requirement_id'] for r in mapping]
     skills = sorted((root/'skills').glob('*/SKILL.md'))
@@ -56,14 +56,14 @@ def assess(root):
             issues.append('Unknown owning skill for '+r['requirement_id'])
         if not r.get('verification') or not r.get('limitations'):
             issues.append('Missing verification specification for '+r['requirement_id'])
-    for name in ('03-architecture/architecture-overview.md','03-architecture/architecture-decisions.md',
-                 '05-workflows/workflow-overview.md','06-user-guide/skill-selection.md',
-                 '04-design/validation-design.md','02-requirements/non-functional-requirements.md'):
+    for name in ('architecture/architecture-overview.md','architecture/architecture-decisions.md',
+                 'workflows/workflow-overview.md','user-guide/skill-selection.md',
+                 'design/validation-design.md','requirements/non-functional-requirements.md'):
         if not (root/'docs'/name).is_file():
             issues.append('Missing documentation '+name)
     # Require the agreed lean maintainer docs layout; never accept legacy authority trees.
-    required_domains = {'01-product', '02-requirements', '03-architecture',
-                        '04-design', '05-workflows', '06-user-guide', 'reference'}
+    required_domains = {'product', 'requirements', 'architecture',
+                        'design', 'workflows', 'user-guide', 'reference'}
     current_domains = {p.name for p in (root / 'docs').iterdir() if p.is_dir()} if (root / 'docs').is_dir() else set()
     # Preserve user-owned visualization assets in the uploaded baseline.
     unsupported = current_domains - required_domains - {'visualization'}

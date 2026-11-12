@@ -20,7 +20,7 @@ gitnexus analyze && gitnexus setup
 
 ## 2. DevFlow Activation
 
-Enable the provider in `docs/00-project/tool-providers.md`:
+Enable the provider in `docs/project/tool-providers.md`:
 
 ```yaml
 providers:

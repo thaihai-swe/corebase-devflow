@@ -69,7 +69,7 @@
     {
       "id": "product_requirements",
       "owner": "devflow-product-define",
-      "default_path": "docs/01-product/product-definition.md"
+      "default_path": "docs/product/product-definition.md"
     }
   ],
   "handoff": {

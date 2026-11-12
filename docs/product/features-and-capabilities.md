@@ -1,6 +1,6 @@
 # Features and capabilities
 
-**Authority:** Capability catalog. See [product scope](product-scope.md) and [normative requirement IDs](../02-requirements/product-requirements.md).
+**Authority:** Capability catalog. See [product scope](product-scope.md) and [normative requirement IDs](../requirements/product-requirements.md).
 
 | Feature | Current implementation | Limit |
 |---|---|---|

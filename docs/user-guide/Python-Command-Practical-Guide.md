@@ -68,7 +68,7 @@ bash install.sh --host codex --target /path/to/my-project --apply
 **Illustrative result**
 
 ```json
-{"shared_runtime":".corebase-devflow", "installed_hosts":["codex"], "folders":["docs/01-product", "docs/03-architecture"], "files":["...file actions..."]}
+{"shared_runtime":".corebase-devflow", "installed_hosts":["codex"], "folders":["docs/product", "docs/architecture"], "files":["...file actions..."]}
 ```
 
 **How to interpret:** The actual response is a verbose JSON manifest of planned/applied file actions; these fields and paths are shortened here.
@@ -152,7 +152,7 @@ bash install.sh --host codex --target /path/to/my-project --template-diff
 **Illustrative result**
 
 ```json
-{"starter_comparison":[{"path":"docs/01-product/product-definition.md","status":"CUSTOMIZED","source_sha256":"<digest>"}]}
+{"starter_comparison":[{"path":"docs/product/product-definition.md","status":"CUSTOMIZED","source_sha256":"<digest>"}]}
 ```
 
 **How to interpret:** CUSTOMIZED means content differs; MISSING means absent; UNCHANGED means equivalent.
@@ -464,13 +464,13 @@ usage: corebase-devflow ...
 
 ```bash
 ./.corebase-devflow/bin/corebase-devflow assurance lifecycle
-./.corebase-devflow/bin/corebase-devflow assurance lifecycle --file docs/01-product/product-definition.md --propose ACCEPTED
+./.corebase-devflow/bin/corebase-devflow assurance lifecycle --file docs/product/product-definition.md --propose ACCEPTED
 ```
 
 **Illustrative result**
 
 ```json
-{"status":"FAIL","operation":"lifecycle","findings":[{"level":"ERROR","code":"INVALID_TRANSITION","path":"docs/01-product/product-definition.md","detail":"NOT_STARTED -> ACCEPTED"}],"proposals":[]}
+{"status":"FAIL","operation":"lifecycle","findings":[{"level":"ERROR","code":"INVALID_TRANSITION","path":"docs/product/product-definition.md","detail":"NOT_STARTED -> ACCEPTED"}],"proposals":[]}
 ```
 
 **How to interpret:** The transition is invalid from NOT_STARTED; even a valid proposal is never applied automatically.
@@ -628,7 +628,7 @@ usage: corebase-devflow ...
 **Illustrative result**
 
 ```json
-{"status":"WARN","operation":"doctor","findings":[{"level":"WARNING","code":"MISSING_STARTER","path":"docs/01-product/product-definition.md","detail":"Starter not initialized"}]}
+{"status":"WARN","operation":"doctor","findings":[{"level":"WARNING","code":"MISSING_STARTER","path":"docs/product/product-definition.md","detail":"Starter not initialized"}]}
 ```
 
 **How to interpret:** Identify exact installation problems from the findings array.

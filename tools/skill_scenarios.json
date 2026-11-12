@@ -10,7 +10,7 @@
         "Technology and development entry points",
         "Document authority and unresolved setup"
       ],
-      "expected_output": "docs/00-project/project-profile.md",
+      "expected_output": "docs/project/project-profile.md",
       "expected_next": [
         "devflow-product-discover",
         "devflow-product-define"
@@ -39,7 +39,7 @@
         "User problems, existing behavior and constraints",
         "Open questions and research follow-up"
       ],
-      "expected_output": "docs/01-product/discovery.md",
+      "expected_output": "docs/product/discovery.md",
       "expected_next": [
         "devflow-product-define",
         "devflow-engineering-specify"
@@ -69,7 +69,7 @@
         "Non-functional requirements",
         "Risks, dependencies and open decisions"
       ],
-      "expected_output": "docs/01-product/product-definition.md",
+      "expected_output": "docs/product/product-definition.md",
       "expected_next": [
         "devflow-architecture-design",
         "devflow-planning-roadmap"
@@ -99,7 +99,7 @@
         "Structural alternatives and tradeoffs",
         "Migration, conformance and diagram references"
       ],
-      "expected_output": "docs/03-architecture/architecture-overview.md",
+      "expected_output": "docs/architecture/architecture-overview.md",
       "expected_next": [
         "devflow-architecture-decision",
         "devflow-planning-roadmap",
@@ -130,7 +130,7 @@
         "Consequences and migration",
         "Review authority, supersession and downstream impact"
       ],
-      "expected_output": "docs/03-architecture/decisions/{work_id}.md",
+      "expected_output": "docs/architecture/decisions/{work_id}.md",
       "expected_next": [
         "devflow-architecture-design",
         "devflow-engineering-design"
@@ -160,7 +160,7 @@
         "Prioritization and sequencing rationale",
         "Re-planning triggers and integration risks"
       ],
-      "expected_output": "docs/05-delivery/milestone-roadmap.md",
+      "expected_output": "docs/delivery/milestone-roadmap.md",
       "expected_next": [
         "devflow-planning-milestone"
       ],
@@ -190,7 +190,7 @@
         "Review and evidence status",
         "Portable handoff (next manual invocation only)"
       ],
-      "expected_output": "docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md",
+      "expected_output": "docs/requirements/milestone-requirements/{milestone-id-and-name}.md",
       "expected_next": [
         "devflow-engineering-specify"
       ],
@@ -421,7 +421,7 @@
         "Glossary and terminology changes",
         "Conflict, provenance and revalidation"
       ],
-      "expected_output": "docs/00-project/memory/{work_id}.md",
+      "expected_output": "docs/project/memory/{work_id}.md",
       "expected_next": [],
       "checklist_rules": [
         "Knowledge claims have canonical sources and known/unknown freshness.",
@@ -448,7 +448,7 @@
         "Regression, migration and compatibility checks",
         "Remaining blockers and authorized next action"
       ],
-      "expected_output": "docs/00-project/maintenance/{work_id}/skill-diagnostics.md",
+      "expected_output": "docs/project/maintenance/{work_id}/skill-diagnostics.md",
       "expected_next": [],
       "checklist_rules": [
         "The maintenance target is the kit, not the adopter application.",

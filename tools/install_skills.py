@@ -24,13 +24,18 @@ RUNTIME_SOURCES = {
     'assurance/engineering_assurance.py': 'tools/engineering_assurance.py',
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
 }
+LEGACY_DOC_FOLDERS = (
+    'docs/00-project', 'docs/01-product', 'docs/02-requirements',
+    'docs/03-architecture', 'docs/04-design', 'docs/05-delivery',
+    'docs/05-workflows', 'docs/06-user-guide',
+)
 FOLDERS = (
-    'docs/00-project', 'docs/00-project/memory',
-    'docs/01-product', 'docs/02-requirements',
-    'docs/02-requirements/milestone-requirements',
-    'docs/03-architecture', 'docs/03-architecture/decisions',
-    'docs/03-architecture/diagrams', 'docs/04-design',
-    'docs/04-design/component-designs', 'docs/05-delivery',
+    'docs/project', 'docs/project/memory',
+    'docs/product', 'docs/requirements',
+    'docs/requirements/milestone-requirements',
+    'docs/architecture', 'docs/architecture/decisions',
+    'docs/architecture/diagrams', 'docs/design',
+    'docs/design/component-designs', 'docs/delivery',
     'milestones',
 )
 
@@ -163,16 +168,16 @@ def starter_files():
         'docs/README.md': (assets / 'docs-readme.md').read_bytes(),
     }
     document_paths = {
-        'product-definition.md': 'docs/01-product/product-definition.md',
-        'software-requirements.md': 'docs/02-requirements/software-requirements.md',
-        'architecture-overview.md': 'docs/03-architecture/architecture-overview.md',
-        'design-overview.md': 'docs/04-design/design-overview.md',
-        'milestone-roadmap.md': 'docs/05-delivery/milestone-roadmap.md',
+        'product-definition.md': 'docs/product/product-definition.md',
+        'software-requirements.md': 'docs/requirements/software-requirements.md',
+        'architecture-overview.md': 'docs/architecture/architecture-overview.md',
+        'design-overview.md': 'docs/design/design-overview.md',
+        'milestone-roadmap.md': 'docs/delivery/milestone-roadmap.md',
     }
     for source in sorted(assets.glob('*.md')):
         if source.name == 'docs-readme.md':
             continue  # dedicated docs/README.md starter, never a second copy
-        destination = document_paths.get(source.name, 'docs/00-project/' + source.name)
+        destination = document_paths.get(source.name, 'docs/project/' + source.name)
         scaffolds[destination] = source.read_bytes()
     return scaffolds
 
@@ -184,6 +189,15 @@ def install(root, host='codex', mode='apply', initialize=True):
     host = safe_host(root, host)
     if mode not in ('apply', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
+    if initialize and mode != 'uninstall':
+        legacy_dirs = [p for p in LEGACY_DOC_FOLDERS if (root / p).exists()]
+        if legacy_dirs:
+            raise ValueError(
+                'Installation blocked: legacy numbered documentation layout found: '
+                + ', '.join(legacy_dirs)
+                + '. Review and explicitly migrate project-owned documents to the '
+                  'unnumbered layout, then rerun installation.'
+            )
     state = load_state(root)
     legacy, legacy_path = load_legacy(root, host)
     if host in state['hosts'] and legacy:

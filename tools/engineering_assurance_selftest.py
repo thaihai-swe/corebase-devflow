@@ -17,18 +17,18 @@ class AssuranceTests(unittest.TestCase):
     def write(self,p,s):
         f=self.root/p;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(s);return f
     def test_lifecycle_blocks_acceptance_without_reviewer(self):
-        self.write('docs/01-product/product-definition.md','# Product\nStatus: IN_REVIEW\nOwner: devflow-product-define\n')
-        bad,_=lifecycle(self.root,'docs/01-product/product-definition.md','ACCEPTED')
+        self.write('docs/product/product-definition.md','# Product\nStatus: IN_REVIEW\nOwner: devflow-product-define\n')
+        bad,_=lifecycle(self.root,'docs/product/product-definition.md','ACCEPTED')
         self.assertEqual(bad[0]['code'],'MISSING_AUTHORITY')
-        good,proposals=lifecycle(self.root,'docs/01-product/product-definition.md','ACCEPTED','reviewer-id')
+        good,proposals=lifecycle(self.root,'docs/product/product-definition.md','ACCEPTED','reviewer-id')
         self.assertFalse(good);self.assertFalse(proposals[0]['applied'])
     def test_lifecycle_invalid_transition(self):
-        self.write('docs/01-product/product-definition.md','Status: NOT_STARTED\nOwner: devflow-product-define\n')
-        findings,_=lifecycle(self.root,'docs/01-product/product-definition.md','ACCEPTED','someone')
+        self.write('docs/product/product-definition.md','Status: NOT_STARTED\nOwner: devflow-product-define\n')
+        findings,_=lifecycle(self.root,'docs/product/product-definition.md','ACCEPTED','someone')
         self.assertEqual(findings[0]['code'],'INVALID_TRANSITION')
     def test_lifecycle_detects_false_accepted_starter(self):
-        self.write('docs/01-product/product-definition.md','Status: ACCEPTED\nOwner: devflow-product-define\n_To be completed_\n')
-        findings,_=lifecycle(self.root,'docs/01-product/product-definition.md')
+        self.write('docs/product/product-definition.md','Status: ACCEPTED\nOwner: devflow-product-define\n_To be completed_\n')
+        findings,_=lifecycle(self.root,'docs/product/product-definition.md')
         self.assertEqual(findings[0]['code'],'UNSUPPORTED_ACCEPTANCE')
     def test_consistency_marks_missing_ac_references(self):
         self.write('milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md','AC-10 expected')
@@ -103,17 +103,17 @@ class AssuranceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             runner=[sys.executable,str(kit/'tools/install_skills.py'),'--target',temp,'--host','codex']
             self.assertEqual(subprocess.run(runner,capture_output=True).returncode,0)
-            starter=Path(temp)/'docs/01-product/product-definition.md'
+            starter=Path(temp)/'docs/product/product-definition.md'
             starter.write_text('Project owned content')
             report=subprocess.run(runner+['--template-diff'],capture_output=True,text=True)
             self.assertEqual(report.returncode,0,report.stderr)
-            matches=[x for x in json.loads(report.stdout)['starter_comparison'] if x['path']=='docs/01-product/product-definition.md']
+            matches=[x for x in json.loads(report.stdout)['starter_comparison'] if x['path']=='docs/product/product-definition.md']
             self.assertEqual(matches[0]['status'],'CUSTOMIZED')
             self.assertEqual(starter.read_text(),'Project owned content')
 
     def test_no_file_mutation_during_check(self):
-        p=self.write('docs/01-product/product-definition.md','Status: DRAFT\nOwner: devflow-product-define\n');original=p.read_bytes()
-        lifecycle(self.root,'docs/01-product/product-definition.md','IN_REVIEW')
+        p=self.write('docs/product/product-definition.md','Status: DRAFT\nOwner: devflow-product-define\n');original=p.read_bytes()
+        lifecycle(self.root,'docs/product/product-definition.md','IN_REVIEW')
         self.assertEqual(p.read_bytes(),original)
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -72,7 +72,7 @@
     {
       "id": "knowledge_record",
       "owner": "devflow-system-knowledge",
-      "default_path": "docs/00-project/memory/{work_id}.md"
+      "default_path": "docs/project/memory/{work_id}.md"
     }
   ],
   "handoff": {

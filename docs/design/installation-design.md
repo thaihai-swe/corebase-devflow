@@ -1,6 +1,6 @@
 # Installer and package ownership design
 
-**Authority:** technical design derived from [`tools/install_skills.py`](../../tools/install_skills.py); operational commands are in [installation](../06-user-guide/installation.md).
+**Authority:** technical design derived from [`tools/install_skills.py`](../../tools/install_skills.py); operational commands are in [installation](../user-guide/installation.md).
 
 ## Inputs and modes
 

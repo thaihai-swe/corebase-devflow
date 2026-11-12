@@ -6,7 +6,7 @@ Within each manually invoked skill, the Context Engineer is a shared responsibil
 
 CoreBase DevFlow defines context requirements, selection and continuity for explicitly invoked skills. The host manages model context window, inference and tool permissions. No context runtime, token-budget controller, autonomous compactor, independent context database, subagent system or shadow task state is introduced. The design adapts the [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook): concise reusable instructions, Git-versioned engineering artifacts, explicit decisions and evidence, and on-demand context. It does not adopt autonomous SDLC chaining or hidden scheduled work.
 
-Repository understanding starts with a selected work ID and its canonical requirements, then retrieves only applicable standards, bounded-domain vocabulary, and adjacent code/tests. The `docs/00-project/engineering-conventions.md` and `glossary.md` indexes are navigational; verified entries link to canonical source paths and status, and irrelevant or conflicting entries are not automatically applied. Technology-dependent references need existing repository evidence before use. Implementation tasks carry bounded relevant examples (ideally 1–3 verified paths when available) without creating new PRP artifacts.
+Repository understanding starts with a selected work ID and its canonical requirements, then retrieves only applicable standards, bounded-domain vocabulary, and adjacent code/tests. The `docs/project/engineering-conventions.md` and `glossary.md` indexes are navigational; verified entries link to canonical source paths and status, and irrelevant or conflicting entries are not automatically applied. Technology-dependent references need existing repository evidence before use. Implementation tasks carry bounded relevant examples (ideally 1–3 verified paths when available) without creating new PRP artifacts.
 
 Optional `corebase-devflow assurance metrics` compares two explicitly supplied source selections using observed bytes, duplicate content and required-source coverage. Actual model token deltas require host telemetry; quality preservation must be established separately.
 
@@ -34,15 +34,15 @@ Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) 
   "evidence_status": "NOT_RUN",
   "working_tree": "UNKNOWN",
   "sources": [{
-    "path_or_uri": "docs/02-requirements/feature-specifications/FEAT-001.md",
+    "path_or_uri": "docs/requirements/feature-specifications/FEAT-001.md",
     "purpose": "Acceptance criteria",
     "claimed_authority": "requirement",
     "revision_or_digest": "UNKNOWN",
     "observed_state": "UNKNOWN"
   }],
   "input_resolution": {
-    "feature_specification": {"state": "RESOLVED", "source_refs": ["docs/02-requirements/feature-specifications/FEAT-001.md"]},
-    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["docs/02-requirements/feature-specifications/FEAT-001.md"]},
+    "feature_specification": {"state": "RESOLVED", "source_refs": ["docs/requirements/feature-specifications/FEAT-001.md"]},
+    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["docs/requirements/feature-specifications/FEAT-001.md"]},
     "architecture_constraints": {"state": "UNKNOWN", "source_refs": []},
     "existing_code_and_tests": {"state": "NOT_APPLICABLE", "source_refs": []}
   },

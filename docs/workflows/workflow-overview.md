@@ -26,12 +26,12 @@ Start by resolving existing repository conventions and requirements using `devfl
 
 | Skill | Primary output |
 |---|---|
-| devflow-product-init | `docs/00-project/project-profile.md` |
-| devflow-product-discover | `docs/01-product/discovery.md` |
-| devflow-product-define | `docs/01-product/product-definition.md` |
-| devflow-architecture-design | `docs/03-architecture/architecture-overview.md` |
-| devflow-architecture-decision | `docs/03-architecture/decisions/{work_id}.md` |
-| devflow-planning-roadmap | `docs/05-delivery/milestone-roadmap.md` |
+| devflow-product-init | `docs/project/project-profile.md` |
+| devflow-product-discover | `docs/product/discovery.md` |
+| devflow-product-define | `docs/product/product-definition.md` |
+| devflow-architecture-design | `docs/architecture/architecture-overview.md` |
+| devflow-architecture-decision | `docs/architecture/decisions/{work_id}.md` |
+| devflow-planning-roadmap | `docs/delivery/milestone-roadmap.md` |
 | devflow-planning-milestone | Milestone requirements + `milestone-plan.md` + each feature's **same** `feature.md` |
 | devflow-engineering-specify | Updates selected feature's **existing** `feature.md` behavioral sections |
 | devflow-engineering-design | `{feature-root}/technical-design.md` |
@@ -40,7 +40,7 @@ Start by resolving existing repository conventions and requirements using `devfl
 | devflow-development-implement | Actual code/tests and `{feature-root}/implementation-record.md` |
 | devflow-quality-verify | `{feature-root}/verification-report.md` |
 | devflow-quality-release | `milestones/{milestone}/milestone-verification.md` |
-| devflow-system-knowledge | `docs/00-project/memory/{work_id}.md` when applicable |
-| devflow-system-maintain | `docs/00-project/maintenance/{work_id}/skill-diagnostics.md` |
+| devflow-system-knowledge | `docs/project/memory/{work_id}.md` when applicable |
+| devflow-system-maintain | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
 
 `{feature-root}` = `milestones/{milestone-id-and-name}/features/{feature-id-and-name}`. The next stage is always a **suggestion**, not authorization; source status, actual test execution, review decisions, and handoff evidence must be recorded separately.

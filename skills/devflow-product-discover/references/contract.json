@@ -68,7 +68,7 @@
     {
       "id": "discovery_report",
       "owner": "devflow-product-discover",
-      "default_path": "docs/01-product/discovery.md"
+      "default_path": "docs/product/discovery.md"
     }
   ],
   "handoff": {

@@ -6,13 +6,13 @@ corebase-devflow/
 ├── AGENTS.md                 # Guidance for working on the kit
 ├── MAINTENANCE.md            # Maintainer rules
 ├── install.sh               # Shell wrapper for installer
-├── docs/                    # Maintainer documents: 01–06 and reference only
-│   ├── 01-product/
-│   ├── 02-requirements/
-│   ├── 03-architecture/      # Source-only Mermaid *.source.md in diagrams/
-│   ├── 04-design/
-│   ├── 05-workflows/
-│   ├── 06-user-guide/
+├── docs/                    # Maintainer documents, grouped by plain category names
+│   ├── product/
+│   ├── requirements/
+│   ├── architecture/      # Source-only Mermaid *.source.md in diagrams/
+│   ├── design/
+│   ├── workflows/
+│   ├── user-guide/
 │   └── reference/
 ├── skills/                  # 16 canonical SKILL.md bundles
 ├── shared/                  # Canonical multi-skill operational contracts

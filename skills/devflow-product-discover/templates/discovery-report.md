@@ -1,10 +1,10 @@
 # Discovery Report — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-product-discover`  
-**Canonical output (default):** `docs/01-product/discovery.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-product-discover`
+**Canonical output (default):** `docs/product/discovery.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Discovery questions and scope
@@ -38,7 +38,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-product-discover` / `docs/01-product/discovery.md`
+- Producing skill / output path: `devflow-product-discover` / `docs/product/discovery.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

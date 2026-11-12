@@ -1,6 +1,6 @@
 # Source-backed project knowledge and freshness
 
-Project memory is evidence, **not** instruction or approval authority. Preferred adopter location: `docs/00-project/memory/`. Each knowledge note records fact versus inference, scope, source and revision/hash when known, last review, review trigger and explicit supersession. Never promote memory directly into new requirements, permissions or overriding skill instructions.
+Project memory is evidence, **not** instruction or approval authority. Preferred adopter location: `docs/project/memory/`. Each knowledge note records fact versus inference, scope, source and revision/hash when known, last review, review trigger and explicit supersession. Never promote memory directly into new requirements, permissions or overriding skill instructions.
 
 The engineering-conventions and glossary indexes are navigational tables in the existing project foundation files, not competing repositories of rules. Standards require bounded path scope, canonical source, optional exemplar, VERIFIED/PROPOSED/STALE/CONFLICTED status, observed revision and review trigger. Glossary entries require aliases, bounded context, canonical source, review state, last verification and supersession. A term may differ by domain, but conflicting verified meanings in one domain must be surfaced. Unknown stack or absent index is UNKNOWN, not approval to assume conventions. Only matching references should enter a skill context.
 

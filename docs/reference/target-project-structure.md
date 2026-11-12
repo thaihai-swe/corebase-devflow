@@ -10,12 +10,12 @@ target-project/
 ├── .corebase-devflow/             # Managed utility runtime
 ├── docs/                          # Stable project knowledge
 │   ├── README.md
-│   ├── 00-project/
-│   ├── 01-product/
-│   ├── 02-requirements/
-│   ├── 03-architecture/
-│   ├── 04-design/
-│   └── 05-delivery/milestone-roadmap.md
+│   ├── project/
+│   ├── product/
+│   ├── requirements/
+│   ├── architecture/
+│   ├── design/
+│   └── delivery/milestone-roadmap.md
 ├── milestones/                    # Unified delivery planning + evidence
 │   └── M1-core-runtime/
 │       ├── milestone-plan.md
@@ -33,7 +33,7 @@ target-project/
 └── tests/                        # Existing application structure, if any
 ```
 
-Canonical SRS and `MR-*` requirement allocations stay in `docs/02-requirements/`. A milestone plan references its features, and each feature references requirements without copying them. The same feature.md is enriched by the engineering-specify skill. Actual code and tests remain in the application's existing layout.
+Canonical SRS and `MR-*` requirement allocations stay in `docs/requirements/`. A milestone plan references its features, and each feature references requirements without copying them. The same feature.md is enriched by the engineering-specify skill. Actual code and tests remain in the application's existing layout.
 
 `type: feature` is the default. Engineering enablers, defects and verification-only deliverables use the same workspace with a different `type` and applicable acceptance checks, not a separate development-step hierarchy.
 

@@ -1,10 +1,10 @@
 # Knowledge Record — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-system-knowledge`  
-**Canonical output (default):** `docs/00-project/memory/{work_id}.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-system-knowledge`
+**Canonical output (default):** `docs/project/memory/{work_id}.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Knowledge question and bounded applicability
@@ -38,7 +38,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-system-knowledge` / `docs/00-project/memory/{work_id}.md`
+- Producing skill / output path: `devflow-system-knowledge` / `docs/project/memory/{work_id}.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

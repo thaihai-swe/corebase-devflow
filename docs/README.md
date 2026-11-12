@@ -1,83 +1,83 @@
 # CoreBase DevFlow — Documentation
 
-This is **documentation for the DevFlow kit**, not a template that is installed into adopter projects. Start with [the product overview](01-product/product-overview.md), [requirements](02-requirements/product-requirements.md), [architecture](03-architecture/architecture-overview.md), [design](04-design/skill-system-design.md), [workflow selection](05-workflows/workflow-overview.md), or [getting started](06-user-guide/getting-started.md).
+This is **documentation for the DevFlow kit**, not a template that is installed into adopter projects. Start with [the product overview](product/product-overview.md), [requirements](requirements/product-requirements.md), [architecture](architecture/architecture-overview.md), [design](design/skill-system-design.md), [workflow selection](workflows/workflow-overview.md), or [getting started](user-guide/getting-started.md).
 
 | Section | Responsibility | Authoritative content |
 |---|---|---|
-| [01 Product](01-product/product-overview.md) | Why, users, supported outcomes, exclusions | Product intent and features |
-| [02 Requirements](02-requirements/product-requirements.md) | What behavior is required | `DF-*` IDs and acceptance criteria |
-| [03 Architecture](03-architecture/architecture-overview.md) | Trust boundaries and decisions | Component ownership and ADR summaries |
-| [04 Design](04-design/skill-system-design.md) | How components behave | Detailed subsystem contracts |
-| [05 Workflows](05-workflows/workflow-overview.md) | When and in what order to apply skills | Stage routing, handoffs and recovery |
-| [06 User Guide](06-user-guide/getting-started.md) | How to install and operate | Commands, practical prompts, troubleshooting |
+| [Product](product/product-overview.md) | Why, users, supported outcomes, exclusions | Product intent and features |
+| [Requirements](requirements/product-requirements.md) | What behavior is required | `DF-*` IDs and acceptance criteria |
+| [Architecture](architecture/architecture-overview.md) | Trust boundaries and decisions | Component ownership and ADR summaries |
+| [Design](design/skill-system-design.md) | How components behave | Detailed subsystem contracts |
+| [Workflows](workflows/workflow-overview.md) | When and in what order to apply skills | Stage routing, handoffs and recovery |
+| [User Guide](user-guide/getting-started.md) | How to install and operate | Commands, practical prompts, troubleshooting |
 | [Reference](reference/glossary.md) | Shared nouns and paths | Terminology and structures |
 
 ## Document ownership
 
-- Product scope lives in **01**, normative kit obligations and IDs in **02**, architecture decisions in **03**, implementation/design constraints in **04**, workflow transitions in **05**, and commands/examples in **06**.
+- Product scope, normative requirements, architecture decisions, design constraints, workflow transitions and operating guidance each live in their named section.
 - Runtime skill instructions remain in [`../skills/`](../skills/); shared operational conventions remain in [`../shared/`](../shared/). Do not re-declare their procedures inside docs.
 - Starter files copied to a project live in [`../workspace-assets/`](../workspace-assets/). Those are **not** maintainer specifications.
-- This source repository deliberately contains **no kit-level quality, development, or release documentation section**. Acceptance checks live with [requirements](02-requirements/acceptance-criteria.md), validator behavior with [design](04-design/validation-design.md), and reusable verification procedures with [workflows](05-workflows/verification-workflow.md).
+- This source repository deliberately contains **no kit-level quality, development, or release documentation section**. Acceptance checks live with [requirements](requirements/acceptance-criteria.md), validator behavior with [design](design/validation-design.md), and reusable verification procedures with [workflows](workflows/verification-workflow.md).
 
 Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval.
 
 
 ## Full document index
 
-### 01-product
+### product
 
-- [Features And Capabilities](01-product/features-and-capabilities.md)
-- [Product Overview](01-product/product-overview.md)
-- [Product Scope](01-product/product-scope.md)
-- [Use Cases](01-product/use-cases.md)
+- [Features And Capabilities](product/features-and-capabilities.md)
+- [Product Overview](product/product-overview.md)
+- [Product Scope](product/product-scope.md)
+- [Use Cases](product/use-cases.md)
 
-### 02-requirements
+### requirements
 
-- [Acceptance Criteria](02-requirements/acceptance-criteria.md)
-- [Functional Requirements](02-requirements/functional-requirements.md)
-- [Non Functional Requirements](02-requirements/non-functional-requirements.md)
-- [Product Requirements](02-requirements/product-requirements.md)
+- [Acceptance Criteria](requirements/acceptance-criteria.md)
+- [Functional Requirements](requirements/functional-requirements.md)
+- [Non Functional Requirements](requirements/non-functional-requirements.md)
+- [Product Requirements](requirements/product-requirements.md)
 
-### 03-architecture
+### architecture
 
-- [Architecture Decisions](03-architecture/architecture-decisions.md)
-- [Architecture Overview](03-architecture/architecture-overview.md)
-- [Component Architecture](03-architecture/component-architecture.md)
-- [Integration Architecture](03-architecture/integration-architecture.md)
+- [Architecture Decisions](architecture/architecture-decisions.md)
+- [Architecture Overview](architecture/architecture-overview.md)
+- [Component Architecture](architecture/component-architecture.md)
+- [Integration Architecture](architecture/integration-architecture.md)
 
-### 04-design
+### design
 
-- [Artifact Design](04-design/artifact-design.md)
-- [Context Knowledge Design](04-design/context-knowledge-design.md)
-- [Host Integration Design](04-design/host-integration-design.md)
-- [Installation Design](04-design/installation-design.md)
-- [Skill System Design](04-design/skill-system-design.md)
-- [Validation Design](04-design/validation-design.md)
-- [Workflow Design](04-design/workflow-design.md)
+- [Artifact Design](design/artifact-design.md)
+- [Context Knowledge Design](design/context-knowledge-design.md)
+- [Host Integration Design](design/host-integration-design.md)
+- [Installation Design](design/installation-design.md)
+- [Skill System Design](design/skill-system-design.md)
+- [Validation Design](design/validation-design.md)
+- [Workflow Design](design/workflow-design.md)
 
-### 05-workflows
+### workflows
 
-- [Architecture Change](05-workflows/architecture-change.md)
-- [Brownfield Development](05-workflows/brownfield-development.md)
-- [Bug Fix](05-workflows/bug-fix.md)
-- [Failure And Recovery](05-workflows/failure-and-recovery.md)
-- [Feature Development](05-workflows/feature-development.md)
-- [Greenfield Development](05-workflows/greenfield-development.md)
-- [Milestone Development](05-workflows/milestone-development.md)
-- [Verification Workflow](05-workflows/verification-workflow.md)
-- [Workflow Overview](05-workflows/workflow-overview.md)
+- [Architecture Change](workflows/architecture-change.md)
+- [Brownfield Development](workflows/brownfield-development.md)
+- [Bug Fix](workflows/bug-fix.md)
+- [Failure And Recovery](workflows/failure-and-recovery.md)
+- [Feature Development](workflows/feature-development.md)
+- [Greenfield Development](workflows/greenfield-development.md)
+- [Milestone Development](workflows/milestone-development.md)
+- [Verification Workflow](workflows/verification-workflow.md)
+- [Workflow Overview](workflows/workflow-overview.md)
 
-### 06-user-guide
+### user-guide
 
-- [Configuration](06-user-guide/configuration.md)
-- [Context And Memory](06-user-guide/context-and-memory.md)
-- [Getting Started](06-user-guide/getting-started.md)
-- [Installation](06-user-guide/installation.md)
-- [Integrations](06-user-guide/integrations.md)
-- [Practical Examples](06-user-guide/practical-examples.md)
-- [Skill Catalog](06-user-guide/skill-catalog.md)
-- [Skill Selection](06-user-guide/skill-selection.md)
-- [Troubleshooting](06-user-guide/troubleshooting.md)
+- [Configuration](user-guide/configuration.md)
+- [Context And Memory](user-guide/context-and-memory.md)
+- [Getting Started](user-guide/getting-started.md)
+- [Installation](user-guide/installation.md)
+- [Integrations](user-guide/integrations.md)
+- [Practical Examples](user-guide/practical-examples.md)
+- [Skill Catalog](user-guide/skill-catalog.md)
+- [Skill Selection](user-guide/skill-selection.md)
+- [Troubleshooting](user-guide/troubleshooting.md)
 
 ### reference
 
@@ -86,4 +86,4 @@ Claims use **implemented**, **documented**, or **not verified** precisely. Packa
 - [Repository Structure](reference/repository-structure.md)
 - [Target Project Structure](reference/target-project-structure.md)
 
-The architecture also maintains six distinct self-contained Mermaid source diagrams under [03-architecture/diagrams/](03-architecture/diagrams/).
+The architecture also maintains six distinct self-contained Mermaid source diagrams under [architecture/diagrams/](architecture/diagrams/).

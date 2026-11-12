@@ -20,4 +20,4 @@ Record conventions confirmed by project maintainers. Remove placeholders when ad
 
 ## Domain Glossaries
 
-Add `docs/00-project/domains/<domain>/` only when a distinct domain requires it; link it here.
+Add `docs/project/domains/<domain>/` only when a distinct domain requires it; link it here.

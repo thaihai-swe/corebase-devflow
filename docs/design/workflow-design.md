@@ -1,6 +1,6 @@
 # Workflow and handoff design
 
-**Authority:** cross-stage data flow and failure behavior. Stage selection is described in [workflow overview](../05-workflows/workflow-overview.md); canonical handoff fields are in [`shared/workflow-and-handoffs.md`](../../shared/workflow-and-handoffs.md).
+**Authority:** cross-stage data flow and failure behavior. Stage selection is described in [workflow overview](../workflows/workflow-overview.md); canonical handoff fields are in [`shared/workflow-and-handoffs.md`](../../shared/workflow-and-handoffs.md).
 
 Each stage is entered only through a fresh, explicit user invocation. Stage sequences are guidance, not implicit execution authorization; the selected skill must finish with its stage-owned artifact and a suggested next *manual* invocation.
 

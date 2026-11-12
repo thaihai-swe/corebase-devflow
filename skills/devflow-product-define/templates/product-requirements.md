@@ -1,10 +1,10 @@
 # Product Requirements — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-product-define`  
-**Canonical output (default):** `docs/01-product/product-definition.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-product-define`
+**Canonical output (default):** `docs/product/product-definition.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Product problem and outcome
@@ -43,7 +43,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-product-define` / `docs/01-product/product-definition.md`
+- Producing skill / output path: `devflow-product-define` / `docs/product/product-definition.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

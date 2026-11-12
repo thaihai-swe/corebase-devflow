@@ -48,11 +48,11 @@ The project may supply an explicitly reviewed local provider registry. The insta
 Detailed setup, prerequisite, and tool mapping guides:
 
 1. **Review Provider**:
-   - `docs/00-project/providers/open-code-review.md` (`ocr`)
+   - `docs/project/providers/open-code-review.md` (`ocr`)
 2. **Code Intelligence Provider**:
-   - `docs/00-project/providers/gitnexus.md` (`gitnexus`)
+   - `docs/project/providers/gitnexus.md` (`gitnexus`)
 3. **Model Context Protocol (MCP) Provider**:
-   - `docs/00-project/providers/codebase-memory-mcp.md` (`codebase-memory-mcp`)
+   - `docs/project/providers/codebase-memory-mcp.md` (`codebase-memory-mcp`)
 
 ---
 

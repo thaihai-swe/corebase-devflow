@@ -8,7 +8,7 @@
 
 ## Provider boundary
 
-The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/00-project/tool-providers.md`. `tools/providers.py` checks availability and can run explicitly selected actions with authorization; it does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
+The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/project/tool-providers.md`. `tools/providers.py` checks availability and can run explicitly selected actions with authorization; it does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
 
 ## Repository boundary
 
@@ -16,4 +16,4 @@ The installer may create missing project foundations; after creation those files
 
 ## Compatibility claims
 
-Python/OS portability is tested locally and CI where run. Real-host discovery, third-party provider command compatibility, complete project outcomes and authorized review require separate observed evidence. See the [installation guide](../06-user-guide/installation.md).
+Python/OS portability is tested locally and CI where run. Real-host discovery, third-party provider command compatibility, complete project outcomes and authorized review require separate observed evidence. See the [installation guide](../user-guide/installation.md).

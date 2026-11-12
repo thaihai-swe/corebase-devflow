@@ -11,7 +11,7 @@
 
 - Expected integrated outcome: UNKNOWN
 - In scope / out of scope: UNKNOWN
-- Canonical milestone requirements: `docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md`
+- Canonical milestone requirements: `docs/requirements/milestone-requirements/{milestone-id-and-name}.md`
 
 ## Feature allocation and sequence
 

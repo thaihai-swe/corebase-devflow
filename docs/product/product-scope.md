@@ -1,6 +1,6 @@
 # Product scope and boundaries
 
-**Audience:** Product owners, maintainers and adopting engineering teams. **Authority:** Product scope; specific obligations are in [requirements](../02-requirements/product-requirements.md).
+**Audience:** Product owners, maintainers and adopting engineering teams. **Authority:** Product scope; specific obligations are in [requirements](../requirements/product-requirements.md).
 
 ## Included
 

@@ -1,10 +1,10 @@
 # Milestone Requirements — [Milestone ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-planning-milestone`  
-**Canonical output (default):** `docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md`  
-**Milestone ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-planning-milestone`
+**Canonical output (default):** `docs/requirements/milestone-requirements/{milestone-id-and-name}.md`
+**Milestone ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Milestone outcome and boundaries
@@ -41,7 +41,7 @@ Each feature points to the **same canonical feature.md** linked from the milesto
 
 ## Portable handoff (next manual invocation only)
 - Milestone ID: UNKNOWN
-- Producing skill / output path: `devflow-planning-milestone` / `docs/02-requirements/milestone-requirements/{milestone-id-and-name}.md`
+- Producing skill / output path: `devflow-planning-milestone` / `docs/requirements/milestone-requirements/{milestone-id-and-name}.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending feature IDs: UNKNOWN

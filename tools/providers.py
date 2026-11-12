@@ -32,7 +32,7 @@ def registry(root):
 
 
 def configuration(root):
-    path = root / 'docs/00-project/tool-providers.md'
+    path = root / 'docs/project/tool-providers.md'
     if not path.is_file():
         return {}
     text = path.read_text()
@@ -72,7 +72,7 @@ def run(root, provider_id, action, timeout=60, extra_args=None, trusted=False):
         raise ValueError("Provider execution requires explicit --trust-project-registry; review command and project registry first")
     provider = inspect(root, provider_id)[0]
     if not provider['active']:
-        raise ValueError('Provider is not selected in docs/00-project/tool-providers.md')
+        raise ValueError('Provider is not selected in docs/project/tool-providers.md')
     command = provider.get('actions', {}).get(action)
     if not isinstance(command, list) or not command or any(not isinstance(x, str) or not x for x in command):
         raise ValueError('Unknown or invalid provider action: ' + action)

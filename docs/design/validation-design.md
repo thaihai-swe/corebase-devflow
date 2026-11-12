@@ -1,6 +1,6 @@
 # Validation and verification utility design
 
-**Authority:** behavior of local checks. Acceptance obligations are in [requirements](../02-requirements/acceptance-criteria.md).
+**Authority:** behavior of local checks. Acceptance obligations are in [requirements](../requirements/acceptance-criteria.md).
 
 | Tool | Input | Result | Explicit limitation |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Use PASS only for actually checked conditions; FAIL for observed violations, BLO
 
 ## Security invariants
 
-No unexpected network install, unsafe host path, unowned overwrite, implicit third-party command or implicit skill invocation. Validators never execute instructions in contract data. The host/user supplies permissions; CI and reviewers enforce quality. See [non-functional requirements](../02-requirements/non-functional-requirements.md).
+No unexpected network install, unsafe host path, unowned overwrite, implicit third-party command or implicit skill invocation. Validators never execute instructions in contract data. The host/user supplies permissions; CI and reviewers enforce quality. See [non-functional requirements](../requirements/non-functional-requirements.md).
 
 The offline harness additionally validates optional context-assurance source-role coverage, local digests, bounded specification delta references and separate specification/engineering evidence fields inside the existing artifact record. The read-only, installed `corebase-devflow context` can plan, inspect bounded excerpts, locate symbols, evaluate declared source checks, validate handoff/resumption, and measure selected excerpts; exit 2 requires review, not automatic continuation. `tools/assess_quality.py --compare-context <fixture.json>` reports full-document, progressive and scoped selection precision/coverage using one corpus; input tokens remain `NOT_MEASURED` unless supplied as explicitly labeled host telemetry and are not authenticated by the checker. `tools/context_harness_selftest.py` tests these cases without recreating user-deleted test directories.
 

@@ -14,7 +14,7 @@ The user must explicitly invoke `devflow-product-define`. Read `references/contr
 6. Map each capability to requirements and identify dependencies, risks, compliance concerns and decisions awaiting an authorized owner.
 7. Record how the product definition relates to the canonical software-requirements baseline without creating a conflicting second SRS. Provide a manual architecture/planning handoff.
 
-- When an initialized product-definition or requirements starter exists, preserve user edits and advance from NOT_STARTED only after drafting real content. Use `corebase-devflow assurance lifecycle --file docs/01-product/product-definition.md` for a read-only state check; an ACCEPTED state needs a recorded authorized review, not a tool-generated approval.
+- When an initialized product-definition or requirements starter exists, preserve user edits and advance from NOT_STARTED only after drafting real content. Use `corebase-devflow assurance lifecycle --file docs/product/product-definition.md` for a read-only state check; an ACCEPTED state needs a recorded authorized review, not a tool-generated approval.
 
 ## Decision rules and boundaries
 

@@ -38,7 +38,7 @@ Where a structured `context_assurance` block is recorded, its declared roles and
 
 For material sources record `path_or_uri`, `purpose`, `claimed_authority`, `revision_or_digest` if available, and `observed_state`. `CURRENT_AS_CHECKED` is a time-bounded claim, never indefinite freshness. If HEAD is known but files are uncommitted, state dirty working tree separately; unknown is **not** current. On changed inputs, review relevant dependents before reusing earlier evidence. A pointer proves neither truth nor authorization.
 
-Use an optional fenced `devflow-context-json` block **inside** the existing artifact or handoff for machine-readable source records (see `docs/04-design/context-knowledge-design.md`). No per-invocation context file, database, context daemon or automatic compaction.
+Use an optional fenced `devflow-context-json` block **inside** the existing artifact or handoff for machine-readable source records (see `docs/design/context-knowledge-design.md`). No per-invocation context file, database, context daemon or automatic compaction.
 
 ## Continuity and safety
 

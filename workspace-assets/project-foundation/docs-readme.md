@@ -6,12 +6,12 @@ Status: NOT_STARTED — project-owned navigation starter, not approved specifica
 
 | Area | Canonical starting document | Primary role |
 |---|---|---|
-| Project | `00-project/project-profile.md` | Verified repository context, conventions, glossary and optional memory |
-| Product | `01-product/product-definition.md` | Goals, capabilities, scope and exclusions |
-| Requirements | `02-requirements/software-requirements.md` | Stable project REQ IDs and canonical requirements |
-| Architecture | `03-architecture/architecture-overview.md` | Shared architecture, decisions, source diagrams |
-| Shared design | `04-design/design-overview.md` | Shared component design index |
-| Delivery | `05-delivery/milestone-roadmap.md` | Milestone sequence and external dependencies |
+| Project | `project/project-profile.md` | Verified repository context, conventions, glossary and optional memory |
+| Product | `product/product-definition.md` | Goals, capabilities, scope and exclusions |
+| Requirements | `requirements/software-requirements.md` | Stable project REQ IDs and canonical requirements |
+| Architecture | `architecture/architecture-overview.md` | Shared architecture, decisions, source diagrams |
+| Shared design | `design/design-overview.md` | Shared component design index |
+| Delivery | `delivery/milestone-roadmap.md` | Milestone sequence and external dependencies |
 
 ## Milestone-owned work (`../milestones/`)
 

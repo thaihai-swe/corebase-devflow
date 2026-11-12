@@ -1,10 +1,10 @@
 # Architecture Decision — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-architecture-decision`  
-**Canonical output (default):** `docs/03-architecture/decisions/{work_id}.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-architecture-decision`
+**Canonical output (default):** `docs/architecture/decisions/{work_id}.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Decision question and scope
@@ -44,7 +44,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-architecture-decision` / `docs/03-architecture/decisions/{work_id}.md`
+- Producing skill / output path: `devflow-architecture-decision` / `docs/architecture/decisions/{work_id}.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

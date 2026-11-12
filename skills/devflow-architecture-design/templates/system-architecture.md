@@ -1,10 +1,10 @@
 # System Architecture — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-architecture-design`  
-**Canonical output (default):** `docs/03-architecture/architecture-overview.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-architecture-design`
+**Canonical output (default):** `docs/architecture/architecture-overview.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Drivers, constraints and quality scenarios
@@ -43,7 +43,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-architecture-design` / `docs/03-architecture/architecture-overview.md`
+- Producing skill / output path: `devflow-architecture-design` / `docs/architecture/architecture-overview.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

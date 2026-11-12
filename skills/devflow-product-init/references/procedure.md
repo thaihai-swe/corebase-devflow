@@ -10,7 +10,7 @@ The user must explicitly invoke `devflow-product-init`. Read `references/contrac
 2. Inventory existing docs, code, test entry points, host skill installations, and the central `.corebase-devflow/` launcher. Distinguish installer-managed files from project-owned files.
 3. Compare observed paths to the expected adopter layout; record missing versus deliberately absent items without recreating removed host policy files.
 4. Extract only evidenced languages, build commands, dependencies and project conventions; mark unavailable information UNKNOWN and link each observation to its path.
-5. Look for both `docs/00-project/project-profile.md` and legacy `docs/PROJECT_PROFILE.md` (and any established project-owned equivalent); reconcile existing content before selecting a canonical path, never silently create a second authoritative profile. Record conflict and ownership before proposing edits.
+5. Look for both `docs/project/project-profile.md` and legacy `docs/PROJECT_PROFILE.md` (and any established project-owned equivalent); reconcile existing content before selecting a canonical path, never silently create a second authoritative profile. Record conflict and ownership before proposing edits.
 6. Write the canonical project profile with repository map, current state, unresolved owners, source references and safe follow-up options; do not run other skills.
 
 ## Decision rules and boundaries

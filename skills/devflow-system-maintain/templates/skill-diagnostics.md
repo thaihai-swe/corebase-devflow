@@ -1,10 +1,10 @@
 # Skill Diagnostics — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-system-maintain`  
-**Canonical output (default):** `docs/00-project/maintenance/{work_id}/skill-diagnostics.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-system-maintain`
+**Canonical output (default):** `docs/project/maintenance/{work_id}/skill-diagnostics.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Maintenance scope and environment
@@ -42,7 +42,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-system-maintain` / `docs/00-project/maintenance/{work_id}/skill-diagnostics.md`
+- Producing skill / output path: `devflow-system-maintain` / `docs/project/maintenance/{work_id}/skill-diagnostics.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

@@ -36,4 +36,4 @@ No agent orchestration, real-time workflow tracking, reliable automatic document
 - Skills load in supported hosts and do not overwrite project-owned files.
 - Reviewed implementation and test evidence can be independently reproduced.
 
-See [current requirements](../02-requirements/product-requirements.md), [architecture](../03-architecture/architecture-overview.md), and [validation strategy](../04-design/validation-design.md).
+See [current requirements](../requirements/product-requirements.md), [architecture](../architecture/architecture-overview.md), and [validation strategy](../design/validation-design.md).

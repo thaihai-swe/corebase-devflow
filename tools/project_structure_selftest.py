@@ -10,17 +10,17 @@ class ProjectStructureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)
             install(root,'codex')
-            for item in ['AGENTS.md','docs/README.md','docs/00-project/project-profile.md',
-                         'docs/00-project/engineering-conventions.md','docs/00-project/code-design.md',
-                         'docs/00-project/glossary.md','docs/00-project/tool-providers.md',
-                         'docs/01-product/product-definition.md','docs/02-requirements/software-requirements.md',
-                         'docs/03-architecture/architecture-overview.md','docs/04-design/design-overview.md',
-                         'docs/05-delivery/milestone-roadmap.md','milestones']:
+            for item in ['AGENTS.md','docs/README.md','docs/project/project-profile.md',
+                         'docs/project/engineering-conventions.md','docs/project/code-design.md',
+                         'docs/project/glossary.md','docs/project/tool-providers.md',
+                         'docs/product/product-definition.md','docs/requirements/software-requirements.md',
+                         'docs/architecture/architecture-overview.md','docs/design/design-overview.md',
+                         'docs/delivery/milestone-roadmap.md','milestones']:
                 self.assertTrue((root/item).exists(),item)
             self.assertFalse((root/'development-steps').exists())
             self.assertFalse((root/'artifacts').exists())
             self.assertEqual(list((root/'milestones').iterdir()),[])
-            profile=root/'docs/00-project/project-profile.md'
+            profile=root/'docs/project/project-profile.md'
             profile.write_text('Project-owned profile with custom content')
             install(root,'codex')
             self.assertEqual(profile.read_text(),'Project-owned profile with custom content')
@@ -28,12 +28,25 @@ class ProjectStructureTests(unittest.TestCase):
             install(root,'codex',mode='uninstall')
             self.assertEqual(profile.read_text(),'Project-owned profile with custom content')
 
+    def test_numbered_documentation_layout_blocks_without_modifying_project(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            legacy=root/'docs/00-project'
+            legacy.mkdir(parents=True)
+            profile=legacy/'project-profile.md'
+            profile.write_text('Approved legacy project profile')
+            with self.assertRaisesRegex(ValueError, 'legacy numbered documentation layout'):
+                install(root,'codex')
+            self.assertEqual(profile.read_text(),'Approved legacy project profile')
+            self.assertFalse((root/'docs/project').exists())
+            self.assertFalse((root/'.corebase-devflow/manifest.json').exists())
+
     def test_legacy_work_preserved_without_implicit_merge(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)
             files=['development-steps/M1-core/M1-S01/step-plan.md',
                    'artifacts/M1-S01/feature-specification.md',
-                   'docs/05-delivery/development-steps/M0/M0-S01.md']
+                   'docs/delivery/development-steps/M0/M0-S01.md']
             for item in files:
                 f=root/item;f.parent.mkdir(parents=True,exist_ok=True);f.write_text('Approved legacy work')
             install(root,'claude')

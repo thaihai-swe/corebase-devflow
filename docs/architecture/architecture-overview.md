@@ -30,4 +30,4 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 - Host unavailable: documentation can be prepared, but execution/verification must remain NOT_RUN.
 
 ## Diagrams
-See current Mermaid sources under `diagrams/` and [technical design](../04-design/skill-system-design.md).
+See current Mermaid sources under `diagrams/` and [technical design](../design/skill-system-design.md).

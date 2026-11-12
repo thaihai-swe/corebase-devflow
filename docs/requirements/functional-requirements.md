@@ -12,7 +12,7 @@ Generated work records stable IDs and source references. Planned scenarios are d
 
 ## Installation and validation — DF-INST-01..03, DF-VAL-01..02
 
-Apply, dry-run, validate, no-init and uninstall have distinct effects. Hash ownership prevents accidental takeover or deletion. Standalone validators report contract structure, selected context metadata and artifact references, not truth, skill execution or permission. See [installation design](../04-design/installation-design.md) and [validation design](../04-design/validation-design.md).
+Apply, dry-run, validate, no-init and uninstall have distinct effects. Hash ownership prevents accidental takeover or deletion. Standalone validators report contract structure, selected context metadata and artifact references, not truth, skill execution or permission. See [installation design](../design/installation-design.md) and [validation design](../design/validation-design.md).
 
 ## Portability and distribution — DF-PORT-01..02, DF-REL-01
 
