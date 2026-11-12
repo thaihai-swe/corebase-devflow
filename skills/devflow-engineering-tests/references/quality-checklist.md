@@ -6,6 +6,8 @@
 - [ ] Scenarios specify setup, action, expected oracle and cleanup.
 - [ ] Negative, boundary, security and recovery applicability is evaluated.
 - [ ] Planned tests remain NOT_RUN and are not mistaken for actual execution.
+- [ ] Expected outcomes are independent of implementation and assertions can detect the relevant defect; regression-red is planned when practical.
+- [ ] No test is weakened, removed or skipped merely to obtain a pass; conflicts are visible for review.
 
 ## Shared integrity and review
 

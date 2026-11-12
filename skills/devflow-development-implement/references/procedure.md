@@ -8,13 +8,14 @@ The user must explicitly invoke `devflow-development-implement`. Read `reference
 
 Resolve task and test-strategy roles from authoritative scoped decisions, including existing accepted project records. Require design decisions only when material interface, data, architecture or security constraints apply. Small fixes may use a bounded task decision and existing regression criteria; do not invent separate task, design or test documents merely to satisfy file names. Never skip necessary acceptance, security or actual evidence checks.
 
-1. Verify explicit user authorization, selected task scope, source revision and applicable design, planned tests and security constraints.
-2. Inspect only targeted code, related symbols and tests using bounded context; record existing behavior and examples before editing.
-3. Establish failing reproduction when fixing a bug, or planned positive and negative assertions for new behavior; distinguish test commands from completed runs.
-4. Implement the smallest coherent task change within permitted paths and maintain API and data compatibility outside the approved change.
-5. Execute authorized tests and static checks, recording exact commands, exit codes, environment, repository dirty state and stable evidence locations.
-6. Review diff for unintended changes, security issues, architecture conflicts and requirement coverage. When contract conflicts appear, report a blocker rather than redefine requirements.
-7. Record completed/pending tasks, change paths, revisions and unresolved failures in the implementation record for a later manual verification invocation.
+1. Verify explicit user authorization, objective and AC, intended paths and exclusions, source revision, governing decisions, planned validation and stop conditions. Resolve gaps before editing; use the existing task decision or plan, not a mandatory new file.
+2. Inspect targeted code, related symbols and tests with bounded context. Record the baseline behavior, relevant existing changes and test evidence before editing.
+3. For a regression, add or run a focused test that fails for the reported reason before the fix when practical; record why if not. Define expected outcomes independently of implementation, with meaningful positive and negative assertions as applicable. Do not weaken, remove or skip tests to make a change pass.
+4. Edit the smallest coherent change within authorized paths. Preserve specified behavior, API and data compatibility outside the approved change.
+5. Run authorized focused tests and applicable broader checks. Record exact commands, exit codes, environment, repository dirty state and stable evidence locations; distinguish planned from completed runs.
+6. Diagnose failures from actual output. Correct the cause within authorized scope and rerun affected checks; repeat this bounded edit-test-diagnose-correct loop until the criteria pass or a stop condition applies. Do not conceal failures or repeat an unchanged failing approach indefinitely.
+7. Review the final diff against scope, baseline, AC, security, architecture and preservation requirements. Stop and escalate if resolution requires scope expansion or security, data or permission changes not authorized by the user, or if a contract conflict remains; do not redefine requirements or infer permission.
+8. Record completed/pending tasks, change paths, revisions and unresolved failures in the implementation record for a later manual verification invocation.
 
 - When available, compare explicitly selected baseline and scoped context records with `corebase-devflow assurance metrics --selection FILE --baseline FILE`. Do not call byte savings model token savings; preserve required sources and test correctness.
 

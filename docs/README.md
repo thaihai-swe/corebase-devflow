@@ -78,6 +78,7 @@ Adopter `docs/` holds stable project knowledge: project, product, conditional pr
 - [Getting Started](user-guide/getting-started.md)
 - [Installation](user-guide/installation.md)
 - [Integrations](user-guide/integrations.md)
+- [Live Pilot Evaluation](user-guide/live-pilot-evaluation.md)
 - [Practical Examples](user-guide/practical-examples.md)
 - [Migration to Artifact-first Work](user-guide/migration-to-milestone-features.md)
 - [Skill Catalog](user-guide/skill-catalog.md)

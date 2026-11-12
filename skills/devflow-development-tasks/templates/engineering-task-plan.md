@@ -15,6 +15,13 @@
 | Task ID | Bounded outcome | Required design/AC IDs | Test IDs | Target code | Depends on | State |
 |---|---|---|---|---|---|---|
 
+For each task, record a compact execution contract in this plan or its existing task entry:
+- Objective and governing AC: UNKNOWN
+- Intended paths; behavior to preserve and exclusions: UNKNOWN
+- Governing context and source revisions: UNKNOWN
+- Validation commands or checks and independently expected results: UNKNOWN
+- Stop conditions and escalation owner, including unauthorized scope, security, data or permission changes: UNKNOWN
+
 ## Task completion evidence
 | Task ID | Code or artifact change | Verification command/evidence | Definition of done |
 |---|---|---|---|

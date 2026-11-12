@@ -14,7 +14,9 @@ Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `
 
 - **New project:** `devflow-product-init` → `devflow-product-discover` → `devflow-product-define` → `devflow-architecture-design` → optional planning.
 - **Known feature:** `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
-- **Bug fix, architecture change, milestone or existing code:** select the shortest safe workflow using [skill selection](docs/user-guide/skill-selection.md). Verification and required approvals are never skipped.
+- **Bug fix, architecture change, milestone or existing code:** select a quick-fix, standard or high-risk route using [skill selection](docs/user-guide/skill-selection.md). Verification and required approvals are never skipped.
+
+Within an explicitly invoked implementation skill, work through bounded inspect → baseline → edit → test → diagnose → correct cycles as authorized. Stop for material scope, design, security or permission changes; ordinary corrections do not invoke another skill.
 
 Every stage requires a separate explicit user invocation (`$devflow-*` in Codex or `/devflow-*` in Claude Code). A broad end-to-end request does not authorize chaining. Skills can only suggest the next manual stage.
 
@@ -24,7 +26,7 @@ A useful first prompt: “Use `devflow-product-discover` to inspect this reposit
 
 All 16 skills include `references/contract.json` with required/conditional inputs, output ownership, context profiles and suggestion-only handoffs. See [skill design](docs/design/skill-system-design.md) and [context and knowledge design](docs/design/context-knowledge-design.md). Mandatory sources are resolved before optional exploration; conflicts and blockers are reported, and continuity is kept in project-owned artifacts.
 
-[Documentation index](docs/README.md) · [Product](docs/product/product-overview.md) · [Requirements](docs/requirements/product-requirements.md) · [Architecture](docs/architecture/architecture-overview.md) · [Design](docs/design/skill-system-design.md) · [Workflows](docs/workflows/workflow-overview.md) · [Getting started](docs/user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md)
+[Documentation index](docs/README.md) · [Product](docs/product/product-overview.md) · [Requirements](docs/requirements/product-requirements.md) · [Architecture](docs/architecture/architecture-overview.md) · [Design](docs/design/skill-system-design.md) · [Workflows](docs/workflows/workflow-overview.md) · [Getting started](docs/user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md) · [Live pilot evaluation](docs/user-guide/live-pilot-evaluation.md)
 
 Kit source `docs/` is **not** copied to adopter projects. A project receives independently owned `docs/` starter files and an empty `artifacts/` directory for standalone work. See [target project structure](docs/reference/target-project-structure.md).
 

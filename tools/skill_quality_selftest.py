@@ -86,6 +86,32 @@ class SkillQualityTests(unittest.TestCase):
         evidence=(ROOT/'skills/devflow-quality-verify/templates/verification-report.md').read_text()
         self.assertIn('| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |',evidence)
 
+    def test_ai_first_workflow_safety_contract(self):
+        def text(path):
+            return (ROOT/path).read_text(encoding='utf-8').lower()
+        modes=text('docs/workflows/workflow-overview.md')
+        for phrase in ('quick fix', 'standard change', 'high-risk change', 'escalate'):
+            self.assertIn(phrase,modes)
+        implementation=text('skills/devflow-development-implement/references/procedure.md')
+        for phrase in ('diagnos', 'correct', 'scope', 'test', 'diff'):
+            self.assertIn(phrase,implementation)
+        tasks=text('skills/devflow-development-tasks/templates/engineering-task-plan.md')
+        for phrase in ('objective', 'validation', 'stop', 'preserv'):
+            self.assertIn(phrase,tasks)
+        tests=text('skills/devflow-engineering-tests/references/procedure.md')
+        for phrase in ('regression', 'negative', 'assertion'):
+            self.assertIn(phrase,tests)
+        verification=text('skills/devflow-quality-verify/references/procedure.md')
+        for phrase in ('user intent', 'implementation', 'evidence', 'independently derived', 'weakened'):
+            self.assertIn(phrase,verification)
+        self.assertIn('not a third axis',verification)
+        handoff=text('shared/workflow-and-handoffs.md')
+        self.assertIn('instead of regenerating upstream documents',handoff)
+        self.assertIn('cannot invoke another skill',handoff)
+        pilot=text('docs/user-guide/live-pilot-evaluation.md')
+        for phrase in ('same baseline snapshot','human interventions','rework','no pilot is asserted'):
+            self.assertIn(phrase,pilot)
+
     def test_conditional_output_requires_applicability_rule(self):
         contract=json.loads((ROOT/'skills/devflow-engineering-design/references/contract.json').read_text())
         contract['outputs'][0]['necessity']='conditional'

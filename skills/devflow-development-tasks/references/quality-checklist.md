@@ -6,6 +6,7 @@
 - [ ] Task IDs map to applicable AC and test IDs without inventing parent milestones.
 - [ ] Task dependency order is acyclic or explicitly blocked.
 - [ ] Unapproved design changes and missing preconditions remain visible.
+- [ ] Each task's execution contract covers objective/AC, intended paths and preservation/exclusions, governing context, validation with expected results, and stop conditions for unauthorized scope, security, data or permission changes.
 
 ## Shared integrity and review
 

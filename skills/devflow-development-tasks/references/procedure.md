@@ -10,7 +10,7 @@ Resolve task and test-strategy roles from authoritative scoped decisions, includ
 
 1. Resolve design and test-specification evidence, scope of change, ownership boundaries and approval status; handle small-change cases without invented documents.
 2. Decompose into independently reviewable tasks with explicit result, affected modules/symbols and stable task IDs.
-3. For each task list governing requirement/AC IDs, planned test IDs, required input artifacts, dependencies and completion evidence.
+3. For each task list governing requirement/AC IDs, planned test IDs, required input artifacts, dependencies and completion evidence. Include a compact execution contract in the existing plan or task entry: objective and AC; intended paths, preservation and exclusions; governing context and revisions; validation and independently expected results; and stop conditions with escalation owner. Do not require a new file.
 4. Prioritize prerequisite contracts and risk-bearing work before integration; avoid cycles, hidden cross-task scope and oversized tasks.
 5. Separate implementation, migration, regression and integration checks when they require distinct acceptance evidence.
 6. Identify unapproved scope, missing prerequisites and blockers instead of turning uncertain designs into executable work.

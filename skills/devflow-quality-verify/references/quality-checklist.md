@@ -7,6 +7,9 @@
 - [ ] Source revision and dirty state are recorded for freshness.
 - [ ] Missing/stale/waived checks cannot silently become PASS.
 - [ ] Report recommends a decision but never grants approval.
+- [ ] Specification findings assess intent against the objective and constraints; engineering findings assess implementation correctness.
+- [ ] Evidence supporting both axes is assessed for relevance, freshness, reproducibility and test quality, with gaps recorded.
+- [ ] Review considers meaningful regression tests, applicable negative or boundary cases, weakened tests and expectations independently derived from requirements or trusted behavior.
 
 ## Shared integrity and review
 

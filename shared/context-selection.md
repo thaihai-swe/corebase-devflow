@@ -18,7 +18,7 @@ For complex work, the selected skill can call the optional, read-only `corebase-
 5. **Expand:** load `on_demand` inputs for a named dependency, material conflict or unresolved fact; verify the technology using project files before loading language-specific conventions. Prefer 1–3 verified code exemplars if helpful. Never bulk-ingest the repository, all skill references or raw logs without cause, or read irrelevant domain standards for token savings claims.
 6. **Reconcile:** source state (`CURRENT_AS_CHECKED`, `CHANGED`, `UNKNOWN`, `CONFLICTED`, `MISSING`, `SUPERSEDED`), conflicts, working-tree dirtiness and evidence limitations. Recheck material sources before claims of freshness.
 7. **Produce:** write only the selected skill's owned deliverable or bounded gap report; preserve ID/decision/evidence status.
-8. **Handoff:** write concise continuity into the existing deliverable. State source path/revision or hash, current work, blockers, observed checks and next *suggested* manually invoked skill.
+8. **Handoff:** update concise continuity in the existing deliverable. State work ID and scope, material source paths/revisions or hashes, completed and pending tasks, actual check results, blockers, decisions and next *suggested* manually invoked skill. Reuse unchanged records; do not regenerate upstream documents.
 
 Context efficiency is observable only when excerpts and measurement origin are recorded. Source byte/character counts are not tokens; host-reported token metrics require host and model identity. Compare the same source snapshot in any benchmark and preserve complete required-source coverage. Duplicate excerpts and irrelevant selected sources count against efficiency, but compacting them never permits dropping required context.
 

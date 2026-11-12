@@ -2,6 +2,18 @@
 
 The standalone work item is the delivery unit. Project `docs/` holds stable knowledge; `artifacts/{work-id-and-name}/` holds work requirements, engineering records, and evidence. Application code and actual tests stay in their established directories. **Every skill requires a separate explicit user invocation.** No arrow or handoff authorizes the next skill.
 
+## Choose a risk-based mode
+
+Select a mode from actual scope and risk, not from the number of documents desired. A mode recommends a route through existing skills; it does not authorize invoking another skill or waive applicable gates.
+
+| Mode | Entry criteria | Minimum decisions and evidence | Escalate when |
+|---|---|---|---|
+| Quick fix | Localized, understood defect with bounded effects and no material security, data, public-contract or operational risk | Record observed failure and expected behavior; establish a failing regression when practical or explain why not; preserve scope; run relevant regression and surrounding checks; report results and independent review where required | Cause or scope is uncertain, reproduction disagrees with expectation, or material risk appears; investigate and select a safer mode |
+| Standard change | Bounded feature or behavior change without high-risk effects | Resolve work requirements and measurable ACs; record applicable design and test strategy; decompose nontrivial work; implement with checks and verify intent, implementation and evidence | Requirements conflict, scope grows, affected interfaces or dependencies are unknown, or high-risk effects appear |
+| High-risk change | Authentication, authorization, sensitive data, persistent migrations, public contracts, production operations or other material irreversible impact | Explicit risk and design review; applicable security and compatibility checks; recovery/rollback plan when relevant; executed evidence; independent review and authorized decisions | Required authority, safeguards, recovery plan or evidence is missing; stop before the risky action |
+
+Use existing authoritative scoped records where adequate. Capture decisions and evidence in existing artifacts; do not create files solely to satisfy the mode. If a required action is unavailable or not run, report the limitation and do not claim completion. Review [live pilot evaluation](../user-guide/live-pilot-evaluation.md) for assessing outcomes; it is not evidence that pilots have run.
+
 ## 1. Standalone feature, bug, or enhancement
 
 Start with existing repository conventions and sources. For new work, manually invoke `devflow-engineering-specify` to create `requirements.md` with bounded behavior and measurable ACs. Use independent IDs such as `FEAT-001`, `BUG-001`, or `EN-001`, or preserve the project's existing IDs. No roadmap or milestone is required. Read a project-wide SRS when one exists and applies; do not invent one as an entry gate.

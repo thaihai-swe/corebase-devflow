@@ -1,6 +1,6 @@
 # Choose the next DevFlow skill
 
-Start by inspecting the current source tree and `artifacts/{work-id-and-name}/` before writing new artifacts. Use the shortest route that still meets security and evidence requirements.
+Start by inspecting the current source tree and `artifacts/{work-id-and-name}/` before writing new artifacts. Choose quick fix, standard change or high-risk change by actual scope and risk using the [mode criteria and evidence](../workflows/workflow-overview.md#choose-a-risk-based-mode). Use the shortest route that still meets security, approval and evidence requirements. Escalate to a safer mode when risk or scope grows; the mode does not invoke skills or waive gates.
 
 | Intent | Begin with | Follow through | Stop if |
 |---|---|---|---|

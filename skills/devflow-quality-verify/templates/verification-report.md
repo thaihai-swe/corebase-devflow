@@ -11,6 +11,8 @@
 - Work ID, source revision and dirty state: UNKNOWN
 - Target changes, commands and evidence locations: UNKNOWN
 
+The two axes cover three questions: Does the specification reflect the work objective, user intent and constraints? Is the implementation correct? Is the evidence for both conclusions relevant, current, reproducible and of sufficient test quality? Record actual evidence and gaps below; human decisions remain separate from recommendations.
+
 ## Axis 1 — Specification correctness
 | Requirement/AC ID | Expected result | Actual evidence/test ID | Result | Gap / impact |
 |---|---|---|---|---|
