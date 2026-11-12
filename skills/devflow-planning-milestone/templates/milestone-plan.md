@@ -1,29 +1,36 @@
 # Milestone Plan — [Milestone ID and Name]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-planning-milestone`  
-**Milestone ID:** UNKNOWN  
-**Canonical path:** `milestones/{milestone-id-and-name}/milestone-plan.md`  
-**Inputs / revisions:** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-planning-milestone`
+**Milestone ID:** UNKNOWN
+**Canonical path:** `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`
+**Inputs / revisions:** UNKNOWN
 **Approval:** NOT_APPROVED
 
 ## Milestone objective and boundaries
 
-- Expected integrated outcome: UNKNOWN
-- In scope / out of scope: UNKNOWN
-- Canonical milestone requirements: `docs/requirements/milestone-requirements/{milestone-id-and-name}.md`
+- Expected integrated outcome and exclusions: UNKNOWN
+- Applicable parent requirement IDs and canonical sources: UNKNOWN
+- Optional local allocation file: NOT_APPLICABLE / `milestone-requirements.md` (record reason)
 
-## Feature allocation and sequence
+## Work allocation and sequence
 
-| Feature ID | Type | Canonical feature.md | Requirement IDs | Prerequisites | Status |
+| Work ID | Type | Canonical requirements path | Requirement IDs | Prerequisites | Allocation / readiness status |
 |---|---|---|---|---|---|
-| UNKNOWN | feature/enabler/defect/verification | UNKNOWN | UNKNOWN | UNKNOWN | PLANNED |
 
-## Cross-feature integration and exit gates
+Work paths reference `artifacts/{work-id-and-name}/requirements.md`. Preserve existing IDs and paths. Do not create or own work requirements through this plan.
 
-| Gate ID | Features / interfaces | Required executed evidence | Result |
+## Proposed allocation — not created work requirements
+
+| Proposed ID or UNASSIGNED | Proposed objective | Proposed work path or UNKNOWN | Required owner decision | Status |
+|---|---|---|---|---|
+
+Proposals are PROPOSED / NOT_CREATED, not approved scope or reserved IDs. A separately invoked `devflow-engineering-specify` establishes work requirements.
+
+## Cross-work integration and exit gates
+
+| Gate ID | Work IDs / interfaces | Required executed evidence | Result |
 |---|---|---|---|
-| UNKNOWN | UNKNOWN | UNKNOWN | NOT_RUN |
 
 ## Risks, assumptions and blockers
 
@@ -33,15 +40,15 @@
 ## Review and evidence status
 
 - Readiness check / actual evidence: NOT_RUN
-- Milestone closure record: `milestones/{milestone-id-and-name}/milestone-verification.md` (created at verification time)
+- Optional closure evidence: `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` (only when closure assessment applies)
 - Owner/reviewer approval: NOT_APPROVED
 
 ## Portable handoff (next manual invocation only)
 
 - Milestone ID: UNKNOWN
-- Producing skill: devflow-planning-milestone
-- Artifact path: `milestones/{milestone-id-and-name}/milestone-plan.md`
+- Producing skill / output path: `devflow-planning-milestone` / `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`
+- Allocated work IDs and canonical paths: UNKNOWN
 - Source revisions: UNKNOWN
 - Output / evidence status: DRAFT / NOT_RUN
-- Blockers: UNKNOWN
-- Suggested next manual skill: devflow-engineering-specify
+- Optional output applicability and blockers: UNKNOWN
+- Suggested next manual skill: devflow-engineering-specify (only if requirements need authoring)

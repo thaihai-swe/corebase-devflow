@@ -8,7 +8,7 @@ CoreBase DevFlow is a **skills-first AI Software Engineering Harness**: sixteen 
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Manual-only invocation is specified in every skill and its JSON contract. Each skill declares explicit manual invocation, including a `` frontmatter hint for compatible hosts. Actual host loading and policy enforcement must still be checked in each installed host.
+Defaults: Python 3.9+ for installer, `--host codex` (install root `.agents/`), `--apply`, and project foundation initialization. `--host claude` installs to `.claude/`. Use `--dry-run`, `--validate`, `--no-init`, or `--uninstall` as needed. Installation creates missing starter files and **never overwrites project documents**. Installed managed files are protected by a SHA-256 ownership manifest. Manual-only invocation is specified in every skill and its JSON contract. Each skill declares explicit manual invocation, including a manual-invocation frontmatter hint for compatible hosts. Actual host loading and policy enforcement must still be checked in each installed host.
 
 ## Choose an engineering workflow
 
@@ -26,7 +26,7 @@ All 16 skills include `references/contract.json` with required/conditional input
 
 [Documentation index](docs/README.md) · [Product](docs/product/product-overview.md) · [Requirements](docs/requirements/product-requirements.md) · [Architecture](docs/architecture/architecture-overview.md) · [Design](docs/design/skill-system-design.md) · [Workflows](docs/workflows/workflow-overview.md) · [Getting started](docs/user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md)
 
-Kit source `docs/` is **not** copied to adopter projects. A project receives independently owned `docs/` starter files, one empty `milestones/` directory for the unified milestone/feature workspaces. See [target project structure](docs/reference/target-project-structure.md).
+Kit source `docs/` is **not** copied to adopter projects. A project receives independently owned `docs/` starter files and an empty `artifacts/` directory for standalone work. See [target project structure](docs/reference/target-project-structure.md).
 
 ## Maintainer checks
 
@@ -56,8 +56,10 @@ This kit does not enforce permissions, invoke skills automatically, sandbox comm
 
 The project-local `corebase-devflow doctor` and `corebase-devflow assurance` commands provide read-only diagnostics, lifecycle, consistency, measurement and deterministic evaluation checks. They do not invoke skills or approve engineering outputs.
 
-## Unified milestone features (vNext)
+## Artifact-first standalone work with optional milestones
 
-Default delivery hierarchy: **Project → Milestone → Feature → Implementation Tasks → Verification**. Installing the kit creates only empty `milestones/` and project-owned `docs/` starters. `devflow-planning-milestone` creates the milestone plan and feature identity; `devflow-engineering-specify` fills the **same** `feature.md` with behavior and ACs. All feature-specific technical design, tests, task plan, implementation record and verification reports share the same feature folder. `devflow-quality-release` composes the milestone verification with integration evidence. Legacy `development-steps/` and `artifacts/` are preserved for explicit owner-approved reconciliation and are not silently migrated.
+Start standalone work with an explicit `devflow-engineering-specify` invocation. It creates `artifacts/{work-id-and-name}/requirements.md`; applicable design, test, task, implementation and verification records follow in the same folder as work occurs. Use independent IDs such as `FEAT-001`, `BUG-001`, and `EN-001`; preserve existing project IDs. Select the shortest safe risk-based flow. An applicable project SRS is an input, not a prerequisite to invent. Installation creates empty `artifacts/`, not milestones or placeholder stage records.
+
+Optional milestone plans live under `artifacts/milestones/{milestone-id-and-name}/` and reference canonical work paths without owning, renaming, or moving work folders. Independent release assessments live at `artifacts/releases/{release-id-and-name}/release-readiness.md`. Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content are preserved; artifact content is not inherently legacy. Migration requires explicit owner approval.
 
 See [target project structure](docs/reference/target-project-structure.md) and [artifact contracts](shared/artifact-contracts.md).

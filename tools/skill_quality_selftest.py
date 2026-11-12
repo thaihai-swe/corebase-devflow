@@ -67,20 +67,33 @@ class SkillQualityTests(unittest.TestCase):
         milestone=ROOT/'skills/devflow-planning-milestone'
         procedure=(milestone/'references/procedure.md').read_text()
         template=(milestone/'templates/milestone-requirements.md').read_text()
-        self.assertIn('milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md',procedure)
-        self.assertIn('NOT_STARTED',procedure)
-        self.assertIn('| Feature ID | Feature path |',template)
+        self.assertIn('artifacts/',procedure)
         self.assertTrue((milestone/'templates/milestone-plan.md').is_file())
-        self.assertTrue((milestone/'templates/feature.md').is_file())
+        self.assertFalse((milestone/'templates/feature.md').exists())
         contract=json.loads((milestone/'references/contract.json').read_text())
-        self.assertEqual(len(contract['outputs']),3)
-        self.assertEqual(contract['outputs'][2]['default_path'],
-            'milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md')
+        self.assertEqual(len(contract['outputs']),2)
+        self.assertTrue(all(o['default_path'].startswith('artifacts/milestones/') for o in contract['outputs']))
+        self.assertEqual(contract['outputs'][1]['necessity'],'conditional')
         specify=json.loads((ROOT/'skills/devflow-engineering-specify/references/contract.json').read_text())
-        self.assertEqual(specify['outputs'][0]['default_path'],contract['outputs'][2]['default_path'])
-        self.assertTrue((ROOT/'skills/devflow-engineering-specify/templates/feature-behavior-sections.md').is_file())
+        self.assertEqual(specify['outputs'][0]['default_path'],'artifacts/{work-id-and-name}/requirements.md')
+        required={i['id'] for i in specify['inputs'] if i['necessity']=='required'}
+        self.assertNotIn('planned_feature',required)
+        self.assertNotIn('governing_requirements',required)
+        self.assertTrue((ROOT/'skills/devflow-engineering-specify/templates/requirements.md').is_file())
+        release=json.loads((ROOT/'skills/devflow-quality-release/references/contract.json').read_text())
+        self.assertTrue(release['outputs'][0]['default_path'].startswith('artifacts/releases/'))
+        self.assertEqual(release['outputs'][1]['necessity'],'conditional')
         evidence=(ROOT/'skills/devflow-quality-verify/templates/verification-report.md').read_text()
         self.assertIn('| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |',evidence)
+
+    def test_conditional_output_requires_applicability_rule(self):
+        contract=json.loads((ROOT/'skills/devflow-engineering-design/references/contract.json').read_text())
+        contract['outputs'][0]['necessity']='conditional'
+        self.assertTrue(validate_contract(contract,'devflow-engineering-design'))
+        contract['outputs'][0]['condition']='when a material interface or behavior change needs design'
+        self.assertEqual(validate_contract(contract,'devflow-engineering-design'),[])
+        contract['outputs'][0]['necessity']='required'
+        self.assertTrue(validate_contract(contract,'devflow-engineering-design'))
 
     def test_negative_contract_mutations_detected_for_every_skill(self):
         for name in sorted(REQUIRED_SKILLS):

@@ -4,15 +4,17 @@
 flowchart LR
     govern["Canonical project documents<br/>docs/product • docs/requirements<br/>docs/architecture • docs/delivery"]
     ids["Stable work / requirement IDs<br/>source references and change impact"]
-    spec["milestones/{milestone-id-and-name}/features/{feature-id-and-name}/<br/>feature.md"]
+    spec["artifacts/{work-id-and-name}/<br/>requirements.md"]
     design["technical-design.md"]
     tests["test-specification.md"]
     tasks["implementation-tasks.md"]
     code["Existing project source tree<br/>implementation-record.md"]
     evidence["evidence/ actual run outputs<br/>verification-report.md"]
-    release["release-readiness.md<br/>advisory, not approval"]
+    release["artifacts/releases/{release-id-and-name}/<br/>release-readiness.md • independent assessment"]
+    milestone["Optional artifacts/milestones/{milestone-id-and-name}/<br/>plan • scoped requirements if needed • verification"]
     memory["Project-owned knowledge<br/>docs/project/memory/ if needed"]
     govern -->|defines| ids
+    milestone -. references work paths; no ownership or moves .-> spec
     ids -->|trace| spec
     spec -->|informs| design
     design -->|verifiable behavior| tests
@@ -40,3 +42,5 @@ flowchart LR
 ```
 
 > Source: `corebase-devflow(4).zip`. This is a DevFlow documentation diagram; it does not imply autonomous execution or granted approval.
+
+Each skill requires a separate explicit manual invocation. Arrows show traceability, not mandatory stages or automatic execution. Use applicable project baseline sources; standalone requirements do not need an invented SRS. Existing IDs and canonical records remain valid.

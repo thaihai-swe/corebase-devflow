@@ -8,8 +8,9 @@
   "inputs": [
     {
       "id": "technical_design",
-      "necessity": "required",
-      "source": "project-canonical"
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when material interface, data, architecture or security design decisions apply"
     },
     {
       "id": "test_specification",
@@ -30,7 +31,6 @@
       "selected_skill_contract"
     ],
     "required": [
-      "technical_design",
       "test_specification"
     ],
     "on_demand": [
@@ -45,12 +45,12 @@
       {
         "input_id": "technical_design",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Decompose the current technical design into ordered bounded implementation deliverables."
+        "rationale": "Use applicable accepted technical decisions, including existing authoritative scoped design, without requiring a new technical-design.md file."
       },
       {
         "input_id": "test_specification",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Attach concrete tests and oracles to each task completion condition."
+        "rationale": "Use a resolved test strategy and oracles from a test specification or bounded existing regression criteria; do not require a new test file for ceremony."
       },
       {
         "input_id": "existing_plan",
@@ -69,7 +69,7 @@
     {
       "id": "implementation_tasks",
       "owner": "devflow-development-tasks",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md"
+      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.md"
     }
   ],
   "handoff": {

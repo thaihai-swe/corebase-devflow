@@ -29,7 +29,8 @@ _UNKNOWN — Link to the project's authoritative instructions and conventions, w
 | Architecture | `docs/architecture/architecture-overview.md` | NOT_STARTED |
 | Shared component designs | `docs/design/design-overview.md` | NOT_STARTED |
 | Delivery roadmap | `docs/delivery/milestone-roadmap.md` | NOT_STARTED |
-    | Milestone feature work | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/` | NOT_STARTED |
+| Development work | `artifacts/{work-id-and-name}/` | NOT_STARTED |
+| Optional milestone grouping | `artifacts/milestones/` | NOT_STARTED |
 
 ## Legacy document reconciliation
 

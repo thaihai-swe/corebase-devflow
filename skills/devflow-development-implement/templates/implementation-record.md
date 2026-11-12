@@ -1,10 +1,10 @@
 # Implementation Record — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-development-implement`  
-**Canonical output (default):** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-development-implement`
+**Canonical output (default):** `artifacts/{work-id-and-name}/implementation-record.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Authorized scope and task status
@@ -43,7 +43,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-development-implement` / `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md`
+- Producing skill / output path: `devflow-development-implement` / `artifacts/{work-id-and-name}/implementation-record.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

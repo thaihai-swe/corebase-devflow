@@ -1,11 +1,11 @@
 # Target repository layout and artifact ownership contract
 
-**Normative vNext:** Project → Milestone → Feature → Implementation Tasks → Verification. DevFlow installs host skills and one `.corebase-devflow/` managed runtime. The adopter owns all project documents, milestone/feature records, source and tests. The installer never overwrites project-owned contents.
+**Normative:** Work requirements → design → tests → implementation tasks → implementation → verification. Milestones and releases group work; neither is a prerequisite for standalone work. DevFlow installs host skills and one `.corebase-devflow/` managed runtime. The adopter owns project documents, artifacts, source and tests. The installer never overwrites project-owned contents.
 
 ## Two project-owned documentation areas
 
-- **`docs/`: stable project knowledge.** Project profile, product definition, SRS, milestone requirement allocations, shared architecture/ADRs/component design, engineering standards and roadmap. This is the authoritative location for project-wide requirements and decisions.
-- **`milestones/`: unified delivery records.** Milestone plan and closure evidence, and a canonical feature workspace at `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/`. The `feature.md` record contains both planning-owned scope and specification-owned behavioral sections. Other engineering records live alongside it. No parallel active `development-steps/` or `artifacts/` tree is created.
+- **`docs/`: stable project knowledge.** Project profile, product definition, project SRS when applicable, shared architecture/ADRs, engineering standards and roadmap. Project-wide requirements and decisions remain authoritative here.
+- **`artifacts/`: work and delivery records.** Each work item has one canonical workspace at `artifacts/{work-id-and-name}/`. Optional milestone records live under `artifacts/milestones/`; release records live under `artifacts/releases/`. Milestone allocations do not belong in `docs/`.
 
 ## Ownership and default paths
 
@@ -13,37 +13,37 @@
 |---|---|---|
 | Project profile and standards | `devflow-product-init` / project maintainers | `docs/project/` |
 | Product discovery / definition | `devflow-product-discover` / `devflow-product-define` | `docs/product/` |
-| Canonical project SRS | Authorized requirements owner | `docs/requirements/software-requirements.md` |
+| Canonical project SRS, when applicable | Authorized requirements owner | `docs/requirements/software-requirements.md` |
 | Architecture / ADRs | Architecture skills | `docs/architecture/` |
 | Shared component design index | Architecture/design maintainer | `docs/design/` |
 | Milestone roadmap | `devflow-planning-roadmap` | `docs/delivery/milestone-roadmap.md` |
-| Milestone requirements | `devflow-planning-milestone` | `docs/requirements/milestone-requirements/{milestone-id-and-name}.md` |
-| Milestone plan | `devflow-planning-milestone` | `milestones/{milestone-id-and-name}/milestone-plan.md` |
-| Feature identity, scope and allocation | `devflow-planning-milestone` | `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` (planning sections only) |
-| Feature behavior and AC IDs | `devflow-engineering-specify` | **Same** `feature.md` (behavior sections only; preserve planning-owned sections) |
-| Technical design | `devflow-engineering-design` | `{feature-root}/technical-design.md` |
-| Planned tests | `devflow-engineering-tests` | `{feature-root}/test-specification.md` |
-| Implementation tasks | `devflow-development-tasks` | `{feature-root}/implementation-tasks.md` |
-| Executed implementation log | `devflow-development-implement` | `{feature-root}/implementation-record.md` |
-| Feature verification | `devflow-quality-verify` | `{feature-root}/verification-report.md` |
-| Milestone verification and release-readiness advice | `devflow-quality-release` | `milestones/{milestone-id-and-name}/milestone-verification.md` |
-| Kit diagnostics (outside feature delivery) | `devflow-system-maintain` | `docs/project/maintenance/{work_id}.md` |
+| Optional milestone plan | `devflow-planning-milestone` | `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` |
+| Optional local milestone requirement allocations | `devflow-planning-milestone` | `artifacts/milestones/{milestone-id-and-name}/milestone-requirements.md` |
+| Work identity, scope, FR/NFR and AC IDs | `devflow-engineering-specify` | `{work-root}/requirements.md` |
+| Technical design | `devflow-engineering-design` | `{work-root}/technical-design.md` |
+| Planned tests | `devflow-engineering-tests` | `{work-root}/test-specification.md` |
+| Implementation tasks | `devflow-development-tasks` | `{work-root}/implementation-tasks.md` |
+| Executed implementation log | `devflow-development-implement` | `{work-root}/implementation-record.md` |
+| Work verification | `devflow-quality-verify` | `{work-root}/verification-report.md` |
+| Release-readiness advice | `devflow-quality-release` | `artifacts/releases/{release-id-and-name}/release-readiness.md` |
+| Conditional milestone closure evidence/update | `devflow-quality-release` | `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` |
+| Kit diagnostics (outside work delivery) | `devflow-system-maintain` | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
 | Project memory | `devflow-system-knowledge` | `docs/project/memory/{work_id}.md` |
 
-`{feature-root}` always means `milestones/{milestone-id-and-name}/features/{feature-id-and-name}`.
+`{work-root}` means `artifacts/{work-id-and-name}`. Create only records needed by the explicitly invoked skill. Contract output `necessity` defaults to required when absent; `conditional` outputs require a nonempty `condition`. Record applicability; do not fabricate inapplicable outputs.
 
-## Stable identifiers and work types
+## Stable identifiers and optional grouping
 
-- Milestone IDs: `M0`, `M1`, etc. Feature work IDs: `M1-F01`, `M1-F02`, etc. Stable ID is independent of the human-readable slug. Never change an existing ID to reuse it.
-- Each feature is a bounded, independently verifiable milestone deliverable, with `type: feature` by default. For non-product work, the **same feature workspace** may declare `type: enabler`, `type: defect` or `type: verification`; do not invent a separate development-step subsystem.
-- One feature belongs to one accountable milestone. Split cross-milestone capabilities into independently verifiable slices; if a project must share a larger capability ID, reference a single project-level requirement/capability and keep milestone feature IDs distinct.
-- `REQ-*` is authoritative in the SRS. `MR-*` allocates milestone requirements. `AC-*` is authored in `feature.md` behavioral sections. `TEST-*` is planned in `test-specification.md`, linked to ACs and task IDs. Implemented/executed evidence lives in its own records. Links are not copied specifications.
-- Feature identity and plan are created during milestone planning; `devflow-engineering-specify` **updates the same file**, not a competing `feature-specification.md`. Each section is edited only by its owning skill or with explicit upstream change authorization.
-- Do not create empty placeholder implementation files merely to satisfy a tree diagram. A non-feature technical enabler may mark behavior sections `NOT_APPLICABLE` with rationale and use applicable acceptance checks.
+- New work IDs are independent of milestones: `FEAT-001` for feature work, `BUG-001` for defects, and `EN-001` for enablers. Allocate unused IDs in each project-wide prefix namespace; preserve every existing canonical ID, including `M1-F01` and step IDs. Slug or milestone changes must not renumber work.
+- All work types use the same workspace and lifecycle. A milestone may reference multiple work IDs and canonical paths; a work item may remain standalone or be referenced by multiple milestones without copying its requirements.
+- `devflow-engineering-specify` can create standalone `requirements.md` from an explicit user objective. Applicable project requirements constrain it; a missing milestone, roadmap or inapplicable project SRS does not block entry. Record why parent requirements are not applicable; do not invent them.
+- The milestone planner owns plans and optional local allocations only. It may propose future work allocation in its plan but MUST NOT create or own work requirements, reserve approved scope by writing placeholder work files, or silently change existing work scope.
+- `REQ-*` remains authoritative in its governing source when applicable. Optional `MR-*` records allocation only. Work acceptance `AC-*` maps to planned `TEST-*`, implementation `TASK-*` and actual evidence. Links are not copied specifications.
+- Release readiness is independent of milestone closure. Create or update the separate milestone verification record only when the selected release scope includes a named milestone closure assessment and its plan and integration evidence are available. Neither record grants approval.
 
 ## Ownership, safety and migration
 
-- Installer-managed: selected host's skills, contracts, runtime, manifest and utilities. Project-owned from creation: `docs/`, `milestones/`, `AGENTS.md` and application code/tests. Kit upgrade/uninstall must not overwrite them.
-- Existing repositories may have `development-steps/`, `artifacts/`, `docs/delivery/development-steps/` and legacy feature specs. **Preserve them untouched.** Before adopting the new structure, inventory, map step→feature relationships, reconcile approvals, record old→new pointers and obtain authorization. Multiple steps may collapse into one feature, but must not be silently reinterpreted or duplicated.
-- Never follow symlinks or unsafe paths in project validation. Keep immutable CI links or digests for large/sensitive evidence when project retention policy permits. A planned test is not an executed result. Unknown/NOT_RUN is not PASS or approval.
+- Installer-managed: selected host's skills, contracts, runtime, manifest and utilities. Project-owned: `docs/`, `artifacts/`, existing `milestones/`, `AGENTS.md` and application code/tests. Upgrade/uninstall must not overwrite them.
+- Preserve existing canonical paths and IDs until migration is explicitly authorized. Inventory legacy milestone feature directories, `feature.md`, development steps and prior artifacts; reconcile scope, ownership, approvals and old→new pointers. Do not silently move, duplicate, renumber or reinterpret records. New default work requirements use `requirements.md`.
+- Never follow symlinks or unsafe paths in validation. Preserve immutable CI links or digests when policy permits. A planned test is not an executed result. UNKNOWN/NOT_RUN is not PASS or approval.
 - Read [traceability](traceability-rules.md), [engineering integrity](engineering-integrity.md) and [manual workflow](workflow-and-handoffs.md) for cross-skill rules.

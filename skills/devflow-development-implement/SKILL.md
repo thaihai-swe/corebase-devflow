@@ -15,7 +15,7 @@ User explicitly authorizes implementing a selected ready task or bounded softwar
 
 ## Responsibility and boundaries
 
-This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `artifacts/{work-id-and-name}/implementation-record.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -23,7 +23,7 @@ Read `references/contract.json` for required and conditional inputs, task-specif
 
 ## Execution
 
-Follow `references/procedure.md` for the stage-specific method. Begin with: Verify explicit user authorization, selected task scope, source revision and applicable design, planned tests and security constraints.
+Follow `references/procedure.md` for the stage-specific method. Begin with: Verify explicit user authorization, a bounded task decision, source revision, applicable design and security decisions, and planned tests or existing regression criteria.
 Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded context discovery or assurance materially helps. The helper does not certify semantic correctness; record NOT_RUN if it is unavailable. Only execute actions permitted by the host and user.
 
 ## Deliverable and review

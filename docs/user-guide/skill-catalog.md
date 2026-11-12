@@ -4,11 +4,11 @@ DevFlow provides 16 Markdown skills. Each skill contains its own instructions an
 
 ## Delivery workflow
 
-For a feature or feature, use the relevant skills in this order:
+For standalone work, use the relevant skills in this order:
 
 `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 
-The order is a guide, not a scheduler. Start at a later skill when its prerequisites already exist. Review each artifact and handoff before continuing. See [workflow and handoffs](../../shared/workflow-and-handoffs.md) and [artifact ownership](../../shared/artifact-contracts.md).
+Every skill requires a separate explicit user invocation. The order is a risk-based guide, not a scheduler or a mandatory waterfall. Start at a later skill when its prerequisites already exist. Review each artifact and handoff before continuing. See [workflow and handoffs](../../shared/workflow-and-handoffs.md) and [artifact ownership](../../shared/artifact-contracts.md).
 
 ## Skills
 
@@ -20,8 +20,8 @@ The order is a guide, not a scheduler. Start at a later skill when its prerequis
 | [devflow-architecture-design](../../skills/devflow-architecture-design/SKILL.md) | Describe system boundaries, components, and data flows | Architecture overview |
 | [devflow-architecture-decision](../../skills/devflow-architecture-decision/SKILL.md) | Compare options and record an architecture decision | Decision record |
 | [devflow-planning-roadmap](../../skills/devflow-planning-roadmap/SKILL.md) | Sequence outcomes into milestones | Roadmap |
-| [devflow-planning-milestone](../../skills/devflow-planning-milestone/SKILL.md) | Break a milestone into bounded features | Milestone requirements and feature plan |
-| [devflow-engineering-specify](../../skills/devflow-engineering-specify/SKILL.md) | Define behavior, boundaries, and acceptance criteria | Feature specification |
+| [devflow-planning-milestone](../../skills/devflow-planning-milestone/SKILL.md) | Coordinate independent work paths and dependencies | Optional milestone plan and scoped requirements |
+| [devflow-engineering-specify](../../skills/devflow-engineering-specify/SKILL.md) | Define behavior, boundaries, and acceptance criteria | Standalone requirements.md |
 | [devflow-engineering-design](../../skills/devflow-engineering-design/SKILL.md) | Design implementation contracts and component changes | Technical design |
 | [devflow-engineering-tests](../../skills/devflow-engineering-tests/SKILL.md) | Plan tests for requirements and design | Test specification; this is a plan, not execution evidence |
 | [devflow-development-tasks](../../skills/devflow-development-tasks/SKILL.md) | Break approved work into ordered implementation tasks | Implementation task plan |
@@ -33,7 +33,7 @@ The order is a guide, not a scheduler. Start at a later skill when its prerequis
 
 ## Project entry paths
 
-- **New project:** product-init → product-discover → product-define → architecture-design → planning-roadmap. Add milestone planning when needed.
+- **New project:** product-init → product-discover → product-define → architecture-design as needed. Add roadmap and milestone planning only when useful.
 - **Existing project:** product-discover → specify → design → tests → tasks → implement → verify.
 - **Known feature:** specify → design → tests → tasks → implement → verify.
 - **Release assessment:** quality-verify → quality-release.

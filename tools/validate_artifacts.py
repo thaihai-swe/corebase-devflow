@@ -10,7 +10,7 @@ import re
 import hashlib
 from pathlib import Path
 
-STAGES = ('feature.md', 'technical-design.md',
+STAGES = ('requirements.md', 'technical-design.md',
           'test-specification.md', 'implementation-tasks.md',
           'implementation-record.md', 'verification-report.md')
 AC = re.compile(r'\bAC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
@@ -386,7 +386,7 @@ def check_context_record(data, root, work_id, rel):
     if data['working_tree'] == 'DIRTY' and data['output_status'] == 'DONE_WITH_EVIDENCE':
         issue('WARNING','Working tree is dirty; verify material evidence against this state')
     dest = data['artifact_path']
-    if not isinstance(dest,str) or dest.startswith('/') or '..' in Path(dest).parts or '\\' in dest or not dest.startswith(('docs/','milestones/')):
+    if not isinstance(dest,str) or dest.startswith('/') or '..' in Path(dest).parts or '\\' in dest or not dest.startswith(('docs/','artifacts/')):
         issue('ERROR','Unsafe context artifact_path')
     elif dest != rel:
         issue('WARNING','Context artifact_path differs from containing document')
@@ -546,29 +546,42 @@ def check_context_record(data, root, work_id, rel):
     return findings
 
 def resolve_feature_workspace(root, feature_id, milestone_id=None):
-    """Resolve one existing milestone feature by stable ID; reject ambiguous or unsafe paths."""
-    root=Path(root).resolve()
+    """Resolve a standalone work item; optionally verify explicit milestone membership."""
+    root = Path(root).resolve()
     def valid_id(value):
-        return isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}',value)
+        return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}', value)
     if not valid_id(feature_id) or (milestone_id is not None and not valid_id(milestone_id)):
-        raise ValueError('Unsafe feature or milestone ID')
-    parent=root/'milestones'
-    if not parent.is_dir() or parent.is_symlink():
-        raise ValueError('Milestones directory not found or unsafe')
-    matches=[]
-    for milestone in sorted(parent.iterdir()):
-        if milestone.is_symlink() or not milestone.is_dir():continue
-        if milestone_id and not (milestone.name==milestone_id or milestone.name.startswith(milestone_id+'-')):continue
-        feature_root=milestone/'features'
-        if feature_root.is_symlink() or not feature_root.is_dir():continue
-        for candidate in sorted(feature_root.iterdir()):
-            if candidate.is_symlink() or not candidate.is_dir():continue
-            if candidate.name == feature_id or candidate.name.startswith(feature_id+'-'):
-                if not candidate.resolve().is_relative_to(root):raise ValueError('Unsafe feature path')
-                matches.append(candidate)
-    if not matches:raise ValueError('Feature workspace not found for '+feature_id)
-    if len(matches)!=1:raise ValueError('Ambiguous feature workspace for '+feature_id+'; pass --milestone-id')
-    return matches[0]
+        raise ValueError('Unsafe work or milestone ID')
+    parent = root / 'artifacts'
+    if parent.is_symlink() or not parent.is_dir():
+        raise ValueError('Artifacts directory not found or unsafe; explicitly reconcile legacy milestone workspaces before validation')
+    matches = [p for p in sorted(parent.iterdir())
+               if p.name not in ('milestones', 'releases') and
+               (p.name == feature_id or p.name.startswith(feature_id + '-'))]
+    if not matches:
+        raise ValueError('Work workspace not found for ' + feature_id + '; legacy content is not migrated automatically')
+    if len(matches) != 1:
+        raise ValueError('Ambiguous work workspace for ' + feature_id)
+    selected = matches[0]
+    if selected.is_symlink() or not selected.is_dir() or not selected.resolve().is_relative_to(root):
+        raise ValueError('Unsafe work workspace')
+    if milestone_id is not None:
+        grouping = parent / 'milestones'
+        if grouping.is_symlink() or not grouping.is_dir():
+            raise ValueError('Selected milestone not found or unsafe')
+        groups = [p for p in sorted(grouping.iterdir())
+                  if p.name == milestone_id or p.name.startswith(milestone_id + '-')]
+        if len(groups) != 1 or groups[0].is_symlink() or not groups[0].is_dir():
+            raise ValueError('Selected milestone missing, ambiguous or unsafe')
+        plan = groups[0] / 'milestone-plan.md'
+        if plan.is_symlink() or not plan.is_file():
+            raise ValueError('Selected milestone plan missing or unsafe')
+        text = plan.read_text(encoding='utf-8')
+        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(feature_id) + r'(?![A-Za-z0-9_-])', text):
+            raise ValueError('Milestone plan does not reference work ID ' + feature_id)
+        if selected.relative_to(root).as_posix() not in text:
+            raise ValueError('Milestone plan does not reference canonical work path')
+    return selected
 
 
 def check(root, work_id, milestone_id=None):
@@ -579,28 +592,19 @@ def check(root, work_id, milestone_id=None):
     try:
         path = resolve_feature_workspace(root, work_id, milestone_id)
     except ValueError as error:
-        record('ERROR', 'milestones/', str(error))
+        record('ERROR', 'artifacts/', str(error))
         return results
     base = path.relative_to(root).as_posix()
-    feature = path / 'feature.md'
+    feature = path / 'requirements.md'
     if feature.is_symlink() or not feature.is_file():
-        record('ERROR', base + '/feature.md', 'Missing or unsafe canonical feature record')
+        record('ERROR', base + '/requirements.md', 'Missing or unsafe canonical requirements record')
     else:
         planning = feature.read_text(encoding='utf-8')
-        for heading in ('## Feature identity and planning allocation', '## Behavioral specification'):
+        for heading in ('## Work identity and scope', '## Behavioral specification'):
             if heading not in planning:
-                record('ERROR', base + '/feature.md', 'Missing required section: ' + heading)
+                record('ERROR', base + '/requirements.md', 'Missing required section: ' + heading)
         if work_id not in planning:
-            record('WARNING', base + '/feature.md', 'Canonical feature record does not mention feature ID')
-        mroot=path.parent.parent
-        mplan=mroot/'milestone-plan.md'
-        if not mplan.is_file():
-            record('WARNING', mplan.relative_to(root).as_posix(), 'Missing milestone plan; cannot establish milestone allocation')
-        elif work_id not in mplan.read_text(encoding='utf-8'):
-            record('WARNING', mplan.relative_to(root).as_posix(), 'Milestone plan does not reference feature ID')
-        req=root/'docs/requirements/milestone-requirements'/ (mroot.name+'.md')
-        if req.is_file() and work_id not in req.read_text(encoding='utf-8'):
-            record('WARNING', req.relative_to(root).as_posix(), 'Milestone requirements do not reference feature ID')
+            record('WARNING', base + '/requirements.md', 'Canonical requirements do not mention work ID')
     for level, message in check_project_indexes(root):
         record(level, 'docs/project/', message)
     texts = {}
@@ -648,14 +652,14 @@ def check(root, work_id, milestone_id=None):
                 continue
             if not (f.parent / dest).exists():
                 record('WARNING', rel, 'Broken local Markdown link: ' + dest)
-    if 'feature.md' in texts and 'test-specification.md' in texts:
-        acs = set(AC.findall(texts['feature.md']))
+    if 'requirements.md' in texts and 'test-specification.md' in texts:
+        acs = set(AC.findall(texts['requirements.md']))
         tests = set(AC.findall(texts['test-specification.md']))
         for ac in sorted(acs - tests):
             record('WARNING', base + '/test-specification.md',
                    'No planned test reference for acceptance criterion ' + ac)
         if not acs:
-            record('WARNING', base + '/feature.md',
+            record('WARNING', base + '/requirements.md',
                    'No numbered AC identifiers found; cannot assess linkage')
     if 'verification-report.md' in texts:
         t = texts['verification-report.md']
@@ -678,7 +682,7 @@ def check(root, work_id, milestone_id=None):
     ac_coverage_rows = rows('test-specification.md')
     task_rows = rows('implementation-tasks.md')
     evidence_rows = rows('verification-report.md')
-    specs = set(AC.findall(texts.get('feature.md', '')))
+    specs = set(AC.findall(texts.get('requirements.md', '')))
     tests_by_ac = {}
     for fields in ac_coverage_rows:
         for ac in AC.findall(' '.join(fields[:3])):
@@ -722,7 +726,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', default='.')
     parser.add_argument('--feature-id', '--work-id', dest='feature_id', required=True)
-    parser.add_argument('--milestone-id', help='Disambiguate the selected milestone')
+    parser.add_argument('--milestone-id', help='Optionally verify milestone membership; not required for standalone work')
     parser.add_argument('--strict', action='store_true', help='Treat warnings as failures')
     parser.add_argument('--json', action='store_true', help='Print a JSON report')
     args = parser.parse_args()
@@ -732,7 +736,7 @@ def main():
         parser.exit(2, 'Artifact validation failed: ' + str(error) + '\n')
     errors = sum(f['level'] == 'ERROR' for f in findings)
     warnings = sum(f['level'] == 'WARNING' for f in findings)
-    result = {'feature_id': args.feature_id, 'milestone_id': args.milestone_id, 'errors': errors, 'warnings': warnings,
+    result = {'work_id': args.feature_id, 'feature_id': args.feature_id, 'milestone_id': args.milestone_id, 'errors': errors, 'warnings': warnings,
               'structural_status': 'FAIL' if errors or (args.strict and warnings) else 'PASS',
               'engineering_approval': 'NOT_EVALUATED', 'findings': findings}
     if args.json:

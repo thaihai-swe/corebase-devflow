@@ -4,9 +4,10 @@
 flowchart TB
   I[Initialize and discover] --> P[Product requirements]
   P --> A[Architecture and decisions]
-  A --> R[Optional roadmap milestones and steps]
-  R --> S[Feature specification]
-  P --> S
+  A --> R[Optional roadmap and milestone coordination]
+  R -. references standalone work .-> S[Standalone requirements]
+  P -. applicable baseline .-> S
+  E[Explicit standalone request] --> S
   S --> D[Technical design]
   D --> T[Explicit test scenarios]
   T --> W[Ordered implementation tasks]

@@ -195,6 +195,16 @@
           "default_path": {
             "type": "string",
             "minLength": 1
+          },
+          "necessity": {
+            "enum": [
+              "required",
+              "conditional"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 3
           }
         }
       }

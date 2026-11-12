@@ -7,4 +7,4 @@
 3. Use `devflow-development-tasks` only when tasks/dependencies are nontrivial; implement smallest authorized fix with `devflow-development-implement`.
 4. Run the regression plus affected surrounding tests, then `devflow-quality-verify` evaluates evidence.
 
-Existing requirements/design may be cited rather than rewritten if unchanged. An interface/security impact requires wider engineering-design and review stages. A nonpassing test leaves the defect OPEN, not approved.
+Every skill requires a separate explicit user invocation. Use the shortest safe flow. Existing requirements/design may be cited rather than rewritten if unchanged. For new standalone scope without valid requirements, invoke specify first to create `artifacts/{work-id-and-name}/requirements.md` (for example BUG-001); no milestone or invented project SRS is needed. An interface/security impact requires wider engineering-design and review stages. A nonpassing test leaves the defect OPEN, not approved.

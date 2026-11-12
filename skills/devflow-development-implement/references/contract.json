@@ -18,14 +18,14 @@
     },
     {
       "id": "relevant_design",
-      "necessity": "required",
-      "source": "project-canonical"
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when material interface, data, architecture or security design decisions apply"
     },
     {
       "id": "planned_tests",
-      "necessity": "conditional",
-      "source": "project-canonical",
-      "condition": "when specified for the selected work"
+      "necessity": "required",
+      "source": "project-canonical"
     }
   ],
   "context": {
@@ -37,7 +37,7 @@
     "required": [
       "approved_or_authorized_task",
       "implementation_tasks",
-      "relevant_design"
+      "planned_tests"
     ],
     "on_demand": [
       "current_code",
@@ -60,17 +60,17 @@
       {
         "input_id": "implementation_tasks",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Select the intended tasks, AC IDs, and affected code areas for bounded implementation."
+        "rationale": "Resolve an authoritative bounded task decision, including existing scope and AC references; a new implementation-tasks.md file is not required for a small change."
       },
       {
         "input_id": "relevant_design",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Apply interface and data constraints from the accepted technical design."
+        "rationale": "Apply material design decisions from accepted artifacts or existing authoritative scoped decisions; do not fabricate a separate design file."
       },
       {
         "input_id": "planned_tests",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Run and record relevant planned test checks only when applicable to this work item."
+        "rationale": "Resolve a test strategy from planned tests or bounded existing regression criteria, then record actual execution; a new test-specification.md is not required."
       }
     ],
     "assurance": {
@@ -84,7 +84,7 @@
     {
       "id": "implementation_record",
       "owner": "devflow-development-implement",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-record.md"
+      "default_path": "artifacts/{work-id-and-name}/implementation-record.md"
     }
   ],
   "handoff": {

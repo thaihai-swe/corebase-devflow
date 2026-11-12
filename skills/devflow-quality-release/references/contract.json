@@ -7,7 +7,7 @@
   },
   "inputs": [
     {
-      "id": "feature_verification_reports",
+      "id": "work_verification_reports",
       "necessity": "required",
       "source": "project-canonical"
     },
@@ -21,6 +21,12 @@
       "necessity": "conditional",
       "source": "project-canonical",
       "condition": "when asserting release authorization"
+    },
+    {
+      "id": "milestone_plan",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when the selected release scope includes a named milestone closure assessment"
     }
   ],
   "context": {
@@ -30,7 +36,7 @@
       "selected_skill_contract"
     ],
     "required": [
-      "feature_verification_reports",
+      "work_verification_reports",
       "release_scope"
     ],
     "on_demand": [
@@ -43,9 +49,9 @@
     "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
-        "input_id": "feature_verification_reports",
+        "input_id": "work_verification_reports",
         "retrieval": "explicit_reference",
-        "rationale": "Aggregate the currently evaluated feature and integration verification reports."
+        "rationale": "Aggregate current verification reports for the independent work IDs and integration scope included in the release."
       },
       {
         "input_id": "release_scope",
@@ -56,6 +62,11 @@
         "input_id": "approval_record",
         "retrieval": "explicit_reference",
         "rationale": "Use real sign-off records when available; do not infer approval from an advisory review."
+      },
+      {
+        "input_id": "milestone_plan",
+        "retrieval": "explicit_reference",
+        "rationale": "Evaluate milestone allocation and integration exit gates only when milestone closure is in scope."
       }
     ],
     "assurance": {
@@ -69,7 +80,14 @@
     {
       "id": "release_readiness",
       "owner": "devflow-quality-release",
-      "default_path": "milestones/{milestone-id-and-name}/milestone-verification.md"
+      "default_path": "artifacts/releases/{release-id-and-name}/release-readiness.md"
+    },
+    {
+      "id": "milestone_verification",
+      "owner": "devflow-quality-release",
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-verification.md",
+      "necessity": "conditional",
+      "condition": "when selected release scope includes a named milestone closure assessment with its plan and integration evidence available"
     }
   ],
   "handoff": {

@@ -7,14 +7,15 @@
   },
   "inputs": [
     {
-      "id": "planned_feature",
+      "id": "work_objective",
       "necessity": "required",
       "source": "user"
     },
     {
       "id": "governing_requirements",
-      "necessity": "required",
-      "source": "project-canonical"
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when project requirements govern the selected work"
     },
     {
       "id": "existing_behavior",
@@ -30,22 +31,22 @@
       "selected_skill_contract"
     ],
     "required": [
-      "planned_feature",
-      "governing_requirements"
+      "work_objective"
     ],
     "on_demand": [
       "existing_interfaces",
       "affected_tests",
-      "decisions"
+      "decisions",
+      "milestone_allocation"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
     "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
-        "input_id": "planned_feature",
+        "input_id": "work_objective",
         "retrieval": "user_request",
-        "rationale": "Use the selected feature objective to define bounded user-visible behavior."
+        "rationale": "Use an explicit user objective or selected existing work requirements to define bounded standalone or milestone-associated work."
       },
       {
         "input_id": "governing_requirements",
@@ -67,9 +68,9 @@
   },
   "outputs": [
     {
-      "id": "feature_specification",
+      "id": "work_requirements",
       "owner": "devflow-engineering-specify",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md"
+      "default_path": "artifacts/{work-id-and-name}/requirements.md"
     }
   ],
   "handoff": {

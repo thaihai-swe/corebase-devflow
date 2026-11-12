@@ -2,25 +2,25 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-planning-milestone`. Read `references/contract.json`, resolve the selected milestone, roadmap, canonical requirements and actual prerequisite evidence. Missing or conflicting required sources block unsupported claims. Reconcile existing milestones and feature IDs, including legacy step records; do not silently migrate files or transfer approval.
+The user must explicitly invoke `devflow-planning-milestone` for a selected milestone. Milestone planning is optional for work development. Read `references/contract.json`; resolve the milestone outcome, applicable roadmap/requirements and actual prerequisite evidence. Reconcile existing IDs and paths without silent migration or transferred approval.
 
 ## Work method
 
-1. Identify the milestone's measurable outcome, parent `REQ-*` references, allocated `MR-*` identifiers, dependencies and integration gates.
-2. Divide the outcome into **milestone-sized, independently verifiable features** with stable `M*-F*` IDs; one accountable milestone per feature. Assign type `feature`, `enabler`, `defect` or `verification` and give a rationale for non-feature types.
-3. Record feature-level scope, exclusions, prerequisites, requirement IDs, interfaces and expected acceptance evidence without inventing implementation-ready behavioral scenarios.
-4. Create or reconcile `docs/requirements/milestone-requirements/{milestone-id-and-name}.md` using `templates/milestone-requirements.md`. Keep requirement texts authoritative in the SRS.
-5. Create or reconcile `milestones/{milestone-id-and-name}/milestone-plan.md` using `templates/milestone-plan.md`, including feature dependency order and milestone integration checks.
-6. Create **one canonical** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md` per feature using `templates/feature.md`. Own `## Feature identity and planning allocation` and the planning identity metadata; leave `## Behavioral specification` clearly NOT_STARTED for the engineering-specify owner. Do not create extra engineering artifacts, implementation tasks or duplicate specifications.
-7. Validate unique IDs, document and ownership links, cross-feature gates, and prerequisite state. Provide a handoff to explicitly invoke `devflow-engineering-specify` for a chosen feature.
+1. Identify the milestone's measurable integrated outcome, scope, dependencies, exit gates and applicable parent requirement references.
+2. Inspect existing independent work requirements and verification state. Preserve work IDs and canonical paths; work is not nested under or renumbered for a milestone.
+3. Create or reconcile `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` using `templates/milestone-plan.md`. Reference existing work IDs and canonical `artifacts/{work-id-and-name}/requirements.md` paths, dependencies, allocation status and integration evidence needed.
+4. If work does not exist yet, propose its allocation and bounded objective in the plan. Clearly mark it PROPOSED and its requirements NOT_CREATED. A proposed ID/path is not a created work item, approved scope or reservation. Recommend an explicit engineering-specify invocation to establish its requirements.
+5. When a separate requirement allocation is useful, create or reconcile the optional local `artifacts/milestones/{milestone-id-and-name}/milestone-requirements.md` using its template. Otherwise retain the allocation table in the plan and record that the separate output is not applicable. Keep parent requirement texts in their authoritative source; never put milestone allocations in `docs/`.
+6. Check reference uniqueness, allocation completeness, readiness state and cross-work integration gates. Identify unresolved work-scope conflicts for the requirements owner; do not alter work requirements.
+7. Record provenance, proposed versus accepted allocation, blockers and actual evidence. Provide a compact handoff for a separate user-selected skill.
 
 ## Decision rules and boundaries
 
-- A feature is a bounded milestone deliverable, not an implementation task. Do not turn every coding activity into a feature; coding tasks belong in `implementation-tasks.md` later. Non-feature deliverables use the same feature directory with a declared type.
-- Preserve `development-steps/` and `artifacts/` **only as untouched legacy inputs** when present. Map old steps to new features explicitly with owner approval; multiple steps may correspond to one new feature.
-- Do not fill behavioral specification sections, run tests, close a milestone, or invoke the next skill automatically.
-- Require source provenance, accurate status, no inferred approvals and no fabricated verification.
+- This skill owns only the milestone plan and optional local allocation record. It MUST NOT create or own work `requirements.md`, behavioral sections, work directories with placeholder requirements, implementation tasks or test evidence.
+- Milestone grouping does not require one accountable milestone per work item. Reference canonical work once; do not copy requirements into each milestone.
+- Preserve existing canonical paths, IDs and legacy records until migration is explicitly authorized.
+- Do not run tests, close a milestone, infer approval or invoke another skill automatically.
 
 ## Output and handoff
 
-Apply `templates/milestone-requirements.md`, `templates/milestone-plan.md` and `templates/feature.md`. Confirm all three contract output types are present when applicable. Report changed paths, feature IDs/types, actual checks, unresolved dependencies and the next **manually invoked** engineering-specify skill. No implicit migration or auto-chaining.
+Use `templates/milestone-plan.md` and, only when applicable, `templates/milestone-requirements.md`. Report milestone ID, allocated work IDs/paths, proposed work, output applicability, source revisions, actual checks and blockers. Suggest `devflow-engineering-specify` only when work requirements need a separate explicit invocation.

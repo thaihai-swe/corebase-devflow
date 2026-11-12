@@ -32,11 +32,10 @@ LEGACY_DOC_FOLDERS = (
 FOLDERS = (
     'docs/project', 'docs/project/memory',
     'docs/product', 'docs/requirements',
-    'docs/requirements/milestone-requirements',
     'docs/architecture', 'docs/architecture/decisions',
     'docs/architecture/diagrams', 'docs/design',
     'docs/design/component-designs', 'docs/delivery',
-    'milestones',
+    'artifacts',
 )
 
 

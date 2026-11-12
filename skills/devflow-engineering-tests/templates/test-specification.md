@@ -1,10 +1,10 @@
 # Test Specification — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-engineering-tests`  
-**Canonical output (default):** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-engineering-tests`
+**Canonical output (default):** `artifacts/{work-id-and-name}/test-specification.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Test basis and coverage objective
@@ -41,7 +41,7 @@ All test scenarios start **NOT_RUN**. No test passes based on specification alon
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-engineering-tests` / `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/test-specification.md`
+- Producing skill / output path: `devflow-engineering-tests` / `artifacts/{work-id-and-name}/test-specification.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

@@ -6,6 +6,8 @@ The user must explicitly invoke `devflow-development-tasks`. Read `references/co
 
 ## Work method
 
+Resolve task and test-strategy roles from authoritative scoped decisions, including existing accepted project records. Require design decisions only when material interface, data, architecture or security constraints apply. Small fixes may use a bounded task decision and existing regression criteria; do not invent separate task, design or test documents merely to satisfy file names. Never skip necessary acceptance, security or actual evidence checks.
+
 1. Resolve design and test-specification evidence, scope of change, ownership boundaries and approval status; handle small-change cases without invented documents.
 2. Decompose into independently reviewable tasks with explicit result, affected modules/symbols and stable task IDs.
 3. For each task list governing requirement/AC IDs, planned test IDs, required input artifacts, dependencies and completion evidence.

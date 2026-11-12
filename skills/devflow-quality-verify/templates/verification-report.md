@@ -1,10 +1,10 @@
 # Verification Report — [work ID]
 
-**Status:** DRAFT  
-**Owner skill:** `devflow-quality-verify`  
-**Canonical output (default):** `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/verification-report.md`  
-**Scope and work ID:** UNKNOWN  
-**Input sources (path + revision or digest):** UNKNOWN  
+**Status:** DRAFT
+**Owner skill:** `devflow-quality-verify`
+**Canonical output (default):** `artifacts/{work-id-and-name}/verification-report.md`
+**Scope and work ID:** UNKNOWN
+**Input sources (path + revision or digest):** UNKNOWN
 **Approval:** NOT_APPROVED (until authorized evidence exists)
 
 ## Evaluated revision, implementation scope and environment
@@ -44,7 +44,7 @@
 
 ## Portable handoff (next manual invocation only)
 - Work ID: UNKNOWN
-- Producing skill / output path: `devflow-quality-verify` / `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/verification-report.md`
+- Producing skill / output path: `devflow-quality-verify` / `artifacts/{work-id-and-name}/verification-report.md`
 - Authoritative sources and evaluated revision: UNKNOWN
 - Output status / actual evidence status: DRAFT / NOT_RUN
 - Completed and pending work IDs: UNKNOWN

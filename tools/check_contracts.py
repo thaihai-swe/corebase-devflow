@@ -137,7 +137,14 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
     output_ids = set()
     output_paths = set()
     for output in outputs:
-        if shape(output, ('id','owner','default_path'), ('id','owner','default_path'), 'output'):
+        if shape(output, ('id','owner','default_path'), ('id','owner','default_path','necessity','condition'), 'output'):
+            necessity = output.get('necessity', 'required')
+            if necessity not in ('required', 'conditional'):
+                error('invalid output necessity')
+            if necessity == 'conditional' and (not isinstance(output.get('condition'), str) or len(output['condition'].strip()) < 3):
+                error('conditional output requires a meaningful condition')
+            if necessity != 'conditional' and 'condition' in output:
+                error('output condition is only allowed for conditional outputs')
             if output['owner'] != skill:
                 error('output owner mismatch')
             if not isinstance(output['id'],str) or not re.fullmatch(r'[a-z][a-z0-9_]*',output['id']):
@@ -147,7 +154,7 @@ def validate_contract(contract, skill, allowed=REQUIRED_SKILLS):
                 error('invalid output path')
             else:
                 segments = PurePosixPath(dest).parts
-                if dest.startswith('/') or '..' in segments or not dest.startswith(('docs/','milestones/')):
+                if dest.startswith('/') or '..' in segments or not dest.startswith(('docs/','artifacts/')):
                     error('unsafe or unscoped output path')
             if output['id'] in output_ids or dest in output_paths:
                 error('duplicate output ID or default path')
@@ -187,7 +194,7 @@ def check(root):
             if not (folder / relative).is_file():
                 failures.append(skill + ': missing ' + relative)
         templates = sorted((folder / 'templates').glob('*.md'))
-        expected_template_count = 3 if skill == 'devflow-planning-milestone' else 1
+        expected_template_count = 2 if skill in ('devflow-planning-milestone', 'devflow-quality-release') else 1
         if len(templates) != expected_template_count:
             failures.append(skill + ': expected {} template(s)'.format(expected_template_count))
         skill_file = folder / 'SKILL.md'

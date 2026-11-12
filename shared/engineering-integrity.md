@@ -4,9 +4,9 @@ This file is the authoritative cross-skill specification for references, executi
 
 ## Reference identity and scope
 
-- Feature ID: `M1-F01` for one milestone-sized deliverable, scoped to a single `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/` directory. Historical `FEAT-*` and step IDs remain readable during authorized migrations, not automatically translated into new features.
+- Work IDs are independent of milestones: new `FEAT-001`, `BUG-001` and `EN-001` items use one `artifacts/{work-id-and-name}/` workspace each. Preserve existing canonical IDs and paths, including milestone-derived and step IDs; migration requires explicit authorization.
 - `AC-001`, `TEST-001`, `TASK-001` IDs are unique **within** a work item; reference them in explicit columns, not merely narrative text. `REQ-001` is a requirements identifier when applicable.
-- Canonical chain: project requirement → milestone allocation → feature → acceptance criterion → planned test → implementation task → executed evidence → verification decision. A stage may be NOT_STARTED but may not silently claim complete coverage.
+- Canonical chain: explicit work objective → work requirements → acceptance criterion → planned test → implementation task → executed evidence → verification decision. Link governing project requirements when applicable. Milestone allocation is optional grouping by work ID/path, not a required parent or work-requirements owner. Release readiness is separate from optional milestone closure evidence. A stage may be NOT_STARTED but must not silently claim complete coverage.
 - Each link refers to a real canonical artifact, not a copied secondary specification. A traceability row marked unlinked or N/A needs a reason and reviewer disposition.
 
 ## States and evidence

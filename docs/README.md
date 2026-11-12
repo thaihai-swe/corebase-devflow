@@ -22,6 +22,10 @@ This is **documentation for the DevFlow kit**, not a template that is installed 
 Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval.
 
 
+## Artifact-first adopter model
+
+Adopter `docs/` holds stable project knowledge: project, product, conditional project-wide requirements, architecture, shared design, and optional delivery roadmap. Standalone work starts at `artifacts/{work-id-and-name}/requirements.md`, without a mandatory milestone or invented SRS. Milestone coordination and release readiness are optional, separate records. See [target structure](reference/target-project-structure.md), [artifact catalog](reference/artifact-catalog.md), and [explicit migration guidance](user-guide/migration-to-milestone-features.md). Every skill requires a separate explicit manual invocation; use the shortest safe risk-based flow.
+
 ## Full document index
 
 ### product
@@ -75,6 +79,7 @@ Claims use **implemented**, **documented**, or **not verified** precisely. Packa
 - [Installation](user-guide/installation.md)
 - [Integrations](user-guide/integrations.md)
 - [Practical Examples](user-guide/practical-examples.md)
+- [Migration to Artifact-first Work](user-guide/migration-to-milestone-features.md)
 - [Skill Catalog](user-guide/skill-catalog.md)
 - [Skill Selection](user-guide/skill-selection.md)
 - [Troubleshooting](user-guide/troubleshooting.md)

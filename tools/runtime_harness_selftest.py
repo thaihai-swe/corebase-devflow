@@ -26,13 +26,13 @@ class CentralRuntimeTests(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
-        (self.root/'milestones/M1-core-runtime/features/M1-F01-lifecycle').mkdir(parents=True)
+        (self.root/'artifacts/FEAT-001-lifecycle').mkdir(parents=True)
         (self.root/'src').mkdir()
         (self.root/'src/auth.py').write_text('def expire_session():\n    return 42\n', encoding='utf-8')
-        (self.root/'milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md').write_text('REQ-01\nAC-01\n')
+        (self.root/'artifacts/FEAT-001-lifecycle/requirements.md').write_text('REQ-01\nAC-01\n')
         self.request = {'objective': 'Design session expiration', 'bindings': {
-            'feature_specification': {'paths': ['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'], 'reason': 'Feature scope'},
-            'acceptance_criteria': {'paths': ['milestones/M1-core-runtime/features/M1-F01-lifecycle/feature.md'], 'reason': 'Acceptance criteria'},
+            'work_requirements': {'paths': ['artifacts/FEAT-001-lifecycle/requirements.md'], 'reason': 'Feature scope'},
+            'acceptance_criteria': {'paths': ['artifacts/FEAT-001-lifecycle/requirements.md'], 'reason': 'Acceptance criteria'},
             'architecture_constraints': {'applicable': False},
             'existing_code_and_tests': {'applicable': False}}}
 

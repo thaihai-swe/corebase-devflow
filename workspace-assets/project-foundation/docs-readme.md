@@ -2,30 +2,29 @@
 
 Status: NOT_STARTED — project-owned navigation starter, not approved specification.
 
-## Authoritative project knowledge (`docs/`)
+## Stable project knowledge (`docs/`)
 
-| Area | Canonical starting document | Primary role |
+| Area | Starting document | Role |
 |---|---|---|
-| Project | `project/project-profile.md` | Verified repository context, conventions, glossary and optional memory |
-| Product | `product/product-definition.md` | Goals, capabilities, scope and exclusions |
-| Requirements | `requirements/software-requirements.md` | Stable project REQ IDs and canonical requirements |
-| Architecture | `architecture/architecture-overview.md` | Shared architecture, decisions, source diagrams |
-| Shared design | `design/design-overview.md` | Shared component design index |
-| Delivery | `delivery/milestone-roadmap.md` | Milestone sequence and external dependencies |
+| Project | `project/project-profile.md` | Verified context, conventions and glossary |
+| Product | `product/product-definition.md` | Project goals and scope |
+| Requirements | `requirements/software-requirements.md` | Project-wide baseline when applicable; not a standalone feature prerequisite |
+| Architecture | `architecture/architecture-overview.md` | Shared system architecture and decisions |
+| Shared design | `design/design-overview.md` | Enduring shared component designs |
+| Delivery | `delivery/milestone-roadmap.md` | Optional milestone roadmap |
 
-## Milestone-owned work (`../milestones/`)
+## Development artifacts (`../artifacts/`)
 
-- Each planned milestone gets `../milestones/{milestone-id-and-name}/milestone-plan.md`.
-- Each feature or non-feature milestone deliverable gets one `../milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md`.
-- The planner owns the feature identity/scope/allocation. The specify skill owns `## Behavioral specification` inside **that same feature.md**. Never generate a competing standalone specification.
-- Applicable feature-specific engineering records live next to feature.md: `technical-design.md`, `test-specification.md`, `implementation-tasks.md`, `implementation-record.md`, `verification-report.md` and authorized `evidence/`.
-- `../milestones/{milestone-id-and-name}/milestone-verification.md` aggregates per-feature verification and cross-feature integration evidence for milestone closure; a feature PASS alone does not close the milestone.
+- A standalone feature, defect or enabler uses `../artifacts/{work-id-and-name}/requirements.md`. The explicitly invoked specify skill creates or reconciles work identity, scope, behavior and ACs from the user objective and applicable sources.
+- Applicable design, test plan, task breakdown, implementation record and verification report live in the same work folder. Create them when needed, not as empty placeholders.
+- IDs such as `FEAT-001`, `BUG-001` and `EN-001` do not depend on a milestone. Preserve established IDs, including existing `M*-F*` IDs.
+- Optional `../artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` references work IDs and canonical paths. Adding a milestone never moves work artifacts or changes their identity. Optional allocation and closure records live beside the plan.
+- Release review uses `../artifacts/releases/{release-id-and-name}/release-readiness.md`, with or without milestones.
 
 ## Policy and ownership
 
-- Projects own their `docs/` and `milestones/` content. Kit reinstall/uninstall must not overwrite it.
-- DevFlow does not restructure the project's actual application source and tests.
-- Use stable milestone `M*`, feature `M*-F*`, requirement `REQ-*`, acceptance `AC-*`, test `TEST-*` and task `TASK-*` IDs.
-- `type` may be `feature` (default), `enabler`, `defect` or `verification` without introducing a separate development-step hierarchy.
-- Legacy `development-steps/` and `artifacts/` remain untouched until an explicitly authorized, documented migration. No silent merge of old steps with feature IDs.
-- Unknown facts, planned tests and unexecuted checks are NEVER proof of acceptance. Follow the project's evidence, security, retention and `.gitignore` rules.
+- Projects own `docs/`, `artifacts/`, existing `milestones/` and application content. Reinstall/uninstall must not overwrite them.
+- Each skill requires explicit manual invocation. Milestone planning is optional; testing, review and evidence obligations depend on the change risk, not its grouping.
+- Existing requirements and design may be referenced rather than rewritten. Record why an inapplicable stage is omitted; missing mandatory evidence remains a blocker.
+- Preserve existing root-level milestone trees, development steps and old artifact formats. Inventory IDs, content, approvals and conflicts before explicitly authorized migration; never merge or transfer approval silently.
+- Planned tests and unknown or NOT_RUN checks are not PASS or approval. Follow evidence retention, security and `.gitignore` rules.

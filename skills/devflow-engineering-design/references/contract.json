@@ -7,7 +7,7 @@
   },
   "inputs": [
     {
-      "id": "feature_specification",
+      "id": "work_requirements",
       "necessity": "required",
       "source": "project-canonical"
     },
@@ -36,7 +36,7 @@
       "selected_skill_contract"
     ],
     "required": [
-      "feature_specification",
+      "work_requirements",
       "acceptance_criteria"
     ],
     "on_demand": [
@@ -52,9 +52,9 @@
     "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
-        "input_id": "feature_specification",
+        "input_id": "work_requirements",
         "retrieval": "explicit_reference",
-        "rationale": "Use current feature behavior to determine bounded interface and data contract changes."
+        "rationale": "Use current work requirements to determine bounded interface and data contract changes."
       },
       {
         "input_id": "acceptance_criteria",
@@ -83,7 +83,7 @@
     {
       "id": "technical_design",
       "owner": "devflow-engineering-design",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/technical-design.md"
+      "default_path": "artifacts/{work-id-and-name}/technical-design.md"
     }
   ],
   "handoff": {

@@ -71,7 +71,7 @@
     {
       "id": "verification_report",
       "owner": "devflow-quality-verify",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/verification-report.md"
+      "default_path": "artifacts/{work-id-and-name}/verification-report.md"
     }
   ],
   "handoff": {

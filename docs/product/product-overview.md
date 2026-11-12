@@ -20,8 +20,8 @@ CoreBase DevFlow is a repository-native AI software-engineering skills kit. It h
 
 ## Supported features
 - 16 focused skills spanning product, architecture, planning, engineering, development, verification, release assessment and knowledge management.
-- Three entry workflows: feature-first, milestone-driven, and brownfield modifications.
-- Six-stage delivery sequence: specify → design → test scenarios → tasks → implement → verify.
+- Artifact-first standalone work and brownfield modifications, with optional milestone coordination and independent release assessment.
+- Risk-based reference flow: specify → design → test scenarios → tasks → implement → verify. Use the shortest safe route; every skill needs a separate explicit manual invocation.
 - Project-owned Markdown artifacts with stable IDs, documented source links, handoffs and evidence conventions.
 - SHA-256 tracked host skill installation, dry-run, validation, conflict-safe upgrade/uninstall and project-foundation scaffold.
 - Optional provider registry, contract link checks and opt-in artifact metadata/traceability validation.

@@ -4,7 +4,7 @@
 
 ## Ownership
 
-The project owns generated records. For a new feature with no established alternative, use `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md`, `technical-design.md`, `test-specification.md`, `implementation-tasks.md`, `implementation-record.md`, and `verification-report.md`. Store immutable logs or stable CI evidence references under `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/evidence/` when needed. Project `docs/` contains product- or architecture-level canonical records.
+The project owns generated records. For new standalone work with no established alternative, use `artifacts/{work-id-and-name}/requirements.md`, `technical-design.md`, `test-specification.md`, `implementation-tasks.md`, `implementation-record.md`, and `verification-report.md`. Store immutable logs or stable CI evidence references under `artifacts/{work-id-and-name}/evidence/` when needed. Project `docs/` contains stable project/product knowledge, conditional project-wide requirements, architecture, shared design, and optional roadmap. Work IDs are independent of milestones; preserve existing IDs. Optional milestone records under `artifacts/milestones/{milestone-id-and-name}/` reference work paths without owning or moving them. Release readiness lives independently under `artifacts/releases/{release-id-and-name}/release-readiness.md`. Standalone specify can create requirements first without inventing an SRS or milestone.
 
 ## Required record semantics
 

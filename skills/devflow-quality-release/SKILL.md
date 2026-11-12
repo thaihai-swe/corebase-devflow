@@ -15,7 +15,7 @@ User requests release-readiness analysis of a clearly identified scope based on 
 
 ## Responsibility and boundaries
 
-This skill owns `milestones/{milestone-id-and-name}/milestone-verification.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `artifacts/releases/{release-id-and-name}/release-readiness.md` and, only for an applicable named milestone closure assessment, separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` evidence (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -28,7 +28,7 @@ Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded co
 
 ## Deliverable and review
 
-Use `templates/milestone-verification.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
+Use `templates/release-readiness.md` and, only when applicable, `templates/milestone-verification.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
 
 ## Manual handoff
 

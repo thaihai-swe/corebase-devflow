@@ -6,6 +6,8 @@ The user must explicitly invoke `devflow-development-implement`. Read `reference
 
 ## Work method
 
+Resolve task and test-strategy roles from authoritative scoped decisions, including existing accepted project records. Require design decisions only when material interface, data, architecture or security constraints apply. Small fixes may use a bounded task decision and existing regression criteria; do not invent separate task, design or test documents merely to satisfy file names. Never skip necessary acceptance, security or actual evidence checks.
+
 1. Verify explicit user authorization, selected task scope, source revision and applicable design, planned tests and security constraints.
 2. Inspect only targeted code, related symbols and tests using bounded context; record existing behavior and examples before editing.
 3. Establish failing reproduction when fixing a bug, or planned positive and negative assertions for new behavior; distinguish test commands from completed runs.

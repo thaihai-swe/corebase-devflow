@@ -2,24 +2,24 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-engineering-specify` for an existing planned milestone feature `M*-F*`. Resolve `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md`, canonical SRS/MR references, source revisions and prerequisite approvals. Missing or ambiguous feature identity is a BLOCKER; do not generate a standalone competing feature specification.
+The user must explicitly invoke `devflow-engineering-specify` with a bounded work objective or selected existing work requirements. This skill can create standalone work; no milestone, roadmap or pre-existing work file is required. Read `references/contract.json`. Resolve applicable governing project requirements and existing behavior for modifications. Record conditional applicability; absent inapplicable project requirements are not a blocker. Missing applicable authority or conflicting mandatory sources are blockers, not permission to invent them.
 
 ## Work method
 
-1. Read existing planning-owned `## Feature identity and planning allocation` and verified project requirements, including `type` and scope; preserve feature ID, milestone allocation, dependencies and metadata.
-2. Develop observable behavior, contracts, edge cases, negative scenarios, security and measurable acceptance criteria under the existing `## Behavioral specification` heading. For non-product deliverables, specify measurable technical outcomes; mark genuinely inapplicable behavioral subareas with a rationale.
-3. Use `templates/feature-behavior-sections.md` as a **section authoring guide**, not as a second document. Add stable AC IDs and map REQ/MR requirements without duplicating canonical SRS texts.
-4. Check existing system behavior and approved architecture when available. Document deltas, compatibility needs, unknowns and the actual revision observed.
-5. Verify that each acceptance ID has a unique meaning, is measurable and includes negative and boundary conditions, or explicitly document why it is inapplicable.
-6. Compare the specification against architecture constraints, security requirements and observable legacy behavior; record unsupported assumptions as blockers.
-7. Reconcile conflicting planning scope through `devflow-planning-milestone` rather than overwriting upstream-owned fields. Update specification status and handoff while retaining the single canonical feature.md.
+1. Inspect existing artifacts and IDs. Preserve an existing work ID and canonical path. For new work, allocate an unused project-wide `FEAT-001`, `BUG-001` or `EN-001` ID and a descriptive slug under `artifacts/{work-id-and-name}/`.
+2. Create or update the single canonical `requirements.md` using `templates/requirements.md`. Own work identity, objective, scope, exclusions, dependencies, FR/NFRs and acceptance criteria. A milestone allocation is an optional reference, not the authority for work requirements.
+3. Record the explicit user objective and governing requirement paths/revisions when applicable. Link parent REQ/MR IDs without duplicating their canonical text. State why parent requirements or milestone allocation are not applicable for standalone work.
+4. Develop observable scenarios, data/interface contracts, edge and negative behavior, compatibility, security and measurable acceptance criteria. For technical work, specify measurable outcomes and explain genuinely inapplicable behavioral areas.
+5. Check observed existing behavior and applicable architecture; record change deltas, affected interfaces/tests, unknowns and source revisions. Keep proposed behavior separate from observed facts.
+6. Check AC uniqueness, testability and boundary/negative coverage. Identify unsupported assumptions and approval decisions without inventing tests or approvals.
+7. If requirements conflict with an existing milestone plan, report the impacted allocation for its owner to reconcile. Do not edit the milestone plan or other skills' artifacts. Record status and a portable manual handoff.
 
 ## Decision rules and boundaries
 
-- This skill only owns behavioral specification sections and their acceptance criteria; it does not own the milestone plan, feature allocation or other downstream artifacts.
-- Keep source facts and proposed changes separate, do not prescribe implementation detail or claim unexecuted tests/approvals.
-- Do not invoke subsequent skills. Request a new user invocation for design/testing.
+- This skill is the sole owner of work requirements. Milestone planning may propose allocation but must not create or own these requirements.
+- Do not prescribe implementation detail, silently migrate legacy feature files, infer approval, or create downstream placeholder artifacts.
+- Do not invoke subsequent skills. Recommend a separate user invocation for design/testing.
 
 ## Output and handoff
 
-Update the existing `feature.md` (contract output). Report exact path, changed sections, AC IDs, provenance, blockers, approval/evidence state and suggested next **manual** skill `devflow-engineering-design` or `devflow-engineering-tests`.
+Produce `artifacts/{work-id-and-name}/requirements.md`, or update the established reconciled canonical equivalent. Report work ID, exact path, changed requirements/ACs, source provenance, conditional applicability, blockers and approval/evidence state. Suggest `devflow-engineering-design` or `devflow-engineering-tests` for a later explicit invocation.

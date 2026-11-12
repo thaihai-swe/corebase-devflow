@@ -2,9 +2,11 @@
 
 ## Stage-specific acceptance
 
-- [ ] Complete feature allocation and every feature verification report examined against the milestone plan.
-- [ ] Cross-feature integration tests and acceptance gates checked with actual source-backed evidence.
-- [ ] Milestone verification stored only in `milestones/{milestone-id-and-name}/milestone-verification.md`.
+- [ ] Release scope includes exact independent work IDs, canonical paths and current verification reports; no milestone prerequisite imposed.
+- [ ] Cross-work integration tests and acceptance gates checked with actual source-backed evidence.
+- [ ] Primary report is `artifacts/releases/{release-id-and-name}/release-readiness.md`.
+- [ ] Milestone closure applicability is recorded. Only applicable named closure assessments produce a separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` evidence/update, with plan, work allocation and integration gates checked.
+- [ ] Release readiness, milestone closure recommendation and authorized decisions remain separate.
 - [ ] Release recommendation is distinct from authorized approval, and missing tests never mean PASS.
 
 - [ ] Readiness includes cross-feature integration, migration and rollback evidence.

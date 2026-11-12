@@ -34,7 +34,7 @@
       "selected_milestone"
     ],
     "on_demand": [
-      "dependent_features",
+      "referenced_work_requirements",
       "integration_constraints",
       "latest_checks"
     ],
@@ -45,7 +45,7 @@
       {
         "input_id": "selected_milestone",
         "retrieval": "explicit_reference",
-        "rationale": "Resolve the named milestone and its acceptance boundaries before creating bounded milestone features."
+        "rationale": "Resolve milestone acceptance boundaries and reference independent work IDs without authoring work requirements."
       },
       {
         "input_id": "roadmap",
@@ -55,7 +55,7 @@
       {
         "input_id": "readiness_evidence",
         "retrieval": "explicit_reference",
-        "rationale": "Validate prerequisite gate evidence before treating a dependent feature as ready."
+        "rationale": "Validate prerequisite evidence before treating allocated work as ready."
       }
     ],
     "assurance": {
@@ -67,19 +67,16 @@
   },
   "outputs": [
     {
-      "id": "milestone_requirements",
-      "owner": "devflow-planning-milestone",
-      "default_path": "docs/requirements/milestone-requirements/{milestone-id-and-name}.md"
-    },
-    {
       "id": "milestone_plan",
       "owner": "devflow-planning-milestone",
-      "default_path": "milestones/{milestone-id-and-name}/milestone-plan.md"
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-plan.md"
     },
     {
-      "id": "feature_plans",
+      "id": "milestone_requirements",
       "owner": "devflow-planning-milestone",
-      "default_path": "milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md"
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-requirements.md",
+      "necessity": "conditional",
+      "condition": "when separate local milestone requirement allocation is useful for the selected milestone"
     }
   ],
   "handoff": {

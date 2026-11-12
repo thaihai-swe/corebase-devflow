@@ -1,6 +1,6 @@
 # Choose the next DevFlow skill
 
-Start by inspecting the current source tree and `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/` before writing new artifacts. Use the shortest route that still meets security and evidence requirements.
+Start by inspecting the current source tree and `artifacts/{work-id-and-name}/` before writing new artifacts. Use the shortest route that still meets security and evidence requirements.
 
 | Intent | Begin with | Follow through | Stop if |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Start by inspecting the current source tree and `milestones/{milestone-id-and-na
 | Small bug | `devflow-engineering-tests` | regression test, implement, verify | Root cause unknown; expand investigation first |
 | Architecture decision | `devflow-architecture-decision` | change-impact update, design, targeted verification | Decision authority is unresolved |
 | Existing system exploration | `devflow-system-knowledge` | choose feature/bug route | Source revision unknown |
-| Milestone | `devflow-planning-milestone` | step-level cycles and integration verification | Dependencies unresolved |
+| Milestone | `devflow-planning-milestone` | standalone work cycles and integration verification | Dependencies unresolved |
 | Release | `devflow-quality-verify` | `devflow-quality-release` | Security/critical tests are not PASS |
 | Maintain the DevFlow kit itself | `devflow-system-maintain` | package tests, review, release evidence | Maintainer approval absent |
 
@@ -21,4 +21,4 @@ Start by inspecting the current source tree and `milestones/{milestone-id-and-na
 4. Continue with the earliest impacted stage only and state missing inputs instead of guessing.
 5. End each stage with work ID, output paths, source refs, test/evidence states, reviewer, blockers and the next stage's entry conditions.
 
-A small workflow can reuse an existing design and specification, but never skip applicable security or verification checks.
+Every skill requires a separate explicit user invocation. A small workflow can reuse an existing design and specification, but never skip applicable security, approval, or verification checks. For new standalone work, specify creates requirements.md first. Read an existing applicable project SRS; do not invent an SRS, roadmap, or milestone as a prerequisite. Milestone membership does not determine work IDs or folders.

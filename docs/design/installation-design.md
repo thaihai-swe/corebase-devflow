@@ -16,4 +16,4 @@ Validate host/manifest paths and preflight conflicts before apply. Write managed
 
 ## Project scaffold
 
-The installer creates missing project document folders and copies starter files from [`workspace-assets/`](../../workspace-assets/). Source kit `docs/` are **never** installed as kit documentation. See [target project structure](../reference/target-project-structure.md).
+The installer creates missing project document folders and copies starter files from [`workspace-assets/`](../../workspace-assets/). Source kit `docs/` are **never** installed as kit documentation. Initialization creates an empty `artifacts/`, not a root milestone directory, optional coordination folders, or work-stage placeholders. Existing root `milestones/`, legacy `development-steps/`, and artifact content remain untouched; migration is explicitly owner-approved, never automatic. See [target project structure](../reference/target-project-structure.md).

@@ -9,13 +9,13 @@ description: Decompose an accepted technical design into dependency-ordered, ver
 
 ## When to use
 
-User wants an executable implementation task plan for an existing technical design and tests.
+User wants an executable implementation task plan from resolved scope, applicable design decisions and a test strategy. Existing authoritative scoped decisions can satisfy these inputs without extra files.
 
 **Do not use for:** Do not create a second roadmap or implement changes while planning tasks.
 
 ## Responsibility and boundaries
 
-This skill owns `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/implementation-tasks.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `artifacts/{work-id-and-name}/implementation-tasks.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -23,7 +23,7 @@ Read `references/contract.json` for required and conditional inputs, task-specif
 
 ## Execution
 
-Follow `references/procedure.md` for the stage-specific method. Begin with: Resolve design and test-specification evidence, scope of change, ownership boundaries and approval status; handle small-change cases without invented documents.
+Follow `references/procedure.md` for the stage-specific method. Begin with: Resolve scope, applicable design decisions and test-strategy evidence, ownership boundaries and approval status; handle small changes with authoritative scoped decisions rather than invented files.
 Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded context discovery or assurance materially helps. The helper does not certify semantic correctness; record NOT_RUN if it is unavailable. Only execute actions permitted by the host and user.
 
 ## Deliverable and review

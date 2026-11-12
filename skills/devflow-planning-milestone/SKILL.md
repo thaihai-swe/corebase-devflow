@@ -1,6 +1,6 @@
 ---
 name: devflow-planning-milestone
-description: Plan milestone requirements and one canonical feature workspace per milestone deliverable.
+description: Plan optional milestone grouping and integration gates by reference to independent work IDs and paths.
 
 
 ---
@@ -9,13 +9,13 @@ description: Plan milestone requirements and one canonical feature workspace per
 
 ## When to use
 
-User selects a milestone to create an integrated milestone plan and scoped, independently verifiable feature records.
+User selects an optional milestone to plan integrated outcomes and allocate existing or proposed independent work.
 
-**Do not use for:** Do not write per-feature implementation tasks or certify milestone completion.
+**Do not use for:** Do not create or own work requirements, write implementation tasks or certify milestone completion.
 
 ## Responsibility and boundaries
 
-This skill owns milestone requirements, `milestone-plan.md` and the planning sections of each `feature.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` and optional local `milestone-requirements.md` allocations only (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
 
 ## Entry and context
 
@@ -28,7 +28,7 @@ Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded co
 
 ## Deliverable and review
 
-Use `templates/milestone-requirements.md`, `templates/milestone-plan.md` and `templates/feature.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
+Use `templates/milestone-plan.md` and, when applicable, `templates/milestone-requirements.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
 
 ## Manual handoff
 

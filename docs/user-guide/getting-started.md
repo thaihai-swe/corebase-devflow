@@ -11,7 +11,7 @@ bash install.sh --target /path/to/project --dry-run
 bash install.sh --target /path/to/project
 ```
 
-Python 3.9 or later is required by the installer. Read [Installation](installation.md) before upgrading an existing installation. The installer blocks modified or unowned package files. It does not migrate old runtime files.
+Python 3.9 or later is required by the installer. Read [Installation](installation.md) before upgrading an existing installation. The installer blocks modified or unowned package files. It can migrate the supported prior ownership format for unchanged managed utilities; it never automatically migrates project work records.
 
 ## 2. Confirm host discovery
 
@@ -23,11 +23,11 @@ Start with a bounded request. For example, explicitly invoke `$devflow-product-d
 
 > Use `devflow-product-discover` on this repository. Inspect the relevant code, tests, and project documents. Report source paths, observed facts, unknowns, and blockers. Do not change files.
 
-Review the report and its sources before you continue. For a feature, use the relevant skills in this order:
+Review the report and its sources before you continue. For new standalone work, manually invoke specify first to create `artifacts/{work-id-and-name}/requirements.md`. Read an existing applicable project SRS, but do not invent an SRS or milestone as an entry gate. Use independent work IDs such as `FEAT-001`, `BUG-001`, or `EN-001`, while preserving existing IDs. Use the relevant skills in this reference order:
 
 `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 
-You may start at any skill whose prerequisites exist. Use `shared/workflow-and-handoffs.md` and `shared/artifact-contracts.md` to guide handoffs and artifact locations. Existing project conventions take priority over suggested paths.
+Choose the shortest safe risk-based flow. Do not pre-create placeholder stages. Every skill needs its own explicit invocation; you may start at any skill whose prerequisites exist. Use `shared/workflow-and-handoffs.md` and `shared/artifact-contracts.md` to guide handoffs and artifact locations. Existing project conventions take priority over suggested paths.
 
 ## 4. Verify actual evidence
 

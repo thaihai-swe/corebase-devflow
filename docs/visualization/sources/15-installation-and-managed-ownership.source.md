@@ -8,7 +8,7 @@ flowchart LR
     claude["Claude skill location<br/>.claude/skills/"]
     runtime["Shared utility runtime<br/>.corebase-devflow/bin/<br/>corebase-devflow"]
     manifest["Managed ownership<br/>.corebase-devflow/manifest.json<br/>SHA-256 digests"]
-    scaffold["Project-owned starter scaffolds<br/>docs/ • artifacts/ • AGENTS.md<br/>create if absent, no overwrites"]
+    scaffold["Project-owned starter scaffolds<br/>docs/ • empty artifacts/ • AGENTS.md<br/>no milestone or stage placeholders<br/>create if absent, no overwrites"]
     protect["Conflicts block changed/unowned files<br/>on upgrade or uninstall"]
     kit -->|invoked with| opts
     opts -->|default host| codex

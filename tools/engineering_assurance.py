@@ -32,6 +32,7 @@ PATH_REF = re.compile(r'(?<![A-Za-z0-9/])(?:docs|artifacts)/[A-Za-z0-9_./{}-]+\.
 SENSITIVE = re.compile(r'(?i)(?:api[_-]?key|token|secret|password)\s*[:=]\s*\S+')
 
 def project_path(root, relative, required=False):
+    root = Path(root).resolve()
     if not isinstance(relative,str) or not relative or '\\' in relative or '://' in relative:
         raise ValueError('Invalid project-relative path')
     candidate=Path(relative)
@@ -78,29 +79,42 @@ def lifecycle(root, requested=None, proposed=None, authority=None):
     return results,changes
 
 def resolve_feature_workspace(root, feature_id, milestone_id=None):
-    """Resolve one existing milestone feature by stable ID; reject ambiguous or unsafe paths."""
-    root=Path(root).resolve()
+    """Resolve a standalone work item; optionally verify explicit milestone membership."""
+    root = Path(root).resolve()
     def valid_id(value):
-        return isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}',value)
+        return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}', value)
     if not valid_id(feature_id) or (milestone_id is not None and not valid_id(milestone_id)):
-        raise ValueError('Unsafe feature or milestone ID')
-    parent=root/'milestones'
-    if not parent.is_dir() or parent.is_symlink():
-        raise ValueError('Milestones directory not found or unsafe')
-    matches=[]
-    for milestone in sorted(parent.iterdir()):
-        if milestone.is_symlink() or not milestone.is_dir():continue
-        if milestone_id and not (milestone.name==milestone_id or milestone.name.startswith(milestone_id+'-')):continue
-        feature_root=milestone/'features'
-        if feature_root.is_symlink() or not feature_root.is_dir():continue
-        for candidate in sorted(feature_root.iterdir()):
-            if candidate.is_symlink() or not candidate.is_dir():continue
-            if candidate.name == feature_id or candidate.name.startswith(feature_id+'-'):
-                if not candidate.resolve().is_relative_to(root):raise ValueError('Unsafe feature path')
-                matches.append(candidate)
-    if not matches:raise ValueError('Feature workspace not found for '+feature_id)
-    if len(matches)!=1:raise ValueError('Ambiguous feature workspace for '+feature_id+'; pass --milestone-id')
-    return matches[0]
+        raise ValueError('Unsafe work or milestone ID')
+    parent = root / 'artifacts'
+    if parent.is_symlink() or not parent.is_dir():
+        raise ValueError('Artifacts directory not found or unsafe; explicitly reconcile legacy milestone workspaces before validation')
+    matches = [p for p in sorted(parent.iterdir())
+               if p.name not in ('milestones', 'releases') and
+               (p.name == feature_id or p.name.startswith(feature_id + '-'))]
+    if not matches:
+        raise ValueError('Work workspace not found for ' + feature_id + '; legacy content is not migrated automatically')
+    if len(matches) != 1:
+        raise ValueError('Ambiguous work workspace for ' + feature_id)
+    selected = matches[0]
+    if selected.is_symlink() or not selected.is_dir() or not selected.resolve().is_relative_to(root):
+        raise ValueError('Unsafe work workspace')
+    if milestone_id is not None:
+        grouping = parent / 'milestones'
+        if grouping.is_symlink() or not grouping.is_dir():
+            raise ValueError('Selected milestone not found or unsafe')
+        groups = [p for p in sorted(grouping.iterdir())
+                  if p.name == milestone_id or p.name.startswith(milestone_id + '-')]
+        if len(groups) != 1 or groups[0].is_symlink() or not groups[0].is_dir():
+            raise ValueError('Selected milestone missing, ambiguous or unsafe')
+        plan = groups[0] / 'milestone-plan.md'
+        if plan.is_symlink() or not plan.is_file():
+            raise ValueError('Selected milestone plan missing or unsafe')
+        text = plan.read_text(encoding='utf-8')
+        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(feature_id) + r'(?![A-Za-z0-9_-])', text):
+            raise ValueError('Milestone plan does not reference work ID ' + feature_id)
+        if selected.relative_to(root).as_posix() not in text:
+            raise ValueError('Milestone plan does not reference canonical work path')
+    return selected
 
 
 def consistency(root,work_id,milestone_id=None):
@@ -108,7 +122,7 @@ def consistency(root,work_id,milestone_id=None):
         raise ValueError('Unsafe feature ID')
     feature_workspace=resolve_feature_workspace(root,work_id,milestone_id)
     prefix=feature_workspace.relative_to(Path(root).resolve()).as_posix()
-    stages=['feature.md','technical-design.md','test-specification.md','implementation-tasks.md','implementation-record.md','verification-report.md']
+    stages=['requirements.md','technical-design.md','test-specification.md','implementation-tasks.md','implementation-record.md','verification-report.md']
     present={}; findings=[]
     for name in stages:
         relative=prefix+'/'+name
@@ -127,7 +141,7 @@ def consistency(root,work_id,milestone_id=None):
     if not present:
         findings.append(finding('ERROR','WORK_NOT_FOUND',prefix,'No work artifacts present'))
     else:
-        feature=set(present.get('feature.md',{}).get('ids',[]))
+        feature=set(present.get('requirements.md',{}).get('ids',[]))
         design=set(present.get('technical-design.md',{}).get('ids',[]))
         tests=set(present.get('test-specification.md',{}).get('ids',[]))
         for ac in sorted(x for x in feature if x.startswith('AC-')):

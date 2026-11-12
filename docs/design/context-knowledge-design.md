@@ -29,20 +29,20 @@ Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) 
 {
   "work_id": "FEAT-001",
   "producing_skill": "devflow-engineering-design",
-  "artifact_path": "milestones/M1-core-runtime/features/M1-F01-lifecycle/technical-design.md",
+  "artifact_path": "artifacts/FEAT-001-lifecycle/technical-design.md",
   "output_status": "PARTIAL",
   "evidence_status": "NOT_RUN",
   "working_tree": "UNKNOWN",
   "sources": [{
-    "path_or_uri": "docs/requirements/feature-specifications/FEAT-001.md",
+    "path_or_uri": "artifacts/FEAT-001-lifecycle/requirements.md",
     "purpose": "Acceptance criteria",
     "claimed_authority": "requirement",
     "revision_or_digest": "UNKNOWN",
     "observed_state": "UNKNOWN"
   }],
   "input_resolution": {
-    "feature_specification": {"state": "RESOLVED", "source_refs": ["docs/requirements/feature-specifications/FEAT-001.md"]},
-    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["docs/requirements/feature-specifications/FEAT-001.md"]},
+    "feature_specification": {"state": "RESOLVED", "source_refs": ["artifacts/FEAT-001-lifecycle/requirements.md"]},
+    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["artifacts/FEAT-001-lifecycle/requirements.md"]},
     "architecture_constraints": {"state": "UNKNOWN", "source_refs": []},
     "existing_code_and_tests": {"state": "NOT_APPLICABLE", "source_refs": []}
   },

@@ -1,9 +1,11 @@
-# Feature development
+# Standalone feature development
 
-For a bounded milestone feature identified by `M*-F*`, all work begins at `milestones/{milestone-id-and-name}/features/{feature-id-and-name}/feature.md`. The milestone planner creates its identity and initial scope. The specify skill writes only behavioral specification sections of **the same** feature.md. Design, tests, tasks, implementation and verification records live alongside it, and application code remains in its established repository location.
+For new bounded work, manually invoke `devflow-engineering-specify` to create `artifacts/{work-id-and-name}/requirements.md`. Use `FEAT-001`, `BUG-001`, or `EN-001` as independent examples; preserve established IDs. Read an existing applicable project SRS, but do not require a new SRS, planner, roadmap, or milestone before standalone specification.
 
-Recommended **manual-only** stage sequence:
+Reference sequence, with **a separate explicit user invocation for every skill**:
 
-`devflow-planning-milestone` → `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify` → `devflow-quality-release` (milestone closure).
+`devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
 
-Skip an inapplicable artifact only with a reason; never present NOT_RUN checks as PASS or assume acceptance from a stage completion. See [milestone workflow](milestone-development.md).
+Use the shortest safe risk-based flow. Reuse valid existing inputs and explain inapplicable stages. Create applicable records alongside requirements as work occurs; do not scaffold placeholder stages. Code and tests stay in their established repository locations. Never present NOT_RUN checks as PASS or infer approval from stage completion.
+
+A milestone is optional coordination that references this work path. It does not own or move the folder. Release assessment is separate and optional. See [milestone workflow](milestone-development.md) and [workflow overview](workflow-overview.md).

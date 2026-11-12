@@ -2,8 +2,8 @@
 
 | Request condition | Required minimum activity | Next step when verification fails |
 |---|---|---|
-| New feature | Specification → design → test scenarios → tasks → implementation → verification | Reopen failed scenario and affected upstream contract only |
-| Milestone | Milestone prerequisites → independent feature cycles → integration verification | Block milestone readiness and list impacted feature IDs |
+| New feature | Specify standalone requirements, then applicable design/test/task/implementation/verification work based on risk | Reopen failed scenario and affected upstream contract only |
+| Milestone | Milestone prerequisites → independent work cycles → integration verification | Block milestone readiness and list impacted work IDs |
 | Existing code modification | Inspect existing interfaces → impact analysis → focused tests → change → regression evidence | Preserve interfaces or record authorized compatibility decision |
 | Focused bug fix | Reproduce failure → linked regression test → fix → rerun affected tests | Keep defect OPEN, capture exact failing command |
 | Architecture change | Architecture decision → requirement impact → affected stages → verification | Record superseded decision and blocked dependent artifacts |

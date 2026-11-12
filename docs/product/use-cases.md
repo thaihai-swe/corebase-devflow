@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Greenfield product | `devflow-product-init` → discover/define | Project foundations, scope, initial requirements | User confirms product choices |
 | Known feature | `devflow-engineering-specify` | AC-linked feature through verification | Actual test evidence, human review |
-| Milestone program | `devflow-planning-roadmap` → milestone | Ordered work with explicit dependencies | Milestone status depends on feature evidence |
+| Milestone program | `devflow-planning-roadmap` → milestone | Ordered work with explicit dependencies | Optional milestone status depends on referenced work and integration evidence |
 | Brownfield change | `devflow-product-discover` | Existing behavior/impact then scoped delivery | Regression and compatibility evidence |
 | Targeted bug | Investigation and `devflow-engineering-tests` | Reproduction, regression test, fix | Previously failing case observed passing |
 | Architecture change | `devflow-architecture-decision` | Decision and impacted contracts | Authorized change decision |

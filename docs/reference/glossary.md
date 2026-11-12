@@ -9,7 +9,9 @@
 | Managed asset | Installed kit skill/shared file tracked by SHA-256 ownership manifest |
 | Scaffold | Missing project-owned starter file created without overwriting existing content |
 | Artifact | Durable project work product with an identifiable owner and source references |
-| Work ID | Stable identifier connecting specification, scenarios, tasks and evidence |
+| Work ID | Stable identifier connecting requirements, scenarios, tasks and evidence; independent of milestone membership (for example FEAT-001, BUG-001, EN-001); preserve existing IDs |
+| Milestone | Optional coordination record that references standalone work paths and dependencies without owning their folders |
+| Release readiness | Independent assessment of intended release scope, not milestone completion or approval |
 | Acceptance criterion (AC) | Observable required behavior for the work item |
 | Test scenario | Planned positive/negative case; not executed evidence |
 | Evidence | Observed command/CI result with source revision and reproducible reference |

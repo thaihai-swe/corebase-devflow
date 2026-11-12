@@ -1,46 +1,44 @@
-# CoreBase DevFlow — Three Primary Development Workflows
+# CoreBase DevFlow — artifact-first development workflows
 
-CoreBase DevFlow is an AI Software Engineering Harness. The **milestone feature** is the unified delivery work unit. Application code and actual tests remain in existing project directories. **Every `devflow-*` skill requires a separate explicit user invocation**, and no next stage is automatic.
+The standalone work item is the delivery unit. Project `docs/` holds stable knowledge; `artifacts/{work-id-and-name}/` holds work requirements, engineering records, and evidence. Application code and actual tests stay in their established directories. **Every skill requires a separate explicit user invocation.** No arrow or handoff authorizes the next skill.
 
-## 1. Feature-first development (minimal milestone)
+## 1. Standalone feature, bug, or enhancement
 
-Use this when delivering a small feature without a previously formalized roadmap. Create or reuse a minimal real milestone (for example `M0-ad-hoc`), then use `devflow-planning-milestone` to create one `M0-F01-*` feature record with bounded scope and acceptance expectations. Full product-definition and roadmap documents are only required when project scope makes them mandatory; do not invent them.
+Start with existing repository conventions and sources. For new work, manually invoke `devflow-engineering-specify` to create `requirements.md` with bounded behavior and measurable ACs. Use independent IDs such as `FEAT-001`, `BUG-001`, or `EN-001`, or preserve the project's existing IDs. No roadmap or milestone is required. Read a project-wide SRS when one exists and applies; do not invent one as an entry gate.
 
-The planner owns `milestones/M0-ad-hoc/milestone-plan.md` and the planning allocation of `milestones/M0-ad-hoc/features/M0-F01-example/feature.md`. Manually invoke `devflow-engineering-specify` to complete that **same** `feature.md`. Next use the manually invoked design → tests → tasks → implementation → verification stages as applicable. Each produces its record in the **same feature folder**. Do not generate `artifacts/FEAT-*` for new work.
+The reference flow is specify → design → tests → tasks → implement → verify. Select the shortest safe flow based on risk and available approved inputs. Existing valid requirements or design can be reused. Explain omitted stages, retain required approvals, reproduce defects, and obtain regression and security evidence as applicable. Create records only when their stage is performed; do not pre-create placeholders.
 
-## 2. Milestone-driven development (roadmap delivery)
+## 2. Optional milestone coordination
 
-1. `devflow-product-define` resolves product scope, optionally followed by `devflow-architecture-design`.
-2. `devflow-planning-roadmap` establishes milestone order and integration outcomes.
-3. `devflow-planning-milestone` allocates requirements, creates a milestone plan and one canonical `feature.md` for each bounded `M*-F*` milestone deliverable.
-4. For each feature, manually invoke `devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`. Never infer that one skill authorizes the next.
-5. `devflow-quality-release` aggregates all feature reports and **cross-feature integration evidence** into `milestones/{milestone}/milestone-verification.md`. A verified feature is not automatically a completed milestone or an approved release.
+Use `devflow-planning-roadmap` only when a roadmap adds value. Manually invoke `devflow-planning-milestone` to create `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`, plus `milestone-requirements.md` only when needed. The plan references existing or planned standalone work paths and dependencies; it does not create engineering-stage placeholders, own work folders, or impose milestone-derived work IDs.
 
-Non-product deliverables still use a milestone feature ID and the same structure, with `type: enabler`, `defect`, or `verification` and a reason. There is no `development-steps/` delivery layer in vNext.
+Execute each work item through its risk-based manual flow. Adding it to a milestone does not rename or move it. When assessing milestone completion, manually invoke `devflow-quality-release` for `milestone-verification.md`, with work reports and cross-work integration evidence. A work PASS is not milestone completion or release approval.
 
-## 3. Existing-codebase changes (brownfield)
+## 3. Existing-codebase changes and releases
 
-Start by resolving existing repository conventions and requirements using `devflow-product-discover` where useful. Select an existing milestone feature or create a minimal maintenance milestone feature through `devflow-planning-milestone`. With the selected canonical `feature.md`, specify the behavior delta and regression criteria without rewriting upstream scope. Then use scoped engineering design, test planning, tasks, implementation, and verification as necessary. Preserve existing approved sources, paths, and any legacy step/artifact directories until explicitly authorized migration.
+Inspect current code, tests, approved requirements, and evidence before changing behavior. Use `devflow-product-discover` where useful, not as a mandatory ceremony. Specify a bounded behavior delta and regression criteria in the selected standalone work record. Preserve historical sources and IDs until explicit owner-approved reconciliation.
 
-## Reference skill sequence and primary outputs
+For a release, manually invoke `devflow-quality-release` to assess selected work, integration, compatibility, operational risks, and applicable milestone evidence. Write `artifacts/releases/{release-id-and-name}/release-readiness.md`. Releases can span milestones or have none. A readiness recommendation is not authorized approval.
+
+## Reference outputs
 
 | Skill | Primary output |
 |---|---|
-| devflow-product-init | `docs/project/project-profile.md` |
-| devflow-product-discover | `docs/product/discovery.md` |
-| devflow-product-define | `docs/product/product-definition.md` |
-| devflow-architecture-design | `docs/architecture/architecture-overview.md` |
-| devflow-architecture-decision | `docs/architecture/decisions/{work_id}.md` |
-| devflow-planning-roadmap | `docs/delivery/milestone-roadmap.md` |
-| devflow-planning-milestone | Milestone requirements + `milestone-plan.md` + each feature's **same** `feature.md` |
-| devflow-engineering-specify | Updates selected feature's **existing** `feature.md` behavioral sections |
-| devflow-engineering-design | `{feature-root}/technical-design.md` |
-| devflow-engineering-tests | `{feature-root}/test-specification.md` |
-| devflow-development-tasks | `{feature-root}/implementation-tasks.md` |
-| devflow-development-implement | Actual code/tests and `{feature-root}/implementation-record.md` |
-| devflow-quality-verify | `{feature-root}/verification-report.md` |
-| devflow-quality-release | `milestones/{milestone}/milestone-verification.md` |
-| devflow-system-knowledge | `docs/project/memory/{work_id}.md` when applicable |
-| devflow-system-maintain | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
+| `devflow-product-init` | `docs/project/project-profile.md` |
+| `devflow-product-discover` | `docs/product/discovery.md` |
+| `devflow-product-define` | `docs/product/product-definition.md` and applicable project baseline |
+| `devflow-architecture-design` | `docs/architecture/architecture-overview.md` |
+| `devflow-architecture-decision` | `docs/architecture/decisions/{work_id}.md` |
+| `devflow-planning-roadmap` | Optional `docs/delivery/milestone-roadmap.md` |
+| `devflow-planning-milestone` | Optional milestone plan and scoped requirements |
+| `devflow-engineering-specify` | `{work-root}/requirements.md` |
+| `devflow-engineering-design` | `{work-root}/technical-design.md` |
+| `devflow-engineering-tests` | `{work-root}/test-specification.md` |
+| `devflow-development-tasks` | `{work-root}/implementation-tasks.md` |
+| `devflow-development-implement` | Actual code/tests and `{work-root}/implementation-record.md` |
+| `devflow-quality-verify` | `{work-root}/verification-report.md` |
+| `devflow-quality-release` | Independent release readiness or optional milestone verification |
+| `devflow-system-knowledge` | `docs/project/memory/{work_id}.md` when applicable |
+| `devflow-system-maintain` | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
 
-`{feature-root}` = `milestones/{milestone-id-and-name}/features/{feature-id-and-name}`. The next stage is always a **suggestion**, not authorization; source status, actual test execution, review decisions, and handoff evidence must be recorded separately.
+`{work-root}` = `artifacts/{work-id-and-name}`. Report source status, execution evidence, review decisions, blockers, and the next suggested manual step separately. See [target structure](../reference/target-project-structure.md) and [migration guidance](../user-guide/migration-to-milestone-features.md).
