@@ -33,3 +33,63 @@ Use the shortest safe flow for the risk. Reuse valid existing inputs instead of 
 ## Handoff sample
 
 `Work ID: FEAT-001; milestone: none; source revision: UNKNOWN; produced: artifacts/FEAT-001-session-timeout/test-specification.md; evidence: NOT_RUN; blockers: recorded; suggested next manually invoked skill: devflow-development-tasks.`
+
+## Scenario-first prompt index (all 16 skills)
+
+Choose the scenario in [skill selection](skill-selection.md#choose-your-development-scenario) before invoking a skill. These prompts are *individual* user actions, **never a batch command or authorization to proceed automatically**. Replace example IDs and objectives with real project information; confirm approvals and exact paths using the selected skill contract. For a full feature's six stages, use the prompts above.
+
+### Greenfield foundation
+
+**1 — Initialize — `devflow-product-init`:** “Use `devflow-product-init` to establish the project foundation for a new service. Inspect the target repository first; preserve any existing project records and identify gaps. Do not initialize unrelated work items.”
+
+**2 — Discover — `devflow-product-discover`:** “Use `devflow-product-discover` to document the service's known users, problems, existing constraints and unresolved discovery questions. Distinguish sources from assumptions. Do not claim unperformed interviews.”
+
+**3 — Define — `devflow-product-define`:** “Use `devflow-product-define` to define the product scope, boundaries and measurable goals using approved discovery evidence. Report open questions and missing authority; do not invent approvals.”
+
+**4 — Architecture — `devflow-architecture-design`:** “Use `devflow-architecture-design` to document the approved system boundaries, components, interfaces, key risks and constraints. Reuse existing design when authoritative; identify decisions that require review.”
+
+### Optional delivery planning
+
+**5 — Roadmap — `devflow-planning-roadmap`:** “Use `devflow-planning-roadmap` to propose a high-level delivery roadmap from the existing product scope and dependencies. Do not invent owners, dates, or commitments. A roadmap is optional and does not authorize delivery.”
+
+**6 — Milestone — `devflow-planning-milestone`:** “Use `devflow-planning-milestone` for M1. Reference canonical standalone work item paths, scope, dependencies and acceptance evidence. Do not move work folders, generate placeholder stage artifacts, or treat the plan as approval.”
+
+### Standalone feature or behavior change
+
+**7–12 — Specify / design / tests / tasks / implement / verify:** Use the six separate **Standalone feature** prompts at the top of this guide. Reuse valid existing inputs and choose only the justified stages. Implement only explicitly authorized tasks and independently verify actual evidence.
+
+### Small understood bug
+
+**Regression first — `devflow-engineering-tests`:** “Use `devflow-engineering-tests` for BUG-001. Inspect the existing failure and approved expected behavior; document reproduction and a regression scenario, marking unexecuted tests NOT_RUN. Stop and report missing expected behavior or unknown scope instead of guessing.”
+
+**Correct — `devflow-development-implement`:** “Use `devflow-development-implement` for the authorized, bounded BUG-001 correction. Run applicable regression and surrounding checks. Record what actually executed, failures and source revision.”
+
+**Check — `devflow-quality-verify`:** “Use `devflow-quality-verify` for BUG-001. Evaluate the current bug reproduction, code diff, regression results and relevant risk checks; report missing/stale evidence separately from PASS.”
+
+If the cause, expected behavior or impacts are uncertain, manually invoke investigation (`devflow-system-knowledge` or `devflow-product-discover`) and/or `devflow-engineering-specify` and `devflow-engineering-design` before applying the fix. A quick-fix mode is not a security or approval waiver.
+
+### Cross-cutting architectural decision
+
+**13 — Decision — `devflow-architecture-decision`:** “Use `devflow-architecture-decision` for the proposed session-store change. Compare options and constraints against current architecture. Record rationale, impact, open authority and reviewer status; do not implement code or infer decision approval.”
+
+If the approved decision changes the baseline, explicitly invoke `devflow-architecture-design` separately and then the relevant work-item engineering stages.
+
+### Existing system exploration or work resumption
+
+**14 — Knowledge — `devflow-system-knowledge`:** “Use `devflow-system-knowledge` to inspect the current authentication subsystem and capture reusable verified findings, relevant file paths, source revision and unknowns. Do not infer behavior unsupported by source evidence.”
+
+**Resume:** “Use `devflow-engineering-design` for the existing FEAT-001 work item. First reconcile its canonical sources, current revision, prior handoff, blockers and stale evidence. Update only the affected design. Do not invoke downstream stages.” Choose the *actual earliest impacted* skill, which may not be design.
+
+### Milestone and release evidence
+
+**15 — Release / milestone assessment — `devflow-quality-release`:** “Use `devflow-quality-release` for R1. Review current work-item verification, cross-work integration and relevant operational evidence; write the readiness assessment, identify missing evidence and open approvals. Do not claim deployment or release authorization.”
+
+For milestone closure, choose the corresponding milestone ID and output; do not conflate milestone assessment with a production release decision.
+
+### Maintain DevFlow itself
+
+**16 — Maintenance — `devflow-system-maintain`:** “Use `devflow-system-maintain` to diagnose a documented DevFlow installation or skill-compatibility issue in this repository. Preserve project-owned files, record diagnostics, and require maintainer approval before modifications. Do not claim tests or repairs that were not performed.”
+
+## Every prompt must end with a portable handoff
+
+The invoked skill should state: work ID, exact created/changed paths, sources and known revisions, output state, real test/evidence state (`PASS`, `FAIL`, `NOT_RUN`, etc.), blockers, affected evidence requiring recheck, and **one suggested next manual skill**. See [normative handoff requirements](../../shared/workflow-and-handoffs.md). If required inputs are missing, report `BLOCKED` or `PARTIAL`; never fill gaps with fictional requirements, tests, decisions, dates or approvals.

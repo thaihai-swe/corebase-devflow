@@ -2,6 +2,14 @@
 
 The standalone work item is the delivery unit. Project `docs/` holds stable knowledge; `artifacts/{work-id-and-name}/` holds work requirements, engineering records, and evidence. Application code and actual tests stay in their established directories. **Every skill requires a separate explicit user invocation.** No arrow or handoff authorizes the next skill.
 
+## Where to start: scenario-first navigation
+
+The [**Choose your development scenario** guide](../user-guide/skill-selection.md#choose-your-development-scenario) is the primary entry point for selecting work. It covers greenfield, standalone feature, quick bug fix, brownfield changes, architecture decisions, optional milestone coordination, release assessment, exploration, DevFlow maintenance, and resumption. The [practical prompt guide](../user-guide/practical-examples.md) gives a separate manual invocation example for each skill.
+
+**Conceptual lifecycle (not a mandatory sequence):** project foundation (init / discover / define / architecture) → optional roadmap and milestone → *independent work item* (specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. The roadmap does not authorize work, a milestone does not own work folders, a verification PASS does not authorize production release, and **no arrow invokes the next skill**.
+
+Use the [routing matrix](../user-guide/skill-selection.md#choose-your-development-scenario) to select a starting skill; then apply the risk, entry-input, source-freshness, evidence and manual-handoff rules below. Detailed procedures remain in their existing scenario-specific workflow guides.
+
 ## Choose a risk-based mode
 
 Select a mode from actual scope and risk, not from the number of documents desired. A mode recommends a route through existing skills; it does not authorize invoking another skill or waive applicable gates.
