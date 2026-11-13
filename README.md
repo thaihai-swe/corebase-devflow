@@ -36,6 +36,10 @@ Kit source `docs/` is **not** copied to adopter projects. A project receives ind
 python3 tools/skill_quality_selftest.py
 python3 tools/context_harness_selftest.py
 python3 tools/runtime_harness_selftest.py
+python3 tools/engineering_assurance_selftest.py
+python3 tools/feature_workflow_selftest.py
+python3 tools/project_structure_selftest.py
+python3 tools/review_regression_selftest.py
 python3 tools/check_contracts.py
 python3 tools/assess_quality.py
 python3 tools/assess_quality.py --compare-context <fixture.json>

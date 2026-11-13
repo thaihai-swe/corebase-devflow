@@ -1,0 +1,23 @@
+name: Validate kit
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run offline checks
+        run: |
+          for suite in tools/*_selftest.py; do
+            python "$suite" || exit 1
+          done
+          python tools/check_contracts.py
+          python tools/assess_quality.py
+          python tools/build_release.py --output /tmp/corebase-devflow.zip

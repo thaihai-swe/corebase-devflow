@@ -47,3 +47,16 @@
 - Preserve existing canonical paths and IDs until migration is explicitly authorized. Inventory legacy milestone feature directories, `feature.md`, development steps and prior artifacts; reconcile scope, ownership, approvals and old→new pointers. Do not silently move, duplicate, renumber or reinterpret records. New default work requirements use `requirements.md`.
 - Never follow symlinks or unsafe paths in validation. Preserve immutable CI links or digests when policy permits. A planned test is not an executed result. UNKNOWN/NOT_RUN is not PASS or approval.
 - Read [traceability](traceability-rules.md), [engineering integrity](engineering-integrity.md) and [manual workflow](workflow-and-handoffs.md) for cross-skill rules.
+
+## Explicit stage applicability
+
+For a lightweight route, requirements.md may contain one fenced `devflow-stage-applicability-json` object. Keys are omitted planning filenames (`technical-design.md`, `test-specification.md`, `implementation-tasks.md`). Each value requires a nonempty `reason` and `source_refs`, a nonempty list of existing project-relative files containing the reused decisions. The validator suppresses missing-file warnings only for valid declarations. It rejects unsafe or missing sources. Requirements, implementation evidence and verification cannot be omitted through this mechanism. Existing documents remain subject to normal checks. This declaration establishes structure, not semantic adequacy or approval.
+
+```devflow-stage-applicability-json
+{
+  "technical-design.md": {
+    "reason": "Existing interface decisions remain applicable to this bounded fix.",
+    "source_refs": ["docs/architecture/architecture-overview.md"]
+  }
+}
+```

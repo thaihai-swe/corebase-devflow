@@ -11,11 +11,15 @@ This file is the authoritative cross-skill specification for references, executi
 
 ## States and evidence
 
-- Artifact states: `DRAFT`, `IN_REVIEW`, `APPROVED`, `BLOCKED`, `STALE`, `SUPERSEDED`. A generated draft cannot approve itself.
-- Execution statuses: `NOT_RUN`, `PASSED`, `FAILED`, `BLOCKED`, `DEFERRED`, `WAIVED`. `WAIVED` requires named authority and justification, not a simulated PASS.
-- A PASSED test needs test ID, full command or CI job identifier, exit code/result, timestamp UTC, environment, source revision (and dirty-worktree note), and existing immutable CI URL or local evidence path under `evidence/`.
+- Document states: `NOT_STARTED`, `DRAFT`, `IN_REVIEW`, `ACCEPTED`, `BLOCKED`, `STALE`, `SUPERSEDED`. A generated draft cannot approve itself.
+- Execution statuses: `NOT_RUN`, `PASS`, `FAIL`, `BLOCKED`, `DEFERRED`, `WAIVED`. `WAIVED` requires named authority and justification, not a simulated PASS.
+- A PASS test needs test ID, full command or CI job identifier, exit code/result, timestamp UTC, environment, source revision (and dirty-worktree note), and existing immutable CI URL or local evidence path under `evidence/`.
 - Evidence for a different revision is stale until impact analysis confirms continued applicability. Never interpret words `PASS` or `APPROVED` in free-form prose as proof.
 - A validator may declare STRUCTURAL_PASS but MUST leave `engineering_approval` as `NOT_EVALUATED`.
+
+Document acceptance and engineering approval are separate. Approval decisions use `APPROVED`, `REJECTED`, `BLOCKED`, `CONDITIONAL`, or `PENDING`. Freshness uses the declared source state, including `CURRENT_AS_CHECKED`, `CHANGED`, and `UNKNOWN`. Context output completion (`PARTIAL`, `BLOCKED`, `DONE_WITH_EVIDENCE`) is a separate dimension.
+
+For existing records, interpret document `REVIEWED` as review performed, not acceptance; retain `IN_REVIEW` until acceptance is explicit. Interpret document `APPROVED` as `ACCEPTED` only with its recorded authority, preserving the approval record. Execution aliases `PASSED`/`FAILED` map to `PASS`/`FAIL`. Preserve original records; update machine-readable fields explicitly before validation. Never infer approval during conversion.
 
 ## Changes and resumption
 

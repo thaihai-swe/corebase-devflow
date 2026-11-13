@@ -4,7 +4,6 @@
 corebase-devflow/
 ├── README.md                 # User entry point
 ├── AGENTS.md                 # Guidance for working on the kit
-├── MAINTENANCE.md            # Maintainer rules
 ├── install.sh               # Shell wrapper for installer
 ├── docs/                    # Maintainer documents, grouped by plain category names
 │   ├── product/
@@ -17,6 +16,7 @@ corebase-devflow/
 ├── skills/                  # 16 canonical SKILL.md bundles
 ├── shared/                  # Canonical multi-skill operational contracts
 ├── workspace-assets/        # Installed project-owned foundations and providers
+├── runtime/                 # Installed command launcher
 ├── tools/                   # Installer, validators, provider helper, ZIP builder
 ├── tools/context_harness_selftest.py   # Focused standalone offline harness tests
 └── .github/                 # CI validation workflow

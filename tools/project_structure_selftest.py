@@ -28,18 +28,17 @@ class ProjectStructureTests(unittest.TestCase):
             install(root,'codex',mode='uninstall')
             self.assertEqual(profile.read_text(),'Project-owned profile with custom content')
 
-    def test_numbered_documentation_layout_blocks_without_modifying_project(self):
+    def test_numbered_documentation_layout_installs_without_competing_starters(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)
             legacy=root/'docs/00-project'
             legacy.mkdir(parents=True)
             profile=legacy/'project-profile.md'
             profile.write_text('Approved legacy project profile')
-            with self.assertRaisesRegex(ValueError, 'legacy numbered documentation layout'):
-                install(root,'codex')
+            install(root,'codex')
             self.assertEqual(profile.read_text(),'Approved legacy project profile')
             self.assertFalse((root/'docs/project').exists())
-            self.assertFalse((root/'.corebase-devflow/manifest.json').exists())
+            self.assertTrue((root/'.corebase-devflow/manifest.json').exists())
 
     def test_legacy_work_preserved_without_implicit_merge(self):
         with tempfile.TemporaryDirectory() as td:

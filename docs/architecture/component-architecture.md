@@ -9,7 +9,7 @@ The project repository owns requirements, code, verification and approvals. DevF
 Explicit install flags take precedence over documented defaults. Named host aliases are normalized to a dedicated project-relative host directory. Existing adopter documents are preserved, never overwritten by scaffolding. There is no independent kit configuration registry.
 
 ## Artifact semantics
-A document may be NOT_STARTED, DRAFT, IN_REVIEW, BLOCKED, or REVIEWED; REVIEWED denotes reviewed documentation, not release authorization. Execution evidence must separately contain exact command, exit code, timestamp, environment, revision, and reference to immutable or retained output. Stale evidence must be marked STALE, never automatically refreshed.
+A document may be NOT_STARTED, DRAFT, IN_REVIEW, ACCEPTED, BLOCKED, STALE, or SUPERSEDED; ACCEPTED denotes accepted documentation, not release authorization. Execution evidence must separately contain exact command, exit code, timestamp, environment, revision, and reference to immutable or retained output. Stale evidence must be marked STALE, never automatically refreshed.
 
 ## Handoff contract
 A handoff states source revision and working-tree status, work ID, upstream artifact paths, consumed AC/TEST/TASK identifiers, completed and pending tasks, one next bounded action, produced artifacts, blockers, verification status, and next stage. Missing fields are reported, not guessed. A `suggested_next_manual_skill` is a suggestion only; the user explicitly invokes each subsequent skill. If preconditions fail, write an explicit blocker report without fabricating implementation evidence.

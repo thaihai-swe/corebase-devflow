@@ -15,15 +15,16 @@ STARTERS = {
  'docs/product/product-definition.md':'devflow-product-define',
  'docs/requirements/software-requirements.md':'devflow-product-define',
  'docs/architecture/architecture-overview.md':'devflow-architecture-design',
- 'docs/design/design-overview.md':'devflow-engineering-design',
+ 'docs/design/design-overview.md':'project documentation index',
  'docs/delivery/milestone-roadmap.md':'devflow-planning-roadmap',
 }
-STATES = {'NOT_STARTED','DRAFT','IN_REVIEW','ACCEPTED','BLOCKED','SUPERSEDED'}
+STATES = {'NOT_STARTED','DRAFT','IN_REVIEW','ACCEPTED','BLOCKED','STALE','SUPERSEDED'}
 ALLOWED = {
+ 'STALE':{'STALE','DRAFT','IN_REVIEW','BLOCKED','SUPERSEDED'},
  'NOT_STARTED':{'NOT_STARTED','DRAFT','BLOCKED'},
  'DRAFT':{'DRAFT','IN_REVIEW','BLOCKED','SUPERSEDED'},
- 'IN_REVIEW':{'IN_REVIEW','DRAFT','ACCEPTED','BLOCKED','SUPERSEDED'},
- 'ACCEPTED':{'ACCEPTED','IN_REVIEW','SUPERSEDED'},
+ 'IN_REVIEW':{'IN_REVIEW','DRAFT','ACCEPTED','BLOCKED','STALE','SUPERSEDED'},
+ 'ACCEPTED':{'ACCEPTED','IN_REVIEW','STALE','SUPERSEDED'},
  'BLOCKED':{'BLOCKED','DRAFT','IN_REVIEW','SUPERSEDED'},
  'SUPERSEDED':{'SUPERSEDED'},
 }

@@ -607,11 +607,36 @@ def check(root, work_id, milestone_id=None):
             record('WARNING', base + '/requirements.md', 'Canonical requirements do not mention work ID')
     for level, message in check_project_indexes(root):
         record(level, 'docs/project/', message)
+    omitted = {}
+    if feature.is_file() and not feature.is_symlink():
+        blocks = re.findall(r'```devflow-stage-applicability-json\s*\n(.*?)\n```', feature.read_text(), re.S)
+        if len(blocks) > 1:
+            record('ERROR', base, 'Multiple stage applicability declarations')
+        elif blocks:
+            try:
+                declaration = json.loads(blocks[0])
+                if not isinstance(declaration, dict):
+                    raise ValueError('Stage applicability must be an object')
+                for stage, decision in declaration.items():
+                    if stage not in STAGES or stage in ('requirements.md', 'implementation-record.md', 'verification-report.md'):
+                        raise ValueError('Stage cannot be omitted: ' + stage)
+                    if not isinstance(decision, dict) or set(decision) != {'reason', 'source_refs'}:
+                        raise ValueError('Omitted stage requires reason and source_refs')
+                    refs = decision['source_refs']
+                    if not isinstance(decision['reason'], str) or not decision['reason'].strip() or not isinstance(refs, list) or not refs:
+                        raise ValueError('Omission requires a reason and existing decision sources')
+                    if not all(safe_local_path(root, ref, require_file=True) for ref in refs):
+                        raise ValueError('Unsafe or missing omission decision source')
+                    omitted[stage] = decision
+            except (ValueError, TypeError) as error:
+                record('ERROR', base, str(error))
     texts = {}
     for name in STAGES:
         f = path / name
         rel = base + '/' + name
         if not f.is_file():
+            if name in omitted:
+                continue
             record('WARNING', rel, 'Missing stage artifact (may be work in progress)')
             continue
         if f.is_symlink() or not f.resolve().is_relative_to(path.resolve()):

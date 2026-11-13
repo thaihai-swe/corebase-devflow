@@ -188,15 +188,9 @@ def install(root, host='codex', mode='apply', initialize=True):
     host = safe_host(root, host)
     if mode not in ('apply', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
-    if initialize and mode != 'uninstall':
-        legacy_dirs = [p for p in LEGACY_DOC_FOLDERS if (root / p).exists()]
-        if legacy_dirs:
-            raise ValueError(
-                'Installation blocked: legacy numbered documentation layout found: '
-                + ', '.join(legacy_dirs)
-                + '. Review and explicitly migrate project-owned documents to the '
-                  'unnumbered layout, then rerun installation.'
-            )
+    # Existing numbered docs remain canonical; do not create competing starters.
+    if initialize and any((root / p).exists() for p in LEGACY_DOC_FOLDERS):
+        initialize = False
     state = load_state(root)
     legacy, legacy_path = load_legacy(root, host)
     if host in state['hosts'] and legacy:
