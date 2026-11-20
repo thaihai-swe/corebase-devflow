@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-product-define`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+The user must explicitly invoke `devflow-product-define`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
 
@@ -16,12 +16,16 @@ The user must explicitly invoke `devflow-product-define`. Read `references/contr
 
 - When an initialized product-definition or requirements starter exists, preserve user edits and advance from NOT_STARTED only after drafting real content. Use `corebase-devflow assurance lifecycle --file docs/product/product-definition.md` for a read-only state check; an ACCEPTED state needs a recorded authorized review, not a tool-generated approval.
 
+## Documentation ownership and applicability
+
+Keep product purpose and capability scope in product-definition.md. When an applicable project-wide SRS is explicitly requested, maintain software-requirements.md as the single normative requirement baseline and reference its IDs from the product definition. Otherwise keep scoped product needs here without creating a second SRS. An empty SRS starter is not an applicable baseline. Work requirements remain owned by engineering-specify.
+
 ## Decision rules and boundaries
 
 - Do not decompose a single feature into implementation tasks or approve product scope on behalf of the user.
-- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
-- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
-- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
+- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
+- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
+- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

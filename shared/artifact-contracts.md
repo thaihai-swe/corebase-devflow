@@ -12,8 +12,10 @@
 | Record | Primary skill / owner | Default project location |
 |---|---|---|
 | Project profile and standards | `devflow-product-init` / project maintainers | `docs/project/` |
+| Engineering standards / code conventions / terminology | Project maintainers; knowledge skill records source-backed findings | `docs/project/engineering-conventions.md`, `code-design.md`, `glossary.md` |
+| Optional local provider configuration | Project maintainers | `docs/project/tool-providers.md` |
 | Product discovery / definition | `devflow-product-discover` / `devflow-product-define` | `docs/product/` |
-| Canonical project SRS, when applicable | Authorized requirements owner | `docs/requirements/software-requirements.md` |
+| Canonical project SRS, when explicitly requested and applicable | `devflow-product-define` drafts; authorized reviewer accepts | `docs/requirements/software-requirements.md` |
 | Architecture / ADRs | Architecture skills | `docs/architecture/` |
 | Shared component design index | Architecture/design maintainer | `docs/design/` |
 | Milestone roadmap | `devflow-planning-roadmap` | `docs/delivery/milestone-roadmap.md` |
@@ -22,8 +24,8 @@
 | Work identity, scope, FR/NFR and AC IDs | `devflow-engineering-specify` | `{work-root}/requirements.md` |
 | Technical design | `devflow-engineering-design` | `{work-root}/technical-design.md` |
 | Planned tests | `devflow-engineering-tests` | `{work-root}/test-specification.md` |
-| Implementation tasks | `devflow-development-tasks` | `{work-root}/implementation-tasks.md` |
-| Executed implementation log | `devflow-development-implement` | `{work-root}/implementation-record.md` |
+| Task plan/specification fields | `devflow-development-tasks` | `{work-root}/implementation-tasks.yaml` |
+| Task execution fields | `devflow-development-implement` | `{work-root}/implementation-tasks.yaml` |
 | Work verification | `devflow-quality-verify` | `{work-root}/verification-report.md` |
 | Release-readiness advice | `devflow-quality-release` | `artifacts/releases/{release-id-and-name}/release-readiness.md` |
 | Conditional milestone closure evidence/update | `devflow-quality-release` | `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` |
@@ -50,7 +52,7 @@
 
 ## Explicit stage applicability
 
-For a lightweight route, requirements.md may contain one fenced `devflow-stage-applicability-json` object. Keys are omitted planning filenames (`technical-design.md`, `test-specification.md`, `implementation-tasks.md`). Each value requires a nonempty `reason` and `source_refs`, a nonempty list of existing project-relative files containing the reused decisions. The validator suppresses missing-file warnings only for valid declarations. It rejects unsafe or missing sources. Requirements, implementation evidence and verification cannot be omitted through this mechanism. Existing documents remain subject to normal checks. This declaration establishes structure, not semantic adequacy or approval.
+For a lightweight route, requirements.md may contain one fenced `devflow-stage-applicability-json` object. Keys are omitted planning filenames (`technical-design.md`, `test-specification.md`, `implementation-tasks.yaml`). Each value requires a nonempty `reason` and `source_refs`, a nonempty list of existing project-relative files containing the reused decisions. The validator suppresses missing-file warnings only for valid declarations. It rejects unsafe or missing sources. Requirements, implementation evidence and verification cannot be omitted through this mechanism. Existing documents remain subject to normal checks. This declaration establishes structure, not semantic adequacy or approval.
 
 ```devflow-stage-applicability-json
 {
@@ -60,3 +62,13 @@ For a lightweight route, requirements.md may contain one fenced `devflow-stage-a
   }
 }
 ```
+
+The YAML is one shared artifact with field ownership: tasks owns plan/specifications, implement owns execution, verify owns verification, and the authorized reviewer owns approvals. See [task workflow](task-workflow.md).
+
+## Documentation foundation and authority
+
+The package's 11 project-document destinations and maintaining workflows are mapped in `runtime/common.py` (`PROJECT_DOCUMENTS`). Source templates live in `workspace-assets/project-foundation/`; root `AGENTS.md` is the instruction starter source. The source kit's own `docs/` and skill deliverable templates are separate inputs, not additional project baselines. Provider guide templates in the foundation's `providers/` subdirectory are retained in releases and copied only by a deliberate project action, not default installation.
+
+Project identity belongs in the profile; product purpose in the product definition; project requirements in the applicable SRS; system structure in the architecture overview and ADRs; shared design navigation in the design overview. Work requirements, designs and tests reference these sources by path/section and existing IDs. Do not copy full requirements or decisions into indexes or downstream artifacts. Maintainers reconcile shared component designs and indexes; work engineering-design does not automatically own these files.
+
+Every starter begins NOT_STARTED and NOT_APPROVED. Required sections identify review inputs; conditional sections need applicability reasons. Preserve UNKNOWN and its next decision/check. DRAFT records content, IN_REVIEW requests review, and ACCEPTED requires actual authorized review with scope and source revision. These document states do not change canonical task execution or verification state. File existence, structural PASS and retrieval success do not establish applicability, acceptance or implementation.

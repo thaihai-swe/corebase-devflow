@@ -54,8 +54,8 @@ For a release, manually invoke `devflow-quality-release` to assess selected work
 | `devflow-engineering-specify` | `{work-root}/requirements.md` |
 | `devflow-engineering-design` | `{work-root}/technical-design.md` |
 | `devflow-engineering-tests` | `{work-root}/test-specification.md` |
-| `devflow-development-tasks` | `{work-root}/implementation-tasks.md` |
-| `devflow-development-implement` | Actual code/tests and `{work-root}/implementation-record.md` |
+| `devflow-development-tasks` | `{work-root}/implementation-tasks.yaml` |
+| `devflow-development-implement` | Actual code/tests and `{work-root}/implementation-tasks.yaml` |
 | `devflow-quality-verify` | `{work-root}/verification-report.md` |
 | `devflow-quality-release` | Independent release readiness or optional milestone verification |
 | `devflow-system-knowledge` | `docs/project/memory/{work_id}.md` when applicable |

@@ -20,6 +20,12 @@
 | Capability | User journey | Requirement IDs | Priority |
 |---|---|---|---|
 
+## Canonical requirement authority
+
+- Applicable project-wide baseline and source revision: UNKNOWN
+- If software-requirements.md is the canonical baseline, keep full normative requirements there. Use the tables below for IDs, summaries and links only; do not copy complete requirements. Work requirements remain under artifacts/.
+- If no project-wide baseline applies, record the reason and scoped product needs here; do not create an SRS only to fill a starter.
+
 ## Functional requirements
 | Requirement ID | Actor/trigger | Observable behavior | Acceptance evidence | Status |
 |---|---|---|---|---|

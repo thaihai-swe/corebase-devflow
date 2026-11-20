@@ -1,8 +1,6 @@
 ---
 name: devflow-planning-roadmap
 description: Plan delivery into milestone outcomes, dependencies and measurable acceptance gates, not coding tasks.
-
-
 ---
 
 # devflow-planning-roadmap
@@ -19,17 +17,16 @@ This skill owns `docs/delivery/milestone-roadmap.md` (or the adopter project's p
 
 ## Entry and context
 
-Read `references/contract.json` for required and conditional inputs, task-specific source roles, context expansion and output ownership. Read canonical project material selectively; distinguish intended requirements from observed code, review source freshness, and report missing or conflicting mandatory inputs as BLOCKED. Context helpers are optional and read-only.
+Read `references/contract.json` for inputs and ownership. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; unresolved mandatory inputs are BLOCKED.
 
 ## Execution
 
-Follow `references/procedure.md` for the stage-specific method. Begin with: Establish product outcomes, capability groups, non-goals, NFR/security drivers, available capacity and release constraints.
-Use installed `./.corebase-devflow/bin/corebase-devflow context` when bounded context discovery or assurance materially helps. The helper does not certify semantic correctness; record NOT_RUN if it is unavailable. Only execute actions permitted by the host and user.
+Read applicable `references/procedure.md` sections for lookup; read its Work method and boundaries before changing the deliverable. Use `./.corebase-devflow/bin/corebase-devflow context` when useful. Retrieval grants no permission or approval; unavailable checks are NOT_RUN.
 
 ## Deliverable and review
 
-Use `templates/roadmap.md` to structure the output; validate with `references/quality-checklist.md`. Preserve existing IDs and source lineage, disclose uncertainty and document evidence-backed status. The optional artifact validator is structural only.
+Use `templates/roadmap.md` to structure the output; validate with `references/quality-checklist.md`. Preserve IDs, provenance and uncertainty. Structural validation is not engineering approval.
 
 ## Manual handoff
 
-Suggested next skill(s): devflow-planning-milestone. Supply work ID, output path, input references/revisions, actual checks, blockers and next-stage prerequisites. Suggestion is **not authorization**: every next skill requires a new explicit user invocation.
+Suggested next skill(s): devflow-planning-milestone. Return work ID, output path, source revisions, actual checks, blockers and prerequisites. Suggestion is not authorization.

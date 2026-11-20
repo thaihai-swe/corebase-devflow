@@ -1,4 +1,4 @@
-# Diagram: system-context (current skills-only kit)
+# Diagram: system-context (manual skills and local utilities)
 
 ```mermaid
 flowchart TB
@@ -8,6 +8,9 @@ flowchart TB
   Tools --> Repo[(Project-owned docs artifacts code tests)]
   Skills --> Repo
   Installer[DevFlow installer] --> Owned[(Host-managed skill assets)]
+  Installer --> Runtime[Shared deterministic runtime]
+  Tools -->|explicit operations| Runtime
+  Runtime --> Repo
   Installer --> Scaffold[Missing project foundation scaffolds]
   Owned --> Host
   Scaffold --> Repo

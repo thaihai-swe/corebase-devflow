@@ -10,20 +10,36 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(KIT / 'runtime'))
+from common import PROJECT_DOCUMENTS
 HOST_ALIASES = {'codex': '.agents', 'claude': '.claude', 'claude-code': '.claude'}
 SHARED_HOME = '.corebase-devflow'
 MANIFEST = SHARED_HOME + '/manifest.json'
 LEGACY_MANIFEST = '.devflow-skills.json'
 RUNTIME_SOURCES = {
-    'context_harness/cli.py': 'tools/context_harness.py',
-    'validators/validate_artifacts.py': 'tools/validate_artifacts.py',
-    'assurance/engineering_assurance.py': 'tools/engineering_assurance.py',
+    'context_harness/cli.py': 'runtime/context_harness/cli.py',
+    'context_harness/context_sources.py': 'runtime/context_harness/context_sources.py',
+    'context_harness/context_tasks.py': 'runtime/context_harness/context_tasks.py',
+    'validators/check_contracts.py': 'runtime/validators/check_contracts.py',
+    'validators/validate_artifacts.py': 'runtime/validators/validate_artifacts.py',
+    'assurance/engineering_assurance.py': 'runtime/assurance/engineering_assurance.py',
+    'providers.py': 'runtime/providers.py',
+    'common.py': 'runtime/common.py',
+    'impact.py': 'runtime/impact.py',
+    'quality.py': 'runtime/quality.py',
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
+    'pyproject.toml': 'pyproject.toml',
+    'uv.lock': 'uv.lock',
 }
+for _source in sorted((KIT / 'runtime/tasks').rglob('*.py')):
+    if _source.is_file() and '__pycache__' not in _source.parts:
+        RUNTIME_SOURCES[_source.relative_to(KIT / 'runtime').as_posix()] = _source.relative_to(KIT).as_posix()
+
 LEGACY_DOC_FOLDERS = (
     'docs/00-project', 'docs/01-product', 'docs/02-requirements',
     'docs/03-architecture', 'docs/04-design', 'docs/05-delivery',
@@ -162,23 +178,41 @@ def desired_files(host, include_shared=True):
 
 def starter_files():
     assets = KIT / 'workspace-assets/project-foundation'
-    scaffolds = {
-        'AGENTS.md': (KIT / 'AGENTS.md').read_bytes(),
-        'docs/README.md': (assets / 'docs-readme.md').read_bytes(),
-    }
-    document_paths = {
-        'product-definition.md': 'docs/product/product-definition.md',
-        'software-requirements.md': 'docs/requirements/software-requirements.md',
-        'architecture-overview.md': 'docs/architecture/architecture-overview.md',
-        'design-overview.md': 'docs/design/design-overview.md',
-        'milestone-roadmap.md': 'docs/delivery/milestone-roadmap.md',
-    }
-    for source in sorted(assets.glob('*.md')):
-        if source.name == 'docs-readme.md':
-            continue  # dedicated docs/README.md starter, never a second copy
-        destination = document_paths.get(source.name, 'docs/project/' + source.name)
+    scaffolds = {'AGENTS.md': (KIT / 'AGENTS.md').read_bytes()}
+    for name, (destination, _) in PROJECT_DOCUMENTS.items():
+        source = assets / name
+        if source.is_symlink():
+            raise ValueError('Symlink in project foundation: ' + name)
         scaffolds[destination] = source.read_bytes()
     return scaffolds
+
+
+def foundation_conflicts(root):
+    """Detect layouts requiring owner reconciliation, without choosing authority."""
+    legacy = [p for p in LEGACY_DOC_FOLDERS if (root / p).exists()]
+    if legacy:
+        return legacy
+    docs = within(root, 'docs')
+    if not docs.is_dir():
+        return []
+    defaults = {path for path, _ in PROJECT_DOCUMENTS.values()}
+    extensions = ('docs/project/memory/', 'docs/project/providers/',
+                  'docs/project/domains/', 'docs/project/maintenance/',
+                  'docs/architecture/decisions/', 'docs/architecture/diagrams/',
+                  'docs/design/component-designs/', 'docs/delivery/development-steps/')
+    # Unknown Markdown may be an equivalent baseline. Suppress initialization
+    # rather than guessing its meaning or silently creating competing documents.
+    for directory, folders, names in os.walk(docs, followlinks=False):
+        for name in sorted(folders):
+            path = Path(directory) / name
+            if path.is_symlink():
+                return [path.relative_to(root).as_posix()]
+        folders.sort()
+        for name in sorted(names):
+            relative = (Path(directory) / name).relative_to(root).as_posix()
+            if name.lower().endswith('.md') and relative not in defaults and not relative.startswith(extensions):
+                return [relative]
+    return []
 
 
 def install(root, host='codex', mode='apply', initialize=True):
@@ -188,9 +222,13 @@ def install(root, host='codex', mode='apply', initialize=True):
     host = safe_host(root, host)
     if mode not in ('apply', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
-    # Existing numbered docs remain canonical; do not create competing starters.
-    if initialize and any((root / p).exists() for p in LEGACY_DOC_FOLDERS):
+    reconciliation = foundation_conflicts(root) if initialize and mode != 'uninstall' else []
+    if reconciliation:
         initialize = False
+    initialization = {'enabled': initialize and mode != 'uninstall',
+                      'reconciliation_paths': reconciliation,
+                      'reason': 'Existing documentation needs owner reconciliation; no project foundations created' if reconciliation else
+                                'Create missing project foundations only' if initialize and mode != 'uninstall' else 'Project initialization disabled'}
     state = load_state(root)
     legacy, legacy_path = load_legacy(root, host)
     if host in state['hosts'] and legacy:
@@ -210,35 +248,34 @@ def install(root, host='codex', mode='apply', initialize=True):
     # Previous host installations had tools and shared under the host root.
     # Those are removed only when their recorded digests still match.
     before = dict(host_owned)
-    for path in legacy:
-        before[path] = legacy[path]
     before.update(shared_owned)
     expected = {**host_desired, **shared_desired}
+    expected_hashes = {p: digest(content) for p, content in expected.items()}
     conflicts = []
     actions = []
     for relative in sorted(set(before) | set(expected)):
         dest = within(root, relative)
+        observed = None
         if dest.exists():
             if not dest.is_file():
                 conflicts.append(relative)
                 continue
-            if relative not in before or digest(dest.read_bytes()) != before[relative]:
+            observed = digest(dest.read_bytes())
+            if relative not in before or observed != before[relative]:
                 conflicts.append(relative)
                 continue
         if relative in expected:
             if not dest.exists(): action = 'write'
-            elif digest(dest.read_bytes()) == digest(expected[relative]): action = 'preserve'
+            elif observed == expected_hashes[relative]: action = 'preserve'
             else: action = 'write'
         else:
             action = 'remove' if dest.exists() else 'absent'
         actions.append({'path': relative, 'action': action})
+        if mode == 'validate' and relative in expected and observed != expected_hashes[relative]:
+            conflicts.append(relative)
     if mode == 'validate':
         if host not in state['hosts'] or not within(root, MANIFEST).is_file():
             conflicts.append('No central installation for ' + host)
-        for p in expected:
-            dest = within(root, p)
-            if not dest.is_file() or digest(dest.read_bytes()) != digest(expected[p]):
-                conflicts.append(p)
     scaffold = starter_files() if initialize and mode != 'uninstall' else {}
     folders = []
     if initialize and mode != 'uninstall':
@@ -259,6 +296,7 @@ def install(root, host='codex', mode='apply', initialize=True):
             if not within(root, p).is_file(): conflicts.append(p)
     if mode == 'template-diff':
         return {'mode': mode, 'status': 'PASS' if not conflicts else 'WARN',
+                'initialization': initialization,
                 'starter_comparison': [{'path': p, 'status': ('MISSING' if not within(root,p).exists() else 'UNCHANGED' if within(root,p).is_file() and within(root,p).read_bytes()==content else 'CUSTOMIZED'), 'source_sha256': digest(content)} for p, content in sorted(scaffold.items())],
                 'files_modified': 0}
     if conflicts:
@@ -285,9 +323,11 @@ def install(root, host='codex', mode='apply', initialize=True):
             if mode == 'apply':
                 if initialize:
                     for p in FOLDERS: within(root, p).mkdir(parents=True, exist_ok=True)
-                state['hosts'][host] = {'files': {p: digest(x) for p, x in host_desired.items()}}
-                state['shared'] = {'files': {p: digest(x) for p, x in shared_desired.items()}}
-                atomic_write(manifest, (json.dumps(state, indent=2, sort_keys=True) + '\n').encode())
+                state['hosts'][host] = {'files': {p: expected_hashes[p] for p in host_desired}}
+                state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
+                manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
+                if previous[MANIFEST] is None or previous[MANIFEST][0] != manifest_bytes:
+                    atomic_write(manifest, manifest_bytes)
             else:
                 state['hosts'].pop(host, None)
                 if state['hosts']:
@@ -307,6 +347,7 @@ def install(root, host='codex', mode='apply', initialize=True):
     return {'mode': mode, 'status': 'PASS', 'target': str(root), 'host': host,
             'skill_count': len(list((KIT / 'skills').glob('*/SKILL.md'))),
             'shared_runtime': SHARED_HOME, 'installed_hosts': sorted(state['hosts']),
+            'initialization': initialization,
             'folders': folders, 'files': actions}
 
 

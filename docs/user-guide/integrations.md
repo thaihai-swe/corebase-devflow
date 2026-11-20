@@ -1,6 +1,6 @@
 # Optional providers and host integration
 
-Providers are off by default. Adopters select them in `docs/project/tool-providers.md`; the kit source catalogs supported commands in [`shared/tool-providers-registry.json`](../../shared/tool-providers-registry.json). Example provider-reference documents are copied from [`workspace-assets/project-foundation/providers/`](../../workspace-assets/project-foundation/providers/) during normal initialization.
+Providers are off by default. Adopters select them in `docs/project/tool-providers.md`; the kit source catalogs supported commands in [`shared/tool-providers-registry.json`](../../shared/tool-providers-registry.json). Example provider-reference documents are available in [`workspace-assets/project-foundation/providers/`](../../workspace-assets/project-foundation/providers/). They are included in the release but are not copied by normal initialization; the registry's guide paths are optional project-owned destinations.
 
 ```bash
 python3 /path/to/devflow/tools/providers.py list --root /path/to/project

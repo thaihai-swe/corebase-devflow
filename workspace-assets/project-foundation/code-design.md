@@ -1,61 +1,50 @@
 # Code-Design Principles
 
-> Ownership: Project-owned starter (created only when absent; never overwritten by kit upgrades).
+Status: NOT_STARTED
+Owner: project maintainers
+Source: Not yet established
+Approval: NOT_APPROVED
 
-Follow the repository's existing approved engineering standards and `AGENTS.md` instructions. This page provides defaults, not an independent higher-priority instruction source.
+## Purpose and maintenance
 
-## Read before you write
+Maintain shared code-level design conventions for this project. System topology belongs in architecture-overview.md; feature contracts belong in artifacts/{work-id-and-name}/technical-design.md. These candidate principles require project review before adoption.
 
-- Inspect similar code before adding files; match local structure and style.
-- Choose the smallest design that satisfies approved requirements.
-- Keep fetching, domain logic, and presentation separated when they change independently.
-- Use interfaces only for real boundaries or multiple implementations.
-- No speculative wrappers, ports, injection slots, or deep inheritance.
-- Preserve invariants behind validated APIs; never expose mutable internal state.
-- Compose behavior rather than inherit it.
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 
-## One Contract and One Resolution Path
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
 
-- One spelling and representation per intent.
-- One canonical entry point for resolution, loading, and state changes.
-- Move repeated caller setup into a shared helper.
-- Centralize variant dispatch in one registry/resolver; avoid duplicated switches.
-- Keep shared interfaces and implementations aligned; hide concrete-only behavior.
+## Module boundaries and dependency direction (required)
 
-## Failures must reach a decision-maker
+UNKNOWN — Describe responsibilities, coupling and permitted dependency directions using existing modules. Prefer the smallest coherent design. Add an interface or layer only for an evidenced boundary; do not impose a framework or source layout.
 
-- Surface errors to a decision-maker; never return silent empty results.
-- Distinguish no result, unavailable dependency, and skipped work.
-- Make required setup internal or fail explicitly when absent.
-- Validate schemas, docs, config, examples, and code together on behavior changes.
+## Interface design and public compatibility (required)
 
-## Abstraction Check & Deep Modules
+UNKNOWN — Define contract ownership, input/output types, invariants, versioning and compatibility obligations. Reference existing API decisions. Keep one canonical resolution path where the project already has one.
 
-- Deletion test: keep a module only if deleting it duplicates complexity across callers; collapse it if deletion only concentrates work in one caller.
-- Deep modules: maximize behavior behind small, simple public interfaces. Avoid shallow pass-through wrappers.
-- Interface is the test surface: callers and tests cross the same seam. Do not invent internal mock seams when the public interface is testable.
-- Require two distinct adapters before a permanent seam abstraction. One adapter is a hypothetical seam.
+## State and data validation (required)
 
-## Conditional architectural patterns (only where justified)
+UNKNOWN — Identify state owners, permitted transitions, concurrency needs and trust-boundary validation. Keep invariants behind validated interfaces; distinguish invalid input from absent data.
 
-Do not impose Clean Architecture, ports and adapters, or Domain-Driven Design on a simple codebase merely because they appear below. Adopt a pattern only where existing architecture, complexity, coupling, or an approved decision warrants it. Match the project's established approach.
+## Exceptions and configuration (required)
 
-### Clean Architecture & Layering
+UNKNOWN — Define error propagation, recovery ownership, configuration precedence and validation. Surface unavailable dependencies explicitly. Do not embed secrets or silently accept invalid configuration.
 
-- **Dependency Direction:** Source dependencies point inward toward core domain logic. Entities do not import persistence, HTTP frameworks, or UI libs.
-- **Separation of Concerns:** Isolate business rules from persistence and transport. DB handles or HTTP objects do not pass into pure domain entities.
-- **Ports & Adapters:** Where a stable external boundary needs independent implementations or testing, consider a domain port with an outer adapter; do not introduce speculative ports.
-- **Rich Models When Needed:** Domain entities with business invariants may own their transitions and validation. Simple transport/data records can remain simple records.
+## Extensibility and maintainability (required)
 
-### Domain-Driven Design (DDD)
+UNKNOWN — State when reuse, composition, standard-library facilities or dependencies are appropriate. Avoid speculative abstractions. Match established naming and organization; document justified exceptions in engineering-conventions.md.
 
-- **Ubiquitous Language:** Code identifiers match `docs/project/glossary.md` and domain packs. Do not substitute generic technical synonyms for business terms.
-- **Aggregate Roots:** When transactional invariants span several entities, consider a root that controls consistency and child changes.
-- **Value Objects:** Consider immutable value objects for repeatedly validated domain concepts; avoid wrappers that add no invariants.
-- **Bounded Contexts:** Do not force a monolithic entity across divergent domains. Use separate models with explicit boundary mappings.
+## Testability (required)
 
-## Verify the path you claim to have fixed
+UNKNOWN — Define observable seams, deterministic fixtures and independent acceptance oracles. Prefer tests of public behavior; do not add a seam only to mirror implementation details.
 
-- Run an end-to-end command exercising the changed path and verify side effects.
-- Search for equivalent shapes when fixing a repeated defect class.
-- Do not claim success from compilation, mocks, or type checks alone when the real path is testable.
+## Performance considerations (conditional)
+
+UNKNOWN — Record applicable latency, throughput or resource budgets with requirement references, measurements and tradeoffs. Do not claim performance gains without measured evidence.
+
+## Review and references (required)
+
+- Engineering standards: `docs/project/engineering-conventions.md`
+- Architecture constraints: `docs/architecture/architecture-overview.md`
+- Scoped decisions, sources and revisions: UNKNOWN
+- Unresolved conventions and decision owners: UNKNOWN
+- Review decision and authority: NOT_APPROVED

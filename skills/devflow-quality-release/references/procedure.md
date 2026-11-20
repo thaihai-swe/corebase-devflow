@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-quality-release`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+The user must explicitly invoke `devflow-quality-release`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
 
@@ -17,12 +17,18 @@ Start with the explicit release scope, independent work IDs and canonical verifi
 6. Produce an advisory GO / NO-GO / CONDITIONAL recommendation, each linked to evidence, residual risks and authorized decision owner.
 7. Record sign-off separately when actually granted; end with release-readiness report and no automatic handoff to unrelated kit maintenance.
 
+If project quality gates are configured, inspect their applicable results using `quality evaluate`; missing or stale required evidence blocks a supported PASS. Gate execution needs explicit host authorization and the existing task authorization receipt. Use read-only `impact analyze` when changed sources require dependency review. Findings do not authorize scope changes or another skill. See `.corebase-devflow/shared/quality-gates.md` and `.corebase-devflow/shared/change-impact-rules.md`.
+
+## Documentation ownership and applicability
+
+Review applicable project documentation and delivered work reports by reference. A roadmap or SRS starter is not evidence of scope approval or completion. Keep readiness advice and milestone closure evidence in their separate canonical artifacts/.
+
 ## Decision rules and boundaries
 
 - Do not deploy, publish, automatically run a release, or substitute for authorized sign-off.
-- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
-- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
-- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
+- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
+- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
+- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

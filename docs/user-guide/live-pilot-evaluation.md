@@ -37,3 +37,6 @@ For each run, keep observations in existing project records or an optional compa
 | Time and model usage | Report elapsed time, tokens, or cost only when reliably measured with a stated method and boundaries. Otherwise mark unknown; do not estimate from impressions. |
 
 Review results against the same criteria, including failures and limitations, rather than choosing a preferred outcome. Report raw observations and differences with sample size and known confounders. Do not claim a workflow caused a difference without a controlled comparison sufficient to support that claim. A test pass or evaluation recommendation is not release or security approval; authorized people make those decisions. No pilot is asserted to have been executed by this guide.
+
+
+Use recorded project work and host observations to assess retrieval quality, acceptance coverage, rework and cost. The kit does not infer these outcomes from synthetic fixtures.

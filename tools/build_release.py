@@ -7,40 +7,97 @@ import zipfile
 from pathlib import Path
 
 SKIP_PARTS = {'__MACOSX', '.git', '__pycache__', '.pytest_cache', '.mypy_cache',
-              '.DS_Store', '.ruff_cache', '.venv', '.tox', 'infographics', 'specharness', '.coverage'}
+              '.DS_Store', '.ruff_cache', '.venv', '.tox', 'infographics', 'specharness', '.coverage',
+              'test-results', 'test-output', 'htmlcov', 'credentials', 'credentials.json',
+              'id_rsa', 'id_ed25519', '.aws', '.ssh'}
 SKIP_SUFFIXES = {'.pyc', '.pyo', '.swp'}
-PACKAGE_FILES = {'README.md', 'AGENTS.md', 'install.sh'}
+PACKAGE_FILES = {'README.md', 'AGENTS.md', 'install.sh', 'pyproject.toml', 'uv.lock', '.gitignore'}
 PACKAGE_TYPES = {
-    'skills': {'.md', '.json'}, 'shared': {'.md', '.json'},
+    'skills': {'.md', '.json', '.yaml'}, 'shared': {'.md', '.json'},
     'workspace-assets': {'.md'}, 'docs': {'.md', '.json'},
-    'tools': {'.py', '.json'},
+    'tools': {'.py', '.json'}, 'runtime': {'.py'},
 }
-PACKAGE_EXACT = {'runtime/bin/corebase-devflow', '.github/workflows/validate.yml'}
+PACKAGE_EXACT = {'runtime/bin/corebase-devflow', '.github/workflows/validate.yml', '.gitignore'}
 
 
 def release_files(root):
-    for p in sorted(root.rglob('*')):
-        relative = p.relative_to(root)
-        if p.is_symlink():
-            raise ValueError('Refusing symlink in distribution: ' + str(p))
+    root = Path(root)
+    candidates = []
+    for directory, folders, names in os.walk(root, followlinks=False):
+        parent = Path(directory)
+        retained = []
+        for name in sorted(folders):
+            path = parent / name
+            if name in SKIP_PARTS or name.startswith('._') or (name.startswith('.') and name != '.github'):
+                continue
+            if parent == root and name not in PACKAGE_TYPES and name != '.github':
+                # Still reject a symlink posing as a required package file.
+                if path.is_symlink() and name in PACKAGE_FILES:
+                    raise ValueError('Refusing symlink in distribution: ' + str(path))
+                continue
+            if path.is_symlink():
+                raise ValueError('Refusing symlink in distribution: ' + str(path))
+            retained.append(name)
+        folders[:] = retained
+        candidates.extend(parent / name for name in sorted(names))
+    for path in sorted(candidates):
+        relative = path.relative_to(root)
+        if any(part in SKIP_PARTS or part.startswith('._') for part in relative.parts):
+            continue
         if any(part.startswith('.') for part in relative.parts) and relative.as_posix() not in PACKAGE_EXACT:
             continue
         if relative.as_posix() not in PACKAGE_FILES | PACKAGE_EXACT and not (
-                len(relative.parts) > 1 and p.suffix in PACKAGE_TYPES.get(relative.parts[0], set())):
+                len(relative.parts) > 1 and path.suffix in PACKAGE_TYPES.get(relative.parts[0], set())):
             continue
-        if not p.is_file() or any(x in SKIP_PARTS or x.startswith('._') for x in p.relative_to(root).parts):
+        if path.is_symlink():
+            raise ValueError('Refusing symlink in distribution: ' + str(path))
+        if path.is_file() and path.suffix not in SKIP_SUFFIXES:
+            yield path
+
+
+def validate_distribution(root, files):
+    """Check complete kit inputs; small release_files test fixtures remain supported."""
+    if not (root / 'pyproject.toml').is_file() or not (root / 'skills').is_dir():
+        return
+    from check_contracts import check, reference_target
+    from install_skills import RUNTIME_SOURCES
+    failures = check(root)
+    names = {p.relative_to(root).as_posix() for p in files}
+    required = set(RUNTIME_SOURCES.values()) | {'install.sh', 'pyproject.toml', 'uv.lock'}
+    for skill in (root / 'skills').iterdir():
+        if skill.is_dir():
+            required.update(p.relative_to(root).as_posix() for p in skill.rglob('*') if p.is_file() and p.suffix in ('.md', '.json', '.yaml'))
+    failures.extend('Missing release input: ' + p for p in sorted(required - names))
+    # Markdown links must resolve inside the selected distribution, not merely the checkout.
+    import re
+    from urllib.parse import unquote
+    for path in files:
+        if path.suffix != '.md':
             continue
-        if p.suffix in SKIP_SUFFIXES:
-            continue
-        if p.is_symlink():
-            raise ValueError('Refusing symlink in distribution: ' + str(p))
-        yield p
+        for ref in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', path.read_text()):
+            ref = unquote(ref.strip('<>').split('#')[0].strip())
+            if not ref or '://' in ref or ref.startswith(('mailto:', '{{')):
+                continue
+            target = reference_target(root, path, ref)
+            if target is None:
+                failures.append('Unmapped installed template reference: ' + ref)
+                continue
+            target = target.resolve()
+            if not target.is_relative_to(root):
+                failures.append('Release reference escapes package: ' + ref)
+                continue
+            relative = target.relative_to(root).as_posix()
+            if relative not in names and not any(n.startswith(relative.rstrip('/') + '/') for n in names):
+                failures.append('Reference excluded from release: ' + relative)
+    if failures:
+        raise ValueError('Invalid distribution:\n' + '\n'.join(failures))
 
 
 def build(root, output):
     root = Path(root).resolve()
     output = Path(output).resolve()
     files = [p for p in release_files(root) if p.resolve() != output]
+    validate_distribution(root, files)
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for p in files:

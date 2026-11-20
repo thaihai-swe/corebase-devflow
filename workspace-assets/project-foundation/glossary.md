@@ -1,23 +1,43 @@
 # Project Glossary
 
-Status: STARTER — terminology is project-owned.
+Status: NOT_STARTED
+Owner: project maintainers
+Source: Not yet established
+Approval: NOT_APPROVED
 
-| Term | Definition | Source | Status |
-| --- | --- | --- | --- |
-| [Term] | [Verified meaning] | [Authoritative source] | PROPOSED |
+## Purpose and maintenance
 
-## Domain Terminology Index
+Define shared terminology and expose ambiguous or conflicting meanings. Keep full requirements in their canonical sources. The system-knowledge workflow may record source-backed findings; maintainers reconcile glossary entries without changing requirement authority.
 
-Index only terms relevant to the active bounded context. Definitions remain in the referenced canonical source; an index entry never overrides an approved requirement. A shared spelling with different meanings in separate bounded contexts is permitted; conflicting verified definitions within one context must be reviewed. Record aliases, source, status, and supersession before reuse.
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
+
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
+
+## Terms and definitions (required)
+
+Add only observed or explicitly proposed terms. Preserve established IDs and spelling. Distinct meanings in separate bounded contexts are permitted; conflicting meanings in one scope require review.
+
+| Term | Definition | Scope / bounded context | Canonical source / section | Status | Related references |
+|---|---|---|---|---|---|
+
+## Domain Terminology Index (conditional)
+
+Index relevant domain glossaries only when they exist. Definitions remain in the canonical source; an index cannot override an approved requirement. Do not create domain directories solely to fill this table.
 
 | Term | Aliases | Bounded context | Canonical source | Status | Last verified | Superseded by |
 |---|---|---|---|---|---|---|
-| [Term] | UNKNOWN | [domain] | [canonical source] | PROPOSED | UNKNOWN | NONE |
 
-## Naming and Abbreviations
+## Naming and Abbreviations (conditional)
 
-Record conventions confirmed by project maintainers. Remove placeholders when adding real entries.
+UNKNOWN — Record confirmed abbreviations, naming rules and aliases with their scope and source. Do not invent domain terminology.
 
-## Domain Glossaries
+## Ambiguity and unresolved terminology (required)
 
-Add `docs/project/domains/<domain>/` only when a distinct domain requires it; link it here.
+| Term or question | Conflicting sources | Impact | Owner / next decision |
+|---|---|---|---|
+
+## Review and freshness (required)
+
+- Verified source revision: UNKNOWN
+- Review decision and authority: NOT_APPROVED
+- Recheck entries when source definitions change; retain supersession references.

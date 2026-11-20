@@ -25,7 +25,7 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 | [devflow-engineering-design](../../skills/devflow-engineering-design/SKILL.md) | Design implementation contracts and component changes | Technical design |
 | [devflow-engineering-tests](../../skills/devflow-engineering-tests/SKILL.md) | Plan tests for requirements and design | Test specification; this is a plan, not execution evidence |
 | [devflow-development-tasks](../../skills/devflow-development-tasks/SKILL.md) | Break approved work into ordered implementation tasks | Implementation task plan |
-| [devflow-development-implement](../../skills/devflow-development-implement/SKILL.md) | Implement code and record actual commands and results | Code changes and implementation record |
+| [devflow-development-implement](../../skills/devflow-development-implement/SKILL.md) | Implement code and record actual commands and results | Code changes and YAML execution fields (or bounded small-fix evidence) |
 | [devflow-quality-verify](../../skills/devflow-quality-verify/SKILL.md) | Review specification correctness and engineering correctness separately | Verification report and recommendation |
 | [devflow-quality-release](../../skills/devflow-quality-release/SKILL.md) | Assess release evidence, compatibility, and open risks | Release-readiness assessment |
 | [devflow-system-knowledge](../../skills/devflow-system-knowledge/SKILL.md) | Store durable, source-linked project findings | Project knowledge record |

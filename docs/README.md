@@ -8,9 +8,10 @@ This is **documentation for the DevFlow kit**, not a template that is installed 
 | [Requirements](requirements/product-requirements.md) | What behavior is required | `DF-*` IDs and acceptance criteria |
 | [Architecture](architecture/architecture-overview.md) | Trust boundaries and decisions | Component ownership and ADR summaries |
 | [Design](design/skill-system-design.md) | How components behave | Detailed subsystem contracts |
+| [Shared policies](../shared/engineering-integrity.md) | Cross-skill normative rules | Integrity, context, task ownership and approval boundaries |
 | [Workflows](workflows/workflow-overview.md) | When and in what order to apply skills | Stage routing, handoffs and recovery |
 | [User Guide](user-guide/getting-started.md) | How to install and operate | Commands, practical prompts, troubleshooting |
-| [Reference](reference/glossary.md) | Shared nouns and paths | Terminology and structures |
+| [Reference](reference/runtime-interface.md) | Public interfaces, shared nouns and paths | Actual CLI, runtime ownership, artifact catalog and structures |
 
 ## Document ownership
 
@@ -87,6 +88,7 @@ Adopter `docs/` holds stable project knowledge: project, product, conditional pr
 
 ### reference
 
+- [Runtime Interface](reference/runtime-interface.md)
 - [Artifact Catalog](reference/artifact-catalog.md)
 - [Glossary](reference/glossary.md)
 - [Repository Structure](reference/repository-structure.md)

@@ -1,0 +1,13 @@
+[project]
+name = "corebase-devflow"
+version = "0.0.0"
+description = "Repository-native utilities for manually invoked DevFlow skills"
+requires-python = ">=3.9"
+dependencies = ["ruamel.yaml==0.18.6"]
+
+[tool.uv]
+package = false
+
+# Keep installed runtime setup independent of an enclosing application workspace.
+[tool.uv.workspace]
+members = []

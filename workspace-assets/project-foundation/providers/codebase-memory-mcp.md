@@ -62,12 +62,12 @@ providers:
 
 ```bash
 # Check provider availability
-python3 /path/to/devflow/tools/providers.py check --root . --provider codebase-memory-mcp
+./.corebase-devflow/bin/corebase-devflow providers check --root . --provider codebase-memory-mcp
 
 # Index current repository
-python3 /path/to/devflow/tools/providers.py run --root . --provider codebase-memory-mcp --action index
+./.corebase-devflow/bin/corebase-devflow providers run --root . --provider codebase-memory-mcp --action index --trust-project-registry
 ```
 
 ## Execution boundary
 
-The provider utility runs from the kit, not an installed engineering harness. It checks executable availability, not provider health or API compatibility. Select a provider in the project frontmatter before running it. Review registry commands and use host permissions before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.
+The provider utility runs through the shared installed launcher; source-kit maintainers can also use `tools/providers.py`. It checks executable availability, not provider health or API compatibility. Select a provider in the project frontmatter before running it. Review registry commands, acknowledge that review with `--trust-project-registry`, and obtain host permission before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.

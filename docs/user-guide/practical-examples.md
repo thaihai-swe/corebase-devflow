@@ -10,9 +10,9 @@ These are illustrations, not evidence of completed project work. Use existing pr
 
 **Tests:** “Use `devflow-engineering-tests` for FEAT-001. Map ACs to positive, negative, boundary, and regression scenarios in test-specification.md. Planned tests remain NOT_RUN.”
 
-**Tasks:** “Use `devflow-development-tasks` for FEAT-001. Create bounded tasks with AC/test links in implementation-tasks.md.”
+**Tasks:** “Use `devflow-development-tasks` for FEAT-001. Create bounded tasks with AC/test links in implementation-tasks.yaml.”
 
-**Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Edit applicable code, run permitted checks, and record actual commands, revisions, results, and blockers in implementation-record.md.”
+**Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Edit applicable code, run permitted checks, and update only task execution fields with actual commands, revisions, results, and blockers through the task runtime.”
 
 **Verify:** “Use `devflow-quality-verify` for FEAT-001. Check each AC against current executed evidence and write verification-report.md. Separate missing/stale evidence from PASS and reviewer approval.”
 

@@ -4,7 +4,7 @@
 
 | Attribute | Constraint | Check |
 |---|---|---|
-| Portability | Tools use the Python 3.9+ standard library; installed Markdown skills have no Python requirement | Test import and CLI execution under supported interpreters where available |
+| Portability | Python utilities support 3.9+; task YAML uses pinned ruamel.yaml through explicit locked setup. The installer and utilities that do not parse task YAML use the standard library; Markdown skills alone need no Python | Test import and CLI execution under supported interpreters where available |
 | Integrity | Unowned/modified managed assets must never be overwritten or uninstalled | Positive and negative manifest regression tests |
 | Idempotency | Repeating apply on unchanged inputs must preserve managed hashes and project files | Double-apply fixture |
 | Path safety | Reject absolute/traversal/protected host roots and symlink escapes | Temporary-repository negative fixtures |

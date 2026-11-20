@@ -17,7 +17,7 @@
 | DF-INST-03 | MUST | Reject unsafe host paths, traversal and symlink escape | Host safety tests |
 | DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `tools/check_contracts.py` |
 | DF-VAL-02 | SHOULD | Offer standalone opt-in inspection of generated artifact metadata and ID mappings with clear warnings vs failures | `tools/validate_artifacts.py` and tests |
-| DF-PORT-01 | MUST | Installer and checks operate on Python 3.9+ using only the standard library | Static review + runtime CI matrix |
+| DF-PORT-01 | MUST | Installer and utilities that do not parse task YAML use the Python 3.9+ standard library; canonical task operations use the pinned, explicitly installed YAML dependency | Static review + runtime CI matrix |
 | DF-PORT-02 | SHOULD | Document and smoke-test host discovery with real supported hosts | Manual smoke test evidence |
 | DF-SEC-01 | MUST | No hidden network access, unsafe auto-execution, secret storage or implicit approval; provider execution requires user/host permission | Code review and pilot |
 | DF-REL-01 | MUST | Distribution excludes OS metadata and historical misrepresentations from current entry points | Packaging test and docs checker |

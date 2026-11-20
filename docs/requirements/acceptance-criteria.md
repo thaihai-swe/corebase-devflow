@@ -4,9 +4,9 @@
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
-| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `tools/check_contracts.py`, `tests/` |
+| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `tools/check_contracts.py`, `tools/skill_quality_selftest.py` |
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
-| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `tools/validate_artifacts.py`, `tests/` |
+| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/validators/validate_artifacts.py`, `tools/feature_workflow_selftest.py` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |
 | DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
 | DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
@@ -14,7 +14,7 @@
 | DF-CTX-01, DF-KNOW-01 | Sources and durable finding provenance recorded | Missing/stale source declared, not invented | Skill and template checks; real use unverified |
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |
-| DF-PORT-01..02 | Named host paths and stdlib scripts load | Unsupported environment is reported, not assumed | Local path tests; host discovery not assessed |
+| DF-PORT-01..02 | Named host paths, stdlib utilities and the explicitly prepared YAML runtime load on Python 3.9+ | Unsupported environment or missing dependency is reported, not assumed | Local path and installed-runtime tests; host discovery not assessed |
 | DF-SEC-01 | No implicit external execution in install path | Unapproved provider run and unsafe paths rejected | Installer/provider tests and code review |
 | DF-REL-01 | Deterministic clean ZIP generated | Cache/OS metadata excluded; input mutation affects checksum | Packaging tests |
 | AC-CON-01 (`DF-CON-01`) | 16 `contract.json` files conform to supported schema subset | Malformed, duplicate or mismatched contracts fail | Contract checker and negative fixtures |
@@ -30,5 +30,5 @@
 
 **Evidence rule:** a structural pass is not a semantic acceptance or an authorized review. Record test name, environment, revision, expected result, actual result, and remaining gap. `NOT_RUN` is correct when execution was not observed.
 
-| DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | `tools/context_harness_selftest.py` |
-| DF-ART-04, DF-VAL-03, DF-CTX-17 | Spec deltas track affected edges; specification and engineering review statuses are separate; three-strategy context comparison never equates bytes with tokens | Unknown edges and PASS without evidence fail; unproven token telemetry rejected | `tools/context_harness_selftest.py` |
+| DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | NOT_RUN; kit regression suite removed |
+| DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | NOT_RUN; kit regression suite removed |

@@ -7,9 +7,12 @@
 2. **Skill catalog:** 16 explicitly user-invoked `skills/devflow-*/SKILL.md` instructions and stage-specific `references/` and `templates/`. Each skill has `references/contract.json` (inputs, progressive context, stage-owned outputs and manual next-step suggestions), reads project sources selectively and writes only its owned work product.
 3. **Shared contracts:** `shared/` defines naming, source lineage, input/context rules, source authority vs instruction trust, review states, acceptance evidence and resumption-ready handoffs. Rules are advisory until verified through project tooling and authorized review.
 4. **Installer:** `install.sh` delegates to `tools/install_skills.py`; creates package-owned host files plus non-overwriting project scaffolds. The `.corebase-devflow/manifest.json` manifest tracks *installed kit assets only*.
-5. **Validation tools:** `tools/check_contracts.py` checks distributed files; `tools/validate_artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
-6. **Optional providers:** `tools/providers.py` works from an explicit local registry. Provider availability and permission are separate from correctness and trust.
+5. **Validation runtime:** `runtime/validators/check_contracts.py` checks distributed files; `runtime/validators/validate_artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
+6. **Optional providers:** `runtime/providers.py` works from an explicit local registry; `tools/providers.py` is a compatibility entry point. Provider availability and permission are separate from correctness and trust.
 7. **Adopter repository:** canonical `docs/`, `artifacts/`, source tree, test suite, Git and CI are project-owned. The kit does not implement a task DB, context compiler or scheduler.
+8. **Deterministic utilities:** `runtime/tasks/` owns canonical YAML task state. `runtime/context_harness/` provides three-level retrieval and freshness checks. Separate impact, quality and assurance modules inspect declared relationships and observed evidence. The [runtime reference](../reference/runtime-interface.md) defines module ownership and public interfaces; these utilities never invoke skills or grant human approval.
+
+The project documentation/template kit connects these components. Eleven source templates under `workspace-assets/project-foundation/` provide stable project foundations. The fixed mapping in `runtime/common.py` aligns installer output, template validation and lifecycle diagnostics. Project-owned indexes route applicable knowledge to the Context Harness without making every document mandatory. No document database, extra task ledger or persistent context store is introduced.
 
 ## Ownership model
 | Asset | Owner | On install | On uninstall |
@@ -30,4 +33,4 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 - Host unavailable: documentation can be prepared, but execution/verification must remain NOT_RUN.
 
 ## Diagrams
-See current Mermaid sources under `diagrams/` and [technical design](../design/skill-system-design.md).
+See the [component diagram](diagrams/component-architecture.source.md), [host boundary](diagrams/host-harness-boundary.source.md), [context flow](diagrams/context-evidence-flow.source.md) and [technical design](../design/skill-system-design.md).

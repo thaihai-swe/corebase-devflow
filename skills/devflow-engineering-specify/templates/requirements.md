@@ -46,7 +46,7 @@
 | Technical design | UNKNOWN | NOT_STARTED |
 | Test specification | UNKNOWN | NOT_STARTED |
 | Implementation tasks | UNKNOWN | NOT_STARTED |
-| Implementation record | UNKNOWN | NOT_STARTED |
+| Task execution evidence | UNKNOWN | NOT_STARTED |
 | Verification report | UNKNOWN | NOT_RUN |
 
 Do not create placeholder engineering artifacts to populate this index.

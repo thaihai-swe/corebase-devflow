@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-development-implement`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+The user must explicitly invoke `devflow-development-implement`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
 
@@ -15,17 +15,31 @@ Resolve task and test-strategy roles from authoritative scoped decisions, includ
 5. Run authorized focused tests and applicable broader checks. Record exact commands, exit codes, environment, repository dirty state and stable evidence locations; distinguish planned from completed runs.
 6. Diagnose failures from actual output. Correct the cause within authorized scope and rerun affected checks; repeat this bounded edit-test-diagnose-correct loop until the criteria pass or a stop condition applies. Do not conceal failures or repeat an unchanged failing approach indefinitely.
 7. Review the final diff against scope, baseline, AC, security, architecture and preservation requirements. Stop and escalate if resolution requires scope expansion or security, data or permission changes not authorized by the user, or if a contract conflict remains; do not redefine requirements or infer permission.
-8. Record completed/pending tasks, change paths, revisions and unresolved failures in the implementation record for a later manual verification invocation.
+8. Record completed/pending tasks, change paths, revisions and unresolved failures in the selected task execution fields for a later manual verification invocation.
 
 - When available, compare explicitly selected baseline and scoped context records with `corebase-devflow assurance metrics --selection FILE --baseline FILE`. Do not call byte savings model token savings; preserve required sources and test correctness.
+
+If project quality gates are configured, inspect their applicable results using `quality evaluate`; missing or stale required evidence blocks a supported PASS. Gate execution needs explicit host authorization and the existing task authorization receipt. Use read-only `impact analyze` when changed sources require dependency review. Findings do not authorize scope changes or another skill. See `.corebase-devflow/shared/quality-gates.md` and `.corebase-devflow/shared/change-impact-rules.md`.
+
+## Documentation ownership and applicability
+
+Select applicable project standards and referenced design sections through docs/README.md or project-profile.md when routing is needed. An unused starter is not a confirmed constraint; unresolved required information blocks reliance on it. Record changes and evidence in existing canonical task fields without rewriting project-wide documents outside the authorized change.
 
 ## Decision rules and boundaries
 
 - Do not perform unrelated refactors, invent test results or auto-invoke verification.
-- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
-- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
-- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
+- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
+- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
+- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 
-Populate `templates/implementation-record.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Use `templates/execution-check.json` only for actual check receipts. Update canonical task execution fields with deterministic runtime operations. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+
+## Canonical task runtime
+
+Read `.corebase-devflow/shared/task-workflow.md` for exact commands and receipt formats. If YAML exists, use `task show ID --with-deps`; read referenced AC/test sections and detailed evidence only as needed. Check plan revision, reviewer approval, explicit user authorization, dependency readiness and blockers before `task start`. Use the current `--expected` digest on every write. On conflict, reload and reconcile; never overwrite newer updates.
+
+Persist `in_progress` before edits. Use `task progress` for actual changed paths, `task check --receipt FILE` for exact observed commands/results, and `task finish --revision REV` only when completion evidence supports implementation. Otherwise use `task block --reason REASON`; preserve partial changes, failed checks and resumption evidence. Each blocker must identify the evidence or decision needed to resume. Rework requires explicit authorization; prior failures and verification report snapshots remain traceable. Do not modify specifications or verification fields, self-verify, or automatically invoke another skill. A passing unit test does not prove complete acceptance.
+
+If no YAML exists and an authoritative bounded small-fix decision is valid, retain the existing lightweight workflow: source diff, actual evidence under the existing evidence destination, concise user-facing completion and independent verification report when applicable. Do not create YAML solely for ceremony or a separate implementation progress ledger.

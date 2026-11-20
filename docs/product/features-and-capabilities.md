@@ -17,3 +17,6 @@
 | Reproducible distribution | Stable ZIP metadata and filtered caches | Reproducibility depends on unchanged input files |
 
 **Capability lifecycle:** describe each capability as *implemented in code*, *defined as skill guidance*, or *externally dependent*. Avoid suggesting advisory instructions are enforcement mechanisms.
+
+
+Read-only change intelligence traverses declared work relationships and proposes revalidation; unknown and undeclared dependencies remain review items. Optional project quality gates bind observed execution or host-verified CI evidence to task scope, constrain verification PASS, and preserve independent engineering and human decisions. See [impact rules](../../shared/change-impact-rules.md) and [gate behavior](../../shared/quality-gates.md).

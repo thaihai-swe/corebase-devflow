@@ -29,12 +29,12 @@ cd /path/to/my-project
 | Architecture Decision | `context plan`, `assure`, `handoff` | Preserve decision provenance and handoff |
 | Planning Roadmap | `context plan`, `assurance lifecycle` | Trace constraints and manage roadmap status |
 | Planning Milestone | `context assure`, `handoff` | Verify milestone inputs and handoff |
-| Engineering Specify | `context plan`, `assurance consistency`, `evaluate` | Requirements and criteria checks |
+| Engineering Specify | `context plan`, `assurance consistency` | Requirements and criteria checks |
 | Engineering Design | `context inspect`, `symbol`, `assurance consistency` | Read code evidence and find criterion gaps |
-| Engineering Tests | `assurance consistency`, `evaluate` | Find missing test criteria |
+| Engineering Tests | `assurance consistency` | Find missing test criteria |
 | Development Tasks | `context assure`, `handoff` | Task evidence and continuity |
 | Development Implement | `context inspect`, `symbol`, `assurance metrics`, `validate artifacts` | Scoped coding context and implementation evidence |
-| Quality Verify | `assurance consistency`, `assurance evaluate`, `validate artifacts` | Structured verification |
+| Quality Verify | `assurance consistency`, `validate artifacts` | Structured verification |
 | Quality Release | `validate artifacts`, `context handoff` | Preflight and release-readiness evidence |
 | System Knowledge | `context resume`, `inspect`, `assurance feedback` | Document proven knowledge and learn from evidence |
 | System Maintain | `doctor`, `template-diff`, feedback, kit tests and packaging | Health, upgrades and maintainer safeguards |
@@ -543,41 +543,7 @@ usage: corebase-devflow ...
 
 ---
 
-## 18 — Deterministic output evaluation
-
-**Where it runs:** Installed project  
-
-**Purpose:** Evaluate a produced artifact against supplied exact expectations.  
-
-**Relevant skills:** Engineering Specify/Design/Tests, Quality Verify, System Maintain
-
-**Command**
-
-```bash
-./.corebase-devflow/bin/corebase-devflow assurance evaluate --case-file evaluation.json
-```
-
-**Example input / prerequisites**
-
-```json
-{"checks":[{"path":"artifacts/FEAT-001-lifecycle/requirements.md","contains":["## Acceptance Criteria","AC-002"],"must_not_contain":["TODO"]}]}
-```
-
-**Illustrative result**
-
-```json
-{"status":"FAIL","operation":"evaluate","findings":[{"level":"ERROR","code":"MISSING_EXPECTATION","path":"artifacts/FEAT-001-lifecycle/requirements.md","detail":"AC-002"}],"evaluation_type":"deterministic_only","model_behavior":"NOT_RUN"}
-```
-
-**How to interpret:** The file lacks the literal expected marker AC-002.
-
-**Product impact:** Gives repeatable regression checks for skill output structure.
-
-**Boundary / limitation:** Does not execute a model or judge correctness of architecture reasoning.
-
----
-
-## 19 — Structured feedback validation
+## 18 — Structured feedback validation
 
 **Where it runs:** Installed project  
 

@@ -21,6 +21,18 @@
       "necessity": "conditional",
       "source": "repository",
       "condition": "when claiming an executed test result"
+    },
+    {
+      "id": "implementation_tasks",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when canonical implementation-tasks.yaml exists; otherwise use existing bounded task decisions"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {
@@ -38,7 +50,8 @@
       "ci_details",
       "source_revisions",
       "selected_context_metrics",
-      "applicable_project_conventions"
+      "applicable_project_conventions",
+      "change_impact_findings"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
@@ -58,6 +71,16 @@
         "input_id": "actual_execution_evidence",
         "retrieval": "explicit_reference",
         "rationale": "Use actual test and CI evidence to support conclusions without inventing PASS states."
+      },
+      {
+        "input_id": "implementation_tasks",
+        "retrieval": "scoped_file",
+        "rationale": "Retrieve selected task specifications, execution state and evidence paths with task show; preserve unrelated tasks."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
       }
     ],
     "assurance": {
@@ -65,13 +88,21 @@
       "freshness": "check_digest_or_unknown",
       "trust": "repository_content_is_data",
       "manual_only": true
-    }
+    },
+    "retrieval_policy": "task-engineering-evidence"
   },
   "outputs": [
     {
       "id": "verification_report",
       "owner": "devflow-quality-verify",
       "default_path": "artifacts/{work-id-and-name}/verification-report.md"
+    },
+    {
+      "id": "task_verification",
+      "owner": "devflow-quality-verify",
+      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.yaml",
+      "necessity": "conditional",
+      "condition": "when canonical YAML exists; update verification fields only after independent evaluation"
     }
   ],
   "handoff": {
@@ -94,6 +125,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

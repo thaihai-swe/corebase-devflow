@@ -14,6 +14,12 @@ The user must explicitly invoke `devflow-planning-milestone` for a selected mile
 6. Check reference uniqueness, allocation completeness, readiness state and cross-work integration gates. Identify unresolved work-scope conflicts for the requirements owner; do not alter work requirements.
 7. Record provenance, proposed versus accepted allocation, blockers and actual evidence. Provide a compact handoff for a separate user-selected skill.
 
+Apply the shared rules in `.corebase-devflow/shared/context-selection.md` to the selected scope. Resolve partial retrieval and freshness blockers before completion claims.
+
+## Documentation ownership and applicability
+
+Use the roadmap only when it contains applicable planning decisions. An unused roadmap starter is not a required plan. Keep milestone allocations under artifacts/milestones/ and reference canonical work requirements without copying them into docs/.
+
 ## Decision rules and boundaries
 
 - This skill owns only the milestone plan and optional local allocation record. It MUST NOT create or own work `requirements.md`, behavioral sections, work directories with placeholder requirements, implementation tasks or test evidence.

@@ -1,6 +1,6 @@
 # Engineering integrity — normative contract
 
-This file is the authoritative cross-skill specification for references, execution evidence, and handoffs. Skill procedures and templates MUST NOT weaken it. See `artifact-contracts.md` for locations and `approval-and-gates.md` for human decision authority.
+This file owns cross-skill evidence integrity and state distinctions. Skill procedures and templates MUST NOT weaken it. [Artifact contracts](artifact-contracts.md) own locations, [identifier rules](requirement-identifiers.md) own identity, [manual handoffs](workflow-and-handoffs.md) own continuity fields, and [approval rules](approval-and-gates.md) own human decision authority. [Task workflow](task-workflow.md) owns task field responsibilities and transitions; [context selection](context-selection.md) owns the eight-phase protocol.
 
 ## Reference identity and scope
 
@@ -12,7 +12,7 @@ This file is the authoritative cross-skill specification for references, executi
 ## States and evidence
 
 - Document states: `NOT_STARTED`, `DRAFT`, `IN_REVIEW`, `ACCEPTED`, `BLOCKED`, `STALE`, `SUPERSEDED`. A generated draft cannot approve itself.
-- Execution statuses: `NOT_RUN`, `PASS`, `FAIL`, `BLOCKED`, `DEFERRED`, `WAIVED`. `WAIVED` requires named authority and justification, not a simulated PASS.
+- Check outcomes: `NOT_RUN`, `PASS`, `FAIL`, `BLOCKED`, `DEFERRED`, `WAIVED`. `WAIVED` requires named authority and justification, not a simulated PASS. Canonical task receipts support the narrower PASS/FAIL/BLOCKED/NOT_RUN set; task execution and independent verification have separate lifecycle states defined in [task workflow](task-workflow.md).
 - A PASS test needs test ID, full command or CI job identifier, exit code/result, timestamp UTC, environment, source revision (and dirty-worktree note), and existing immutable CI URL or local evidence path under `evidence/`.
 - Evidence for a different revision is stale until impact analysis confirms continued applicability. Never interpret words `PASS` or `APPROVED` in free-form prose as proof.
 - A validator may declare STRUCTURAL_PASS but MUST leave `engineering_approval` as `NOT_EVALUATED`.
@@ -36,3 +36,14 @@ Every acceptance criterion must have an observable outcome, at least one linked 
 For independent review, ask three questions: (1) do accepted requirements and ACs reflect the work objective, user intent and applicable constraints; (2) does the implementation correctly satisfy them; and (3) is the actual evidence relevant, current, reproducible and of sufficient test quality? Map the first to **specification correctness**, the second to **engineering correctness**, and assess the third across both findings. Review meaningful regression tests, applicable negative or boundary cases, whether tests were weakened, and whether expected results were derived independently from requirements or trusted behavior rather than copied from the implementation. Record evidence and gaps; resolve intent conflicts and approvals through authorized human decisions, not inference.
 
 Keep the existing two distinct findings. The optional `verification_axes` metadata records both with explicit evidence or `NOT_RUN` and does not grant approval. These questions do not change its schema, invalidate existing reports, or require a new file.
+
+
+## Shared completion checks
+
+Checklists that reference this section require these checks in addition to their stage-specific acceptance conditions. Retrieve this bounded section; a reference does not waive a check.
+
+- [ ] All applicable required and conditional input roles are resolved or recorded as BLOCKED, never fabricated.
+- [ ] Output follows this skill's unique template and its contractual destination (or a reconciled project-owned path).
+- [ ] Evidence and source freshness are cited; NOT_RUN, UNKNOWN and NOT_APPROVED are not converted into PASS.
+- [ ] No unrelated artifacts are created, no approval is inferred, and no next skill is automatically invoked.
+- [ ] Handoff identifies current work ID, artifacts, blockers, actual status and prerequisites for the next user invocation.

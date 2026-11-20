@@ -10,3 +10,8 @@
 Every skill above requires its own explicit user invocation.
 
 **Evidence:** command, exit code, timestamp when known, environment, Git revision, log or stable CI link, mapping to test IDs. Lack of evidence must remain NOT_RUN. On a failure, return to the earliest impacted [stage](feature-development.md) and revalidate affected work.
+
+For structured work, resolve selected task state and revision from canonical YAML, independently evaluate code and ACs, write the report, then update only verification fields. See [task lifecycle and recovery](../../shared/task-workflow.md).
+
+
+When a project enables `docs/project/quality-gates.json`, inspect `quality evaluate --work-id ID` before recommending PASS. Required task gates constrain `task verify`; `--require-verification` separately checks independent verification for release review. Impact findings suggest revalidation, but neither impact nor gate commands authorize skill invocation or release approval.

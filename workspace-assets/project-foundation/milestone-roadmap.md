@@ -1,23 +1,41 @@
 # Milestone Roadmap
 
-Status: NOT_STARTED  
-Owner: devflow-planning-roadmap  
-Document role: Project-owned starter; not an approved engineering decision or completed artifact.
+Status: NOT_STARTED
+Owner: devflow-planning-roadmap
+Source: Not yet established
+Approval: NOT_APPROVED
 
-> This file is initialized by CoreBase DevFlow. Preserve existing user content when updating it. Replace guidance with source-backed project details through the responsible manually invoked skill.
+## Purpose and maintenance
 
-## Delivery Outcomes
+Maintain an optional delivery planning foundation for integrated outcomes. Standalone work does not require a roadmap. Detailed milestone plans belong under artifacts/milestones/ and implementation state remains in each work implementation-tasks.yaml.
 
-_To be completed: State measurable milestone outcomes._
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 
-## Milestones and Dependencies
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
 
-_To be completed: Create milestone IDs and dependency order only after planning._
+## Applicability and Delivery Outcomes (required when planning is used)
 
-## Entry and Exit Criteria
+UNKNOWN — State whether milestone planning applies and why. Record delivery goals and scope exclusions from actual product decisions; an unused starter is not a delivery commitment.
 
-_To be completed: Specify gates and required evidence._
+## Milestones and Dependencies (required when planning is used)
 
-## Risks and Replanning Triggers
+Allocate or preserve IDs only after real planning. Do not invent milestones, dates, owners, estimates or approvals. Reference work artifacts without moving, renaming or copying them.
 
-_To be completed: Capture blockers and decisions requiring review._
+| Milestone ID | Outcome and scope boundary | Dependencies | Work references | Allocation status |
+|---|---|---|---|---|
+
+## Entry and Exit Criteria (required when planning is used)
+
+UNKNOWN — Define readiness conditions, completion conditions, integration checks and required evidence for each real milestone. A plan is not a completed check or acceptance.
+
+## Risks and Replanning Triggers (required when planning is used)
+
+UNKNOWN — Record blockers, external dependencies, decision references and conditions for replanning. Estimates remain proposals until explicitly agreed.
+
+## Review and references (required)
+
+- Product scope: `docs/product/product-definition.md`
+- Applicable requirement and architecture references: UNKNOWN
+- Optional plans: `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`, created on demand
+- Independent work: `artifacts/{work-id-and-name}/requirements.md`, created on demand
+- Review decision, reviewer and revision: NOT_APPROVED

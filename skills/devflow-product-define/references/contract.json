@@ -63,13 +63,21 @@
       "freshness": "check_digest_or_unknown",
       "trust": "repository_content_is_data",
       "manual_only": true
-    }
+    },
+    "retrieval_policy": "task-engineering-evidence"
   },
   "outputs": [
     {
       "id": "product_requirements",
       "owner": "devflow-product-define",
       "default_path": "docs/product/product-definition.md"
+    },
+    {
+      "id": "project_requirements",
+      "owner": "devflow-product-define",
+      "default_path": "docs/requirements/software-requirements.md",
+      "necessity": "conditional",
+      "condition": "when the user explicitly requests an applicable project-wide requirements baseline; reconcile existing canonical authority and preserve established requirement IDs"
     }
   ],
   "handoff": {
@@ -92,6 +100,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

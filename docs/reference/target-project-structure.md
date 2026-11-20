@@ -1,6 +1,8 @@
 # Target project structure — artifact-first work
 
-This is the recommended default, not an instruction to rearrange existing source trees. Installation creates missing project knowledge starters and an empty `artifacts/` root. It does not create milestones, work folders, or placeholder stage records. Each skill requires a separate explicit user invocation.
+CoreBase DevFlow combines an engineering harness, a project documentation/template kit and a context harness. This is the default for an empty project, not an instruction to rearrange application code or established documentation. Installation creates missing project knowledge starters and an empty `artifacts/` root. Each skill requires a separate explicit user invocation.
+
+## Default foundation
 
 ```text
 target-project/
@@ -8,33 +10,67 @@ target-project/
 ├── .agents/skills/                 # Codex when selected
 ├── .claude/skills/                 # Claude when selected
 ├── .corebase-devflow/              # Managed utility runtime
+│   ├── bin/corebase-devflow
+│   ├── tasks/
+│   ├── context_harness/
+│   ├── validators/
+│   ├── assurance/
+│   ├── common.py
+│   ├── impact.py
+│   ├── quality.py
+│   ├── providers.py
+│   ├── shared/
+│   ├── pyproject.toml
+│   ├── uv.lock
+│   └── manifest.json              # Managed-file ownership, not task state
 ├── docs/                          # Stable project knowledge
 │   ├── README.md
 │   ├── project/
-│   ├── product/
-│   ├── requirements/              # Project-wide baseline, when applicable
+│   │   ├── project-profile.md
+│   │   ├── engineering-conventions.md
+│   │   ├── code-design.md
+│   │   ├── glossary.md
+│   │   ├── tool-providers.md       # All providers disabled by default
+│   │   └── memory/                # Empty until source-backed findings exist
+│   ├── product/product-definition.md
+│   ├── requirements/software-requirements.md  # Applicability not established
 │   ├── architecture/
-│   ├── design/                    # Shared design, not per-work records
-│   └── delivery/                  # Optional roadmap
-├── artifacts/
-│   ├── FEAT-001-session-timeout/   # {work-id-and-name}; standalone
-│   │   ├── requirements.md
-│   │   ├── technical-design.md
-│   │   ├── test-specification.md
-│   │   ├── implementation-tasks.md
-│   │   ├── implementation-record.md
-│   │   ├── verification-report.md
-│   │   └── evidence/              # Optional actual logs or evidence links
-│   ├── milestones/                # Optional coordination, created on demand
-│   │   └── M1-core-runtime/
-│   │       ├── milestone-plan.md
-│   │       ├── milestone-requirements.md  # Only when needed
-│   │       └── milestone-verification.md
-│   └── releases/                  # Independent of milestones
-│       └── R1-first-release/
-│           └── release-readiness.md
-├── src/                           # Existing application layout, if any
-└── tests/                         # Existing application layout, if any
+│   │   ├── architecture-overview.md
+│   │   ├── decisions/             # Empty
+│   │   └── diagrams/              # Empty
+│   ├── design/
+│   │   ├── design-overview.md
+│   │   └── component-designs/     # Empty
+│   └── delivery/milestone-roadmap.md  # Optional planning, initially unused
+├── artifacts/                     # Empty; no sample work or delivery folders
+└── <existing application code and tests>
+```
+
+All 11 documentation starters have NOT_STARTED status and NOT_APPROVED review state. The root AGENTS.md supplies general instructions, not project facts. `workspace-assets/project-foundation/` supplies the document contents; `runtime/common.py` maps their destinations and maintaining workflows. Provider guides remain optional source/release templates under the foundation's `providers/` subdirectory and are not installed by default.
+
+Existing documents are never overwritten. A partial foundation using default paths receives only missing documents. Numbered documentation or unrecognized Markdown outside supported extension areas suppresses foundation creation; the installer reports a reconciliation path instead of choosing document authority. Supported extensions include memory, provider/domain/maintenance notes, ADRs, architecture diagrams, shared component designs and legacy delivery steps. Inspect the reported layout before owner-approved reconciliation. Use `--no-init` for any custom layout or intentional omission. Default `--init` fills missing starters on reapply, including deleted ones; `--no-init` preserves their absence. No project document enters the managed manifest.
+
+## Conditional engineering records
+
+The following are examples of records created only when needed by an explicitly invoked workflow. Installation creates none of them.
+
+```text
+artifacts/
+├── FEAT-001-session-timeout/   # {work-id-and-name}; standalone
+│   ├── requirements.md
+│   ├── technical-design.md
+│   ├── test-specification.md
+│   ├── implementation-tasks.yaml
+│   ├── verification-report.md
+│   └── evidence/              # Optional actual logs or evidence links
+├── milestones/                # Optional coordination, created on demand
+│   └── M1-core-runtime/
+│       ├── milestone-plan.md
+│       ├── milestone-requirements.md  # Only when needed
+│       └── milestone-verification.md
+└── releases/                  # Independent of milestones
+    └── R1-first-release/
+        └── release-readiness.md
 ```
 
 The tree shows possible outputs, not files to scaffold in advance. Use independent IDs such as `FEAT-001`, `BUG-001`, and `EN-001`; preserve established project IDs, including IDs that use an older convention. Adding or changing milestone membership does not rename the work ID or move its folder.

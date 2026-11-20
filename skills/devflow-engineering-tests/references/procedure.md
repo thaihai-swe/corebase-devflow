@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-engineering-tests`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Read `.corebase-devflow/shared/context-selection.md` only where context rules are needed. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+The user must explicitly invoke `devflow-engineering-tests`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
 
 ## Work method
 
@@ -16,12 +16,16 @@ The user must explicitly invoke `devflow-engineering-tests`. Read `references/co
 
 - For each governing acceptance criterion, define a test oracle. Compare acceptance ID references using `corebase-devflow assurance consistency --work-id WORK_ID`; explain unresolved gaps rather than inventing executable evidence.
 
+## Documentation ownership and applicability
+
+Use applicable project testing and security conventions with work ACs and relevant design references. Keep planned tests under the canonical work folder; do not create duplicate project requirements or treat template guidance as an acceptance oracle.
+
 ## Decision rules and boundaries
 
 - Do not claim tests executed or mark a planned scenario as passing. Do not prescribe weakening, removing or skipping existing tests to obtain a pass; surface conflicting or obsolete tests for review.
-- Record facts, proposals, executed checks and formal approval as separate states. Inspect the actual repository before making structural claims.
-- Use bounded `corebase-devflow context` checks only when needed and available; they provide structural evidence, not semantic approval or permission to invoke another skill. If unavailable, mark the automated check NOT_RUN.
-- If new evidence invalidates an accepted input, identify the upstream owner and impacted work IDs; do not quietly edit an authoritative artifact belonging to another skill.
+- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
+- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
+- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

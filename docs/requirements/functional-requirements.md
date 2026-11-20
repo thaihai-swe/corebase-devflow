@@ -19,3 +19,6 @@ Apply, dry-run, validate, no-init and uninstall have distinct effects. Hash owne
 Maintainer tools use Python 3.9+ standard library. Host names map to dedicated project-relative destinations; independent discovery remains external. Distribution excludes caches and OS metadata.
 
 See [acceptance criteria](acceptance-criteria.md) for testable normal, negative, and edge paths.
+
+
+Shared runtime impact assessment must remain read-only and distinguish explicit relationships from uncertainty. Optional project gates must use observed, current evidence, preserve failure/waiver distinctions and constrain unsupported task verification PASS. Neither capability grants approval or invokes a skill. Their operational contracts are [impact rules](../../shared/change-impact-rules.md) and [quality gates](../../shared/quality-gates.md).

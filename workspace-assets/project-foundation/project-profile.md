@@ -1,43 +1,60 @@
 # Project Profile
 
-Status: NOT_STARTED  
-Owner: devflow-product-init  
-Document role: Project-owned canonical repository profile; no approvals or factual claims are implied.
+Status: NOT_STARTED
+Owner: devflow-product-init
+Source: Not yet established
+Approval: NOT_APPROVED
 
-## Project identity and purpose
+## Purpose and maintenance
 
-_UNKNOWN — Confirm the project's identity, users, purpose, and existing product references._
+Keep a concise project identity and route readers to the current canonical sources. Detailed product needs, requirements, architecture and work state belong in their respective documents, not this profile.
 
-## Repository overview
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 
-_UNKNOWN — Record observed application source, tests, build commands, host instructions and documentation locations._
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
 
-## Verified technologies and dependencies
+## Project identity and scope (required)
 
-_UNKNOWN — Support each identified technology or version with a repository path/revision._
+- Project name: UNKNOWN
+- Purpose and intended users: UNKNOWN
+- Scope summary and exclusions: UNKNOWN
+- Greenfield or brownfield basis: UNKNOWN
 
-## Engineering standards and project instructions
+## Repository and entry points (required)
 
-_UNKNOWN — Link to the project's authoritative instructions and conventions, without copying them._
+Record observed paths and commands; do not impose a source layout. A recorded command is not permission to execute it or a configured quality gate.
 
-## Canonical project document index
+| Concern | Observed path or command | Source / revision | Confirmed or unknown |
+|---|---|---|---|
 
-| Concern | Canonical path | Verified status |
+Include source-code roots, test locations, build/test entry points, supported language versions and dependencies. Leave unobserved facts UNKNOWN; separate commands found in configuration from commands actually executed.
+
+## Canonical project document index (required)
+
+The paths below are defaults, not evidence that the documents apply or are complete. Reconcile legacy `docs/project/project-context.md`, `docs/PROJECT_PROFILE.md` and established equivalents before selecting authority; never silently duplicate, move or merge them.
+
+| Concern | Canonical default | State |
 |---|---|---|
+| Navigation | `docs/README.md` | NOT_STARTED |
+| Engineering standards | `docs/project/engineering-conventions.md` | NOT_STARTED |
+| Code design | `docs/project/code-design.md` | NOT_STARTED |
+| Terminology | `docs/project/glossary.md` | NOT_STARTED |
+| Optional providers | `docs/project/tool-providers.md` | NOT_STARTED |
 | Product | `docs/product/product-definition.md` | NOT_STARTED |
-| Requirements | `docs/requirements/software-requirements.md` | NOT_STARTED |
-| Architecture | `docs/architecture/architecture-overview.md` | NOT_STARTED |
-| Shared component designs | `docs/design/design-overview.md` | NOT_STARTED |
-| Delivery roadmap | `docs/delivery/milestone-roadmap.md` | NOT_STARTED |
-| Development work | `artifacts/{work-id-and-name}/` | NOT_STARTED |
-| Optional milestone grouping | `artifacts/milestones/` | NOT_STARTED |
+| Project requirements | `docs/requirements/software-requirements.md` | NOT_STARTED |
+| Architecture and decisions | `docs/architecture/architecture-overview.md` | NOT_STARTED |
+| Shared designs | `docs/design/design-overview.md` | NOT_STARTED |
+| Optional delivery roadmap | `docs/delivery/milestone-roadmap.md` | NOT_STARTED |
+| Development work | `artifacts/{work-id-and-name}/requirements.md` | Created on demand |
 
-## Legacy document reconciliation
+## Confirmed facts and unknowns (required)
 
-Inspect any existing `docs/project/project-context.md`, `docs/PROJECT_PROFILE.md`, or project-specific equivalent before treating this starter as authoritative. Link to or consolidate existing content only with the project's approval; never overwrite or silently create a second source of truth.
+| Fact or unresolved question | Source / revision | Confidence or status | Owner / next check |
+|---|---|---|---|
 
-## Open questions and provenance
+## Review and freshness (required)
 
-- Source revisions and inspected paths: UNKNOWN
-- Unresolved questions / blockers: UNKNOWN
-- Recorded approval: NOT_APPROVED
+- Inspected paths and revision: UNKNOWN
+- Actual checks and evidence: NOT_RUN
+- Review decision and authority: NOT_APPROVED
+- Recheck when repository entry points or canonical documentation paths change.

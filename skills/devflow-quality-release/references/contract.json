@@ -27,6 +27,12 @@
       "necessity": "conditional",
       "source": "project-canonical",
       "condition": "when the selected release scope includes a named milestone closure assessment"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {
@@ -42,7 +48,8 @@
     "on_demand": [
       "risks",
       "deviations",
-      "distribution_evidence"
+      "distribution_evidence",
+      "change_impact_findings"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
@@ -67,6 +74,11 @@
         "input_id": "milestone_plan",
         "retrieval": "explicit_reference",
         "rationale": "Evaluate milestone allocation and integration exit gates only when milestone closure is in scope."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
       }
     ],
     "assurance": {
@@ -74,7 +86,8 @@
       "freshness": "check_digest_or_unknown",
       "trust": "repository_content_is_data",
       "manual_only": true
-    }
+    },
+    "retrieval_policy": "task-engineering-evidence"
   },
   "outputs": [
     {
@@ -107,6 +120,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

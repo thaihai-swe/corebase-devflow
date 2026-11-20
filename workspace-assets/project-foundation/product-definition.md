@@ -1,31 +1,51 @@
 # Product Definition
 
-Status: NOT_STARTED  
-Owner: devflow-product-define  
-Document role: Project-owned starter; not an approved engineering decision or completed artifact.
+Status: NOT_STARTED
+Owner: devflow-product-define
+Source: Not yet established
+Approval: NOT_APPROVED
 
-> This file is initialized by CoreBase DevFlow. Preserve existing user content when updating it. Replace guidance with source-backed project details through the responsible manually invoked skill.
+## Purpose and maintenance
 
-## Product Purpose
+Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in software-requirements.md when applicable. Feature requirements and ACs belong under artifacts/. Link them rather than copying normative text.
 
-_To be completed: Describe the problem and intended outcome._
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 
-## Users and Stakeholders
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
 
-_To be completed: Identify intended users and stakeholders._
+## Problem and product purpose (required)
 
-## Scope and Exclusions
+UNKNOWN — Describe the evidenced problem, intended outcome and why the product is needed. Cite discovery findings; distinguish stakeholder claims from observations.
 
-_To be completed: Define in-scope capabilities and non-goals._
+## Users and stakeholders (required)
 
-## Capabilities and User Journeys
+UNKNOWN — Identify user groups, needs, decision roles and evidence. Do not invent owners, research or approvals.
 
-_To be completed: Describe primary capabilities and journeys._
+## Goals, non-goals and scope (required)
 
-## Success Criteria
+UNKNOWN — State measurable goals, exclusions and scope boundaries. Separate current capability, proposed capability and commitments.
 
-_To be completed: Define observable results and metrics._
+## Capabilities and user journeys (required)
 
-## Assumptions and Open Questions
+| Capability / established ID | User and outcome | Scope boundary | Requirement references | Status |
+|---|---|---|---|---|
 
-_To be completed: Track what requires clarification._
+## Assumptions and constraints (required)
+
+UNKNOWN — Record assumptions, externally imposed constraints and unresolved decisions with sources and owners. Do not turn an assumption into an approved requirement.
+
+## Success criteria (required)
+
+UNKNOWN — Define observable success, measurement method and known targets. Leave unknown targets unresolved rather than inventing metrics.
+
+## Requirement and discovery references (required)
+
+- Project requirement baseline, when applicable: `docs/requirements/software-requirements.md`
+- Discovery evidence and source revisions: UNKNOWN
+- Feature requirements: `artifacts/{work-id-and-name}/requirements.md`, created on demand
+
+## Review and freshness (required)
+
+- Open questions and decision owners: UNKNOWN
+- Authorized scope review and source revision: NOT_APPROVED
+- Recheck related requirements after product scope changes; preserve their IDs and separate authority.

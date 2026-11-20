@@ -3,7 +3,7 @@
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ## Purpose
-CoreBase DevFlow is a repository-native AI software-engineering skills kit. It helps coding hosts and human developers turn requests into source-grounded requirements, architecture, scoped engineering tasks, implementation work and evidence-based verification. It reduces premature implementation, context drift, undocumented decisions, disconnected tests, and false completion claims.
+CoreBase DevFlow combines a repository-native AI Software Engineering Harness, Project Documentation and Template Kit, and Context Engineering Harness. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Eleven reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
 
 ## Intended users
 - Engineers using Codex, Claude Code or a compatible coding host with file access.
@@ -16,7 +16,7 @@ CoreBase DevFlow is a repository-native AI software-engineering skills kit. It h
 3. **Explicit ownership:** one canonical owner per artifact; preserve existing project names and IDs; do not overwrite user-owned project files on installation.
 4. **Evidence before status:** planned tests are not run tests; reports must show PASS/FAIL/BLOCKED/NOT_RUN and evidence; only authorized reviewers can approve.
 5. **Progressive context:** select the smallest required source set, track freshness and unresolved dependencies, never silently omit mandatory sources.
-6. **Minimal runtime:** no independent AI execution loop, task scheduler, state machine, context compiler, automatic approval gate, hosted service or built-in subagent system.
+6. **Minimal runtime:** deterministic canonical task lifecycle, bounded context retrieval, read-only impact analysis and optional evidence-backed checks. There is no independent AI execution loop, autonomous scheduler, automatic approval, hosted service or built-in subagent system.
 
 ## Supported features
 - 16 focused skills spanning product, architecture, planning, engineering, development, verification, release assessment and knowledge management.

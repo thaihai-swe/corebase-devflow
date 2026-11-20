@@ -19,4 +19,4 @@
 | Stale | Evidence or artifact requires reassessment after its source changed |
 | Reviewer approval | Authorized decision made outside DevFlow skill text |
 
-**Status vocabulary:** `NOT_STARTED`, `DRAFT`, `IN_REVIEW`, `REVIEWED`, `BLOCKED` for document progress; `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN` for test results; `STALE` for superseded evidence. Do not treat a `REVIEWED` document as released or approved code.
+State dimensions and compatibility aliases are defined once in [engineering integrity](../../shared/engineering-integrity.md) and [task workflow](../../shared/task-workflow.md). Document progress, implementation progress, verification, source freshness, executed checks and human approval are separate. REVIEWED does not establish acceptance, and STALE does not mean SUPERSEDED.

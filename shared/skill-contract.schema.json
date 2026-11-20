@@ -170,6 +170,9 @@
               "const": true
             }
           }
+        },
+        "retrieval_policy": {
+          "const": "task-engineering-evidence"
         }
       }
     },

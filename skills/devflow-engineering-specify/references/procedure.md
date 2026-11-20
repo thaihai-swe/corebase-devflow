@@ -14,6 +14,12 @@ The user must explicitly invoke `devflow-engineering-specify` with a bounded wor
 6. Check AC uniqueness, testability and boundary/negative coverage. Identify unsupported assumptions and approval decisions without inventing tests or approvals.
 7. If requirements conflict with an existing milestone plan, report the impacted allocation for its owner to reconcile. Do not edit the milestone plan or other skills' artifacts. Record status and a portable manual handoff.
 
+Apply the shared rules in `.corebase-devflow/shared/context-selection.md` to the selected scope. Resolve partial retrieval and freshness blockers before completion claims.
+
+## Documentation ownership and applicability
+
+Distinguish an applicable project-wide SRS from an unfilled starter. Reference governing product requirement IDs and relevant architecture decisions without duplicating their full text. This skill owns work requirements under artifacts/, not the project baseline or product definition.
+
 ## Decision rules and boundaries
 
 - This skill is the sole owner of work requirements. Milestone planning may propose allocation but must not create or own these requirements.

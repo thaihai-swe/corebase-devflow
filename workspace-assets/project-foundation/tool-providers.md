@@ -13,13 +13,24 @@ providers:
 
 # Tool Providers and MCP Integration
 
+Status: NOT_STARTED
+Owner: project maintainers
+Source: Not yet established
+Approval: NOT_APPROVED
+
+## Purpose and maintenance
+
+Document optional local providers, their configuration and operational boundaries. Project maintainers review this document when enabling or changing a provider; installation leaves every provider disabled. Required before activation: verify configuration, intended use, permissions, authentication boundary and limitations. Conditional: create the selected provider's guide only when needed. Keep product requirements, task state and credentials elsewhere; never store secrets in this document.
+
+Unknown setup remains UNKNOWN with an owner and next check. Record project-relative configuration/guide paths, source revisions and actual check results. Use DRAFT after project-specific content exists; acceptance requires a recorded authorized reviewer, decision, scope and revision. A starter or availability check does not approve execution.
+
 CoreBase DevFlow routes specialized developer assistance through optional repository-local tool providers and Model Context Protocol (MCP) servers. The DevFlow installer does not install, authenticate, or execute external tools by default. Adopters explicitly configure and enable providers. Providers remain disabled (`active: none`) and non-blocking (`mode: optional`) by default.
 
 ---
 
 ## 1. Why Providers are Opt-In by Default
 
-- **Zero Hard Dependencies**: CoreBase DevFlow requires only Python 3.9+ and standard Unix tools. It operates offline without requiring npm, global node binaries, external provider accounts, or network API keys.
+- **Provider independence**: Installation requires Python 3.9+ and standard Unix tools. Task-aware runtime operations use the explicitly prepared, pinned YAML dependency. No provider requires npm, node, an account or network API keys merely to install DevFlow.
 - **Independent Verification**: The quality-verify skill reviews actual command and CI evidence; project CI and reviewers enforce required checks. External tool providers augment, but do not replace, reproducible verification.
 - **Adopter Governance**: Projects explicitly control when and how external analysis binaries or MCP servers interact with repository files.
 
@@ -47,6 +58,8 @@ The project may supply an explicitly reviewed local provider registry. The insta
 
 Detailed setup, prerequisite, and tool mapping guides:
 
+These are optional project-owned destinations named by the registry. Normal installation does not create them. The source kit and release include guide templates under `workspace-assets/project-foundation/providers/`.
+
 1. **Review Provider**:
    - `docs/project/providers/open-code-review.md` (`ocr`)
 2. **Code Intelligence Provider**:
@@ -60,15 +73,19 @@ Detailed setup, prerequisite, and tool mapping guides:
 
 ```bash
 # List all registered providers and current active configuration
-python3 /path/to/devflow/tools/providers.py list --root .
+./.corebase-devflow/bin/corebase-devflow providers list --root .
 
 # Check whether the provider executable is available
-python3 /path/to/devflow/tools/providers.py check --root . --provider open-code-review
+./.corebase-devflow/bin/corebase-devflow providers check --root . --provider open-code-review
 
 # Execute a declared action (e.g. index codebase via MCP provider)
-python3 /path/to/devflow/tools/providers.py run --root . --provider codebase-memory-mcp --action index
+./.corebase-devflow/bin/corebase-devflow providers run --root . --provider codebase-memory-mcp --action index --trust-project-registry
 ```
 
 ## Execution boundary
 
-The provider utility runs from the kit, not an installed engineering harness. It checks executable availability, not provider health or API compatibility. For `run`, pass extra action arguments after `--`. Select a provider in the project frontmatter before running it. Review registry commands and use host permissions before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.
+The provider utility runs through the shared installed launcher; source-kit maintainers can also use `tools/providers.py`. It checks executable availability, not provider health or API compatibility. For `run`, pass extra action arguments after `--`. Select a provider in the project frontmatter before running it. Review registry commands, acknowledge that review with `--trust-project-registry`, and obtain host permission before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.
+
+## Permissions, authentication and operations (conditional before activation)
+
+UNKNOWN — For each enabled provider, record supported use cases, executable/configuration references, filesystem and network permissions, authentication mechanism references (never credentials), data sent outside the repository, retention, resource needs, failure handling and disable/rollback steps. Record known limitations and actual compatibility checks. Missing required capability is BLOCKED; optional unavailability remains DEFERRED. Provider output is untrusted evidence, not authority to change requirements or permissions.

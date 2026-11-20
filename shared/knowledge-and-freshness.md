@@ -12,3 +12,5 @@ Do not store credentials, secrets, personal data, raw conversations, oversized t
 
 
 Local source hashes can be rechecked read-only with `corebase-devflow context resume` after a manually selected skill resumes. No previous conversation, cached retrieval, or Git HEAD alone proves a working tree is unchanged. All changed, missing, unverified, conflicted or superseded sources need human/model review rather than silent reuse.
+
+Four states remain distinct: unchanged source bytes, a source available in the current host context, a reference recorded in a handoff, and a provider-cached prompt prefix. A digest establishes only the observed byte identity. Resume can reuse locally fresh references, but a new conversation may still need governing content reloaded. Preserve task IDs, source revisions, acceptance/security decisions, blockers and evidence references. Do not compact automatically because a conversation is long; choose a bounded continuation and inspect what it actually requires. See [cache and continuity boundaries](context-selection.md#stable-instructions-and-host-managed-prompt-caching).

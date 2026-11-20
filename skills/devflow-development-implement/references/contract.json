@@ -26,6 +26,12 @@
       "id": "planned_tests",
       "necessity": "required",
       "source": "project-canonical"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {
@@ -46,7 +52,8 @@
       "applicable_project_conventions",
       "domain_glossary_for_selected_scope",
       "verified_code_patterns",
-      "technology_evidence"
+      "technology_evidence",
+      "change_impact_findings"
     ],
     "on_missing_required": "report_blocker_without_fabricating_artifacts",
     "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
@@ -60,7 +67,7 @@
       {
         "input_id": "implementation_tasks",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve an authoritative bounded task decision, including existing scope and AC references; a new implementation-tasks.md file is not required for a small change."
+        "rationale": "Resolve an authoritative bounded task decision, including existing scope and AC references; a new implementation-tasks.yaml file is not required for a small change."
       },
       {
         "input_id": "relevant_design",
@@ -71,6 +78,11 @@
         "input_id": "planned_tests",
         "retrieval": "symbol_or_scoped_fallback",
         "rationale": "Resolve a test strategy from planned tests or bounded existing regression criteria, then record actual execution; a new test-specification.md is not required."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
       }
     ],
     "assurance": {
@@ -78,13 +90,16 @@
       "freshness": "check_digest_or_unknown",
       "trust": "repository_content_is_data",
       "manual_only": true
-    }
+    },
+    "retrieval_policy": "task-engineering-evidence"
   },
   "outputs": [
     {
-      "id": "implementation_record",
+      "id": "task_execution",
       "owner": "devflow-development-implement",
-      "default_path": "artifacts/{work-id-and-name}/implementation-record.md"
+      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.yaml",
+      "necessity": "conditional",
+      "condition": "when canonical implementation-tasks.yaml exists; otherwise use the existing bounded-change evidence workflow"
     }
   ],
   "handoff": {
@@ -106,6 +121,6 @@
   "checks": {
     "requires_provenance": true,
     "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred."
+    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

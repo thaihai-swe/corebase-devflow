@@ -10,6 +10,8 @@
 4. Recheck changed upstream sources and record impacted documents/evidence per [change impact](change-impact-rules.md).
 5. Finish with exact output location and next **suggested** skill; wait for another explicit user invocation.
 
+Project foundations remain project-owned after installation. Initialization maintains identity and routing; discovery records observations and unknowns; definition owns product scope and an explicitly requested applicable SRS; architecture owns system structure and separate ADRs. Work skills own the artifacts under their work folder. Knowledge records point to canonical sources, verification assesses evidence, and maintenance diagnoses consistency. Maintainers reconcile shared indexes and standards. No workflow rewrites all project documents or treats a starter as an approved input. See [document authority](artifact-contracts.md#documentation-foundation-and-authority).
+
 ## Minimum portable handoff fields
 
 | Field | Requirement |
@@ -36,3 +38,5 @@ Optional milestone planning references work IDs and paths at `artifacts/mileston
 When resuming, reuse the existing handoff and canonical artifacts; update only fields affected by the selected work instead of regenerating upstream documents. Compare material source references, Git revision and working-tree state where available. Check completed and pending task IDs, evidence, decisions and blockers before continuing; a handoff cannot invoke another skill. Recheck sources and checks affected by changes, record impact and rerun the affected checks as needed. Treat stale results as historical until revalidated. If freshness cannot be checked, report `UNKNOWN` instead of reusing a prior PASS as current. Keep the handoff concise and preserve exact paths, approvals and blockers.
 
 Read-only resumption may compare recorded SHA-256 digests and working-tree state before the user-invoked skill continues. Use the optional embedded `context_assurance` and `change_assessment` metadata when appropriate; do not create separate mandatory records, invoke a next skill or infer completion from a fresh hash alone.
+
+For structured tasks, derive handoff progress from canonical `implementation-tasks.yaml`; handoff summaries are transient views, not another authoritative progress file. Use `task show` for selected task context and `--history` only when prior attempts are relevant.

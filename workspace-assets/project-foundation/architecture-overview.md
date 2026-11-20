@@ -1,35 +1,54 @@
 # Architecture Overview
 
-Status: NOT_STARTED  
-Owner: devflow-architecture-design  
-Document role: Project-owned starter; not an approved engineering decision or completed artifact.
+Status: NOT_STARTED
+Owner: devflow-architecture-design
+Source: Not yet established
+Approval: NOT_APPROVED
 
-> This file is initialized by CoreBase DevFlow. Preserve existing user content when updating it. Replace guidance with source-backed project details through the responsible manually invoked skill.
+## Purpose and maintenance
 
-## Architectural Drivers
+Describe the system-level architectural foundation and governing constraints. Code conventions belong in code-design.md; feature contracts belong in work technical-design.md. Record observed and proposed architecture separately.
 
-_To be completed: List approved requirements, quality attributes and constraints._
+Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 
-## System Context and Boundaries
+Project maintainers own this document. Use only the explicitly invoked owner workflow within its scope. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
 
-_To be completed: Describe external systems, actors, and trust boundaries._
+## Architectural Drivers (required)
 
-## Components and Ownership
+UNKNOWN — Link governing requirements, architectural objectives, quality attributes and constraints. State how each driver will be assessed.
 
-_To be completed: Define component responsibilities and data ownership._
+## System Context and Boundaries (required)
 
-## Interfaces and Data Flows
+UNKNOWN — Identify actors, external systems, trust boundaries and system scope from source-backed evidence. Do not invent dependencies or diagrams.
 
-_To be completed: Specify contracts, dependencies and data movement._
+## Components and Ownership (required)
 
-## Operational and Failure Behavior
+| Observed or proposed component | Responsibility | Data owner | Dependency / source | Status |
+|---|---|---|---|---|
 
-_To be completed: Document failure, security and recovery considerations._
+## Interfaces and Data Flows (required)
 
-## Tradeoffs and Decisions
+UNKNOWN — Describe component relationships, dependency directions, key interfaces, data flows and external integrations. Reference detailed contracts without duplicating them.
 
-_To be completed: Link to reviewed ADRs where appropriate._
+## Operational and Failure Behavior (required)
 
-## Diagram References
+UNKNOWN — Explain startup, normal and failure paths, recovery and security implications. Identify unresolved architectural risks.
 
-_To be completed: Link to self-contained Mermaid *.source.md diagrams when available._
+## Deployment context (conditional)
+
+UNKNOWN — Record verified runtime/deployment boundaries, configuration and operational constraints when relevant. Do not assume an infrastructure platform.
+
+## Tradeoffs and Decisions (required)
+
+UNKNOWN — Record key alternatives, rationale and consequences. Link governing ADRs under `docs/architecture/decisions/`; proposals are not accepted decisions. Preserve history and supersession links.
+
+## Diagram References (conditional)
+
+UNKNOWN — Link real diagram sources under `docs/architecture/diagrams/`. If Mermaid is used, retain self-contained *.source.md files. Do not fabricate diagrams to fill this section.
+
+## Review, risks and unknowns (required)
+
+- Requirement sources and revisions: UNKNOWN
+- Known risks, unresolved boundaries and decision owners: UNKNOWN
+- Authorized architecture review and evaluated revision: NOT_APPROVED
+- Recheck affected shared and work-specific designs after architectural changes.

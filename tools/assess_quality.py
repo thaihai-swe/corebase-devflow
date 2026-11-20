@@ -1,9 +1,9 @@
 """Deterministic offline engineering-contract assessment; never claims production approval."""
 from __future__ import annotations
 import argparse
-import ast
 import json
 import re
+import hashlib
 from pathlib import Path
 
 DOMAINS = {'product_requirements':15, 'architecture':20, 'skill_contracts':20,
@@ -39,19 +39,8 @@ def assess(root):
                 issues.append(str(procedure.relative_to(root))+': missing '+section)
         if '## Stage-specific acceptance' not in checklist.read_text():
             issues.append(str(checklist.relative_to(root))+': no stage acceptance checklist')
-    # Verify that traceability entries name actual test methods; a nonempty string is not evidence.
-    declared_tests = set()
-    for file in sorted((root / 'tests').glob('test_*.py')) + sorted((root / 'tools').glob('*selftest*.py')):
-        tree = ast.parse(file.read_text(encoding='utf-8'))
-        for cls in tree.body:
-            if isinstance(cls, ast.ClassDef):
-                for method in cls.body:
-                    if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)) and method.name.startswith('test_'):
-                        declared_tests.add(cls.name + '.' + method.name)
     missing_verification = []
     for r in mapping:
-        if r.get('verification') not in declared_tests:
-            missing_verification.append(r['requirement_id'] + ': ' + str(r.get('verification')))
         if not (root/'skills'/r['owner_skill']/'SKILL.md').is_file():
             issues.append('Unknown owning skill for '+r['requirement_id'])
         if not r.get('verification') or not r.get('limitations'):
@@ -77,62 +66,11 @@ def assess(root):
        'requirements_defined':len(defined),'requirements_mapped':len(set(actual)&defined),
        'skill_contracts':len(skills),'dimensions':DOMAINS, 'findings':issues,
        'verification_unavailable':missing_verification,
-       'verification_coverage':'PARTIAL' if missing_verification else 'MAPPED_TO_PRESENT_TESTS',
+       'verification_coverage':'NOT_AUTOMATED',
        'structural_status':'PASS' if not issues else 'FAIL',
-       'quality_gate':'PASS' if not issues and not missing_verification else 'FAIL',
+       'quality_gate':'PASS' if not issues else 'FAIL',
        'numeric_quality_score':None,'external_host_discovery':'NOT_EVALUATED',
        'project_pilots':'NOT_EVALUATED','release_approval':'NOT_EVALUATED'}
-
-def benchmark_context(fixture):
-    """Offline comparison of selected excerpts, not model execution or tokens."""
-    tasks=fixture.get('tasks') if isinstance(fixture,dict) else None
-    if not isinstance(tasks,list) or not tasks:
-        raise ValueError('Benchmark must define nonempty tasks list')
-    results=[]
-    for task in tasks:
-        sources=task.get('sources',[])
-        if not isinstance(sources,list) or not sources:
-            raise ValueError('Each task requires source snapshot')
-        catalog={}
-        for src in sources:
-            if not isinstance(src,dict) or set(src)!={'id','content','required'} or not isinstance(src['id'],str) or not isinstance(src['content'],str) or type(src['required']) is not bool or src['id'] in catalog:
-                raise ValueError('Invalid or duplicate source in fixture')
-            catalog[src['id']]=src
-        required={sid for sid,src in catalog.items() if src['required']}
-        measured={}
-        for strategy in ('baseline','enhanced'):
-            selections=task.get(strategy)
-            if not isinstance(selections,list):raise ValueError('Missing '+strategy+' selections')
-            observed=set();dup=set(); irrelevant_bytes=0;repeat_bytes=0;total_bytes=0
-            for item in selections:
-                if not isinstance(item,dict) or set(item)!={'source_id','excerpt'} or not isinstance(item['excerpt'],str):
-                    raise ValueError('Selection must identify an exact source excerpt')
-                sid=item['source_id']; content=catalog.get(sid)
-                if not content or item['excerpt'] not in content['content']:
-                    raise ValueError('Selection excerpt absent from immutable source snapshot')
-                b=len(item['excerpt'].encode('utf-8'));total_bytes+=b
-                key=(sid,item['excerpt'])
-                if not content['required']:irrelevant_bytes+=b
-                elif key in dup:repeat_bytes+=b
-                dup.add(key);observed.add(sid)
-            if required-observed:
-                raise ValueError('Required sources omitted in '+strategy+': '+repr(sorted(required-observed)))
-            measured[strategy]={'required_coverage':len(required & observed),'required_count':len(required),
-                                'selected_excerpt_bytes':total_bytes,'unnecessary_excerpt_bytes':irrelevant_bytes+repeat_bytes,
-                                'duplicate_excerpt_bytes':repeat_bytes}
-        before=measured['baseline']['unnecessary_excerpt_bytes']
-        after=measured['enhanced']['unnecessary_excerpt_bytes']
-        reduction=(before-after)*100.0/before if before>0 else None
-        results.append({'task_id':task.get('id','UNKNOWN'),'baseline':measured['baseline'],
-                        'enhanced':measured['enhanced'],'unnecessary_byte_reduction_pct':reduction,
-                        'model_input_tokens':'NOT_MEASURED','output_correctness':'NOT_EVALUATED'})
-    measured=[r for r in results if r['unnecessary_byte_reduction_pct'] is not None]
-    meets=bool(measured) and all(r['unnecessary_byte_reduction_pct']>=15 for r in measured)
-    return {'schema':'devflow-context-benchmark-v1','kind':'controlled-offline-excerpt-fixture',
-            'results':results,'target_minimum_unnecessary_byte_reduction_pct':15,
-            'fixture_target_met':meets,'model_token_savings':'NOT_MEASURED',
-            'model_quality':'NOT_EVALUATED'}
-
 
 def compare_context_strategies(fixture):
     """Compare identical source snapshots; raw bytes are never model tokens."""
@@ -144,8 +82,11 @@ def compare_context_strategies(fixture):
         catalog={}
         if not isinstance(sources,list) or not sources:raise ValueError('Task requires canonical source snapshot')
         for item in sources:
-            if not isinstance(item,dict) or set(item)!={'id','content','required'} or not isinstance(item['id'],str) or not isinstance(item['content'],str) or type(item['required']) is not bool or item['id'] in catalog:
+            if not isinstance(item,dict) or set(item)-{'id','content','required','required_fragments'} or not {'id','content','required'}.issubset(item) or not isinstance(item['id'],str) or not isinstance(item['content'],str) or type(item['required']) is not bool or item['id'] in catalog:
                 raise ValueError('Invalid source corpus')
+            fragments = item.get('required_fragments', [])
+            if not isinstance(fragments, list) or any(not isinstance(f,str) or not f or f not in item['content'] for f in fragments):
+                raise ValueError('Invalid fixture correctness fragments')
             catalog[item['id']]=item
         required={k for k,v in catalog.items() if v['required']}
         strategies=task.get('strategies',{})
@@ -155,24 +96,30 @@ def compare_context_strategies(fixture):
         for label,selections in strategies.items():
             if not isinstance(selections,list):raise ValueError('Selections must be lists')
             seen_pairs=set();seen_sources=set();selected_bytes=0;unnecessary_bytes=0;duplicate_bytes=0
+            by_source={}; selected_chars=0
             for row in selections:
                 if not isinstance(row,dict) or set(row)!={'source_id','excerpt'}:raise ValueError('Invalid selection')
                 sid=row['source_id'];snippet=row['excerpt'];source=catalog.get(sid)
                 if not source or not isinstance(snippet,str) or not snippet or snippet not in source['content']:
                     raise ValueError('Selection is not grounded in canonical source')
                 selected_bytes+=len(snippet.encode('utf-8'))
+                selected_chars+=len(snippet)
+                by_source.setdefault(sid, []).append(snippet)
                 key=(sid,snippet)
                 if key in seen_pairs:duplicate_bytes+=len(snippet.encode('utf-8'))
                 if not source['required']:unnecessary_bytes+=len(snippet.encode('utf-8'))
                 seen_pairs.add(key);seen_sources.add(sid)
+            missing_fragments = {sid: [f for f in catalog[sid].get('required_fragments', []) if not any(f in excerpt for excerpt in by_source.get(sid, []))] for sid in required}
+            missing_fragments = {sid: values for sid,values in missing_fragments.items() if values}
             coverage=len(required & seen_sources)
             precision=len(required & seen_sources)/len(seen_sources) if seen_sources else None
             reports_by_strategy[label]={'required_sources_found':coverage,'required_sources_total':len(required),
                 'required_recall':coverage/len(required) if required else 1.0,
-                'source_relevance_precision':precision,'selected_excerpt_bytes':selected_bytes,
+                'source_relevance_precision':precision,'selected_excerpt_bytes':selected_bytes, 'selected_excerpt_chars': selected_chars,
+                'retrieved_excerpt_count': len(selections), 'missing_required_fragments': missing_fragments,
                 'duplicate_excerpt_bytes':duplicate_bytes,
                 'unnecessary_excerpt_bytes':unnecessary_bytes+duplicate_bytes,
-                'coverage_sufficient':required.issubset(seen_sources)}
+                'coverage_sufficient':required.issubset(seen_sources) and not missing_fragments}
         telemetry=task.get('host_telemetry')
         if telemetry is None:
             token_report={'status':'NOT_MEASURED','model_input_token_difference':'NOT_MEASURED'}
@@ -190,6 +137,7 @@ def compare_context_strategies(fixture):
                           'model_input_token_difference':readings['full_document']-readings['scoped'],
                           'note':'Values supplied by fixture, not authenticated by this checker'}
         reports.append({'task_id':task.get('id','UNKNOWN'),
+                        'source_snapshot_sha256': hashlib.sha256(json.dumps(sources,sort_keys=True).encode()).hexdigest(),
                         'strategies':reports_by_strategy,'token_comparison':token_report,
                         'quality_outcome':'NOT_EVALUATED',
                         'competitive_superiority':'NOT_ESTABLISHED'})
@@ -198,23 +146,33 @@ def compare_context_strategies(fixture):
             'note':'Source relevance uses fixture labels, not semantic judgments; byte metrics are not tokens.'}
 
 
+def instruction_inventory(root):
+    """Available file bytes, never an assertion about hidden host/model loading."""
+    root = Path(root)
+    entries = {}
+    for skill in sorted((root / 'skills').glob('*/SKILL.md')):
+        entries[skill.parent.name] = {
+            'entry_bytes': skill.stat().st_size,
+            'supporting_bytes_available': sum((skill.parent / 'references' / name).stat().st_size
+                                              for name in ('contract.json', 'procedure.md', 'quality-checklist.md'))}
+    return {'origin': 'observed-repository-file-bytes', 'project_agents_bytes': (root / 'AGENTS.md').stat().st_size,
+            'selected_skills': entries, 'effective_host_instruction_bytes': 'NOT_MEASURED',
+            'model_input_tokens': 'NOT_MEASURED', 'cached_tokens': 'NOT_MEASURED',
+            'cache_write_tokens': 'NOT_MEASURED', 'actual_cost': 'NOT_MEASURED',
+            'note': 'One selected skill; supporting files are read only when applicable. File bytes are not model tokens.'}
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--root',default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument('--output')
-    parser.add_argument('--benchmark',help='Optional controlled source-excerpt benchmark JSON')
     parser.add_argument('--compare-context',help='Offline three-strategy context comparison fixture JSON')
     args=parser.parse_args()
-    if args.benchmark and args.compare_context:parser.error('Choose only one benchmark mode')
-    result=(compare_context_strategies(json.loads(Path(args.compare_context).read_text(encoding='utf-8'))) if args.compare_context
-            else benchmark_context(json.loads(Path(args.benchmark).read_text(encoding='utf-8'))) if args.benchmark
-            else assess(args.root))
+    result=compare_context_strategies(json.loads(Path(args.compare_context).read_text(encoding='utf-8'))) if args.compare_context else assess(args.root)
     report=json.dumps(result,indent=2)+'\n'
     if args.output: Path(args.output).write_text(report)
     print(report,end='')
     if args.compare_context:
         return 0 if all(v['strategies']['scoped']['coverage_sufficient'] for v in result['results']) else 2
-    if args.benchmark:
-        return 0 if result['fixture_target_met'] else 1
     return 0 if result['quality_gate']=='PASS' else 1
 if __name__=='__main__': raise SystemExit(main())

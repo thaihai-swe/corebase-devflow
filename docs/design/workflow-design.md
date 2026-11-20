@@ -12,7 +12,7 @@ Each stage is entered only through a fresh, explicit user invocation. Stage sequ
 | Design | Accepted specification and architecture | Design decisions/interfaces | Critical alternatives and constraints addressed |
 | Tests | ACs and design | Positive/negative test scenarios | Every applicable AC covered |
 | Tasks | Specification, design, scenarios | Ordered tasks/dependencies | Each task points to expected evidence |
-| Implement | Reviewed tasks and authorization | Code changes and execution record | Executed outputs labeled, unresolved work explicit |
+| Implement | Reviewed tasks and authorization | Code changes and canonical YAML execution fields | Executed outputs labeled, unresolved work explicit |
 | Verify | Code revision, ACs, executed checks | Verification report | Actual evidence evaluated; approval remains external |
 
 A small bug fix may reuse existing specifications and design, but must still reproduce the failure, add a regression scenario and collect execution evidence. An architecture change reopens only impacted downstream artifacts. An optional milestone references independent work cycles and ends with integration evidence; it does not own or relocate work folders. Release readiness is independent of milestone completion. Use the shortest safe risk-based flow and create no placeholders for stages not performed. An existing applicable project SRS is conditional input, not an invented prerequisite for specify.

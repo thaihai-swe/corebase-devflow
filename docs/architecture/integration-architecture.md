@@ -8,11 +8,11 @@
 
 ## Provider boundary
 
-The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/project/tool-providers.md`. `tools/providers.py` checks availability and can run explicitly selected actions with authorization; it does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
+The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/project/tool-providers.md`. `runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust; the launcher exposes `providers list|check|run`, and `tools/providers.py` preserves the maintainer entry point. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
 
 ## Repository boundary
 
-The installer may create missing project foundations; after creation those files are project-owned. The checksum manifest covers installed skill/shared files only. Project `artifacts/`, docs, source and tests remain authoritative; CI/reviewers are the acceptance enforcement layer.
+The installer may create missing project foundations; after creation those files are project-owned. The checksum manifest covers installed skills, shared contracts, runtime and dependency metadata. Generated virtual environments and project `artifacts/`, docs, source and tests are outside managed ownership; CI/reviewers are the acceptance enforcement layer.
 
 ## Compatibility claims
 

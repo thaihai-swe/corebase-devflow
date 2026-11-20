@@ -4,31 +4,52 @@ set -eu
 BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RUNTIME_DIR=$(dirname "$BIN_DIR")
 PYTHON=${PYTHON:-python3}
+ENV_DIR="$RUNTIME_DIR"
+if [ ! -f "$ENV_DIR/pyproject.toml" ]; then
+  ENV_DIR=$(dirname "$RUNTIME_DIR")
+fi
+if [ -x "$ENV_DIR/.venv/bin/python" ]; then
+  PYTHON="$ENV_DIR/.venv/bin/python"
+elif [ -x "$ENV_DIR/.venv/Scripts/python.exe" ]; then
+  PYTHON="$ENV_DIR/.venv/Scripts/python.exe"
+fi
+CONTEXT_CLI="$RUNTIME_DIR/context_harness/cli.py"
+VALIDATOR_CLI="$RUNTIME_DIR/validators/validate_artifacts.py"
+ASSURANCE_CLI="$RUNTIME_DIR/assurance/engineering_assurance.py"
 case "${1:-}" in
+  task)
+    shift
+    exec "$PYTHON" "$RUNTIME_DIR/tasks/cli.py" "$@"
+    ;;
+  impact|quality|providers)
+    COMMAND="$1"
+    shift
+    exec "$PYTHON" "$RUNTIME_DIR/$COMMAND.py" "$@"
+    ;;
   context)
     shift
-    exec "$PYTHON" "$RUNTIME_DIR/context_harness/cli.py" "$@"
+    exec "$PYTHON" "$CONTEXT_CLI" "$@"
     ;;
   validate)
     shift
     case "${1:-}" in
       artifacts)
         shift
-        exec "$PYTHON" "$RUNTIME_DIR/validators/validate_artifacts.py" --root "$(dirname "$RUNTIME_DIR")" "$@"
+        exec "$PYTHON" "$VALIDATOR_CLI" --root "$(dirname "$RUNTIME_DIR")" "$@"
         ;;
       *) echo 'Usage: corebase-devflow validate artifacts --work-id ID [--milestone-id M1] [--strict] [--json]' >&2; exit 2 ;;
     esac
     ;;
   doctor)
     shift
-    exec "$PYTHON" "$RUNTIME_DIR/assurance/engineering_assurance.py" --project "$(dirname "$RUNTIME_DIR")" doctor "$@"
+    exec "$PYTHON" "$ASSURANCE_CLI" --project "$(dirname "$RUNTIME_DIR")" doctor "$@"
     ;;
   assurance)
     shift
-    exec "$PYTHON" "$RUNTIME_DIR/assurance/engineering_assurance.py" --project "$(dirname "$RUNTIME_DIR")" "$@"
+    exec "$PYTHON" "$ASSURANCE_CLI" --project "$(dirname "$RUNTIME_DIR")" "$@"
     ;;
   --help|-h|help|'')
-    echo 'Usage: corebase-devflow {context <plan|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|evaluate|feedback>} [options]'
+    echo 'Usage: corebase-devflow {impact analyze|quality <validate|evaluate|run|ingest>|providers <list|check|run>|task <show|list|validate|start|progress|check|finish|block|verify|refresh|approve|revise|migrate>|context <plan|task|sources|reference|evidence|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|feedback>} [options]'
     echo 'Run context subcommands with --help for exact options. No automatic skill invocation.'
     ;;
   *) echo 'Unknown command. Run corebase-devflow --help.' >&2; exit 2 ;;
