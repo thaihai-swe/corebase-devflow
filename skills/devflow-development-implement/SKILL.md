@@ -13,20 +13,20 @@ User explicitly authorizes implementing a selected ready task or bounded softwar
 
 ## Responsibility and boundaries
 
-This skill owns only `tasks[].execution` in `artifacts/{work-id-and-name}/implementation-tasks.yaml`. Planning fields belong to tasks; verification fields belong to verify. Explicit user invocation only; never chain skills or invent approvals, tests or deployed behavior.
+This skill owns only `tasks[].execution` in `artifacts/{work-id-and-name}/implementation-tasks.yaml`. Planning fields belong to tasks; verification fields belong to verify.
 
 ## Entry and context
 
-Read `references/contract.json` and resolve required inputs and conditional applicability. Apply only relevant sections of `.corebase-devflow/shared/context-selection.md` and the per-skill operating contract in `.corebase-devflow/shared/workflow-and-handoffs.md`. Record source paths/revisions; missing, stale, partial or contradictory mandatory context is BLOCKED.
+Read `references/contract.json` and `.corebase-devflow/shared/workflow-and-handoffs.md` (source kit: `shared/workflow-and-handoffs.md`). Resolve inputs using `.corebase-devflow/shared/context-selection.md`.
 
 ## Execution
 
-Read `references/procedure.md` for the work method and boundaries; use only applicable details. Use bounded context tools when needed; retrieval grants no permission, and unavailable checks are NOT_RUN.
+Apply relevant steps in `references/procedure.md`.
 
 ## Deliverable and review
 
-Use `templates/execution-check.json` for observed check receipts and the deterministic task runtime to update execution fields; validate with `references/quality-checklist.md`. Preserve IDs, provenance and uncertainty. Structural validation is not engineering approval.
+Use `templates/execution-check.json` for observed check receipts and the deterministic task runtime to update execution fields; validate with `references/quality-checklist.md`.
 
 ## Manual handoff
 
-Suggested next skill(s): devflow-quality-verify. Return the minimum portable handoff defined in the shared workflow contract; suggestion is not authorization.
+Suggested next skill(s): devflow-quality-verify. Return the shared portable handoff.

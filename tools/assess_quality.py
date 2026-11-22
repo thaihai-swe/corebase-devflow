@@ -162,16 +162,90 @@ def instruction_inventory(root):
             'note': 'One selected skill; supporting files are read only when applicable. File bytes are not model tokens.'}
 
 
+
+def benchmark_transport(root, repeats=7):
+    """Measure actual local subprocess transport on an identical synthetic source."""
+    import statistics
+    import subprocess
+    import sys
+    import tempfile
+    import time
+    if type(repeats) is not int or not 1 <= repeats <= 30:
+        raise ValueError('Benchmark repeats must be 1..30')
+    root = Path(root).resolve()
+    cli = root / 'runtime/context_harness/cli.py'
+    ids = ['REQ-%03d' % i for i in range(1, 9)]
+    text = '# Synthetic requirements\n\n' + '\n\n'.join(
+        '- ' + identifier + ': Preserve scoped behavior.\n'
+        '  Validate the input boundary.\n  Record the observed outcome.\n'
+        '  Reject unsupported inputs.' for identifier in ids) + '\n'
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / 'requirements.md'
+        source.write_text(text, encoding='utf-8')
+        base = [sys.executable, str(cli), 'sources', '--project', folder, '--file', 'requirements.md']
+        selection = [arg for identifier in ids for arg in ('--id', identifier)]
+        scenarios = {'batch_default':[base + selection], 'batch_compact':[base + selection + ['--compact']],
+                     'individual_default':[base + ['--id', i] for i in ids]}
+        durations = {k:[] for k in scenarios}
+        sizes = {k:[] for k in scenarios}
+        expected = None
+        for iteration in range(repeats):
+            labels = list(scenarios)
+            points = labels[iteration % len(labels):] + labels[:iteration % len(labels)]
+            for label in points:
+                start = time.perf_counter()
+                responses = [subprocess.run(command, capture_output=True, check=True, timeout=15)
+                             for command in scenarios[label]]
+                durations[label].append((time.perf_counter() - start)*1000)
+                sizes[label].append(sum(len(r.stdout) for r in responses))
+                observed = {}
+                for response in responses:
+                    result = json.loads(response.stdout)
+                    if result['status'] != 'RETRIEVED' or not result['mandatory_context_complete']:
+                        raise ValueError('Benchmark fixture retrieval incomplete')
+                    for item in result['sources']:
+                        excerpt = item['excerpt']
+                        lines = excerpt['lines']
+                        if result.get('excerpt_line_encoding') == 'number-text-pairs-v1':
+                            lines = [dict(line=n, text=t) for n,t in lines]
+                        observed[item['reference']] = (item['sha256'], item['status'], lines)
+                if set(observed) != set(ids) or (expected is not None and observed != expected):
+                    raise ValueError('Benchmark content, provenance or required-ID coverage changed')
+                expected = observed
+    return {'schema':'devflow-transport-benchmark-v1', 'basis':'local synthetic fixture; Python subprocess startup included',
+            'python_version':sys.version.split()[0], 'repeats_per_strategy':repeats,
+            'required_ids':len(ids), 'equivalent_selected_content':True,
+            'strategies':{k:{'cli_calls_per_sample':len(scenarios[k]),
+                             'median_stdout_bytes':statistics.median(sizes[k]),
+                             'median_elapsed_ms':round(statistics.median(durations[k]),2)} for k in scenarios},
+            'actual_model_tokens':'NOT_MEASURED', 'provider_cache':'NOT_MEASURED',
+            'actual_model_cost':'NOT_MEASURED', 'engineering_correctness':'NOT_EVALUATED'}
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--root',default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument('--output')
-    parser.add_argument('--compare-context',help='Offline three-strategy context comparison fixture JSON')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--compare-context',help='Offline three-strategy context comparison fixture JSON')
+    mode.add_argument('--skill-inventory',action='store_true',help='Derive input and output inventory from skill contracts')
+    mode.add_argument('--benchmark-feature',action='store_true',help='Run scripted scoped feature fixture')
+    mode.add_argument('--benchmark-transport',action='store_true',help='Run bounded local transport benchmark')
+    parser.add_argument('--repeats',type=int,default=7,help='Transport benchmark samples per strategy')
     args=parser.parse_args()
-    result=compare_context_strategies(json.loads(Path(args.compare_context).read_text(encoding='utf-8'))) if args.compare_context else assess(args.root)
+    from skill_evaluation import inventory, fixture
+    if args.skill_inventory or args.benchmark_feature:
+        result = inventory(args.root) if args.skill_inventory else fixture(args.root)
+        report = json.dumps(result, indent=2)+'\n'
+        if args.output: Path(args.output).write_text(report)
+        print(report,end='')
+        return 0
+    result=(benchmark_transport(args.root,args.repeats) if args.benchmark_transport else
+            compare_context_strategies(json.loads(Path(args.compare_context).read_text(encoding='utf-8'))) if args.compare_context else assess(args.root))
     report=json.dumps(result,indent=2)+'\n'
     if args.output: Path(args.output).write_text(report)
     print(report,end='')
+    if args.benchmark_transport:
+        return 0
     if args.compare_context:
         return 0 if all(v['strategies']['scoped']['coverage_sufficient'] for v in result['results']) else 2
     return 0 if result['quality_gate']=='PASS' else 1

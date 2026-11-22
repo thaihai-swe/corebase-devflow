@@ -9,7 +9,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
-from context_sources import safe_file, MAX_SOURCE_BYTES
+from context_sources import safe_file, MAX_SOURCE_BYTES, DEFAULT_LIMITS
 from context_reuse import reuse_plan
 from check_contracts import load_contract
 
@@ -209,6 +209,24 @@ def prompt_layout(kit, project, skill, work_id):
         raise ValueError('Invalid work/skill identifier')
     contract = load_contract(kit, skill)
     stable = []
+    # Shared policies are stable across skill changes. Reference metadata only;
+    # consumers retrieve relevant sections rather than loading whole files.
+    installed = (Path(kit) / 'manifest.json').is_file()
+    manifest = json.loads(safe_file(kit, 'manifest.json').read_text(encoding='utf-8')) if installed else None
+    policies = []
+    for name in ('workflow-and-handoffs.md', 'context-selection.md'):
+        relative = 'shared/' + name
+        file = safe_file(kit, relative)
+        if file.stat().st_size > MAX_SOURCE_BYTES:
+            raise ValueError('Shared policy exceeds bounded size: ' + name)
+        raw = file.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        path = '.corebase-devflow/' + relative if installed else relative
+        if installed and manifest['shared']['files'].get(path) != digest:
+            raise ValueError('Managed shared policy changed: ' + path)
+        policies.append({'kind': 'shared_policy', 'path': path,
+                         'digest': 'sha256:' + digest, 'bytes': len(raw),
+                         'load': 'RELEVANT_SECTIONS_ONLY'})
     project_rules = Path(project).resolve() / 'AGENTS.md'
     if project_rules.is_file() and not project_rules.is_symlink():
         stable.append({'kind': 'project_rules', 'path': 'AGENTS.md',
@@ -223,6 +241,7 @@ def prompt_layout(kit, project, skill, work_id):
             raise ValueError('Manifest exceeds bounded size')
         manifest = json.loads(install_manifest.read_text(encoding='utf-8'))
         for host, host_data in sorted(manifest.get('hosts', {}).items()):
+            host_locations = []
             for suffix, kind in [('references/contract.json','selected_skill_contract'), ('SKILL.md','selected_skill_entry')]:
                 relative = host + '/skills/' + skill + '/' + suffix
                 candidate = safe_file(project, relative, False)
@@ -230,8 +249,11 @@ def prompt_layout(kit, project, skill, work_id):
                     fingerprint = _fingerprint(project, relative)
                     if host_data.get('files', {}).get(relative) != fingerprint.split(':',1)[1]:
                         raise ValueError('Managed skill file changed: ' + relative)
-                    locations.append((kind, relative, fingerprint))
-            if locations:
+                    host_locations.append((kind, relative, fingerprint))
+            if host_locations and len(host_locations) != 2:
+                raise ValueError('Incomplete managed selected-skill instructions: ' + host)
+            if host_locations:
+                locations = host_locations
                 break
     else:
         for suffix, kind in [('references/contract.json','selected_skill_contract'), ('SKILL.md','selected_skill_entry')]:
@@ -240,8 +262,8 @@ def prompt_layout(kit, project, skill, work_id):
             if file.is_file():
                 data = file.read_bytes()
                 locations.append((kind, relative, 'sha256:' + hashlib.sha256(data).hexdigest()))
-    if not locations:
-        raise ValueError('No validated selected-skill instructions found')
+    if len(locations) != 2:
+        raise ValueError('Complete validated selected-skill instructions required')
     stable.extend({'kind': kind, 'path': path, 'digest': digest,
                    'load': 'CURRENT_SKILL_ONLY'} for kind,path,digest in locations)
     return {'schema': 'devflow-prompt-layout-v1', 'work_id': work_id,
@@ -249,9 +271,16 @@ def prompt_layout(kit, project, skill, work_id):
             'ordered_layers': [
                 {'layer': 'host_and_tool_instructions', 'ownership': 'HOST', 'stability': 'HOST_DEFINED'},
                 {'layer': 'project_rules_and_current_skill', 'ownership': 'DEVFLOW_HOST_INTEGRATION',
-                 'stability': 'UNTIL_FILE_OR_SKILL_CHANGE', 'references': stable},
+                 'stability': 'UNTIL_FILE_OR_SKILL_CHANGE', 'references': stable,
+                 'shared_policy_references': policies,
+                 'prefix_segments': [
+                     {'scope': 'PROJECT', 'references': [r for r in stable if r['kind'] == 'project_rules']},
+                     {'scope': 'CURRENT_SKILL', 'references': [r for r in stable if r['kind'] != 'project_rules']}]},
                 {'layer': 'current_work_and_selected_sources', 'ownership': 'TASK',
                  'stability': 'DYNAMIC', 'references': [{'work_id': work_id, 'skill': skill}]}],
+            'context_budget': {'unit': 'bytes', 'retrieval_defaults': dict(DEFAULT_LIMITS),
+                               'skill_entry_target': 2048, 'mandatory_context_may_be_dropped': False,
+                               'host_tokens': 'NOT_MEASURED'},
             'reuse_previous_skill_instructions': False, 'cache_hit': 'NOT_OBSERVABLE',
             'cache_control': 'NO_PROVIDER_API_IN_DEVFLOW',
             'recommendation': 'Use stable ordering when the host permits it; observe actual cache tokens through host telemetry.'}

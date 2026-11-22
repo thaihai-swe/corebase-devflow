@@ -40,3 +40,9 @@ Skill contracts can list applicable conventions, bounded-domain vocabulary and c
 The `devflow-system-maintain` skill owns **kit maintenance**, not unrequested edits to an adopter's app. There is no automatic invocation router. User/host must select and approve each step. See [skill catalog](../user-guide/skill-catalog.md).
 
 Skill outcomes are covered by repository self-tests and separately by supervised model-behavior evaluations. A deterministic PASS means only that supplied checks succeeded; it cannot establish engineering correctness. Keep feedback in the current work record and let `devflow-system-maintain` propose changes upon manual invocation.
+
+The maintainer inventory derives input roles and instruction footprints directly from contracts, without asserting host loading.
+
+### Compact skill entry contract
+
+Each `SKILL.md` is limited to 2,048 UTF-8 bytes by package validation. Keep selection, ownership, procedure and output routing local; delegate common invocation rules to the existing shared workflow protocol. This limit applies to the entry, not to the contract, procedure, or required engineering evidence. Read the shared operating section on each invocation and only relevant additional sections. Never omit a mandatory source to satisfy a budget.

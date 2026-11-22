@@ -235,6 +235,10 @@ def check(root):
             # Manual-only is checked in the JSON contract and skill procedure.
             if re.search(r'^disable-model-invocation:\s*false\s*$', skill_text, re.M):
                 failures.append(skill + ': frontmatter explicitly allows implicit invocation')
+            if len(skill_text.encode('utf-8')) > 2048:
+                failures.append(skill + ': SKILL.md exceeds 2048-byte entry budget')
+            if '.corebase-devflow/shared/workflow-and-handoffs.md' not in skill_text:
+                failures.append(skill + ': missing shared invocation protocol reference')
             if 'references/contract.json' not in skill_text:
                 failures.append(skill + ': SKILL.md must reference its contract')
             if re.search(r'(?i)do not run the next skill automatically unless|user-authorized end-to-end task',skill_text):

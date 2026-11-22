@@ -62,7 +62,7 @@ The default routing is in [workflow overview](../workflows/workflow-overview.md)
 
 ## Work item preflight and user control
 
-The read-only `workflow preflight` combines canonical artifact structure checks, explicit source fingerprints, and optional impact analysis as a developer convenience. It is not an orchestration stage and does not replace any skill contract. Results must retain `tests_executed=false`, `approval=NOT_EVALUATED`, `state_mutated=false`, and `next_skill_auto_invoked=false`. A reviewer evaluates applicability and source completeness, then explicitly invokes the relevant skill. Rejected or incomplete evidence must not be reported as tested, verified or approved. For high-risk changes, the tool always indicates a separate human/security review dependency.
+The read-only `workflow preflight` combines canonical artifact structure checks, explicit source fingerprints, and optional impact analysis as a developer convenience. It is not an orchestration stage and does not replace any skill contract. Preflight distinguishes missing artifacts with valid declared omissions from missing artifacts requiring review; both remain absent, not completed. Results must retain `tests_executed=false`, `approval=NOT_EVALUATED`, `state_mutated=false`, and `next_skill_auto_invoked=false`. A reviewer evaluates applicability and source completeness, then explicitly invokes the relevant skill. Rejected or incomplete evidence must not be reported as tested, verified or approved. For high-risk changes, the tool always indicates a separate human/security review dependency.
 
 ## Discoverable workflow routes and convergence
 

@@ -38,6 +38,37 @@ class RoadmapTests(unittest.TestCase):
     def write_delta(self, value):
         self.req.write_text(self.req.read_text()+'\n```devflow-requirement-delta-json\n'+json.dumps(value)+'\n```\n')
 
+    def test_preflight_exposes_valid_omission(self):
+        from workflow import preflight
+        declaration = {'technical-design.md': {'reason': 'Existing design', 'source_refs': [SRS]}}
+        self.req.write_text(self.req.read_text() + '\n```devflow-stage-applicability-json\n' + json.dumps(declaration) + '\n```\n')
+        result = preflight(self.project, 'FEAT-001', 'quick')
+        stage = next(x for x in result['artifacts'] if x['artifact'].endswith('technical-design.md'))
+        self.assertEqual(stage['applicability'], 'OMISSION_DECLARED_AS_CHECKED')
+        self.assertEqual(stage['state'], 'MISSING')
+        self.assertEqual(result['approval'], 'NOT_EVALUATED')
+
+    def test_omission_is_atomic_and_duplicate_keys_rejected(self):
+        from validate_artifacts import stage_omissions, check
+        valid = {'reason': 'Existing design', 'source_refs': [SRS]}
+        invalid = dict(valid, source_refs=['../outside'])
+        declaration = {'technical-design.md': valid, 'test-specification.md': invalid}
+        block = '\n```devflow-stage-applicability-json\n' + json.dumps(declaration) + '\n```\n'
+        self.req.write_text(self.req.read_text() + block)
+        findings = check(self.project, 'FEAT-001')
+        self.assertTrue(any(f['level'] == 'WARNING' and f['path'].endswith('technical-design.md') for f in findings))
+        item = json.dumps(valid)
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            stage_omissions(self.project, '```devflow-stage-applicability-json\n{"technical-design.md":'+item+',"technical-design.md":'+item+'}\n```')
+
+    def test_direct_symbol_batch(self):
+        from cli import direct_sources
+        (self.project / 'example.py').write_text('def first():\n    return 1\n\ndef second():\n    return 2\n')
+        result = direct_sources(KIT, self.project, file='example.py', symbols=['first', 'second'])
+        self.assertEqual(len(result['sources']), 2)
+        with self.assertRaises(ValueError):
+            direct_sources(KIT, self.project, policy='workflow-and-handoffs.md', symbols=['first'])
+
     def test_quick_route(self):
         r=route('quick'); self.assertEqual(len(r['skills']),3); self.assertFalse(r['next_skill_auto_invoked'])
 
@@ -190,5 +221,50 @@ class RoadmapTests(unittest.TestCase):
     def test_named_missing_receipt_does_not_fall_back(self):
         with self.assertRaisesRegex(ValueError,'No readable derived handoff'):
             assemble_context(KIT,self.project,'FEAT-001',DESIGN,SPECIFY,EXCLUSIONS)
+
+    def test_compact_response_preserves_numbered_text_and_blockers(self):
+        from context_sources import present
+        original = {'status':'REVIEW_REQUIRED', 'blockers':['Missing evidence'],
+                    'excerpt':{'lines':[{'line':i,'text':'Example text '+str(i)} for i in range(1,21)], 'sha256':'abc'}}
+        full, f = present(original)
+        compact, c = present(original, compact=True)
+        self.assertEqual(compact.pop('excerpt_line_encoding'), 'number-text-pairs-v1')
+        self.assertLess(len(c.encode()), len(f.encode()))
+        compact['excerpt']['lines'] = [dict(line=n,text=t) for n,t in compact['excerpt']['lines']]
+        self.assertEqual(compact, full)
+        self.assertEqual(original['excerpt']['lines'][0]['line'], 1)
+
+    def test_compact_response_still_respects_budget(self):
+        from context_sources import present
+        value = {'status':'RETRIEVED','lines':[{'line':i,'text':'x'*300} for i in range(20)]}
+        result, _ = present(value, 2048, compact=True)
+        self.assertEqual(result['status'],'PARTIAL')
+        self.assertFalse(result['mandatory_context_complete'])
+
+    def test_direct_artifact_batch(self):
+        from cli import direct_sources
+        self.req.write_text('# Requirements\n\n- REQ-001: Filter entries.\n- AC-001: Enforce ownership.\n')
+        result = direct_sources(KIT,self.project,file=self.req.relative_to(self.project).as_posix(),ids=['REQ-001','AC-001'])
+        self.assertEqual(result['status'],'RETRIEVED')
+        self.assertEqual(len(result['sources']),2)
+        self.assertEqual(result['sources'][0]['excerpt']['lines'][0]['text'],'- REQ-001: Filter entries.')
+
+    def test_policy_selection_and_path_protection(self):
+        from cli import direct_sources
+        result = direct_sources(KIT,self.project,policy='workflow-and-handoffs.md',headings=['Cross-skill context reuse boundary'])
+        self.assertEqual(result['status'],'RETRIEVED')
+        self.assertEqual(result['source_scope'],'KIT_SHARED_POLICY')
+        with self.assertRaises(ValueError): direct_sources(KIT,self.project,policy='../README.md',headings=['README'])
+        with self.assertRaises(ValueError): direct_sources(KIT,self.project,file='abc.md',policy='workflow-and-handoffs.md',headings=['Example'])
+
+    def test_merged_ranges_obey_aggregate_budget(self):
+        from cli import retrieve_sources
+        target = self.project/'data.txt'
+        target.write_text('\n'.join('line '+str(i)+' '+('x'*180) for i in range(20)))
+        r = retrieve_sources(self.project,[{'path':'data.txt','start_line':1,'lines':4,'reason':'first'},
+                      {'path':'data.txt','start_line':3,'lines':4,'reason':'second'}], {'max_context_bytes':1024})
+        self.assertEqual(r['status'],'PARTIAL')
+        self.assertLessEqual(r['selected_excerpt_bytes'],1024)
+        self.assertFalse(r['mandatory_context_complete'])
 
 if __name__=='__main__': unittest.main()

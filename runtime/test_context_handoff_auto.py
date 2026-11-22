@@ -84,6 +84,32 @@ class PromptLayoutTests(unittest.TestCase):
             self.assertTrue(any(x['kind']=='project_rules' for x in refs))
             self.assertFalse(any('devflow-engineering-specify' in x['path'] for x in refs))
 
+    def test_project_prefix_stable_across_skills(self):
+        from context_handoff_auto import prompt_layout
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p/'AGENTS.md').write_text('# Project rules\n', encoding='utf-8')
+            a = prompt_layout(KIT, p, 'devflow-engineering-specify', 'FEAT-001')
+            b = prompt_layout(KIT, p, 'devflow-engineering-design', 'FEAT-002')
+            x = a['ordered_layers'][1]['prefix_segments']
+            y = b['ordered_layers'][1]['prefix_segments']
+            self.assertEqual(x[0], y[0])
+            self.assertNotEqual(x[1], y[1])
+            self.assertEqual(len(y[1]['references']), 2)
+            self.assertTrue(all('devflow-engineering-design' in r['path'] for r in y[1]['references']))
+
+    def test_shared_policy_and_budget_stable(self):
+        from context_handoff_auto import prompt_layout
+        with tempfile.TemporaryDirectory() as d:
+            a = prompt_layout(KIT, d, 'devflow-engineering-specify', 'FEAT-001')
+            b = prompt_layout(KIT, d, 'devflow-engineering-design', 'FEAT-002')
+            refs = a['ordered_layers'][1]['shared_policy_references']
+            self.assertEqual(refs, b['ordered_layers'][1]['shared_policy_references'])
+            self.assertEqual(len(refs), 2)
+            self.assertTrue(all(r['load'] == 'RELEVANT_SECTIONS_ONLY' for r in refs))
+            self.assertFalse(a['context_budget']['mandatory_context_may_be_dropped'])
+            self.assertEqual(a['context_budget']['host_tokens'], 'NOT_MEASURED')
+
     def test_prompt_layout_requires_known_skill(self):
         from context_handoff_auto import prompt_layout
         with tempfile.TemporaryDirectory() as d:

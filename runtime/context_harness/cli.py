@@ -328,6 +328,11 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
                 union = [dict(line=n, text=t) for n, t in sorted(combined.items())]
                 if len(union) > options['max_excerpt_lines'] or len(json.dumps(union, ensure_ascii=False).encode('utf-8')) > 8192:
                     continue
+                # A merged excerpt must obey the same aggregate budget as a new one.
+                other_bytes = sum(len(json.dumps((v.get('excerpt') or v).get('lines', []), ensure_ascii=False).encode('utf-8'))
+                                  for i, v in enumerate(results) if i != position)
+                if other_bytes + len(json.dumps(union, ensure_ascii=False).encode('utf-8')) > options['max_context_bytes']:
+                    continue
                 next_line = union[-1]['line'] + 1
                 continuation = {'path': locator, 'start_line': next_line} if next_line <= prior['total_lines'] else None
                 prior.update(start_line=union[0]['line'], lines=union, continuation=continuation,
@@ -663,6 +668,31 @@ def assemble_context(kit, project, work_id, skill, from_skill, not_applicable=()
             'note':'Complete only as selected; choose additional details if needed. No model context or cache inspection.'}
 
 
+
+def direct_sources(kit, project, file=None, policy=None, ids=(), headings=(), preferences=None, symbols=()):
+    """Explicit batch selectors; no temporary request file or repository-wide scan."""
+    if bool(file) == bool(policy) or not (ids or headings or symbols):
+        raise ValueError('Select exactly one --file or --policy and at least one --id or --heading')
+    if policy and symbols:
+        raise ValueError('Symbol selectors require a project file, not a shared policy')
+    if len(ids) + len(headings) + len(symbols) > 128:
+        raise ValueError('Too many direct selectors')
+    root = project
+    locator = file
+    if policy:
+        if not re.fullmatch(r'[a-z][a-z0-9-]*\.md', policy):
+            raise ValueError('Policy must be a shared Markdown filename')
+        root = kit
+        locator = 'shared/' + policy
+        # Restrict to the installed/source kit shared policy boundary; reject symlinks.
+        safe_file(root, locator)
+    requests = [{'path': locator, kind: value, 'reason': 'Explicit selected ' + ('shared policy' if policy else 'document definition')}
+                for kind, values in (('reference', ids), ('heading', headings), ('symbol', symbols)) for value in values]
+    result = retrieve_sources(root, requests, preferences)
+    if policy:
+        result['source_scope'] = 'KIT_SHARED_POLICY'
+    return result
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--kit', default=str(kit_root()))
@@ -681,7 +711,9 @@ def main():
         if name in ('plan', 'task', 'evidence', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'):
             p.add_argument('--task-id', required=name not in ('plan', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'))
         if name in ('plan', 'sources', 'index', 'reuse'):
-            p.add_argument('--request', required=True)
+            p.add_argument('--request', required=name != 'sources')
+        if name in ('assemble', 'sources', 'reference', 'task', 'evidence', 'inspect', 'symbol'):
+            p.add_argument('--compact', action='store_true', help='Encode excerpt lines as [number,text] pairs; preserve all other fields')
         if name in ('assure', 'resume', 'handoff'):
             p.add_argument('--record', required=True)
         if name in ('inspect', 'symbol', 'reference'):
@@ -712,6 +744,11 @@ def main():
     commands['symbol'].add_argument('--with-excerpt', action='store_true')
     commands['symbol'].add_argument('--lines', type=int, default=25)
     commands['reference'].add_argument('--id', required=True)
+    commands['sources'].add_argument('--file', help='Project-relative document for direct selectors')
+    commands['sources'].add_argument('--policy', help='Managed shared Markdown policy filename')
+    commands['sources'].add_argument('--id', action='append', default=[], help='Exact reference ID; repeatable')
+    commands['sources'].add_argument('--heading', action='append', default=[], help='Exact heading; repeatable')
+    commands['sources'].add_argument('--symbol', action='append', default=[], help='Code symbol; repeatable')
     commands['evidence'].add_argument('--check-id')
     commands['evidence'].add_argument('--failed-only', action='store_true')
     commands['evidence'].add_argument('--history', action='store_true')
@@ -759,11 +796,17 @@ def main():
                 result['required_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'required']
                 result['conditional_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'conditional']
         elif args.command == 'sources':
-            request = bounded_json(args.request)
-            if set(request) - {'sources', 'limits'}:
-                raise ValueError('Source request requires sources and optional limits')
-            options = limits(dict(limits(request.get('limits')), **overrides))
-            result = retrieve_sources(args.project, request.get('sources'), options)
+            if args.request:
+                if args.file or args.policy or args.id or args.heading or args.symbol:
+                    raise ValueError('Choose request JSON or direct selectors, not both')
+                request = bounded_json(args.request)
+                if not isinstance(request, dict) or set(request) - {'sources', 'limits'}:
+                    raise ValueError('Source request requires sources and optional limits')
+                options = limits(dict(limits(request.get('limits')), **overrides))
+                result = retrieve_sources(args.project, request.get('sources'), options)
+            else:
+                result = direct_sources(args.kit, args.project, args.file, args.policy,
+                                        args.id, args.heading, options, symbols=args.symbol)
         elif args.command == 'index':
             request = bounded_json(args.request)
             if not isinstance(request, dict) or set(request) != {'paths'}:
@@ -790,7 +833,7 @@ def main():
             result = assure_plan(args.project, bounded_json(args.record))
         else:
             result = handoff_preflight(args.project, bounded_json(args.record))
-        output, rendered = present(result, options['max_response_bytes'], args.human)
+        output, rendered = present(result, options['max_response_bytes'], args.human, getattr(args, 'compact', False))
         status = 2 if output.get('status') in ('PARTIAL', 'MISSING', 'AMBIGUOUS', 'REVIEW_REQUIRED', 'BLOCKED', 'STALE', 'UNSUPPORTED') else 0
         print(rendered)
         return status

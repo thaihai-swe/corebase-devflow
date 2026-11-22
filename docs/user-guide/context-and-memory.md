@@ -43,3 +43,7 @@ All examples use the same existing launcher and explicit uv environment. JSON is
 A task ID is not required for discovery, architecture, planning or existing bounded small-fix contexts.
 
 For engineering stages with an existing work directory, `context assemble` supports both receipt-backed reuse (`--from-skill PRODUCING_SKILL`) and fresh input resolution (omit the flag). Explicitly resolve conditional roles. Use `reuse-auto` instead only when a reference plan is sufficient; do not run both by default. See [runtime interface](../reference/runtime-interface.md#bounded-context-assembly).
+
+## Retrieve a definition or policy without writing a request file
+
+For a single document, batch specific IDs via `context sources --file PATH --id REQ-001 --id AC-001 --compact`, or select a unique heading via `--heading`. For a shared rule, use `context sources --policy workflow-and-handoffs.md --heading 'Cross-skill context reuse boundary' --compact`. The output includes the original source path, digest and line coordinates. Inspect blockers, clipping and continuations; expand only when needed. These options are optional and do not replace the selected skill's required context or approval checks.

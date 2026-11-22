@@ -684,6 +684,36 @@ def resolve_feature_workspace(root, feature_id, milestone_id=None):
     return selected
 
 
+def stage_omissions(root, planning):
+    """Parse the canonical optional declaration atomically (no partial acceptance)."""
+    blocks = re.findall(r'```devflow-stage-applicability-json\s*\n(.*?)\n```', planning, re.S)
+    if len(blocks) > 1:
+        raise ValueError('Multiple stage applicability declarations')
+    if not blocks:
+        return {}
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate stage applicability key: ' + key)
+            result[key] = value
+        return result
+    declaration = json.loads(blocks[0], object_pairs_hook=unique_pairs)
+    if not isinstance(declaration, dict):
+        raise ValueError('Stage applicability must be an object')
+    for stage, decision in declaration.items():
+        if stage not in STAGES or stage in ('requirements.md', 'verification-report.md'):
+            raise ValueError('Stage cannot be omitted: ' + stage)
+        if not isinstance(decision, dict) or set(decision) != {'reason', 'source_refs'}:
+            raise ValueError('Omitted stage requires reason and source_refs')
+        refs = decision['source_refs']
+        if not isinstance(decision['reason'], str) or not decision['reason'].strip() or not isinstance(refs, list) or not refs:
+            raise ValueError('Omission requires a reason and existing decision sources')
+        if not all(safe_local_path(root, ref, require_file=True) for ref in refs):
+            raise ValueError('Unsafe or missing omission decision source')
+    return declaration
+
+
 def check(root, work_id, milestone_id=None):
     root = Path(root).resolve()
     results = []
@@ -717,28 +747,11 @@ def check(root, work_id, milestone_id=None):
         except (ValueError, OSError, TypeError) as error:
             record('ERROR', base + '/requirements.md', 'Invalid requirement delta: ' + str(error))
     omitted = {}
-    if planning is not None and feature.is_file() and not feature.is_symlink():
-        blocks = re.findall(r'```devflow-stage-applicability-json\s*\n(.*?)\n```', planning, re.S)
-        if len(blocks) > 1:
-            record('ERROR', base, 'Multiple stage applicability declarations')
-        elif blocks:
-            try:
-                declaration = json.loads(blocks[0])
-                if not isinstance(declaration, dict):
-                    raise ValueError('Stage applicability must be an object')
-                for stage, decision in declaration.items():
-                    if stage not in STAGES or stage in ('requirements.md', 'verification-report.md'):
-                        raise ValueError('Stage cannot be omitted: ' + stage)
-                    if not isinstance(decision, dict) or set(decision) != {'reason', 'source_refs'}:
-                        raise ValueError('Omitted stage requires reason and source_refs')
-                    refs = decision['source_refs']
-                    if not isinstance(decision['reason'], str) or not decision['reason'].strip() or not isinstance(refs, list) or not refs:
-                        raise ValueError('Omission requires a reason and existing decision sources')
-                    if not all(safe_local_path(root, ref, require_file=True) for ref in refs):
-                        raise ValueError('Unsafe or missing omission decision source')
-                    omitted[stage] = decision
-            except (ValueError, TypeError) as error:
-                record('ERROR', base, str(error))
+    if planning is not None:
+        try:
+            omitted = stage_omissions(root, planning)
+        except (ValueError, TypeError) as error:
+            record('ERROR', base, str(error))
     texts = {}
     task_data = None
     for name in STAGES:

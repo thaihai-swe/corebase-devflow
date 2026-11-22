@@ -52,7 +52,7 @@
 
 ## Explicit stage applicability
 
-For a lightweight route, requirements.md may contain one fenced `devflow-stage-applicability-json` object. Keys are omitted planning filenames (`technical-design.md`, `test-specification.md`, `implementation-tasks.yaml`). Each value requires a nonempty `reason` and `source_refs`, a nonempty list of existing project-relative files containing the reused decisions. The validator suppresses missing-file warnings only for valid declarations. It rejects unsafe or missing sources. Requirements, implementation evidence and verification cannot be omitted through this mechanism. Existing documents remain subject to normal checks. This declaration establishes structure, not semantic adequacy or approval.
+For a lightweight route, requirements.md may contain one fenced `devflow-stage-applicability-json` object. Keys are omitted planning filenames (`technical-design.md`, `test-specification.md`, `implementation-tasks.yaml`). Each value requires a nonempty `reason` and `source_refs`, a nonempty list of existing project-relative files containing the reused decisions. The validator suppresses missing-file warnings only for valid declarations. A declaration is validated atomically; duplicate JSON keys or any invalid entry invalidate the entire declaration. Workflow preflight uses the same parser and exposes declared omissions without asserting approval. It rejects unsafe or missing sources. Requirements, implementation evidence and verification cannot be omitted through this mechanism. Existing documents remain subject to normal checks. This declaration establishes structure, not semantic adequacy or approval.
 
 ```devflow-stage-applicability-json
 {
@@ -98,3 +98,16 @@ Run `workflow delta-preview` before reconciliation. Actual authorized review and
 ## Lean artifact representation
 
 Use Markdown for engineering reasoning and observable contracts, JSON for strict machine contracts, receipts and optional structured deltas, and canonical YAML for task state. Reference existing identifiers and evidence rather than maintaining duplicate representations. Common metadata may be recorded once and referenced by the portable handoff; include every applicable field from the shared handoff contract. Preserve required headings, identifiers, approvals, provenance, actual evidence and explicit gaps. Optional navigation indexes are references, not another status ledger. Existing project records require no migration.
+
+## Minimum useful engineering artifacts
+
+
+Use the owned template as a coverage guide, not a requirement to duplicate every fact. Preserve
+canonical schemas, IDs, provenance, actual evidence, authorization, and mandatory semantic content.
+For Markdown, omit genuinely optional sections when irrelevant; explicitly record non-applicability
+with reason for conditional engineering decisions. Never omit unresolved mandatory information or
+suppress a blocker to shorten a record. Reuse source-backed references for repeated decisions and
+evidence when the reader can resolve them. Required coverage, applicable constraints and evidence
+take precedence over document length. Use existing deterministic validators before claiming
+structural consistency; a validator cannot supply missing engineering judgments. Structured YAML
+task state remains canonical and must conform to its schema.

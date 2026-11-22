@@ -88,3 +88,7 @@ Existing root `milestones/`, legacy `development-steps/`, and existing `artifact
 ## Living specifications and derived context
 
 No new mandatory project directories are introduced. The current SRS stays at `docs/requirements/software-requirements.md` when applicable. Proposed and historical deltas belong in the current work folder's `requirements.md`; review and execution evidence use the existing work records. Derived receipts and index metadata stay under the optional managed cache, not under `docs/`. The source kit's CI workflow and regression tests are maintainer-only and are not installed into adopter projects.
+
+## Runtime footprint and ownership
+
+Install only the skills, shared contracts and explicit runtime allowlist defined by the installer. Maintainer tests, architecture illustrations, CI configuration and release builders remain in the source kit. A second installed host has its own skill discovery path but shares the managed runtime. Do not remove compatibility entry points or cached handoffs as a blanket cleanup; derived caches may be discarded when no longer needed, while canonical project documents and evidence must be preserved. Direct source selection and compact transport add no generated files or project directories.

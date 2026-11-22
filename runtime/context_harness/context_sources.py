@@ -304,9 +304,29 @@ def scrub(value):
     return value
 
 
-def present(result, maximum=65536, human=False):
+def pack_excerpt_lines(value):
+    """Lossless representation of numbered excerpt lines; preserve all other fields."""
+    if isinstance(value, list):
+        return [pack_excerpt_lines(v) for v in value]
+    if isinstance(value, dict):
+        packed = {}
+        for key, item in value.items():
+            if (key == 'lines' and isinstance(item, list) and item
+                    and all(isinstance(v, dict) and set(v) == {'line', 'text'}
+                            and type(v['line']) is int and isinstance(v['text'], str) for v in item)):
+                packed[key] = [[v['line'], v['text']] for v in item]
+            else:
+                packed[key] = pack_excerpt_lines(item)
+        return packed
+    return value
+
+
+def present(result, maximum=65536, human=False, compact=False):
     """Never label an output complete after removing constraints to fit a byte budget."""
     result = scrub(result)
+    if compact:
+        result = pack_excerpt_lines(result)
+        result['excerpt_line_encoding'] = 'number-text-pairs-v1'
     encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2 if human else None,
                                        separators=None if human else (',', ':'))
     rendered = encode(result)

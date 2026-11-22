@@ -77,3 +77,30 @@ Use `context resume --record` with the existing handoff record to assess prior s
 For the next host comparison, use the same starting snapshot, model configuration, permissions, CI checks and acceptance criteria. Compare low-risk bug, ordinary brownfield change, high-risk authorization change, paused/resumed work and stale verification evidence. Record actual host input/output/cached tokens, latency, total cost, tool calls, acceptance results, regressions and human interventions only when observed; unavailable metrics remain NOT_MEASURED. `runtime/test_roadmap.py` establishes deterministic regression behavior, not a competitive result.
 
 For context-overhead evaluation, compare a receipt-backed assembly with fresh contract resolution (`--from-skill` omitted) on identical source revisions and selectors. Record CLI calls, selected excerpt bytes, required-fragment coverage, and actual host usage if available. Compare the same tasks and review evidence independently; byte counts do not establish model cost or semantic correctness.
+
+## Compact response and tool-call evaluation
+
+Compare the same selected sources with and without `--compact`. Decode `[line_number, text]` pairs and confirm equivalent numbered text, digest, status and blockers. Measure UTF-8 JSON response bytes separately from `selected_excerpt_bytes`, and record repeated wall-clock timings with the same machine, inputs and runtime environment. Compare a batched `sources --file PATH --id ID --id ID` call with separate reference requests on the same source; verify coverage and ambiguity handling before treating fewer commands as an improvement. Include a partial-budget scenario and a stale-source scenario.
+
+For an actual host pilot, use the same source snapshot, task, model/settings, skill route and acceptance tests; capture total input/output tokens, cached input tokens (if available), tool calls, elapsed time, human corrections and acceptance results independently. Repeat runs and report sample counts, medians and limitations. If host telemetry is unavailable, record NOT_MEASURED; do not infer billed cost, cache hit rates or model correctness from local bytes.
+
+Run the maintainer-only reproducible synthetic benchmark from the kit root:
+
+```sh
+python tools/assess_quality.py --benchmark-transport --repeats 7
+```
+
+It compares batch default, batch compact and individual default CLI requests over eight identical required IDs. It checks equivalent selected text and digests, reports median stdout bytes and local elapsed time including Python process startup, and never labels them model telemetry. The older JSON request path already supports batching; direct selectors simplify its invocation rather than inventing batching. The benchmark excludes actual host calls and engineering delivery.
+
+## Per-skill inventory and scripted feature baseline
+
+From the kit root run:
+
+```sh
+python tools/assess_quality.py --skill-inventory
+python tools/assess_quality.py --benchmark-feature
+```
+
+The inventory derives all 16 skills' input roles, conditional criteria, on-demand roles, outputs and available instruction/template bytes directly from canonical contracts. It is not a host loading trace. The feature fixture uses fixed requirements, design, test specification and scripted Python changes in an isolated temporary directory. It checks that selected context contains both acceptance criteria, observes a failing baseline and passing application tests after a fixed change, and reports source/code hashes, bytes and local elapsed time. It does not run the skills, exercise every lifecycle stage, or supply independent engineering approval.
+
+For a live paired pilot record one row per explicitly invoked skill and run: host/model/version, work and source snapshot, selected files/sections, input/output/cached tokens reported by host, tool calls, elapsed time, accepted criteria, observed test results and interventions. Record provider pricing and actual cost only if available. Keep missing observations as NOT_MEASURED; do not substitute local excerpt bytes for model usage. Hold baseline, task, settings, permissions and acceptance checks fixed; report failures as well as successes. No permanent project telemetry store is required.

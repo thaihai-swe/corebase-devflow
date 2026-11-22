@@ -16,10 +16,8 @@ for directory in (HERE, HERE / 'validators', HERE / 'context_harness', HERE / 'a
 
 from common import valid_identifier, document_status, markdown_has_content
 from context_sources import safe_file, read_source, git_snapshot
-from validate_artifacts import check, resolve_feature_workspace
+from validate_artifacts import check, resolve_feature_workspace, stage_omissions, STAGES
 
-STAGES = ('requirements.md', 'technical-design.md', 'test-specification.md',
-          'implementation-tasks.yaml', 'verification-report.md')
 MODES = ('quick', 'standard', 'high-risk')
 
 
@@ -41,6 +39,13 @@ def preflight(project, work_id, mode='standard', expected_sources=None, changed_
     workspace = resolve_feature_workspace(project, work_id)
     stages = []
     blockers = []
+    omissions = {}
+    try:
+        planning, _ = read_source(project, (workspace / 'requirements.md').relative_to(project).as_posix())
+        omissions = stage_omissions(project, planning)
+    except (OSError, ValueError, TypeError):
+        # No omission is accepted from an unreadable or invalid declaration.
+        blockers.append('Stage applicability unavailable; review canonical requirements')
     for name in STAGES:
         locator = (workspace / name).relative_to(project).as_posix()
         file = safe_file(project, locator, False)
@@ -55,7 +60,11 @@ def preflight(project, work_id, mode='standard', expected_sources=None, changed_
                 status = 'UNKNOWN'
         else:
             status = 'PRESENT_AS_CHECKED'  # Parsing and authorization require canonical task validator.
-        stages.append({'artifact': locator, 'state': status, 'applicability': 'REVIEW_REQUIRED'})
+        entry = {'artifact': locator, 'state': status, 'applicability': 'REVIEW_REQUIRED'}
+        if status == 'MISSING' and name in omissions:
+            entry['applicability'] = 'OMISSION_DECLARED_AS_CHECKED'
+            entry['omission'] = omissions[name]
+        stages.append(entry)
     # Do not assume all stage records are mandatory in any workflow mode.
     # The existing artifact validator understands the authoritative applicability declaration.
     findings = check(project, work_id)
@@ -98,7 +107,7 @@ def preflight(project, work_id, mode='standard', expected_sources=None, changed_
         'blockers': blockers, 'unverified': [
             'Semantic correctness, code dependencies outside declared relationships and test execution are not established',
             'Host permissions, user authorization and human approval are not evaluated',
-            'Missing stages may be intentionally inapplicable; use the canonical stage-applicability declaration'
+            'Declared omissions are structural observations only; review source adequacy and risk' 
         ], 'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
         'next_skill_auto_invoked': False,
     }

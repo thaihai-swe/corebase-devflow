@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -93,27 +94,40 @@ def validate_distribution(root, files):
         raise ValueError('Invalid distribution:\n' + '\n'.join(failures))
 
 
-def build(root, output):
+def build(root, output, lean=False):
     root = Path(root).resolve()
     output = Path(output).resolve()
     files = [p for p in release_files(root) if p.resolve() != output]
+    if lean:
+        files = [p for p in files if not (p.relative_to(root).parts[:2] == ('docs', 'visualization') and p.suffix == '.png')]
     validate_distribution(root, files)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for p in files:
-            n = 'corebase-devflow/' + p.relative_to(root).as_posix()
-            info = zipfile.ZipInfo(n, (2020, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = (0o100755 if os.access(p, os.X_OK) else 0o100644) << 16
-            z.writestr(info, p.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    # A failed build must not replace an existing valid distribution.
+    fd, temporary = tempfile.mkstemp(prefix='.devflow-release-', suffix='.zip', dir=output.parent)
+    os.close(fd)
+    try:
+        with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for p in files:
+                relative = p.relative_to(root).as_posix()
+                info = zipfile.ZipInfo('corebase-devflow/' + relative, (2020, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.compress_type = zipfile.ZIP_DEFLATED
+                # Canonical modes independent of extraction umask or checkout permissions.
+                info.external_attr = (0o100755 if relative in {'install.sh', 'runtime/bin/corebase-devflow'} else 0o100644) << 16
+                z.writestr(info, p.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        os.replace(temporary, output)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
     return len(files)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--lean', action='store_true', help='Exclude optional visualization PNGs; retain sources and validate links')
     args = parser.parse_args()
-    count = build(Path(__file__).resolve().parent.parent, args.output)
+    count = build(Path(__file__).resolve().parent.parent, args.output, lean=args.lean)
     print('Created {} files in {}'.format(count, args.output))
 
 
