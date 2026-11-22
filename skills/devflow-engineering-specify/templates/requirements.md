@@ -39,17 +39,9 @@
 | Existing behavior / ID | ADDED/MODIFIED/REMOVED/UNCHANGED | Justification | Affected tests/code |
 |---|---|---|---|
 
-## Engineering record index
+## Engineering record index (optional)
 
-| Record | Canonical path when created | Status |
-|---|---|---|
-| Technical design | UNKNOWN | NOT_STARTED |
-| Test specification | UNKNOWN | NOT_STARTED |
-| Implementation tasks | UNKNOWN | NOT_STARTED |
-| Task execution evidence | UNKNOWN | NOT_STARTED |
-| Verification report | UNKNOWN | NOT_RUN |
-
-Do not create placeholder engineering artifacts to populate this index.
+Reference existing downstream records only when useful. Do not duplicate their statuses or create placeholders.
 
 ## Risks, assumptions and blockers
 
@@ -64,12 +56,7 @@ Do not create placeholder engineering artifacts to populate this index.
 
 ## Portable handoff (next manual invocation only)
 
-- Work ID: UNKNOWN
-- Producing skill / output path: `devflow-engineering-specify` / `artifacts/{work-id-and-name}/requirements.md`
-- Authoritative sources and evaluated revision: UNKNOWN
-- Output status / evidence status: DRAFT / NOT_RUN
-- Completed/pending IDs and blockers: UNKNOWN
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Suggested next manual skill: devflow-engineering-design, devflow-engineering-tests
-- Required prerequisites for that skill: UNKNOWN
 
 An applicable change to the default SRS may include an optional inline `devflow-requirement-delta-json` block in the Brownfield change delta and approved references section; follow the shared artifact contract. Omit the block rather than inserting fake hashes or inapplicable changes.

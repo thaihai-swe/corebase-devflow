@@ -48,9 +48,6 @@ Reference independent work under artifacts/{work-id-and-name}/. Do not copy its 
 
 ## Portable handoff (next manual invocation only)
 
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Milestone ID / allocated work IDs: UNKNOWN
-- Producing skill / output path: `devflow-planning-milestone` / `artifacts/milestones/{milestone-id-and-name}/milestone-requirements.md`
-- Sources and evaluated revision: UNKNOWN
-- Output / evidence status: DRAFT / NOT_RUN
-- Blockers and pending decisions: UNKNOWN
 - Suggested next manual skill: devflow-engineering-specify (only if needed)

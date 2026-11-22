@@ -45,10 +45,8 @@ Proposals are PROPOSED / NOT_CREATED, not approved scope or reserved IDs. A sepa
 
 ## Portable handoff (next manual invocation only)
 
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Milestone ID: UNKNOWN
-- Producing skill / output path: `devflow-planning-milestone` / `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`
 - Allocated work IDs and canonical paths: UNKNOWN
-- Source revisions: UNKNOWN
-- Output / evidence status: DRAFT / NOT_RUN
 - Optional output applicability and blockers: UNKNOWN
 - Suggested next manual skill: devflow-engineering-specify (only if requirements need authoring)

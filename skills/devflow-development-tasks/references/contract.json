@@ -50,7 +50,7 @@
       {
         "input_id": "test_specification",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Use a resolved test strategy and oracles from a test specification or bounded existing regression criteria; do not require a new test file for ceremony."
+        "rationale": "Resolve applicable test strategy and acceptance oracles; an existing authoritative regression decision is sufficient. Do not generate a separate test specification solely for planning."
       },
       {
         "input_id": "existing_plan",

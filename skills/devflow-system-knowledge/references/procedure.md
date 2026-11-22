@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
+Apply the selected `SKILL.md` and its contract.
 
 ## Work method
 
@@ -23,9 +23,6 @@ Keep durable findings under docs/project/memory/ and point to canonical definiti
 ## Decision rules and boundaries
 
 - Do not turn unverified notes into binding instructions or create a hidden memory database.
-- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
-- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
-- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

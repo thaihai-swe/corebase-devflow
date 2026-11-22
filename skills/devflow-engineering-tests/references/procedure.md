@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
+Apply the selected `SKILL.md` and its contract.
 
 ## Work method
 
@@ -14,7 +14,7 @@ Apply the selected skill’s entry/context rules in `SKILL.md` before the work m
 6. Distinguish unit, integration, contract, end-to-end and nonfunctional checks; include exact command when known, otherwise NOT_SPECIFIED.
 7. Publish planned scenarios only with status NOT_RUN, ownership and downstream task implications; execution evidence belongs to implementation/verification.
 
-- For each governing acceptance criterion, define a test oracle. Compare acceptance ID references using `corebase-devflow assurance consistency --work-id WORK_ID`; explain unresolved gaps rather than inventing executable evidence.
+- For each governing acceptance criterion, define a test oracle. Compare acceptance ID references using the shared consistency policy; explain unresolved gaps rather than inventing executable evidence.
 
 ## Documentation ownership and applicability
 
@@ -23,9 +23,6 @@ Use applicable project testing and security conventions with work ACs and releva
 ## Decision rules and boundaries
 
 - Do not claim tests executed or mark a planned scenario as passing. Do not prescribe weakening, removing or skipping existing tests to obtain a pass; surface conflicting or obsolete tests for review.
-- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
-- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
-- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

@@ -40,11 +40,6 @@ All test scenarios start **NOT_RUN**. No test passes based on specification alon
 - Changed or impacted downstream documents: UNKNOWN
 
 ## Portable handoff (next manual invocation only)
-- Work ID: UNKNOWN
-- Producing skill / output path: `devflow-engineering-tests` / `artifacts/{work-id-and-name}/test-specification.md`
-- Authoritative sources and evaluated revision: UNKNOWN
-- Output status / actual evidence status: DRAFT / NOT_RUN
-- Completed and pending work IDs: UNKNOWN
-- Unresolved dependencies / blockers: UNKNOWN
+
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Suggested next manual skill: devflow-development-tasks
-- Required prerequisites for that skill: UNKNOWN

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
+Apply the selected `SKILL.md` and its contract.
 
 ## Work method
 
@@ -15,7 +15,7 @@ Apply the selected skill’s entry/context rules in `SKILL.md` before the work m
 7. Create distinct two-axis findings, coverage summary and honest reviewer handoff. Leave authorized approval NOT_APPROVED until actually recorded.
 
 - The first question maps to specification correctness; the second maps to engineering correctness. The third evaluates the evidence supporting both axes, not a third axis. Record actual evidence and gaps in the existing findings and ledger; retain NOT_RUN for unexecuted checks. Existing reports remain valid and need no new file or schema migration.
-- Treat `corebase-devflow assurance consistency --work-id WORK_ID` as structural evidence only. Independently review specification correctness and engineering correctness; retain NOT_RUN for unexecuted checks.
+- Apply the shared consistency policy to current inputs; structural findings are not approval. Independently review specification correctness and engineering correctness; retain NOT_RUN for unexecuted checks.
 
 If project quality gates are configured, inspect their applicable results using `quality evaluate`; missing or stale required evidence blocks a supported PASS. Gate execution needs explicit host authorization and the existing task authorization receipt. Use read-only `impact analyze` when changed sources require dependency review. Findings do not authorize scope changes or another skill. See `.corebase-devflow/shared/quality-gates.md` and `.corebase-devflow/shared/change-impact-rules.md`.
 
@@ -26,9 +26,6 @@ Check documentation changes against their canonical owners, source revisions and
 ## Decision rules and boundaries
 
 - Do not grant release approval, claim unrun checks passed or modify implementation as part of verification.
-- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
-- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
-- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

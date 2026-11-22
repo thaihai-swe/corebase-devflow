@@ -9,9 +9,9 @@ Each stage is entered only through a fresh, explicit user invocation. Stage sequ
 | Stage | Required input | Owned output | Completion criterion |
 |---|---|---|---|
 | Specify | User goal, authoritative sources | Standalone requirements.md with linked ACs | Unambiguous scope and acceptance conditions |
-| Design | Accepted specification and architecture | Design decisions/interfaces | Critical alternatives and constraints addressed |
-| Tests | ACs and design | Positive/negative test scenarios | Every applicable AC covered |
-| Tasks | Acceptance/test scenarios, and applicable scoped design | Canonical task YAML plan and dependencies | Each task points to acceptance, expected evidence and stop conditions |
+| Design | Accepted scoped requirements/ACs; applicable architecture constraints | Design decisions/interfaces | Critical alternatives and constraints addressed |
+| Tests | ACs and applicable design | Positive/negative test scenarios | Every applicable AC covered |
+| Tasks | Test strategy/acceptance oracles, and applicable scoped design | Canonical task YAML plan and dependencies | Each task points to acceptance, expected evidence and stop conditions |
 | Implement | Explicit authorization, bounded scope/AC and planned validation; canonical YAML when applicable | Code and tests; YAML execution fields only when YAML exists | Actual commands/results labeled; unresolved work explicit |
 | Verify | ACs, observed implemented revision and available executed evidence | Verification report; YAML verification fields only when YAML exists | Current evidence assessed or explicitly unverified; approval remains external |
 

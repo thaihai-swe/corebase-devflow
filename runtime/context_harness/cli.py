@@ -696,13 +696,13 @@ def main():
     commands['handoff-create'].add_argument('--artifact', action='append', default=[])
     commands['handoff-create'].add_argument('--source-plan')
     commands['handoff-create'].add_argument('--no-write', action='store_true')
-    commands['reuse-auto'].add_argument('--from-skill', required=True)
+    commands['reuse-auto'].add_argument('--from-skill', help='Previous producing skill; omit for fresh contract resolution')
     commands['reuse-auto'].add_argument('--not-applicable', action='append', default=[])
     commands['reuse-auto'].add_argument('--source', action='append', default=[])
     commands['reuse-auto'].add_argument('--host-context-asserted', action='store_true')
     commands['reuse-auto'].add_argument('--objective', help='Explicit current user intent; not authorization')
     for arg in ('from-skill',):
-        commands['assemble'].add_argument('--' + arg, required=True)
+        commands['assemble'].add_argument('--' + arg, help='Previous producing skill; omit for fresh contract resolution')
     for arg in ('not-applicable', 'source', 'heading', 'reference', 'symbol'):
         commands['assemble'].add_argument('--' + arg, action='append', default=[])
     commands['assemble'].add_argument('--host-context-asserted', action='store_true')

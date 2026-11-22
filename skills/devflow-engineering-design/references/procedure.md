@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
+Apply the selected `SKILL.md` and its contract.
 
 ## Work method
 
@@ -14,7 +14,7 @@ Apply the selected skill’s entry/context rules in `SKILL.md` before the work m
 6. Map each design element to AC IDs and prospective test seams; identify test fixtures and validation commands without asserting they executed.
 7. Record code locations, migration/backwards-compatibility effects and unimplemented decisions for the next manually invoked test-design stage.
 
-- Use scoped source/symbol inspection and record the source rationale. Where available, run `corebase-devflow assurance consistency --work-id WORK_ID` and investigate reported acceptance-criteria coverage gaps; do not mistake no structural findings for semantic approval.
+- Use scoped source/symbol inspection and record the source rationale. Investigate applicable acceptance-criteria coverage gaps using the shared bounded assembly and consistency policy.
 
 ## Documentation ownership and applicability
 
@@ -23,9 +23,6 @@ Read applicable code-design and engineering-conventions sections plus referenced
 ## Decision rules and boundaries
 
 - Do not implement code, generate a replacement system architecture, or silently accept ambiguous behavior.
-- Keep facts, proposals, checks and approval distinct. Inspect the repository before structural claims.
-- Use bounded `corebase-devflow context` checks when needed. They cannot grant semantic approval or invoke skills. Unavailable checks are NOT_RUN.
-- If evidence invalidates an accepted input, report its owner and impacted work IDs. Do not edit another skill's authoritative artifact.
 
 ## Output and handoff
 

@@ -46,9 +46,7 @@ This separate evidence/update does not replace release-readiness.md and does not
 
 ## Portable handoff (next manual invocation only)
 
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Milestone ID / work IDs: UNKNOWN
-- Producing skill / output path: `devflow-quality-release` / `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`
 - Release-readiness path / sources / revisions: UNKNOWN
-- Output / evidence status: DRAFT / NOT_RUN
-- Blockers and remaining gates: UNKNOWN
 - Suggested next manual skill: NONE — terminal or standalone result

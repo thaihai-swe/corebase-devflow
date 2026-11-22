@@ -47,11 +47,8 @@
 - Changed or impacted downstream documents: UNKNOWN
 
 ## Portable handoff (next manual invocation only)
+
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Release ID: UNKNOWN
-- Producing skill / output path: `devflow-quality-release` / `artifacts/releases/{release-id-and-name}/release-readiness.md`
-- Authoritative sources and evaluated revision: UNKNOWN
-- Output status / actual evidence status: DRAFT / NOT_RUN
 - Verified and pending work IDs: UNKNOWN
-- Unresolved dependencies / blockers: UNKNOWN
 - Suggested next manual skill: NONE — terminal or standalone result
-- Required prerequisites for that skill: UNKNOWN

@@ -164,4 +164,31 @@ class RoadmapTests(unittest.TestCase):
         parent=self.project/'.corebase-devflow/cache/handoffs/FEAT-001'; moved=parent.with_name('moved'); parent.rename(moved); parent.symlink_to(moved,target_is_directory=True)
         with self.assertRaisesRegex(ValueError,'Symlink'): auto_reuse(KIT,self.project,'FEAT-001',DESIGN,SPECIFY,EXCLUSIONS)
 
+    def test_fresh_assembly_without_receipt(self):
+        r=assemble_context(KIT,self.project,'FEAT-001',DESIGN,None,EXCLUSIONS,
+                           detail_selectors=[('heading','work_requirements=Behavioral specification'),('heading','acceptance_criteria=Behavioral specification')])
+        self.assertEqual(r['status'],'STRUCTURALLY_READY')
+        self.assertEqual(r['reuse_plan']['context_origin'],'FRESH_CONTRACT_RESOLUTION')
+        self.assertEqual(r['reuse_plan']['reuse_reference_count'],0)
+        self.assertEqual(len(r['retrieval']['sources']),1)
+        self.assertFalse((self.project/'.corebase-devflow').exists())
+        self.assertEqual(r['approval'],'NOT_EVALUATED')
+
+    def test_fresh_assembly_conditional_not_inferred(self):
+        p=self.work/'technical-design.md'; p.write_text('# Design\nExisting design.\n')
+        r=auto_reuse(KIT,self.project,'FEAT-001','devflow-development-tasks',None)
+        d={i['role']:i for i in r['decisions']}
+        self.assertEqual(d['technical_design']['decision'],'BLOCK')
+        self.assertEqual(r['status'],'REVIEW_REQUIRED')
+
+    def test_fresh_assembly_missing_required_source(self):
+        self.req.unlink()
+        r=assemble_context(KIT,self.project,'FEAT-001',DESIGN,None,EXCLUSIONS)
+        self.assertEqual(r['status'],'REVIEW_REQUIRED')
+        self.assertFalse(r['reuse_plan']['reuse_reference_count'])
+
+    def test_named_missing_receipt_does_not_fall_back(self):
+        with self.assertRaisesRegex(ValueError,'No readable derived handoff'):
+            assemble_context(KIT,self.project,'FEAT-001',DESIGN,SPECIFY,EXCLUSIONS)
+
 if __name__=='__main__': unittest.main()

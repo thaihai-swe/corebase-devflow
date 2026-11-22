@@ -46,7 +46,6 @@
       "planned_tests"
     ],
     "on_demand": [
-      "implementation_tasks",
       "current_code",
       "test_suite",
       "tools_and_permissions",
@@ -78,7 +77,7 @@
       {
         "input_id": "planned_tests",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve a test strategy from planned tests or bounded existing regression criteria, then record actual execution; a new test-specification.md is not required."
+        "rationale": "Resolve applicable planned tests and independent acceptance oracles from existing current records; a new test specification is not required. Record only observed execution."
       },
       {
         "input_id": "quality_gates",

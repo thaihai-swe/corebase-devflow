@@ -48,11 +48,6 @@
 - Changed or impacted downstream documents: UNKNOWN
 
 ## Portable handoff (next manual invocation only)
-- Work ID: UNKNOWN
-- Producing skill / output path: `devflow-product-define` / `docs/product/product-definition.md`
-- Authoritative sources and evaluated revision: UNKNOWN
-- Output status / actual evidence status: DRAFT / NOT_RUN
-- Completed and pending work IDs: UNKNOWN
-- Unresolved dependencies / blockers: UNKNOWN
+
+Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
 - Suggested next manual skill: devflow-architecture-design, devflow-planning-roadmap
-- Required prerequisites for that skill: UNKNOWN

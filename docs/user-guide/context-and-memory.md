@@ -41,3 +41,5 @@ For actual execution evidence, `context evidence --work-id FEAT-001 --task-id T0
 All examples use the same existing launcher and explicit uv environment. JSON is compact by default; add `--human` to inspect it. Exit 0 means structural retrieval succeeded, exit 2 means partial/ambiguous/missing/stale/review-required context, and exit 1 means invalid input, unsafe paths or utility errors. Resolve continuations before claiming complete context. See the [three-level contract, limits, trust and metrics](../../shared/context-selection.md#three-retrieval-levels-within-the-eight-phases).
 
 A task ID is not required for discovery, architecture, planning or existing bounded small-fix contexts.
+
+For engineering stages with an existing work directory, `context assemble` supports both receipt-backed reuse (`--from-skill PRODUCING_SKILL`) and fresh input resolution (omit the flag). Explicitly resolve conditional roles. Use `reuse-auto` instead only when a reference plan is sufficient; do not run both by default. See [runtime interface](../reference/runtime-interface.md#bounded-context-assembly).

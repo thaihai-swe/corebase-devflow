@@ -145,7 +145,7 @@ def auto_reuse(kit, project, work_id, next_skill, from_skill, not_applicable=(),
 
     Host context is only advisory: the runtime cannot inspect live model memory.
     """
-    receipt = _read_receipt(project, work_id, from_skill)
+    receipt = _read_receipt(project, work_id, from_skill) if from_skill is not None else {"artifact_refs": [], "source_refs": []}
     contract = load_contract(kit, next_skill)
     declared = {entry['id']: entry for entry in contract['inputs']}
     folder = _work_folder(project, work_id)
@@ -162,6 +162,10 @@ def auto_reuse(kit, project, work_id, next_skill, from_skill, not_applicable=(),
     observed = {a['path']: a['digest'] for a in receipt['artifact_refs']}
     for role, filename in ROLE_PATHS.items():
         if role not in declared or role in bindings:
+            continue
+        # In fresh mode, discover required artifact roles only. The host must
+        # explicitly bind/exclude conditional roles; existence is not applicability.
+        if from_skill is None and declared[role]['necessity'] != 'required':
             continue
         path = folder + '/' + filename
         # Only reuse if observed in the previous handoff, or if the current path
@@ -191,6 +195,7 @@ def auto_reuse(kit, project, work_id, next_skill, from_skill, not_applicable=(),
     outcome['prompt_cache'] = {'owner': 'HOST_PROVIDER', 'cache_hit': 'UNKNOWN',
         'guidance': 'Keep reusable rules stable and early; put changing work and excerpts late. Host determines actual prompt structure.'}
     outcome['auto_handoff_source'] = from_skill
+    outcome['context_origin'] = 'FRESH_CONTRACT_RESOLUTION' if from_skill is None else 'DERIVED_HANDOFF'
     return outcome
 
 

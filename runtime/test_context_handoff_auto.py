@@ -71,9 +71,6 @@ class AutoHandoffTests(unittest.TestCase):
             auto_reuse(KIT, self.project, 'FEAT-001', 'devflow-engineering-design', 'devflow-engineering-specify',
                        source_bindings=['architecture_constraints=../private.md'])
 
-if __name__ == '__main__':
-    unittest.main()
-
 class PromptLayoutTests(unittest.TestCase):
     def test_only_current_skill_and_dynamic_task(self):
         from context_handoff_auto import prompt_layout
@@ -92,3 +89,6 @@ class PromptLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises((ValueError, OSError)):
                 prompt_layout(KIT, d, 'devflow-nonexistent-skill', 'FEAT-001')
+
+if __name__ == '__main__':
+    unittest.main()
