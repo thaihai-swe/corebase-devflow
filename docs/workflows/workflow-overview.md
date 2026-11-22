@@ -40,25 +40,8 @@ Inspect current code, tests, approved requirements, and evidence before changing
 
 For a release, manually invoke `devflow-quality-release` to assess selected work, integration, compatibility, operational risks, and applicable milestone evidence. Write `artifacts/releases/{release-id-and-name}/release-readiness.md`. Releases can span milestones or have none. A readiness recommendation is not authorized approval.
 
-## Reference outputs
+## Output routing and resumption
 
-| Skill | Primary output |
-|---|---|
-| `devflow-product-init` | `docs/project/project-profile.md` |
-| `devflow-product-discover` | `docs/product/discovery.md` |
-| `devflow-product-define` | `docs/product/product-definition.md` and applicable project baseline |
-| `devflow-architecture-design` | `docs/architecture/architecture-overview.md` |
-| `devflow-architecture-decision` | `docs/architecture/decisions/{work_id}.md` |
-| `devflow-planning-roadmap` | Optional `docs/delivery/milestone-roadmap.md` |
-| `devflow-planning-milestone` | Optional milestone plan and scoped requirements |
-| `devflow-engineering-specify` | `{work-root}/requirements.md` |
-| `devflow-engineering-design` | `{work-root}/technical-design.md` |
-| `devflow-engineering-tests` | `{work-root}/test-specification.md` |
-| `devflow-development-tasks` | `{work-root}/implementation-tasks.yaml` |
-| `devflow-development-implement` | Actual code/tests and `{work-root}/implementation-tasks.yaml` |
-| `devflow-quality-verify` | `{work-root}/verification-report.md` |
-| `devflow-quality-release` | Independent release readiness or optional milestone verification |
-| `devflow-system-knowledge` | `docs/project/memory/{work_id}.md` when applicable |
-| `devflow-system-maintain` | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
+Use the [skill responsibility and routing matrix](../design/workflow-design.md) and selected skill contract for exact input/output paths. Do not load the entire skill catalog during an invocation. Existing authoritative inputs may satisfy a stage without creating duplicate documents.
 
-`{work-root}` = `artifacts/{work-id-and-name}`. Report source status, execution evidence, review decisions, blockers, and the next suggested manual step separately. See [target structure](../reference/target-project-structure.md) and [migration guidance](../user-guide/migration-to-milestone-features.md).
+For a resumed or next manually invoked engineering stage, use the applicable prior receipt and choose reference-only reuse or bounded assembly; consult the [shared workflow contract](../../shared/workflow-and-handoffs.md) for the canonical procedure. Reconcile stale or missing sources before proceeding. Report actual evidence, blockers and the next suggested manual step. See [target structure](../reference/target-project-structure.md) and [migration guidance](../user-guide/migration-to-milestone-features.md).

@@ -57,3 +57,7 @@ Each stage reads *existing* canonical artifacts and sources, owns only its defin
 5. End with current work ID, output paths, source references/revisions, actual test/evidence states, reviewer decisions, blockers and next suggested manual stage.
 
 For concrete failure and recovery routes see [failure and recovery](../workflows/failure-and-recovery.md); for source/change rules see [workflow and handoffs](../../shared/workflow-and-handoffs.md).
+
+## Quick profile selector
+
+Use `corebase-devflow workflow route --profile quick` for a localized low-risk change, `standard` for ordinary features, `high-risk` for sensitive or production changes, and `full` for broader project work. Risk flags are explicit, not a substitute for independent classification. All listed skills remain manually invoked; skip only stages with documented applicability and authoritative reused inputs.

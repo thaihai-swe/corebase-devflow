@@ -6,7 +6,7 @@ Context command names, default bounds and existing fields remain unchanged. Inte
 
 ## Ownership
 
-`runtime/tasks/` owns canonical task parsing, state transitions, migration and persistence. `runtime/context_harness/` owns source planning, selective retrieval, evidence projections and freshness. `runtime/validators/` owns artifact and skill-contract validation. `runtime/assurance/` owns read-only engineering diagnostics. `runtime/impact.py` owns read-only change assessment. `runtime/quality.py` evaluates project gates and records authorized observed checks through the task runtime. `runtime/providers.py` retains explicitly trusted provider execution. `runtime/common.py` supplies shared identifier, lexical path, integer, check-outcome and bounded schema-subset validation.
+`runtime/tasks/` owns canonical task parsing, state transitions, migration and persistence. `runtime/context_harness/` owns source planning, selective retrieval, evidence projections and freshness. `runtime/validators/` owns artifact and skill-contract validation. `runtime/assurance/` owns read-only engineering diagnostics. `runtime/impact.py` owns read-only change assessment. `runtime/workflow.py` composes a read-only preflight without inventing a second task ledger. `runtime/quality.py` evaluates project gates and records authorized observed checks through the task runtime. `runtime/providers.py` retains explicitly trusted provider execution. `runtime/common.py` supplies shared identifier, lexical path, integer, check-outcome and bounded schema-subset validation.
 
 Task parsing and semantic validation belong to `tasks/schema.py`; `tasks/store.py` owns locked, atomic persistence; `tasks/lifecycle.py` owns transitions and verification freshness. Context planning belongs to `context_harness/cli.py`; `context_sources.py` owns bounded source/reference inspection and `context_tasks.py` projects task and evidence state through those canonical owners. Task-specific freshness calls the lifecycle validator instead of maintaining another task ledger. Installation belongs to `tools/install_skills.py`, distribution to `tools/build_release.py`.
 
@@ -19,8 +19,9 @@ Source launcher: `./runtime/bin/corebase-devflow`. Installed launcher: `./.coreb
 | Command group | Supported operations | Owner |
 |---|---|---|
 | `task` | show, list, validate, approve, start, progress, check, finish, block, verify, refresh, revise, migrate | `runtime/tasks/cli.py` |
-| `context` | plan, task, sources, reference, evidence, inspect, symbol, assure, resume, handoff, metrics | `runtime/context_harness/cli.py` |
+| `context` | plan, task, sources, index, reference, evidence, inspect, symbol, assure, resume, handoff, metrics | `runtime/context_harness/cli.py` |
 | `impact` | analyze | `runtime/impact.py` |
+| `workflow` | preflight | `runtime/workflow.py` |
 | `quality` | validate, evaluate, run, ingest | `runtime/quality.py` |
 | `providers` | list, check, run | `runtime/providers.py` |
 | `validate` | artifacts | `runtime/validators/validate_artifacts.py` |
@@ -65,3 +66,75 @@ With explicit total-input accounting and both cache counters, uncached input is 
 `actual_cost_per_completed_task` keeps its existing meaning. Cost per accepted task requires actual cost, currency, completed count and a positive explicitly supplied accepted count no greater than completed count. Use a consistent scope including the model/tool costs relevant to the comparison. No cost is inferred from tokens, bytes or a cache ratio. Acceptance counts are caller declarations, not independent verification or approval.
 
 The existing progressive benchmark also reports available instruction-file bytes and three synthetic repeated-invocation comparisons: unchanged instructions/task, changed task only, and changed reusable instructions. These compare file identities, not provider cache hits. Its eight retrieval cases retain required-oracle checks. Runtime timing, file reads, tool calls, retries, accepted live tasks and actual costs require separate observations on the same sources/configuration. File bytes are not billed tokens; judge total task cost and missed requirements as well as payload size.
+
+### Workflow preflight (read-only)
+
+```sh
+./runtime/bin/corebase-devflow workflow preflight --project /path/to/project --work-id FEAT-001 --mode standard --human
+./runtime/bin/corebase-devflow workflow preflight --project /path/to/project --work-id FEAT-001 --expected-sources docs/project/known-source-digests.json
+./runtime/bin/corebase-devflow workflow preflight --project /path/to/project --work-id FEAT-001 --changed-file src/transactions.py
+```
+
+The optional digest file must be a JSON object mapping safe project-relative source paths to `sha256:<hex>` fingerprints recorded before the change. The command reports actual declared impact and outstanding uncertainty, but never updates task YAML or invokes skills. Missing workflow stages are reported without silently treating them as mandatory: the canonical stage-applicability record and risk mode must be interpreted by an authorized reviewer. Exit 0 = structurally checked, exit 2 = review required, exit 1 = invalid input/error. No status implies tests executed, complete dependency discovery, engineering approval, or host permission enforcement.
+
+## Context optimization commands
+
+`context sources --request REQUEST.json` accepts an exact Markdown `heading` selector (instead of `reference`/`symbol`), and `limits.max_context_bytes` to bound selected excerpt payload. A PARTIAL response includes a selector offset and **does not** certify completeness. `max_response_bytes` independently bounds the whole response. `context index --request REQUEST.json [--write-cache]` reads a JSON request with `{"paths":["docs/architecture/architecture-overview.md"]}`; it indexes only explicitly named Markdown/Python files. The optional derived cache is stored under `.corebase-devflow/cache/context-index-v1.json`, outside managed manifest-owned runtime files. It is safe to discard and never serves as an authority or replacement for live fingerprints. CLI request values are **paths to JSON files**, not inline JSON strings.
+
+Examples:
+
+```sh
+printf '%s\n' '{"paths":["docs/architecture/architecture-overview.md"]}' > /tmp/devflow-index-request.json
+./.corebase-devflow/bin/corebase-devflow context index --project . --request /tmp/devflow-index-request.json --write-cache
+printf '%s\n' '{"sources":[{"path":"docs/architecture/architecture-overview.md","heading":"Overview","reason":"selected design section"}],"limits":{"max_context_bytes":8192}}' > /tmp/devflow-sources-request.json
+./.corebase-devflow/bin/corebase-devflow context sources --project . --request /tmp/devflow-sources-request.json
+```
+
+A heading must actually exist and be unique in the chosen file; otherwise the result indicates missing or ambiguous context. Tests: `python runtime/test_context_workflow.py -q`. Prompt-caching and cross-skill context reuse remain separate, host-dependent design topics.
+
+
+### Automatic derived handoffs (context harness)
+
+After a selected skill writes its output artifact, the host may run:
+
+```bash
+corebase-devflow context handoff-create --project . --work-id FEAT-001 --skill devflow-engineering-specify
+```
+
+Optionally `--artifact ARTIFACT_PATH` selects a contract-owned output; `--source-plan FILE` imports a previously generated context plan's material source references; `--no-write` emits the receipt without persisting it. Receipts are derived, non-authoritative files in `.corebase-devflow/cache/handoffs/`. They contain observed file identities, never inferred acceptance or approval.
+
+For a manually invoked next skill:
+
+```bash
+corebase-devflow context reuse-auto --project . --work-id FEAT-001 \
+  --skill devflow-engineering-design --from-skill devflow-engineering-specify \
+  --not-applicable architecture_constraints --not-applicable existing_code_and_tests
+```
+
+`--source ROLE=PATH` explicitly binds an additional current source; `--host-context-asserted` records an unverified same-conversation assertion (does not suppress required retrieval). The command does not load complete sources, invoke the skill, or interact with provider prompt caches. Missing/changed inputs require resolution.
+
+
+`corebase-devflow context prompt-layout --project . --work-id FEAT-001 --skill devflow-engineering-design` emits a provider-neutral recommended ordering for stable host/project/current-skill instructions and dynamic work context; it never calls a model API or asserts a cache hit.
+
+## Workflow route, living requirements preview and convergence
+
+| Command | Inputs | Result |
+|---|---|---|
+| `workflow route` | `--profile quick|standard|high-risk|full`; repeatable `--risk security|sensitive-data|migration|public-interface|production` | Suggested manual skill route, declared-risk escalation and guardrails |
+| `workflow delta-preview` | `--project . --work-id WORK_ID`; optional `--expected-target sha256:...` | `NOT_DECLARED`, `PREVIEW_ONLY`, `STALE_BASE`, `REVIEW_REQUIRED`, or `MATCHES_PREVIEW_AS_CHECKED`; exact unified diff and target fingerprint when previewed |
+| `workflow converge` | `--project . --work-id WORK_ID` | Combined validator, consistency and delta status; `STRUCTURALLY_CHECKED` or `REVIEW_REQUIRED` |
+
+All are read-only. `--human` indents JSON. Exit 0 means the selected operation succeeded structurally (including preview-only or no optional delta); exit 2 requests review for stale/incomplete declared records; exit 1 reports invalid input or another handled error. No test execution or human approval is inferred. The delta preview uses the default SRS path, exact simple declarations, LF line endings and an observed base fingerprint. Custom SRS layouts remain manual.
+
+## Bounded context assembly
+
+```bash
+corebase-devflow context assemble --project . --work-id FEAT-001 \
+  --skill devflow-engineering-design --from-skill devflow-engineering-specify \
+  --heading 'work_requirements=Behavioral specification' \
+  --heading 'acceptance_criteria=Behavioral specification' \
+  --source architecture_constraints=docs/architecture/architecture-overview.md \
+  --max-context-bytes 8192
+```
+
+The example requires an actual receipt, the named headings and sources, and resolution of remaining conditional roles (use explicit `--source ROLE=PATH` or, only when justified, `--not-applicable ROLE`). Repeat `--source` for multiple paths. `--reference ROLE=ID` and `--symbol ROLE=NAME` are alternatives to `--heading ROLE=TITLE`; select at most one kind per role. `--max-lines`, `--max-sources` and `--max-response-bytes` use existing bounded retrieval limits. Results contain the reuse plan, retrieved excerpts, deduplicated selectors, continuation/failure details and `semantic_sufficiency: NOT_EVALUATED`. Review source changes and partial/missing details and use `context sources` or the existing explicit plan to expand. A host-context assertion is unverified and cannot suppress source checks. The assembly excludes prior skill instructions but does not remove earlier messages from the host's context or guarantee caching. `--objective` on `reuse-auto` or `assemble` accounts for an explicitly provided current user intent; it is not approval or task authorization. When an applicable input is the canonical implementation task YAML, use `--task-id TASK_ID` to retrieve the existing bounded task projection, not a raw YAML excerpt. Without selection, the assembly reports review required. Inspect task projection blockers and freshness, and use existing authorization and lifecycle operations separately.

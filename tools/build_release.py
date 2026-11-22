@@ -14,7 +14,7 @@ SKIP_SUFFIXES = {'.pyc', '.pyo', '.swp'}
 PACKAGE_FILES = {'README.md', 'AGENTS.md', 'install.sh', 'pyproject.toml', 'uv.lock', '.gitignore'}
 PACKAGE_TYPES = {
     'skills': {'.md', '.json', '.yaml'}, 'shared': {'.md', '.json'},
-    'workspace-assets': {'.md'}, 'docs': {'.md', '.json'},
+    'workspace-assets': {'.md'}, 'docs': {'.md', '.json', '.png'},
     'tools': {'.py', '.json'}, 'runtime': {'.py'},
 }
 PACKAGE_EXACT = {'runtime/bin/corebase-devflow', '.github/workflows/validate.yml', '.gitignore'}

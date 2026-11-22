@@ -29,3 +29,9 @@ Distinguish an applicable project-wide SRS from an unfilled starter. Reference g
 ## Output and handoff
 
 Produce `artifacts/{work-id-and-name}/requirements.md`, or update the established reconciled canonical equivalent. Report work ID, exact path, changed requirements/ACs, source provenance, conditional applicability, blockers and approval/evidence state. Suggest `devflow-engineering-design` or `devflow-engineering-tests` for a later explicit invocation.
+
+### Engineering handoff and reuse
+
+Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
+
+For changes to the governing SRS, use the optional inline living requirement delta in the existing brownfield section (shared artifact contract). Compute the actual base digest and use `workflow delta-preview`; review affected and unknown dependencies. Do not edit the current SRS in this work-specification skill. Custom formats use the existing manual impact/reconciliation procedure.

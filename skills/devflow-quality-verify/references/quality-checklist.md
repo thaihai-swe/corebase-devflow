@@ -17,3 +17,6 @@
 
 - [ ] YAML verification fields identify independently evaluated revision and immutable report evidence.
 - [ ] Report is written before YAML; missing evidence or partial writes cannot produce an unsupported passed state.
+
+- [ ] Specification compliance and engineering quality reviewed separately; actual execution evidence independently checked for both, including revision, test quality and missing checks.
+- [ ] Living SRS delta conflicts, stale base and unknown dependency edges are reported to the governing owner, not silently reconciled.

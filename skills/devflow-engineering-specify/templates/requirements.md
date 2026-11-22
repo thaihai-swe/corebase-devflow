@@ -71,3 +71,5 @@ Do not create placeholder engineering artifacts to populate this index.
 - Completed/pending IDs and blockers: UNKNOWN
 - Suggested next manual skill: devflow-engineering-design, devflow-engineering-tests
 - Required prerequisites for that skill: UNKNOWN
+
+An applicable change to the default SRS may include an optional inline `devflow-requirement-delta-json` block in the Brownfield change delta and approved references section; follow the shared artifact contract. Omit the block rather than inserting fake hashes or inapplicable changes.

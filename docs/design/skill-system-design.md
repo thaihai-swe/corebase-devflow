@@ -12,6 +12,10 @@ Each output template includes the headings and traceability evidence required by
 
 Skill contracts can list applicable conventions, bounded-domain vocabulary and code exemplars as on-demand inputs; the selected skill loads them only when the user-invoked task and verified project stack warrant them. An unrelated index entry never forces context loading.
 
+## Instruction loading and ownership
+
+`SKILL.md` is the entry and scope boundary; `references/contract.json` defines inputs, outputs and ownership; `references/procedure.md` contains stage-specific work; templates and checklists are used at output and review. The shared workflow contract owns the common entry, handoff and reuse protocol. Read only the relevant section of shared rules, once per invocation where the host permits. Do not load other skills to discover their outputs or reconstruct a handoff. Use the selected contract and current artifact references instead. The six engineering stages share one handoff/assembly procedure rather than duplicating its command examples. This is instruction organization, not an enforced model context budget or guaranteed provider cache hit.
+
 ## Execution sequence
 
 1. The user explicitly selects and invokes one skill; read its entry file and structured contract.

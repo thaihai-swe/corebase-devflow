@@ -8,3 +8,5 @@
 4. Run the regression plus affected surrounding tests, then `devflow-quality-verify` evaluates evidence.
 
 Every skill requires a separate explicit user invocation. Use the shortest safe flow. Existing requirements/design may be cited rather than rewritten if unchanged. For new standalone scope without valid requirements, invoke specify first to create `artifacts/{work-id-and-name}/requirements.md` (for example BUG-001); no milestone or invented project SRS is needed. An interface/security impact requires wider engineering-design and review stages. A nonpassing test leaves the defect OPEN, not approved.
+
+For a small localized fix, `workflow route --profile quick` is advisory. Escalate material security, public interfaces, migrations, sensitive data or production impact.

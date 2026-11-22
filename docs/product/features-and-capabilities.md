@@ -20,3 +20,7 @@
 
 
 Read-only change intelligence traverses declared work relationships and proposes revalidation; unknown and undeclared dependencies remain review items. Optional project quality gates bind observed execution or host-verified CI evidence to task scope, constrain verification PASS, and preserve independent engineering and human decisions. See [impact rules](../../shared/change-impact-rules.md) and [gate behavior](../../shared/quality-gates.md).
+
+## Roadmap enhancements in the current package
+
+Adaptive manual route guidance, digest-bound living specification previews, automatic-receipt-aware bounded context assembly, combined convergence diagnostics, evidence-oriented release review and a maintainer CI recipe support the existing engineering, context, knowledge and assurance capabilities. These are local tools and instructions rather than an autonomous orchestration system. Provider token/cache metrics and competitive effectiveness remain unmeasured until host pilots are conducted.

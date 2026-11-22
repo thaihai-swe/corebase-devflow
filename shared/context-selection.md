@@ -123,3 +123,11 @@ Provider reuse is external and unverified until reported. Read the [cache accoun
 ### Measurement and normalized cache accounting
 
 The existing metrics request accepts an optional normalized cache breakdown and accepted-task count. Legacy requests remain compatible; missing metrics stay NOT_MEASURED and supplied telemetry stays unaudited. Use the [runtime reference](../docs/reference/runtime-interface.md#cache-telemetry-and-instruction-measurements) for fields, provider category mapping and cost scope. File bytes and instruction identity are not model tokens, cache hits or engineering acceptance.
+
+## Context excerpt budget and optional metadata index
+
+`context sources` supports exact Markdown heading selection and a soft *selected excerpt payload byte* ceiling (`max_context_bytes`, default 32 KiB). Budget exhaustion is PARTIAL with continuation, never READY. Digest-validated derived heading/symbol indexing is opt-in via `context index --write-cache`; derived metadata does not satisfy required source roles. Continue to load mandatory inputs before optional expansions and retain provenance and blockers in compact handoffs. This is independent of host-controlled model prompt caching.
+
+### Reuse versus assembly
+
+A handoff can be used for read-only reuse planning or for bounded context assembly. Use plan-only results when source references suffice; use `context assemble` to select actual required excerpts. Prefer heading, stable ID or symbol selectors over file-wide inspection; preserve current fingerprints and all required role coverage. Never treat an unchanged digest as proof that a host still retains the old text. The result's structure and excerpt-byte metrics do not measure semantic correctness or actual provider cost.

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-development-implement`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
 
 ## Work method
 
@@ -42,4 +42,10 @@ Read `.corebase-devflow/shared/task-workflow.md` for exact commands and receipt 
 
 Persist `in_progress` before edits. Use `task progress` for actual changed paths, `task check --receipt FILE` for exact observed commands/results, and `task finish --revision REV` only when completion evidence supports implementation. Otherwise use `task block --reason REASON`; preserve partial changes, failed checks and resumption evidence. Each blocker must identify the evidence or decision needed to resume. Rework requires explicit authorization; prior failures and verification report snapshots remain traceable. Do not modify specifications or verification fields, self-verify, or automatically invoke another skill. A passing unit test does not prove complete acceptance.
 
-If no YAML exists and an authoritative bounded small-fix decision is valid, retain the existing lightweight workflow: source diff, actual evidence under the existing evidence destination, concise user-facing completion and independent verification report when applicable. Do not create YAML solely for ceremony or a separate implementation progress ledger.
+If no YAML exists and an authoritative bounded small-fix decision is valid (explicit authorization, objective and AC, paths/exclusions, planned validation, expected results and stop conditions), retain the existing lightweight workflow: source diff, actual evidence under the existing evidence destination, concise user-facing completion and independent verification report when applicable. Do not create YAML solely for ceremony or a separate implementation progress ledger.
+
+### Engineering handoff and reuse
+
+Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
+
+When using `context assemble` with a structured task plan, provide the selected `--task-id` and explicit current `--objective` if needed. The projection cannot authorize implementation: review canonical plan approval and separate task authorization before any source edit.

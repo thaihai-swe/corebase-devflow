@@ -40,3 +40,31 @@ When resuming, reuse the existing handoff and canonical artifacts; update only f
 Read-only resumption may compare recorded SHA-256 digests and working-tree state before the user-invoked skill continues. Use the optional embedded `context_assurance` and `change_assessment` metadata when appropriate; do not create separate mandatory records, invoke a next skill or infer completion from a fresh hash alone.
 
 For structured tasks, derive handoff progress from canonical `implementation-tasks.yaml`; handoff summaries are transient views, not another authoritative progress file. Use `task show` for selected task context and `--history` only when prior attempts are relevant.
+
+## Applicability and reuse across stage boundaries
+
+The invoking skill is responsible for applying the `necessity` and `condition` fields in its own `references/contract.json`; `required` cannot be waived because a previous handoff suggests the stage, and `conditional` must be resolved whenever its condition is true. A reused project artifact is acceptable only if it contains the relevant current and authoritative scoped decisions; a filename or template placeholder alone is not evidence. Report source path, authority, revision and applicable sections.
+
+For a bounded implementation without canonical YAML, the required user authorization and current scope/acceptance/validation decisions must still be resolved from authoritative sources. Structured plans and their field-owned transitions are mandatory when applicable, but are not manufactured solely to create an extra ceremony. Independently executed checks and quality review remain required as dictated by risk. The implement skill cannot own the verify skill's assessment or the human's approvals.
+
+The full 16-skill input/output routing table is maintained as a design-level navigation aid in [`docs/design/workflow-design.md`](../docs/design/workflow-design.md); individual contracts and stage procedures remain canonical.
+
+## Cross-skill context reuse boundary
+
+The next skill maps source references to its own input roles. `context reuse` is the explicit-request planner; `reuse-auto` derives bindings from existing receipts. Decisions are `REUSE_REFERENCE`, `READ_SECTION`, `REFRESH`, `BLOCK` and `EXCLUDE`. An unchanged digest permits reference reuse only when a prior conclusion suffices; retrieve required details otherwise. A missing or changed mandatory source must be resolved before readiness. Receipts are disposable cache metadata, never canonical knowledge or approval.
+
+## Engineering handoff and context assembly
+
+After writing the owned canonical artifact, invoke `corebase-devflow context handoff-create --project . --work-id WORK_ID --skill CURRENT_SKILL` to record a **derived, non-authoritative** receipt of observed output paths and SHA-256 digests. No handwritten JSON request is necessary. If a structured context plan was used, provide `--source-plan PATH` to include observed input provenance; never invent missing digests or completion evidence. A failed handoff preparation is a diagnostic, not evidence that the engineering stage succeeded.
+
+At the beginning of the next **explicitly invoked** skill, use `corebase-devflow context reuse-auto --project . --work-id WORK_ID --skill NEXT_SKILL --from-skill PREVIOUS_SKILL`. Resolve conditional roles through explicit `--not-applicable ROLE` (with justification in the engineering record) or `--source ROLE=PATH`; do not guess applicability. Review every `READ_SECTION`, `REFRESH`, and `BLOCK` and independently retrieve needed content. No resolver output proves semantic sufficiency or human approval. Never assume provider prompt-cache hits or that previous messages remain in the model context; an optional host-context assertion is advisory only. Keep skill instructions stable and load task-specific excerpts only when necessary.
+
+### Bounded assembly and consistency
+
+Use `context assemble` with the previous handoff when actual selected excerpts are needed; `reuse-auto` remains the smaller reference-only plan. Choose exact heading, reference or symbol selectors and resolve all applicability/freshness blockers. Do not reload prior skill instructions or assume earlier messages are still present. `workflow converge` is optional structural guidance; review its findings in the owning stage, not as approval or permission to invoke another skill.
+
+Substitute actual work ID and skill names in commands. Run reuse or assembly only when prior work is relevant; choose one, not both by default. If no receipt exists, resolve the selected skill's contract directly. Do not create receipts or invoke helpers for a stage that has not produced its owned output. If Python or the helper is unavailable, apply equivalent source checks manually and record automation NOT_RUN.
+
+### Adaptive routes
+
+`workflow route` recommends the shortest safe route; explicit risk flags are minimum escalation signals, not exhaustive risk detection. The route is not a skill executor or an approval.

@@ -28,6 +28,8 @@ All 16 skills include `references/contract.json` with required/conditional input
 
 [Documentation index](docs/README.md) · [Product](docs/product/product-overview.md) · [Requirements](docs/requirements/product-requirements.md) · [Architecture](docs/architecture/architecture-overview.md) · [Design](docs/design/skill-system-design.md) · [Workflows](docs/workflows/workflow-overview.md) · [Getting started](docs/user-guide/getting-started.md) · [Target project structure](docs/reference/target-project-structure.md) · [Live pilot evaluation](docs/user-guide/live-pilot-evaluation.md)
 
+For accurate claims, distinguish the [architectural enforcement boundary](docs/architecture/architecture-overview.md#enforcement-and-execution-boundaries), [deterministic validation evidence tiers](docs/design/validation-design.md#validation-evidence-tiers), and [live pilot sequence](docs/user-guide/live-pilot-evaluation.md#minimal-reproducible-validation-sequence). No static document or runtime command proves real host execution or human approval.
+
 Kit source `docs/` is **not** copied to adopter projects. A new project receives 11 independently owned documentation starters, `AGENTS.md` and an empty `artifacts/` root. Existing files are preserved. Numbered or alternate documentation layouts suppress foundation creation until owner reconciliation; managed host installation can continue. Default initialization fills missing starters, including previously deleted ones; use `--no-init` to preserve deliberate omissions. See [target project structure](docs/reference/target-project-structure.md) and [initialization rules](docs/user-guide/installation.md).
 
 The documentation kit retains product, requirements, architecture, shared design, conventions, glossary and optional roadmap/provider foundations. `AGENTS.md`, `docs/README.md` and the project profile route context; agents select applicable sections rather than reading every starter. NOT_STARTED or empty mandatory sources remain unresolved. Template presence is never approval or completion.
@@ -76,3 +78,19 @@ The context harness provides three retrieval levels: selected task/scope, bounde
 Reusable project/skill instructions stay separate from volatile task context. This is cache-friendly guidance; the coding host/provider controls actual prompt composition and cache reuse. The existing benchmark reports repository instruction bytes and synthetic repeated-invocation checks, not billed tokens or cache hits. Optional detailed telemetry in `context metrics` distinguishes normalized cache reads/writes and caller-reported cost per accepted task. See [cache boundaries and measurement](shared/context-selection.md#stable-instructions-and-host-managed-prompt-caching).
 
 Read-only `impact analyze` traces explicit work dependencies and proposes revalidation. Optional project-owned `quality` gates record observed checks through canonical task state and block unsupported verification PASS. They do not grant approval or invoke skills. See [runtime interfaces](docs/reference/runtime-interface.md), [impact rules](shared/change-impact-rules.md), and [gate configuration](shared/quality-gates.md).
+
+### Read-only engineering preflight
+
+Use `./runtime/bin/corebase-devflow workflow preflight --project PATH --work-id FEAT-001 --human` to inspect a work item's existing artifact findings. Optionally provide previously captured digest mappings with `--expected-sources FILE`, and bounded impact selectors with `--changed-file PATH` or `--changed-id ID`. This composes existing utilities; it does not run AI skills, execute tests, or establish approvals. See [runtime interface](docs/reference/runtime-interface.md).
+
+### Optional context efficiency utilities
+
+`corebase-devflow context sources` supports exact Markdown heading selectors and a configurable selected-excerpt byte budget. `corebase-devflow context index` can build a bounded heading/Python-symbol index for explicitly selected files, with an optional digest-validated local metadata cache (`--write-cache`). These utilities cannot guarantee model token savings, semantic completeness, or cross-skill prompt reuse. Details: `docs/design/context-knowledge-design.md` and `docs/reference/runtime-interface.md`.
+
+## Select a workflow and keep requirements current
+
+From the adopter repository root, use `./.corebase-devflow/bin/corebase-devflow workflow route --profile standard` for a suggested manual route. `quick`, `standard`, `high-risk`, and `full` are guidance profiles; explicit `--risk security` (or sensitive-data, migration, public-interface, production) escalates quick/standard work. Each skill is still separately invoked. No profile waives applicable acceptance or evidence requirements.
+
+For brownfield work, the optional inline requirement delta in `requirements.md` describes exact proposed changes to the current SRS. `workflow delta-preview --work-id WORK_ID` generates a non-mutating diff. The authorized project maintainer reconciles the SRS after verification and review; `workflow converge --work-id WORK_ID` checks declared cross-artifact consistency without approving work. `context assemble` combines automatic handoff reuse with selected bounded source excerpts. See [workflow design](docs/design/workflow-design.md), [artifact design](docs/design/artifact-design.md), and [runtime commands](docs/reference/runtime-interface.md).
+
+Maintainers run `python -m unittest discover -s runtime -p 'test_*.py' -q` after preparing the pinned YAML dependency. The included kit CI configuration performs offline checks; hosted CI outcomes and model-token savings are not established by configuration alone.

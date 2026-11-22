@@ -20,3 +20,7 @@ Use `corebase-devflow impact analyze --work-id ID` with explicit changed paths/I
 Classifications retain NON_BREAKING, POSSIBLY_BREAKING, BREAKING and UNKNOWN. Automated structural analysis conservatively emits UNKNOWN without a previous revision, or POSSIBLY_BREAKING with a real comparison. Stronger compatibility conclusions require an evidenced human/engineering assessment. A changed complete task file conservatively affects its task definitions; selected-field changes still require review. No prior revision, reviewer assignment or approval is fabricated. Use existing authorized task lifecycle operations for any resulting invalidation or revision. An impact report never mutates artifacts or executes suggested checks.
 
 Run `corebase-devflow impact analyze --help` for supported arguments. Impact output is ephemeral; retain a bounded finding in the existing work artifact only when needed for handoff.
+
+### Living requirements
+
+For declared SRS changes, preserve exact prior and proposed requirement declarations and the observed base fingerprint in the current work record. `workflow delta-preview` is a structural proposal check, not a complete dependency graph. Use affected file/requirement IDs with the existing `impact analyze` and independently examine unknown relationships. Only the authorized SRS-maintaining workflow or project maintainer may reconcile the current baseline after review and verification. Historical work deltas remain evidence of the proposal rather than competing current specifications.

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-development-tasks`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
 
 ## Work method
 
@@ -36,3 +36,7 @@ Create schema version "2" from `templates/implementation-tasks.yaml` at the cont
 Read `.corebase-devflow/shared/task-workflow.md` for the schema, ownership and exact commands. Create `implementation-tasks.yaml` with stable IDs, bounded objectives, AC/test references, dependencies, target paths, preservation/exclusions, completion expectations and stop conditions. Use null for unavailable optional sources; never invent evidence. Validate with `corebase-devflow task validate --work-id ID`.
 
 For authorized revisions, retrieve current data and digest, then use `task revise --proposal FILE --expected DIGEST --authorization FILE`. Preserve every existing task's execution and verification fields in the proposal. The runtime preserves task order, invalidates affected tasks and dependent assumptions, and requires renewed plan approval. Do not edit another owner's fields or reset unrelated progress. Return the canonical YAML path and current plan revision in the manual handoff.
+
+### Engineering handoff and reuse
+
+Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.

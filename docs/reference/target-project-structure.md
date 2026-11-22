@@ -80,3 +80,11 @@ For standalone work, manually invoke `devflow-engineering-specify` first to crea
 Milestone plans reference canonical work paths and dependencies. They do not own work folders or duplicate work requirements. A milestone-specific requirements record is optional; a project-wide requirements baseline remains in `docs/requirements/` when applicable. Milestone verification assesses the selected scope and integration evidence. Release readiness is a separate assessment in `artifacts/releases/{release-id-and-name}/release-readiness.md`; it can reference work and milestone reports without requiring a milestone.
 
 Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content remain project-owned and unchanged by installation. Existing artifact content is not inherently legacy. Reconcile conflicting sources explicitly; move or archive records only with owner-approved migration. See the [migration guide](../user-guide/migration-to-milestone-features.md).
+
+## Structure invariants for adoption
+
+`docs/` stores durable project-wide truth; `artifacts/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `workflow preflight` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Avoid migrating existing projects just to match the illustrative tree.
+
+## Living specifications and derived context
+
+No new mandatory project directories are introduced. The current SRS stays at `docs/requirements/software-requirements.md` when applicable. Proposed and historical deltas belong in the current work folder's `requirements.md`; review and execution evidence use the existing work records. Derived receipts and index metadata stay under the optional managed cache, not under `docs/`. The source kit's CI workflow and regression tests are maintainer-only and are not installed into adopter projects.

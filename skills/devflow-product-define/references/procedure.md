@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-product-define`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
 
 ## Work method
 
@@ -30,3 +30,5 @@ Keep product purpose and capability scope in product-definition.md. When an appl
 ## Output and handoff
 
 Populate `templates/product-requirements.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+
+When explicitly tasked and authorized to reconcile a living SRS after independent verification, inspect the existing work delta, base digest, actual review and acceptance evidence. Preview the exact change, preserve unaffected requirements and apply only the authorized modification to the canonical SRS. Record the observed target revision/digest and review reference in the existing work record through its authorized owner. Never apply a historical delta to a newer baseline without review. The utility is read-only; maintainers retain control.

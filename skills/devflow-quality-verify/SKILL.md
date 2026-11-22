@@ -13,15 +13,15 @@ User requests independent review of a selected implementation against acceptance
 
 ## Responsibility and boundaries
 
-This skill owns `artifacts/{work-id-and-name}/verification-report.md` (or the adopter project's pre-existing reconciled equivalent). It also owns only `tasks[].verification` in the canonical `implementation-tasks.yaml`. Preserve task specifications and execution fields. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `artifacts/{work-id-and-name}/verification-report.md` (or the adopter project's pre-existing reconciled equivalent). It also owns only `tasks[].verification` in the canonical `implementation-tasks.yaml`. Preserve task specifications and execution fields. Explicit user invocation only; never chain skills or invent approvals, tests or deployed behavior.
 
 ## Entry and context
 
-Read `references/contract.json` for inputs and ownership. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; unresolved mandatory inputs are BLOCKED.
+Read `references/contract.json` and resolve required inputs and conditional applicability. Apply only relevant sections of `.corebase-devflow/shared/context-selection.md` and the per-skill operating contract in `.corebase-devflow/shared/workflow-and-handoffs.md`. Record source paths/revisions; missing, stale, partial or contradictory mandatory context is BLOCKED.
 
 ## Execution
 
-Read applicable `references/procedure.md` sections for lookup; read its Work method and boundaries before changing the deliverable. Use `./.corebase-devflow/bin/corebase-devflow context` when useful. Retrieval grants no permission or approval; unavailable checks are NOT_RUN.
+Read `references/procedure.md` for the work method and boundaries; use only applicable details. Use bounded context tools when needed; retrieval grants no permission, and unavailable checks are NOT_RUN.
 
 ## Deliverable and review
 
@@ -29,4 +29,4 @@ Use `templates/verification-report.md` to structure the output; validate with `r
 
 ## Manual handoff
 
-Suggested next skill(s): devflow-quality-release, devflow-development-implement. Return work ID, output path, source revisions, actual checks, blockers and prerequisites. Suggestion is not authorization.
+Suggested next skill(s): devflow-quality-release, devflow-development-implement. Return the minimum portable handoff defined in the shared workflow contract; suggestion is not authorization.

@@ -708,6 +708,14 @@ def check(root, work_id, milestone_id=None):
             record('WARNING', base + '/requirements.md', 'Canonical requirements do not mention work ID')
     for level, message in check_project_indexes(root):
         record(level, 'docs/project/', message)
+    if planning is not None:
+        try:
+            from living_specs import preview
+            delta = preview(root, work_id, planning)
+            if delta['status'] in ('STALE_BASE', 'REVIEW_REQUIRED'):
+                record('WARNING', base + '/requirements.md', 'Requirement delta needs reconciliation: ' + delta['status'])
+        except (ValueError, OSError, TypeError) as error:
+            record('ERROR', base + '/requirements.md', 'Invalid requirement delta: ' + str(error))
     omitted = {}
     if planning is not None and feature.is_file() and not feature.is_symlink():
         blocks = re.findall(r'```devflow-stage-applicability-json\s*\n(.*?)\n```', planning, re.S)

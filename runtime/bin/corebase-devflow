@@ -21,7 +21,7 @@ case "${1:-}" in
     shift
     exec "$PYTHON" "$RUNTIME_DIR/tasks/cli.py" "$@"
     ;;
-  impact|quality|providers)
+  impact|quality|providers|workflow)
     COMMAND="$1"
     shift
     exec "$PYTHON" "$RUNTIME_DIR/$COMMAND.py" "$@"
@@ -49,7 +49,7 @@ case "${1:-}" in
     exec "$PYTHON" "$ASSURANCE_CLI" --project "$(dirname "$RUNTIME_DIR")" "$@"
     ;;
   --help|-h|help|'')
-    echo 'Usage: corebase-devflow {impact analyze|quality <validate|evaluate|run|ingest>|providers <list|check|run>|task <show|list|validate|start|progress|check|finish|block|verify|refresh|approve|revise|migrate>|context <plan|task|sources|reference|evidence|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|feedback>} [options]'
+    echo 'Usage: corebase-devflow {workflow <preflight|route|delta-preview|converge>|impact analyze|quality <validate|evaluate|run|ingest>|providers <list|check|run>|task <show|list|validate|start|progress|check|finish|block|verify|refresh|approve|revise|migrate>|context <plan|task|sources|index|reuse|reuse-auto|assemble|handoff-create|prompt-layout|reference|evidence|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|feedback>} [options]'
     echo 'Run context subcommands with --help for exact options. No automatic skill invocation.'
     ;;
   *) echo 'Unknown command. Run corebase-devflow --help.' >&2; exit 2 ;;

@@ -4,303 +4,303 @@
     {
       "requirement_id": "DF-PROD-01",
       "owner_skill": "devflow-product-define",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "tools/check_contracts.py; 16 skill inventory",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PROD-02",
       "owner_skill": "devflow-product-define",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_quick_route, test_high_risk_escalation; host pilot remains required",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PROD-03",
       "owner_skill": "devflow-product-define",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-01",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_workflow_missing_stage_is_not_inferred_complete, test_workflow_uncovered_ac_detected",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-02",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_pass_without_evidence_is_error, test_pass_with_nonexistent_evidence_is_error",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-03",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_delta_preview_and_manual_reconciliation; runtime/test_context_workflow.py: test_change_impact_preserves_missing_plan_uncertainty",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-01",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_missing_required_source_blocks, test_changed_digest_is_stale",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-KNOW-01",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-01",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "Source CI recipe: fresh install and validate both layouts; manual upgrade/uninstall checks required",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-02",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-03",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-VAL-01",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "tools/check_contracts.py",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-VAL-02",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_workflow_uncovered_ac_detected",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PORT-01",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "Source CI recipe: Python 3.9 and 3.12; hosted execution not established",
+      "verification_kind": "offline-proxy",
+      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PORT-02",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-SEC-01",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-REL-01",
       "owner_skill": "devflow-quality-release",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "tools/build_release.py: distribution validation and ZIP inspection",
+      "verification_kind": "offline-proxy",
+      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-01",
       "owner_skill": "devflow-system-maintain",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "tools/check_contracts.py",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-02",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_unresolved_conditional_source_blocks",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-03",
       "owner_skill": "devflow-engineering-design",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_handoff_auto.py: test_cannot_bind_unowned_output",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-04",
       "owner_skill": "devflow-product-init",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_six_stage_manual_workflow_handoffs",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-05",
       "owner_skill": "devflow-development-tasks",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_handoff_auto.py: test_prepare_without_handwritten_json",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-02",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "tools/check_contracts.py; runtime/test_context_workflow.py: test_required_and_declared_context_resolves",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-03",
       "owner_skill": "devflow-engineering-design",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_missing_required_source_blocks, test_heading_ambiguity_is_not_guessed",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-04",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_context_budget_fails_closed; runtime/test_roadmap.py: test_assemble_incomplete_excerpt",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-05",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_changed_digest_is_stale, test_source_excerpt_returns_provenance",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-06",
       "owner_skill": "devflow-architecture-decision",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_conflicted_prior_source_blocks",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-07",
       "owner_skill": "devflow-development-implement",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_handoff_auto.py: test_prepare_without_handwritten_json, test_host_claim_does_not_prove_memory",
+      "verification_kind": "offline-proxy",
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-08",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-KNOW-02",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-06",
       "owner_skill": "devflow-development-implement",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_implementation_assembly_projects_selected_task; partial projection proxy",
+      "verification_kind": "offline-proxy",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-KNOW-03",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-09",
       "owner_skill": "devflow-development-implement",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_changed_sources_are_never_reused; partial freshness proxy",
+      "verification_kind": "offline-proxy",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-10",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "Existing context metrics and assurance utilities; host token telemetry remains NOT_MEASURED",
+      "verification_kind": "offline-proxy",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-11",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_assemble_deduplicates_shared_input, test_assemble_stale_even_if_host_claims_context",
+      "verification_kind": "offline-proxy",
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-12",
       "owner_skill": "devflow-engineering-design",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
+      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
-      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Prior test method reference removed; structural package checks do not verify this requirement."
+      "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-13",
       "owner_skill": "devflow-engineering-design",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_required_and_declared_context_resolves, test_missing_required_source_blocks",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-14",
       "owner_skill": "devflow-development-implement",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_index_reuses_unchanged_digest_and_refreshes_changed_source; partial index proxy, symbol fallback not fully covered",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-15",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_changed_sources_are_never_reused, test_conflicted_prior_source_blocks; runtime/test_roadmap.py: test_assembly_starter_heading_never_ready",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-16",
       "owner_skill": "devflow-development-implement",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_changed_sources_are_never_reused; partial reuse freshness proxy, full resumption unverified",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-04",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_default_srs_table_add_modify, test_delta_preview_and_manual_reconciliation, test_validator_detects_invalid_delta",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-VAL-03",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_context_workflow.py: test_pass_without_evidence_is_error; runtime/test_roadmap.py: test_convergence_never_approves_incomplete_work; partial proxy, semantic two-axis review unverified",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-17",
       "owner_skill": "devflow-system-maintain",
-      "verification": "NOT_RUN: kit regression suite removed by user request",
-      "verification_kind": "not-run",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Prior test method reference removed; structural package checks do not verify this requirement."
+      "verification": "runtime/test_roadmap.py: test_context_comparison_from_actual_scoped_retrieval; tools/assess_quality.py --compare-context; actual host performance remains unmeasured",
+      "verification_kind": "offline-proxy",
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
     }
   ]
 }

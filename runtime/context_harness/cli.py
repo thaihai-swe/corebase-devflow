@@ -33,11 +33,14 @@ def runtime_project_root():
 from common import IDENTIFIER, document_status, document_placeholders, markdown_has_content
 WORK_ID = re.compile('^' + IDENTIFIER + '$')
 from context_sources import (MAX_SOURCE_BYTES, MAX_EVIDENCE_BYTES,
-    READABLE_SUFFIX, safe_file, inspect_excerpt, inspect_symbol, reference,
+    READABLE_SUFFIX, safe_file, inspect_excerpt, inspect_symbol, reference, heading_excerpt,
     limits, present, git_snapshot, instruction_paths, _inspect_symbol, _reference, _source_reader, excerpt)
 from context_tasks import task_context, evidence_context, task_selection, _task_context, _evidence_context
 
 from check_contracts import load_contract
+from context_index import index_sources
+from context_reuse import reuse_plan
+from context_handoff_auto import create_handoff, auto_reuse, prompt_layout
 
 
 def plan(kit, project, skill, work_id, request):
@@ -202,8 +205,8 @@ def plan(kit, project, skill, work_id, request):
         if not any(s['path'] == path for s in selectors):
             selectors.append({'path': path, 'role': 'project_instructions',
                               'reason': 'Applicable instructions for explicit work scope'})
-    selectors = [s for s in selectors if 'reference' in s or 'symbol' in s or
-                 not any(other.get('path') == s['path'] and 'reference' in other for other in selectors)]
+    selectors = [s for s in selectors if 'reference' in s or 'heading' in s or 'symbol' in s or
+                 not any(other.get('path') == s['path'] and ('reference' in other or 'heading' in other) for other in selectors)]
     material = [dict(source, role=item['role']) for item in decision for source in item['sources']]
     if task:
         material.extend(task.get('material_sources', []))
@@ -243,7 +246,7 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
         raise ValueError('sources/retrievals must be an array of at most 128 explicit selectors')
     results, excluded, seen, statuses = [], [], {}, []
     for index, request in enumerate(requests):
-        if not isinstance(request, dict) or set(request) - {'path', 'reference', 'symbol', 'start_line', 'lines', 'reason', 'role', 'expected_digest', 'state'}:
+        if not isinstance(request, dict) or set(request) - {'path', 'reference', 'heading', 'symbol', 'start_line', 'lines', 'reason', 'role', 'expected_digest', 'state'}:
             raise ValueError('Invalid source retrieval selector')
         if not isinstance(request.get('reason'), str) or not request['reason'].strip():
             raise ValueError('Every context expansion requires a reason')
@@ -252,11 +255,13 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
         count = request.get('lines', options['max_excerpt_lines'])
         if type(count) is not int or not 1 <= count <= options['max_excerpt_lines']:
             raise ValueError('Selector lines exceed max_excerpt_lines')
-        if 'reference' in request and 'symbol' in request:
-            raise ValueError('Choose a reference or symbol selector')
+        if sum(key in request for key in ('reference', 'heading', 'symbol')) > 1:
+            raise ValueError('Choose exactly one of reference, heading or symbol selector')
         source_content = None
         try:
-            if 'reference' in request:
+            if 'heading' in request:
+                retrieved = heading_excerpt(project, locator, request['heading'], count, _read=read)
+            elif 'reference' in request:
                 retrieved = _reference(project, locator, request['reference'], count, _read=read)
             elif 'symbol' in request:
                 retrieved = _inspect_symbol(project, locator, request['symbol'], excerpt_lines=count, _read=read)
@@ -268,7 +273,7 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
         except (OSError, ValueError) as exc:
             retrieved = {'status': 'MISSING' if not safe_file(project, locator, False).is_file() else 'UNSUPPORTED',
                          'path': locator, 'blocker': str(exc)}
-        if Path(locator).suffix.lower() == '.md' and retrieved.get('sha256') and 'reference' not in request:
+        if Path(locator).suffix.lower() == '.md' and retrieved.get('sha256') and retrieved.get('status') in ('RETRIEVED','PARTIAL'):
             content = source_content if source_content is not None else read(locator)[0]
             status = document_status(content)
             if status:
@@ -278,7 +283,7 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
             if status in ('NOT_STARTED', 'STARTER') or not markdown_has_content(content) or document_placeholders(selected_text) or (snippet.get('lines') is not None and not markdown_has_content(selected_text)):
                 retrieved.update(status='REVIEW_REQUIRED',
                                  blocker='Unfinished document, empty section or selected template placeholders; required information remains unresolved')
-                if status in ('NOT_STARTED', 'STARTER') and not any(k in request for k in ('reference', 'symbol', 'start_line', 'lines')):
+                if status in ('NOT_STARTED', 'STARTER') and not any(k in request for k in ('reference', 'heading', 'symbol', 'start_line', 'lines')):
                     # Keep status and provenance, without dumping unselected template guidance.
                     retrieved.update(lines=[], continuation=None, truncated=False, omitted_template_guidance=True)
         retrieved.update(reason=request['reason'], role=request.get('role'))
@@ -302,11 +307,11 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
             retrieved['source_state'] = previous
         statuses.append(retrieved.get('status'))
         snippet = retrieved.get('excerpt') or retrieved
-        key = (locator, actual, request.get('reference'), request.get('symbol'),
+        key = (locator, actual, request.get('reference'), request.get('heading'), request.get('symbol'),
                retrieved.get('status'), retrieved.get('source_state'), retrieved.get('reuse_reference'),
                tuple((v['line'], v['text']) for v in snippet['lines'])) if snippet.get('lines') else None
         covered = seen.get(key) if key is not None else None
-        if covered is None and 'reference' not in request and 'symbol' not in request and not snippet.get('long_lines_clipped') and retrieved.get('status') in ('RETRIEVED', 'PARTIAL'):
+        if covered is None and 'reference' not in request and 'heading' not in request and 'symbol' not in request and not snippet.get('long_lines_clipped') and retrieved.get('status') in ('RETRIEVED', 'PARTIAL'):
             for position, prior in enumerate(results):
                 # Merge only unclipped raw ranges from the same observed revision.
                 # Reference/symbol boundaries and review states remain independent.
@@ -331,12 +336,22 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
                 break
         if covered is not None:
             span = snippet.get('lines', [])
-            identity = request.get('reference', request.get('symbol', 'lines ' + str(span[0]['line']) + '-' + str(span[-1]['line'])))
+            identity = request.get('reference', request.get('heading', request.get('symbol', 'lines ' + str(span[0]['line']) + '-' + str(span[-1]['line']))))
             excluded.append({'selector': index, 'same_excerpt_as': covered, 'path': locator,
                              'sha256': actual, 'status': retrieved['status'], 'source_state': retrieved.get('source_state'),
                              'blocker': retrieved.get('blocker'), 'continuation': (retrieved.get('excerpt') or retrieved).get('continuation'),
                              'role': request.get('role'), 'reason': str(identity) + ': ' + request['reason']})
         else:
+            # Enforce an excerpt-content byte ceiling; no silent clipping or false completeness.
+            content_bytes = sum(len(json.dumps((v.get('excerpt') or v).get('lines', []), ensure_ascii=False).encode('utf-8')) for v in results)
+            new_bytes = len(json.dumps(snippet.get('lines', []), ensure_ascii=False).encode('utf-8'))
+            if content_bytes + new_bytes > options['max_context_bytes']:
+                return {'schema': 'devflow-context-sources-v1', 'status':'PARTIAL', 'level':2,
+                        'sources':results, 'deduplicated':excluded, 'truncated':True,
+                        'continuation':{'selector_offset':index, 'remaining':len(requests)-index,
+                                        'reason':'max_context_bytes exceeded; narrow selectors or request next batch'},
+                        'mandatory_context_complete':False, 'semantic_sufficiency':'NOT_EVALUATED',
+                        'selected_excerpt_bytes':content_bytes, 'max_context_bytes':options['max_context_bytes']}
             if len(results) >= options['max_sources']:
                 return {'status': 'PARTIAL', 'level': 2, 'sources': results, 'deduplicated': excluded,
                         'truncated': True, 'continuation': {'selector_offset': index, 'remaining': len(requests) - index},
@@ -347,7 +362,9 @@ def _retrieve_sources(project, requests, preferences=None, _read=None):
     complete = all(state == 'RETRIEVED' for state in statuses)
     return {'schema': 'devflow-context-sources-v1', 'status': 'RETRIEVED' if complete else 'REVIEW_REQUIRED',
             'level': 2, 'sources': results, 'deduplicated': excluded, 'truncated': False,
-            'mandatory_context_complete': complete, 'semantic_sufficiency': 'NOT_EVALUATED'}
+            'mandatory_context_complete': complete, 'semantic_sufficiency': 'NOT_EVALUATED',
+            'max_context_bytes': options['max_context_bytes'],
+            'selected_excerpt_bytes': sum(len(json.dumps((v.get('excerpt') or v).get('lines', []), ensure_ascii=False).encode('utf-8')) for v in results)}
 
 
 def resume(project, record, kit=None):
@@ -583,35 +600,113 @@ def handoff_preflight(project, receipt):
             'approval':'NOT_EVALUATED'}
 
 
+def assemble_context(kit, project, work_id, skill, from_skill, not_applicable=(),
+                     source_bindings=(), detail_selectors=(), preferences=None, host_context=None, objective=None, task_id=None):
+    """Assemble only selected skill inputs, not prior messages or instructions.
+
+    Read required details even for unchanged references unless host independently
+    determines that an excerpt is unnecessary. Bound and deduplicate by the existing
+    retrieval implementation; partial retrieval is never reported complete.
+    """
+    plan_result = auto_reuse(kit, project, work_id, skill, from_skill, not_applicable,
+                             source_bindings, host_context, objective)
+    choices = {}
+    roles = {d['role'] for d in plan_result['decisions']}
+    for kind, entry in detail_selectors:
+        if kind not in ('heading','reference','symbol') or '=' not in entry:
+            raise ValueError('Expected selector ROLE=VALUE')
+        role, value = entry.split('=', 1)
+        if role not in roles or role in choices or not value.strip():
+            raise ValueError('Unknown role, duplicate or empty selector')
+        choices[role] = {kind: value}
+    requests = []
+    projection = None
+    assembly_blockers = []
+    projected_roles = []
+    for decision in plan_result['decisions']:
+        role = decision['role']
+        if decision['decision'] in ('BLOCK','EXCLUDE'):
+            if role in choices: raise ValueError('Selector for blocked or excluded role: ' + role)
+            continue
+        for source in decision['sources']:
+            if source['path'] == 'user-request':
+                continue  # Current explicit user intent is not a repository file or authorization.
+            if source['decision'] not in ('READ_SECTION','REFRESH','REUSE_REFERENCE'):
+                continue
+            if Path(source['path']).name == 'implementation-tasks.yaml':
+                if role in choices:
+                    raise ValueError('Use --task-id for canonical YAML rather than a text selector')
+                if not task_id:
+                    assembly_blockers.append(role + ': select --task-id or use context task; full task YAML is not loaded')
+                    continue
+                if projection is None:
+                    projection = task_context(project, work_id, task_id, preferences)
+                snapshot = projection.get('task_snapshot', {})
+                observed = next((r for r in projection.get('material_sources', []) if r['path'] == source['path']), {})
+                if snapshot.get('path') != source['path'] or observed.get('revision_or_digest') != source['actual_digest']:
+                    assembly_blockers.append(role + ': canonical task projection differs from planned source revision')
+                elif projection.get('readiness') != 'STRUCTURALLY_AVAILABLE':
+                    assembly_blockers.append(role + ': task projection requires review; inspect its blockers')
+                projected_roles.append(role)
+                continue
+            requests.append(dict({'path':source['path'], 'role':role,
+                                  'reason':'Selected skill input: ' + role,
+                                  'expected_digest':source['actual_digest']}, **choices.get(role,{})))
+    retrieval = retrieve_sources(project, requests, preferences)
+    complete = plan_result['status'] == 'STRUCTURALLY_READY' and retrieval['status'] == 'RETRIEVED' and not assembly_blockers
+    return {'schema':'devflow-context-assembly-v1','work_id':work_id,'selected_skill':skill,
+            'status':'STRUCTURALLY_READY' if complete else 'REVIEW_REQUIRED',
+            'reuse_plan':plan_result,'retrieval':retrieval,'selected_selector_count':len(requests),
+            'task_context':projection,'projected_task_roles':projected_roles,'assembly_blockers':assembly_blockers,
+            'semantic_sufficiency':'NOT_EVALUATED','model_input_tokens':'NOT_MEASURED',
+            'prior_skill_instructions_included':False,'approval':'NOT_EVALUATED',
+            'note':'Complete only as selected; choose additional details if needed. No model context or cache inspection.'}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--kit', default=str(kit_root()))
     sub = ap.add_subparsers(dest='command', required=True)
     commands = {}
-    for name in ('plan', 'inspect', 'symbol', 'assure', 'resume', 'handoff', 'metrics', 'task', 'sources', 'reference', 'evidence'):
+    for name in ('plan', 'inspect', 'symbol', 'assure', 'resume', 'handoff', 'metrics', 'index', 'task', 'sources', 'reference', 'evidence', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'):
         p = sub.add_parser(name)
         commands[name] = p
         p.add_argument('--project', default=str(runtime_project_root()))
         p.add_argument('--human', action='store_true', help='Indented JSON; default is compact JSON')
         p.add_argument('--max-response-bytes', type=int, default=None)
-        if name in ('plan', 'task', 'evidence'):
+        if name in ('plan', 'task', 'evidence', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'):
             p.add_argument('--work-id', required=True)
-        if name in ('plan', 'task'):
-            p.add_argument('--skill', required=name == 'plan')
-        if name in ('plan', 'task', 'evidence'):
-            p.add_argument('--task-id', required=name != 'plan')
-        if name in ('plan', 'sources'):
+        if name in ('plan', 'task', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'):
+            p.add_argument('--skill', required=name in ('plan', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'))
+        if name in ('plan', 'task', 'evidence', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'):
+            p.add_argument('--task-id', required=name not in ('plan', 'reuse', 'handoff-create', 'reuse-auto', 'assemble', 'prompt-layout'))
+        if name in ('plan', 'sources', 'index', 'reuse'):
             p.add_argument('--request', required=True)
         if name in ('assure', 'resume', 'handoff'):
             p.add_argument('--record', required=True)
         if name in ('inspect', 'symbol', 'reference'):
             p.add_argument('--file', required=True)
-        if name in ('task', 'sources', 'reference', 'evidence'):
+        if name in ('task', 'sources', 'reference', 'evidence', 'assemble'):
             p.add_argument('--max-lines', type=int, default=None)
             p.add_argument('--max-sources', type=int, default=None)
+            p.add_argument('--max-context-bytes', type=int, default=None)
             p.add_argument('--retrieval-depth', type=int, default=None)
         if name in ('inspect', 'evidence'):
             p.add_argument('--start-line', type=int, default=1)
+    commands['handoff-create'].add_argument('--artifact', action='append', default=[])
+    commands['handoff-create'].add_argument('--source-plan')
+    commands['handoff-create'].add_argument('--no-write', action='store_true')
+    commands['reuse-auto'].add_argument('--from-skill', required=True)
+    commands['reuse-auto'].add_argument('--not-applicable', action='append', default=[])
+    commands['reuse-auto'].add_argument('--source', action='append', default=[])
+    commands['reuse-auto'].add_argument('--host-context-asserted', action='store_true')
+    commands['reuse-auto'].add_argument('--objective', help='Explicit current user intent; not authorization')
+    for arg in ('from-skill',):
+        commands['assemble'].add_argument('--' + arg, required=True)
+    for arg in ('not-applicable', 'source', 'heading', 'reference', 'symbol'):
+        commands['assemble'].add_argument('--' + arg, action='append', default=[])
+    commands['assemble'].add_argument('--host-context-asserted', action='store_true')
+    commands['assemble'].add_argument('--objective', help='Explicit current user intent; not authorization')
     commands['inspect'].add_argument('--lines', type=int, default=25)
     commands['symbol'].add_argument('--name', required=True)
     commands['symbol'].add_argument('--with-excerpt', action='store_true')
@@ -621,12 +716,13 @@ def main():
     commands['evidence'].add_argument('--failed-only', action='store_true')
     commands['evidence'].add_argument('--history', action='store_true')
     commands['metrics'].add_argument('--selection', required=True)
+    commands['index'].add_argument('--write-cache', action='store_true', help='Opt-in derived metadata cache under .corebase-devflow/cache')
     args = ap.parse_args()
     try:
         options = limits({'max_response_bytes': args.max_response_bytes} if args.max_response_bytes is not None else None)
-        if args.command in ('task', 'sources', 'reference', 'evidence'):
+        if args.command in ('task', 'sources', 'reference', 'evidence', 'assemble'):
             overrides = {k:v for k,v in {'max_excerpt_lines':args.max_lines, 'max_sources':args.max_sources,
-                                        'retrieval_depth':args.retrieval_depth, 'max_response_bytes':args.max_response_bytes}.items() if v is not None}
+                                        'retrieval_depth':args.retrieval_depth, 'max_context_bytes':args.max_context_bytes, 'max_response_bytes':args.max_response_bytes}.items() if v is not None}
             options = limits(dict(options, **overrides))
         if args.command == 'plan':
             request = bounded_json(args.request)
@@ -638,6 +734,23 @@ def main():
                 request['limits'] = dict(request.get('limits', {}), max_response_bytes=args.max_response_bytes)
             options = limits(request.get('limits'))
             result = plan(args.kit, args.project, args.skill, args.work_id, request)
+        elif args.command == 'handoff-create':
+            result = create_handoff(args.kit, args.project, args.skill, args.work_id,
+                                    args.artifact, bounded_json(args.source_plan) if args.source_plan else None,
+                                    not args.no_write)
+        elif args.command == 'prompt-layout':
+            result = prompt_layout(args.kit, args.project, args.skill, args.work_id)
+        elif args.command == 'reuse-auto':
+            result = auto_reuse(args.kit, args.project, args.work_id, args.skill, args.from_skill,
+                                args.not_applicable, args.source,
+                                True if args.host_context_asserted else None, args.objective)
+        elif args.command == 'assemble':
+            result = assemble_context(args.kit, args.project, args.work_id, args.skill, args.from_skill,
+                                      args.not_applicable, args.source,
+                                      [(kind, item) for kind in ('heading','reference','symbol') for item in getattr(args, kind)], options,
+                                      True if args.host_context_asserted else None, args.objective, args.task_id)
+        elif args.command == 'reuse':
+            result = reuse_plan(args.kit, args.project, args.skill, args.work_id, bounded_json(args.request))
         elif args.command == 'task':
             result = task_context(args.project, args.work_id, args.task_id, options)
             if args.skill:
@@ -651,6 +764,11 @@ def main():
                 raise ValueError('Source request requires sources and optional limits')
             options = limits(dict(limits(request.get('limits')), **overrides))
             result = retrieve_sources(args.project, request.get('sources'), options)
+        elif args.command == 'index':
+            request = bounded_json(args.request)
+            if not isinstance(request, dict) or set(request) != {'paths'}:
+                raise ValueError('Index request requires exactly paths')
+            result = index_sources(args.project, request['paths'], args.write_cache)
         elif args.command == 'reference':
             result = reference(args.project, args.file, args.id, options['max_excerpt_lines'])
         elif args.command == 'evidence':

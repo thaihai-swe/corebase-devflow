@@ -13,8 +13,9 @@
     },
     {
       "id": "implementation_tasks",
-      "necessity": "required",
-      "source": "project-canonical"
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when canonical implementation-tasks.yaml exists or the change requires a structured multi-task plan; otherwise an authoritative bounded small-fix decision must supply scope, AC, intended paths, validation and stop conditions"
     },
     {
       "id": "relevant_design",
@@ -42,10 +43,10 @@
     ],
     "required": [
       "approved_or_authorized_task",
-      "implementation_tasks",
       "planned_tests"
     ],
     "on_demand": [
+      "implementation_tasks",
       "current_code",
       "test_suite",
       "tools_and_permissions",
@@ -67,7 +68,7 @@
       {
         "input_id": "implementation_tasks",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Resolve an authoritative bounded task decision, including existing scope and AC references; a new implementation-tasks.yaml file is not required for a small change."
+        "rationale": "Use canonical YAML and task authorization for planned work; for an authorized bounded small fix without YAML, resolve an existing authoritative scoped task decision instead. Do not fabricate task YAML."
       },
       {
         "input_id": "relevant_design",

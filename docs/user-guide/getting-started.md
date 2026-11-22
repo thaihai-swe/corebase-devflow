@@ -1,6 +1,6 @@
 # Getting started
 
-DevFlow installs Markdown skills. It does not install a Python engineering runtime. The host supplies the model, file access, command execution, and conversation context.
+DevFlow installs Markdown skills and a deterministic local Python utility runtime. It does not install a model or autonomous agent runtime. The host supplies the model, file access, command execution, and conversation context.
 
 ## 1. Install the skills
 
@@ -42,3 +42,7 @@ From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow v
 The optional `corebase-devflow doctor` command checks installed manifest digests and starter document status without writing files. `corebase-devflow assurance lifecycle`, `consistency`, `metrics`, and `feedback` provide further read-only checks; all skill invocation remains manual.
 
 Retrospective feedback may be written within the current work record or a user-selected JSON record, then checked with `corebase-devflow assurance feedback --record FILE`. The check is read-only and does not automatically update a skill.
+
+## Choose the shortest safe workflow
+
+`./.corebase-devflow/bin/corebase-devflow workflow route --profile quick` recommends specify → implement → verify for a bounded low-risk fix. Choose `standard` for most features or `full` for broader project work; use `high-risk` when applicable and manually resolve review requirements. Existing approved inputs may justify skipped planning artifacts. For brownfield changes and context reuse, see [practical examples](practical-examples.md).

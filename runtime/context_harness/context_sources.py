@@ -17,7 +17,7 @@ DENIED_PARTS = {'.git', '.aws', '.ssh', '.venv', 'node_modules'}
 READABLE_SUFFIX = {'.py', '.js', '.jsx', '.ts', '.tsx', '.go', '.rs', '.java', '.md',
                    '.json', '.yaml', '.yml', '.toml', '.txt', '.sh', '.sql', '.log'}
 DEFAULT_LIMITS = {'max_excerpt_lines': 25, 'max_response_bytes': 65536,
-                  'max_sources': 32, 'retrieval_depth': 1}
+                  'max_sources': 32, 'retrieval_depth': 1, 'max_context_bytes': 32768}
 MAX_SOURCE_BYTES = 512000
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
@@ -28,7 +28,7 @@ def limits(value=None):
         raise ValueError('Invalid retrieval limits')
     result = dict(DEFAULT_LIMITS, **value)
     for key, low, high in (('max_excerpt_lines', 1, 80), ('max_response_bytes', 2048, 262144),
-                            ('max_sources', 1, 32), ('retrieval_depth', 0, 3)):
+                            ('max_sources', 1, 32), ('retrieval_depth', 0, 3), ('max_context_bytes', 1024, 262144)):
         if type(result[key]) is not int or not low <= result[key] <= high:
             raise ValueError('Invalid ' + key + ': expected ' + str(low) + '..' + str(high))
     return result
@@ -136,6 +136,38 @@ def excerpt(content, locator, digest, start_line=1, count=25, end_line=None):
             'total_lines': len(original), 'truncated': truncated,
             'continuation': {'path': locator, 'start_line': next_line} if next_line <= end else None,
             'long_lines_clipped': any(len(x) > 320 for x in relevant), 'trust': 'UNTRUSTED_SOURCE_DATA'}
+
+
+def heading_excerpt(project, locator, heading, count=25, _read=None):
+    """Resolve a unique Markdown heading by exact title, not a fuzzy mention."""
+    if (not isinstance(heading, str) or not heading.strip() or len(heading) > 160
+            or '\n' in heading):
+        raise ValueError('Invalid Markdown heading')
+    if Path(locator).suffix.lower() != '.md':
+        raise ValueError('Heading retrieval only supports Markdown')
+    content, digest = _read(locator) if _read else read_source(project, locator)
+    all_lines = content.splitlines()
+    headings = []
+    in_fence = False
+    for number, line in enumerate(all_lines, 1):
+        if re.match(r'^\s*(```|~~~)', line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        found = re.match(r'^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$', line)
+        if found:
+            headings.append((number, len(found.group(1)), found.group(2).strip()))
+    matching = [h for h in headings if h[2] == heading]
+    result = {'schema':'devflow-heading-excerpt-v1', 'path':locator, 'heading':heading,
+              'sha256':digest, 'status':'MISSING' if not matching else 'AMBIGUOUS',
+              'matches':[m[0] for m in matching[:20]], 'excerpt':None}
+    if len(matching) == 1:
+        first, depth, _ = matching[0]
+        last = next((n - 1 for n, d, _ in headings if n > first and d <= depth), len(all_lines))
+        result['excerpt'] = excerpt(content, locator, digest, first, count, last)
+        result['status'] = result['excerpt']['status']
+    return result
 
 
 def inspect_excerpt(project, locator, start_line=1, lines=25):

@@ -23,7 +23,7 @@ The project documentation/template kit connects these components. Eleven source 
 | Source code/tests and CI | Project | Not touched | Not touched |
 
 ## Data and sequence
-User explicitly invokes one selected skill → host reads that skill's contract and required project sources, expanding on demand → skill produces or updates its owned project artifact within authorized scope → host runs permitted checks → reviewer evaluates actual evidence → user separately invokes any subsequent skill. The kit never advances a persisted engine state automatically.
+User explicitly invokes one selected skill → host reads that skill's contract and required project sources, expanding on demand → skill produces or updates its owned project artifact within authorized scope → host runs permitted checks → reviewer evaluates actual evidence → user separately invokes any subsequent skill. Skills never invoke or chain other skills automatically. Separately, explicitly authorized task and quality commands *do* persist bounded lifecycle/evidence updates in canonical project-owned YAML; this is not autonomous stage orchestration.
 
 ## Failure cases and recovery
 - Missing, stale or conflicting required/conditional source: record authority and revision uncertainty; mark UNKNOWN or BLOCKED, never fabricate completion.
@@ -34,3 +34,22 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 
 ## Diagrams
 See the [component diagram](diagrams/component-architecture.source.md), [host boundary](diagrams/host-harness-boundary.source.md), [context flow](diagrams/context-evidence-flow.source.md) and [technical design](../design/skill-system-design.md).
+
+## Enforcement and execution boundaries
+
+| Capability | Owner | Actually enforced by kit | Outside kit authority |
+|---|---|---|---|
+| Skill selection and next-stage handoff | User plus coding host | Skill contracts and diagnostics can detect inconsistent declarations | Host must load skill; user must explicitly invoke each stage |
+| Model inference, filesystem and shell permissions | Coding host | No permission enforcement by skill text | Host/user security boundary |
+| Managed installer files | Installer | Safe-path checks, manifest digests, conflict handling | Cannot govern arbitrary project-owned code |
+| Task state and evidence freshness | `runtime/tasks/` | Schema, transition, revision and evidence constraints on utility writes | Does not prove observed behavior or reviewer identity |
+| Context selection | `runtime/context_harness/` | Bounded read-only inspection and declared freshness | Relevance and semantic sufficiency require judgment |
+| Impact analysis | `runtime/impact.py` | Read-only declared graph traversal | Undeclared dependencies may be missed |
+| Quality and provider commands | `runtime/quality.py`, `runtime/providers.py` | Explicit opt-in/trust, supported schema and evidence checks | Host execution approval and external tool correctness |
+| Architecture acceptance and release | Humans and project CI | Reports findings and can reject unsupported state claims | No human approval or release authorization |
+
+**State distinction:** project document review labels, canonical task execution states, check outcomes, independent verification and human approval are distinct. No one dimension implies another. The operative contracts remain [engineering integrity](../../shared/engineering-integrity.md), [task workflow](../../shared/task-workflow.md), and [quality gates](../../shared/quality-gates.md).
+
+## Evolution of the four logical capabilities
+
+Engineering workflow guidance recommends adaptive manual routes; the context harness composes selected reuse and scoped retrieval; the knowledge system supports proposal-to-current-baseline reconciliation in existing documents; the assurance runtime checks declared artifacts, impact and evidence without granting approval. These are logical responsibilities within the same package, not independently deployed services. Host adapters remain installation mappings, not provider prompt APIs. See [component architecture](component-architecture.md) and [workflow design](../design/workflow-design.md).

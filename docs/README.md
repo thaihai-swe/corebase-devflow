@@ -13,6 +13,21 @@ This is **documentation for the DevFlow kit**, not a template that is installed 
 | [User Guide](user-guide/getting-started.md) | How to install and operate | Commands, practical prompts, troubleshooting |
 | [Reference](reference/runtime-interface.md) | Public interfaces, shared nouns and paths | Actual CLI, runtime ownership, artifact catalog and structures |
 
+## Authority map and reconciliation rules
+
+The hierarchy below defines *scope and responsibility*, not automatic approval precedence. See [the normative artifact authority rules](../shared/artifact-contracts.md#source-of-truth-precedence-and-conflict-handling).
+
+| Question | Canonical owner | Explanation/navigation |
+|---|---|---|
+| Which foundation file is installed, where, and by whom maintained? | `runtime/common.py` → `PROJECT_DOCUMENTS` | [Installation design](design/installation-design.md), [target structure](reference/target-project-structure.md) |
+| What may a selected skill consume and produce? | That skill's `references/contract.json` and `procedure.md` | [Skill design](design/skill-system-design.md), [workflow matrix](design/workflow-design.md) |
+| Which cross-skill integrity and handoff policies apply? | `shared/` contracts | [Workflow overview](workflows/workflow-overview.md) |
+| Who owns current project facts, acceptance and decisions? | Applicable current project-owned `docs/` and `artifacts/` records, with authorized review | [Artifact catalog](reference/artifact-catalog.md) |
+| What actually passed verification or a runtime gate? | Executed evidence, canonical task state and runtime evaluation | [Validation design](design/validation-design.md) |
+| What is only initial guidance or a sample? | `workspace-assets/` and skill templates | [Artifact design](design/artifact-design.md) |
+
+**If two authorities conflict:** record the exact source/revision and owning workflow; treat the question as unresolved instead of silently copying a template or declaring approval.
+
 ## Document ownership
 
 - Product scope, normative requirements, architecture decisions, design constraints, workflow transitions and operating guidance each live in their named section.
@@ -20,7 +35,7 @@ This is **documentation for the DevFlow kit**, not a template that is installed 
 - Starter files copied to a project live in [`../workspace-assets/`](../workspace-assets/). Those are **not** maintainer specifications.
 - This source repository deliberately contains **no kit-level quality, development, or release documentation section**. Acceptance checks live with [requirements](requirements/acceptance-criteria.md), validator behavior with [design](design/validation-design.md), and reusable verification procedures with [workflows](workflows/verification-workflow.md).
 
-Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval.
+Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval. See the [architecture enforcement matrix](architecture/architecture-overview.md#enforcement-and-execution-boundaries), [validation evidence tiers](design/validation-design.md#validation-evidence-tiers), and [live pilot sequence](user-guide/live-pilot-evaluation.md#minimal-reproducible-validation-sequence).
 
 
 ## Artifact-first adopter model

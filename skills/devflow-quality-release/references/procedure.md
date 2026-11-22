@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-quality-release`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
 
 ## Work method
 
@@ -33,3 +33,5 @@ Review applicable project documentation and delivered work reports by reference.
 ## Output and handoff
 
 Populate `templates/release-readiness.md` at the contract's primary output path unless the project has an established canonical destination. Use `templates/milestone-verification.md` only for the separate applicable milestone closure evidence/update; do not substitute it for the release-readiness report. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+
+Inspect applicable release/branch/PR readiness, integration checks, security risks, migration/rollback and actual CI evidence. Use `workflow converge` for referenced work items where useful; structural output does not establish release approval. Report missing or stale evidence, and do not automatically push, merge, deploy or close work.

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-The user must explicitly invoke `devflow-quality-verify`. Read `references/contract.json`, resolve mandatory sources and conditional applicability, and record their authoritative paths and revisions. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; resolve partial retrieval and freshness blockers before completion claims. A missing, stale or contradictory mandatory source is a **BLOCKER**, not permission to invent it. Preserve the existing project’s IDs, file ownership and accepted decisions.
+Apply the selected skill’s entry/context rules in `SKILL.md` before the work method. Preserve established IDs, ownership and accepted decisions.
 
 ## Work method
 
@@ -41,3 +41,7 @@ Read `.corebase-devflow/shared/task-workflow.md`. If YAML exists, retrieve only 
 Write `verification-report.md` first, then record a separate evaluator receipt with exact report/evidence digests, evaluated revision, AC outcomes, findings and evaluator identity. Use `task verify --receipt FILE --authorization FILE --expected DIGEST`. The runtime rejects missing evidence, self-verification and revision mismatches, archives report snapshots before YAML updates, and preserves unrelated tasks. A failed report write must never be followed by a passed YAML update. If YAML update fails, retain the report as an uncommitted evaluation and retry after reconciliation; never claim verification succeeded.
 
 Use `task refresh` under the authorized verification process to persist stale states when code, report, receipt or execution evidence changes. Read-only retrieval also exposes detected stale results. Relevant unrecorded code changes require explicit authorized rework; preserve prior failures and report snapshots. For valid small fixes without YAML, use the existing bounded source and evidence workflow with this report; do not force a task plan.
+
+### Engineering handoff and reuse
+
+Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.

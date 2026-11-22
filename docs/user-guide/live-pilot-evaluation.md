@@ -40,3 +40,38 @@ Review results against the same criteria, including failures and limitations, ra
 
 
 Use recorded project work and host observations to assess retrieval quality, acceptance coverage, rework and cost. The kit does not infer these outcomes from synthetic fixtures.
+
+## Minimal reproducible validation sequence
+
+1. **Baseline:** capture source digest/revision and the exact host, Python, dependency and operating-system versions. Record an isolated target repository snapshot.
+2. **Installer:** dry-run and apply to an empty target and an existing project; check safe ownership, non-overwrite, manifest validation, host-specific skill discovery and uninstall preservation.
+3. **Deterministic runtime:** exercise read-only context inspection, bounded symbol lookup, task schema and allowed/rejected state transitions, read-only impact analysis, and evidence/gate rejection on stale or absent checks. Do not infer PASS from command availability.
+4. **Host workflow:** manually invoke discovery/specification/design/tests/tasks/implementation/verification in applicable order for one bounded feature; capture separate invocations and downstream artifacts. Test a quick fix, a security-sensitive change and a resumed stale task separately as capacity allows.
+5. **Independent review:** compare actual requirements, code, tests and evidence to predetermined acceptance criteria; report regressions, unauthorized edits, unsupported completion assertions and required human intervention.
+6. **Comparison:** only evaluate relative effectiveness if a matched baseline and equivalent environment exist; otherwise provide descriptive observations without causal claims.
+
+### Pilot reporting convention
+
+For each scenario, record `scenario`, `baseline_revision`, `host_and_version`, `environment`, `risk_mode`, `manual_invocations`, `checks_executed`, `observed_results`, `source_artifacts`, `unverified_conditions`, `reviewer_decisions`, and `limitations`. These fields describe optional pilot notes and do not create a new canonical runtime ledger or mandatory artifact.
+
+## Offline context and engineering workflow regression checks
+
+Run the source-controlled, standard-library regression fixture from the **kit repository root**:
+
+```bash
+python3 -m unittest discover -s runtime -p 'test_*.py' -q
+```
+
+The fixture currently includes workflow-preflight regression scenarios in addition to context and handoff cases. The fixture uses isolated temporary project roots. It checks that a declared engineering-design context can be structurally ready without implying semantic sufficiency; missing mandatory sources, unresolved conditional applicability, unstarted templates, stale SHA-256 fingerprints, undeclared roles, unbound retrievals and parent-directory escapes do not yield valid context. It also checks bounded source provenance, nonexistent source handling, six manual engineering-stage handoffs, available skill procedures/templates, omitted engineering artifacts, uncovered AC identifiers and rejection of unsupported/missing test evidence for `PASS` statements.
+
+This is **offline structural/negative-path evidence only**. The fixture does not invoke an AI model, edit a customer's application, execute its acceptance tests, verify host permissions, measure retrieval precision/recall, or establish that a developer completed the six-stage workflow. Successful execution must not be presented as a live pilot, release approval, or certification of semantic correctness. Use the separate pilot procedure above for an authorized host-backed evaluation.
+
+In particular, `READY_AS_DECLARED` means the selected source bindings and fingerprints met the selected contract. It is not approval to implement. The artifact validator's missing-stage messages can be warnings for valid lightweight changes; consult the explicit stage-applicability decision and actual user authorization before interpreting them as blockers.
+
+## Developer preflight and resumption sequence
+
+From an installed project, run `./.corebase-devflow/bin/corebase-devflow workflow preflight --project . --work-id FEAT-001 --mode standard --human` before resuming or passing a work item to another manually selected skill. The tool reports source freshness only for fingerprints explicitly supplied through `--expected-sources`; without a saved baseline it cannot infer whether a source changed. If a requirement or code target changed, pass `--changed-file` or `--changed-id` and inspect the returned explicit dependencies and `unknown_boundaries`.
+
+Use `context resume --record` with the existing handoff record to assess prior snapshot freshness. Reopen the selected skill's own contract to resolve required/conditional inputs. Correct or reapprove stale artifacts under existing project rules; never auto-invoke the next skill or automatically declare prior verification invalid. For a small fix, a task YAML may be inapplicable, but explicit authorization and observed validation remain necessary.
+
+For the next host comparison, use the same starting snapshot, model configuration, permissions, CI checks and acceptance criteria. Compare low-risk bug, ordinary brownfield change, high-risk authorization change, paused/resumed work and stale verification evidence. Record actual host input/output/cached tokens, latency, total cost, tool calls, acceptance results, regressions and human interventions only when observed; unavailable metrics remain NOT_MEASURED. `runtime/test_roadmap.py` establishes deterministic regression behavior, not a competitive result.

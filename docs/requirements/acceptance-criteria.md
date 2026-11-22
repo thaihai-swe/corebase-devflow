@@ -1,16 +1,16 @@
 # Acceptance criteria and verification map
 
-**Authority:** [36 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
+**Authority:** [43 active requirement IDs](product-requirements.md). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
-| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `tools/check_contracts.py`, `tools/skill_quality_selftest.py` |
+| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `tools/check_contracts.py` |
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
-| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/validators/validate_artifacts.py`, `tools/feature_workflow_selftest.py` |
+| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/validators/validate_artifacts.py`, `runtime/test_context_workflow.py` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |
-| DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
-| DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present) |
-| DF-CTX-09..11 | Recheck-aware resumption and origin-labeled excerpt metrics, source selection fixture | Dirty/unknown freshness, fabricated tokens, missing required source and unrelated excerpts rejected | `tools/context_harness_selftest.py` (new harness coverage; legacy tests not present), controlled benchmark |
+| DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | Current traceability map; partial proxy or NOT_RUN |
+| DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | Current traceability map; partial proxy or NOT_RUN |
+| DF-CTX-09..11 | Recheck-aware resumption and origin-labeled excerpt metrics, source selection fixture | Dirty/unknown freshness, fabricated tokens, missing required source and unrelated excerpts rejected | Current traceability map; partial proxy or NOT_RUN, controlled benchmark |
 | DF-CTX-01, DF-KNOW-01 | Sources and durable finding provenance recorded | Missing/stale source declared, not invented | Skill and template checks; real use unverified |
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |
@@ -30,5 +30,7 @@
 
 **Evidence rule:** a structural pass is not a semantic acceptance or an authorized review. Record test name, environment, revision, expected result, actual result, and remaining gap. `NOT_RUN` is correct when execution was not observed.
 
-| DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | NOT_RUN; kit regression suite removed |
-| DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | NOT_RUN; kit regression suite removed |
+| DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | Current traceability map; scoped offline coverage, full behavior not established |
+| DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | Current traceability map; scoped offline coverage, full behavior not established |
+
+The current roadmap adds explicit route escalation, declared living SRS delta validation, bounded assembly with digest checks, and convergence fixtures in `runtime/test_roadmap.py`. This supplements existing requirements and does not replace the independent review/evidence requirements.

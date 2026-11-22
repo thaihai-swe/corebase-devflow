@@ -13,15 +13,15 @@ User requests to record, reconcile, or refresh source-backed project knowledge, 
 
 ## Responsibility and boundaries
 
-This skill owns `docs/project/memory/{work_id}.md` (or the adopter project's pre-existing reconciled equivalent). It does not own the outputs of other DevFlow skills. **The user must explicitly invoke this skill**; no skill can automatically select or invoke another skill. Do not infer approvals, tests or deployed behavior.
+This skill owns `docs/project/memory/{work_id}.md` (or the adopter project's pre-existing reconciled equivalent). Do not edit other skills’ outputs. Explicit user invocation only; never chain skills or invent approvals, tests or deployed behavior.
 
 ## Entry and context
 
-Read `references/contract.json` for inputs and ownership. Apply relevant sections of `.corebase-devflow/shared/context-selection.md`; unresolved mandatory inputs are BLOCKED.
+Read `references/contract.json` and resolve required inputs and conditional applicability. Apply only relevant sections of `.corebase-devflow/shared/context-selection.md` and the per-skill operating contract in `.corebase-devflow/shared/workflow-and-handoffs.md`. Record source paths/revisions; missing, stale, partial or contradictory mandatory context is BLOCKED.
 
 ## Execution
 
-Read applicable `references/procedure.md` sections for lookup; read its Work method and boundaries before changing the deliverable. Use `./.corebase-devflow/bin/corebase-devflow context` when useful. Retrieval grants no permission or approval; unavailable checks are NOT_RUN.
+Read `references/procedure.md` for the work method and boundaries; use only applicable details. Use bounded context tools when needed; retrieval grants no permission, and unavailable checks are NOT_RUN.
 
 ## Deliverable and review
 
@@ -29,4 +29,4 @@ Use `templates/knowledge-record.md` to structure the output; validate with `refe
 
 ## Manual handoff
 
-Suggested next skill(s): none by default. Return work ID, output path, source revisions, actual checks, blockers and prerequisites. Suggestion is not authorization.
+Suggested next skill(s): none by default. Return the minimum portable handoff defined in the shared workflow contract; suggestion is not authorization.
