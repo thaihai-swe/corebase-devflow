@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import re
-from common import PROJECT_DOCUMENTS, document_status, document_placeholders
+from common import PROJECT_DOCUMENTS, document_status, document_placeholders, project_file
 
 STARTERS = {path: owner for path, owner in PROJECT_DOCUMENTS.values()}
 STATES = {'NOT_STARTED','DRAFT','IN_REVIEW','ACCEPTED','BLOCKED','STALE','SUPERSEDED'}
@@ -31,22 +31,7 @@ PATH_REF = re.compile(r'(?<![A-Za-z0-9/])(?:docs|artifacts)/[A-Za-z0-9_./{}-]+\.
 
 
 def project_path(root, relative, required=False):
-    root = Path(root).resolve()
-    if not isinstance(relative,str) or not relative or '\\' in relative or '://' in relative:
-        raise ValueError('Invalid project-relative path')
-    candidate=Path(relative)
-    if candidate.is_absolute() or any(part in ('..','.') for part in candidate.parts):
-        raise ValueError('Path escapes project')
-    cursor=root
-    for part in candidate.parts:
-        cursor=cursor/part
-        if cursor.is_symlink():
-            raise ValueError('Symlink path rejected')
-    if not cursor.resolve().is_relative_to(root):
-        raise ValueError('Path escapes project')
-    if required and not cursor.is_file():
-        raise ValueError('File missing: '+relative)
-    return cursor
+    return project_file(root, relative, required=required)
 
 def parsed_status(content):
     return document_status(content)
@@ -78,7 +63,8 @@ def lifecycle(root, requested=None, proposed=None, authority=None):
             else: changes.append({'path':name,'from':current,'proposed':proposed,'applied':False})
     return results,changes
 
-from validate_artifacts import resolve_feature_workspace, task_runtime
+from validate_artifacts import task_runtime
+from common import resolve_feature_workspace
 
 
 def consistency(root,work_id,milestone_id=None):

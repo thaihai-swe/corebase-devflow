@@ -8,7 +8,7 @@ from ruamel.yaml.error import YAMLError
 
 EXECUTION = ('pending', 'in_progress', 'implemented', 'blocked')
 VERIFICATION = ('not_run', 'passed', 'failed', 'blocked', 'stale')
-from common import IDENTIFIER as ID, is_integer, execution_result, relative_parts
+from common import IDENTIFIER as ID, is_integer, execution_result, relative_parts, project_file
 
 
 def yaml():
@@ -58,16 +58,7 @@ def strings(value, label):
 
 
 def local(root, ref, exists=False):
-    parts = relative_parts(ref)
-    root = Path(root).resolve()
-    path = root
-    for part in parts:
-        path = path / part
-        if path.is_symlink():
-            raise ValueError('Symlink path rejected: ' + ref)
-    if exists and not path.is_file():
-        raise ValueError('Missing evidence/source: ' + ref)
-    return path
+    return project_file(root, ref, required=exists)
 
 
 def validate(data, work_root, project_root=None):

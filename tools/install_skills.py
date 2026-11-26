@@ -23,6 +23,7 @@ MANIFEST = SHARED_HOME + '/manifest.json'
 LEGACY_MANIFEST = '.devflow-skills.json'
 RUNTIME_SOURCES = {
     'context_harness/cli.py': 'runtime/context_harness/cli.py',
+    'context_harness/context_commands.py': 'runtime/context_harness/context_commands.py',
     'context_harness/context_sources.py': 'runtime/context_harness/context_sources.py',
     'context_harness/context_tasks.py': 'runtime/context_harness/context_tasks.py',
     'context_harness/context_index.py': 'runtime/context_harness/context_index.py',

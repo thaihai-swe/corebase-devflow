@@ -7,7 +7,6 @@
 | `tools/check_contracts.py` | Kit Markdown and 16 JSON contracts; intentionally omitted host policy files are not required | Broken links, malformed or mismatched contracts, output owner, context profiles, manual invocation, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
 | `tools/assess_quality.py` | Kit requirement mapping, baseline, skill sections and documented locations | JSON structural PASS/FAIL plus mapping counts; numeric score unset | Cannot infer quality score from structural completeness |
 | `tools/validate_artifacts.py` | `--root` adopter repository and `--work-id`; optional inline context, bounded implementation context, project indexes and metrics | Local source and scope safety, index status, resumption and measurement provenance, and existing artifact checks | Never executes declared commands or validates semantic truth |
-| `tools/build_release.py` | Kit source tree | Deterministic filtered ZIP | Does not authorize release |
 
 ## Failure reporting
 
@@ -26,13 +25,15 @@ Structural acceptance-ID checks flag missing references; semantic contradictions
 Context retrieval and selected engineering preflight behaviors have a focused offline regression suite. Full runtime integration and host-backed engineering verification remain untested.
 
 
+Project-local file locators across task schemas, artifact validation and assurance share `runtime/common.py::project_file`. This enforces relative POSIX-style paths, rejects symlink traversal, and verifies containment without adding context-specific permissions; context inspection retains its stricter sensitive-source exclusions. Domain validators still decide whether files must exist and which document types may be read.
+
 The task and quality-gate schemas use the same bounded schema-subset interpreter in `runtime/common.py`. Domain validators retain ownership, dependency, evidence and authorization rules. Valid structure does not imply PASS or approval. Required project gates constrain independent task verification; see [gate rules](../../shared/quality-gates.md).
 
 Skill contracts also use that interpreter for structural rules from `shared/skill-contract.schema.json`; `runtime/validators/check_contracts.py` adds identity, ownership, conditional applicability and cross-reference checks. Malformed shapes return validation findings. Boolean constants reject numeric lookalikes such as `1` for `true`. This corrects acceptance of schema-invalid input without changing the schema or valid contracts. The `tools/check_contracts.py` and `tools/validate_artifacts.py` paths above remain compatibility commands for these runtime validators.
 
 Artifact validation and assurance consistency reuse their invocation's validated task plan during verification freshness checks. They still recheck current gate, source and evidence bytes. Both use the validator's lazy task loader, so diagnostics that do not inspect task YAML retain their standard-library-only setup. Artifact validation checks requirements from one source snapshot per invocation; no snapshot is persisted.
 
-The kit includes a focused offline context/workflow regression suite. Contract checking and release packaging additionally provide structural validation only. To validate task, context, installer and host behavior, run explicitly chosen representative scenarios and record their observed outputs, environment and source revision; see the [live pilot guide](../user-guide/live-pilot-evaluation.md).
+The kit includes a focused offline context/workflow regression suite. Contract checking and offline kit assessment provide structural validation only; distribution packaging is outside the installed engineering runtime. To validate task, context, installer and host behavior, run explicitly chosen representative scenarios and record their observed outputs, environment and source revision; see the [live pilot guide](../user-guide/live-pilot-evaluation.md).
 
 ## Validation evidence tiers
 

@@ -25,4 +25,3 @@ jobs:
           bash install.sh --target "$project" --host codex --validate
           bash install.sh --target "$project" --host claude --validate
           "$project/.corebase-devflow/bin/corebase-devflow" workflow route --profile quick --risk security
-      - run: python tools/build_release.py --output /tmp/corebase-devflow.zip

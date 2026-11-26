@@ -40,7 +40,7 @@ The documentation kit retains product, requirements, architecture, shared design
 uv sync --locked
 uv run --no-sync python tools/check_contracts.py
 uv run --no-sync python tools/assess_quality.py
-uv run --no-sync python tools/build_release.py --output /tmp/corebase-devflow.zip
+uv run --no-sync python -m unittest discover -s runtime -p 'test_*.py' -q
 ```
 
 The installer puts the 16 skills in `<host>/skills/`, and one shared, host-independent context harness under `.corebase-devflow/`. The central ownership manifest protects updates across multiple hosts. The executable launcher calls allowlisted Python utilities for read-only context/assurance and explicitly authorized task updates; it never invokes skills. Run from the adopter project root:
@@ -94,3 +94,7 @@ From the adopter repository root, use `./.corebase-devflow/bin/corebase-devflow 
 For brownfield work, the optional inline requirement delta in `requirements.md` describes exact proposed changes to the current SRS. `workflow delta-preview --work-id WORK_ID` generates a non-mutating diff. The authorized project maintainer reconciles the SRS after verification and review; `workflow converge --work-id WORK_ID` checks declared cross-artifact consistency without approving work. `context assemble` combines automatic handoff reuse with selected bounded source excerpts. See [workflow design](docs/design/workflow-design.md), [artifact design](docs/design/artifact-design.md), and [runtime commands](docs/reference/runtime-interface.md).
 
 Maintainers run `python -m unittest discover -s runtime -p 'test_*.py' -q` after preparing the pinned YAML dependency. The included kit CI configuration performs offline checks; hosted CI outcomes and model-token savings are not established by configuration alone.
+
+## Maintainer evaluation
+
+To compare externally recorded, matched host pilot observations without assuming missing values are zero, run `python tools/evaluate_pilot.py --input /tmp/pilot.json`. This does not call a model or prove engineering quality. See the [pilot guide](docs/user-guide/live-pilot-evaluation.md#optional-paired-run-observation-comparison-maintainer-utility).

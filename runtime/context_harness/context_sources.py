@@ -35,23 +35,21 @@ def limits(value=None):
 
 
 def safe_file(root, relative, must_exist=True):
-    from common import relative_parts
+    """Apply context-only exclusions after the common project boundary check.
+
+    Keep content confidentiality separate from path containment: other runtime
+    domains may legitimately read files that context retrieval must not expose.
+    """
+    from common import project_file, relative_parts
     parts = relative_parts(relative)
-    if any(p.lower() in DENIED_PARTS for p in parts):
+    if any(part.lower() in DENIED_PARTS for part in parts):
         raise ValueError('Protected context path: ' + relative)
-    base = Path(root).resolve()
-    cursor = base
-    for part in parts:
-        cursor = cursor / part
-        if cursor.is_symlink():
-            raise ValueError('Symlink in source path: ' + relative)
-    if not cursor.resolve().is_relative_to(base):
-        raise ValueError('Source escapes repository: ' + relative)
-    if must_exist and not cursor.is_file():
-        raise ValueError('File not found: ' + relative)
-    if cursor.name.lower() in SENSITIVE_NAMES or cursor.name.lower().startswith('.env') or cursor.suffix.lower() in ('.pem', '.key', '.p12'):
+    source = project_file(root, relative, required=must_exist)
+    if (source.name.lower() in SENSITIVE_NAMES or
+            source.name.lower().startswith('.env') or
+            source.suffix.lower() in ('.pem', '.key', '.p12')):
         raise ValueError('Sensitive source type is not inspectable: ' + relative)
-    return cursor
+    return source
 
 
 def instruction_paths(project, scope=()):

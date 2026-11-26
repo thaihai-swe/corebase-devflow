@@ -1,6 +1,7 @@
 """Small read-only developer workflow helpers; no execution or approval."""
 from pathlib import Path
-from validate_artifacts import check, resolve_feature_workspace
+from validate_artifacts import check
+from common import resolve_feature_workspace
 from context_sources import read_source
 from living_specs import preview
 

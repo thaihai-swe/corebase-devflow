@@ -63,7 +63,7 @@ def load(path, project):
 
 def load_work(project, work_id):
     """Resolve the canonical work plan without creating a task artifact."""
-    from validators.validate_artifacts import resolve_feature_workspace
+    from common import resolve_feature_workspace
     project = Path(project).resolve()
     work = resolve_feature_workspace(project, work_id)
     path = local(work, 'implementation-tasks.yaml')

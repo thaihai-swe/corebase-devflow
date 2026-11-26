@@ -16,7 +16,8 @@ for directory in (HERE, HERE / 'validators', HERE / 'context_harness', HERE / 'a
 
 from common import valid_identifier, document_status, markdown_has_content
 from context_sources import safe_file, read_source, git_snapshot
-from validate_artifacts import check, resolve_feature_workspace, stage_omissions, STAGES
+from validate_artifacts import check, stage_omissions, STAGES
+from common import resolve_feature_workspace
 
 MODES = ('quick', 'standard', 'high-risk')
 

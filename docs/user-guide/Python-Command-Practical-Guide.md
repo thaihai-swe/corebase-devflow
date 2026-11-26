@@ -776,35 +776,7 @@ python3 tools/assess_quality.py --compare-context context-comparison.json
 
 ---
 
-## 27 — Kit release ZIP builder
-
-**Where it runs:** DevFlow kit checkout (maintainer)  
-
-**Purpose:** Produce a deterministic archive from allowed kit files.  
-
-**Relevant skills:** System Maintain / release maintainer
-
-**Command**
-
-```bash
-python3 tools/build_release.py --output /tmp/corebase-devflow-release.zip
-```
-
-**Illustrative result**
-
-```text
-Created 200 files in /tmp/corebase-devflow-release.zip
-```
-
-**How to interpret:** The file count is illustrative and varies with included kit content.
-
-**Product impact:** Reproducible packaging for distribution.
-
-**Boundary / limitation:** The build itself is not a release approval or a guarantee of behavioral quality.
-
----
-
-## 28 — Offline Python regression tests
+## 27 — Offline Python regression tests
 
 **Where it runs:** DevFlow kit checkout (maintainer)  
 
@@ -815,7 +787,7 @@ Created 200 files in /tmp/corebase-devflow-release.zip
 **Command**
 
 ```bash
-python3 -m unittest discover -s tools -p "*selftest.py" -v
+python3 -m unittest discover -s runtime -p "test_*.py" -v
 ```
 
 **Illustrative result**
@@ -888,8 +860,7 @@ tools/validate_artifacts.py
 tools/providers.py
 tools/check_contracts.py
 tools/assess_quality.py
-tools/build_release.py
-tools/*selftest.py
+runtime/test_*.py
 ```
 
 The installed launcher wraps a subset of those scripts inside `.corebase-devflow/`. Kit-only maintainer scripts are not necessarily copied into the target project. Consult `--help` and the installed `manifest.json` to identify exactly what is available.

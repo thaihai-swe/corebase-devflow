@@ -104,3 +104,20 @@ python tools/assess_quality.py --benchmark-feature
 The inventory derives all 16 skills' input roles, conditional criteria, on-demand roles, outputs and available instruction/template bytes directly from canonical contracts. It is not a host loading trace. The feature fixture uses fixed requirements, design, test specification and scripted Python changes in an isolated temporary directory. It checks that selected context contains both acceptance criteria, observes a failing baseline and passing application tests after a fixed change, and reports source/code hashes, bytes and local elapsed time. It does not run the skills, exercise every lifecycle stage, or supply independent engineering approval.
 
 For a live paired pilot record one row per explicitly invoked skill and run: host/model/version, work and source snapshot, selected files/sections, input/output/cached tokens reported by host, tool calls, elapsed time, accepted criteria, observed test results and interventions. Record provider pricing and actual cost only if available. Keep missing observations as NOT_MEASURED; do not substitute local excerpt bytes for model usage. Hold baseline, task, settings, permissions and acceptance checks fixed; report failures as well as successes. No permanent project telemetry store is required.
+
+## Optional paired-run observation comparison (maintainer utility)
+
+`tools/evaluate_pilot.py` processes **external observations supplied by a reviewer**. It does not launch a coding host, invoke skills, infer approvals or collect tokens. Create a temporary JSON input outside the repository with schema `devflow-pilot-observations-v1` and a `runs` array, for example:
+
+```json
+{
+  "schema": "devflow-pilot-observations-v1",
+  "runs": [
+    {"scenario":"small-bug", "baseline_revision":"abc123", "environment":"py3.9-linux", "host_model":"pinned-host-and-model", "approach":"baseline", "observations":{"input_tokens":1200,"elapsed_ms":65000,"acceptance_passed":2,"acceptance_total":2}},
+    {"scenario":"small-bug", "baseline_revision":"abc123", "environment":"py3.9-linux", "host_model":"pinned-host-and-model", "approach":"devflow", "observations":{"input_tokens":1000,"elapsed_ms":"NOT_MEASURED","acceptance_passed":2,"acceptance_total":2}}
+  ]
+}
+```
+
+These are **illustrative input values, not real pilot outcomes**. Run `python tools/evaluate_pilot.py --input /tmp/pilot.json --output /tmp/comparison.json`. Groups match on scenario, source baseline, environment and host/model; unmatched runs are reported separately. For each metric, only observed numeric values are included in medians and differences; missing data stays `NOT_MEASURED`. Supported observation fields are `input_tokens`, `output_tokens`, `cached_input_tokens`, `cost_usd`, `elapsed_ms`, `tool_calls`, `human_interventions`, `acceptance_passed` and `acceptance_total`. All fields are optional, but measurements supplied must be nonnegative and internally consistent. **The output cannot establish causality or independent correctness**. Use approved project evidence and independent review for those conclusions. Avoid including credentials, personal information or production source content in this optional input.
+

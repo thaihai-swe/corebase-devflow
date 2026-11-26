@@ -10,6 +10,7 @@ import re
 import tempfile
 from pathlib import Path
 from context_sources import safe_file, read_source, redact, MAX_SOURCE_BYTES
+from common import bounded_json
 
 SCHEMA = 'devflow-derived-context-index-v1'
 CACHE_REL = '.corebase-devflow/cache/context-index-v1.json'
@@ -25,7 +26,7 @@ def index_sources(project, paths, write_cache=False):
     if cache_path.is_file():
         if cache_path.stat().st_size <= 256000:
             try:
-                data = json.loads(cache_path.read_text(encoding='utf-8'))
+                data = bounded_json(cache_path, 256000)
                 if data.get('schema') == SCHEMA and isinstance(data.get('sources'), list):
                     prior = {v['path']:v for v in data['sources'] if isinstance(v, dict)
                              and isinstance(v.get('path'), str) and isinstance(v.get('sha256'), str)

@@ -14,7 +14,7 @@ import argparse
 import json
 import re
 import hashlib
-from common import document_status, document_placeholders, markdown_has_content, bounded_read
+from common import document_status, document_placeholders, markdown_has_content, bounded_read, project_file
 
 STAGES = ('requirements.md', 'technical-design.md',
           'test-specification.md', 'implementation-tasks.yaml', 'verification-report.md')
@@ -55,22 +55,12 @@ CONTEXT_BLOCK = re.compile(r'```devflow-context-json\s*\n(.*?)\n```', re.S)
 
 
 def safe_local_path(root, locator, require_file=False):
-    """True only for safe project-relative locators; no symlink traversal."""
-    if not isinstance(locator,str) or not locator or locator.startswith('/') or '\\' in locator or '://' in locator:
+    """Compatibility predicate backed by the shared containment policy."""
+    try:
+        project_file(root, locator, required=require_file)
+        return True
+    except (ValueError, OSError):
         return False
-    bits=Path(locator).parts
-    if '..' in bits or '.' in bits or not bits:
-        return False
-    root=Path(root).resolve()
-    current=root
-    for bit in bits:
-        current=current/bit
-        if current.is_symlink():
-            return False
-    if not current.resolve().is_relative_to(root):
-        return False
-    return current.is_file() if require_file else True
-
 
 def unresolved_document_source(root, locator):
     """Inspect declared Markdown sources within the context source read limit."""
@@ -647,41 +637,9 @@ def check_context_record(data, root, work_id, rel):
     return findings
 
 def resolve_feature_workspace(root, feature_id, milestone_id=None):
-    """Resolve a standalone work item; optionally verify explicit milestone membership."""
-    root = Path(root).resolve()
-    from common import valid_identifier as valid_id
-    if not valid_id(feature_id) or (milestone_id is not None and not valid_id(milestone_id)):
-        raise ValueError('Unsafe work or milestone ID')
-    parent = root / 'artifacts'
-    if parent.is_symlink() or not parent.is_dir():
-        raise ValueError('Artifacts directory not found or unsafe; explicitly reconcile legacy milestone workspaces before validation')
-    matches = [p for p in sorted(parent.iterdir())
-               if p.name not in ('milestones', 'releases') and
-               (p.name == feature_id or p.name.startswith(feature_id + '-'))]
-    if not matches:
-        raise ValueError('Work workspace not found for ' + feature_id + '; legacy content is not migrated automatically')
-    if len(matches) != 1:
-        raise ValueError('Ambiguous work workspace for ' + feature_id)
-    selected = matches[0]
-    if selected.is_symlink() or not selected.is_dir() or not selected.resolve().is_relative_to(root):
-        raise ValueError('Unsafe work workspace')
-    if milestone_id is not None:
-        grouping = parent / 'milestones'
-        if grouping.is_symlink() or not grouping.is_dir():
-            raise ValueError('Selected milestone not found or unsafe')
-        groups = [p for p in sorted(grouping.iterdir())
-                  if p.name == milestone_id or p.name.startswith(milestone_id + '-')]
-        if len(groups) != 1 or groups[0].is_symlink() or not groups[0].is_dir():
-            raise ValueError('Selected milestone missing, ambiguous or unsafe')
-        plan = groups[0] / 'milestone-plan.md'
-        if plan.is_symlink() or not plan.is_file():
-            raise ValueError('Selected milestone plan missing or unsafe')
-        text = plan.read_text(encoding='utf-8')
-        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(feature_id) + r'(?![A-Za-z0-9_-])', text):
-            raise ValueError('Milestone plan does not reference work ID ' + feature_id)
-        if selected.relative_to(root).as_posix() not in text:
-            raise ValueError('Milestone plan does not reference canonical work path')
-    return selected
+    """Compatibility wrapper; workspace ownership belongs to shared runtime."""
+    from common import resolve_feature_workspace as resolve
+    return resolve(root, feature_id, milestone_id)
 
 
 def stage_omissions(root, planning):
@@ -691,14 +649,8 @@ def stage_omissions(root, planning):
         raise ValueError('Multiple stage applicability declarations')
     if not blocks:
         return {}
-    def unique_pairs(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError('Duplicate stage applicability key: ' + key)
-            result[key] = value
-        return result
-    declaration = json.loads(blocks[0], object_pairs_hook=unique_pairs)
+    from common import json_object
+    declaration = json_object(blocks[0], duplicate_label='Duplicate stage applicability key: ')
     if not isinstance(declaration, dict):
         raise ValueError('Stage applicability must be an object')
     for stage, decision in declaration.items():

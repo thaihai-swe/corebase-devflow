@@ -116,9 +116,9 @@
     {
       "requirement_id": "DF-REL-01",
       "owner_skill": "devflow-quality-release",
-      "verification": "tools/build_release.py: distribution validation and ZIP inspection",
+      "verification": "tools/check_contracts.py and source-level runtime tests: offline structural validation; external distribution acceptance not automated",
       "verification_kind": "offline-proxy",
-      "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural validation does not establish distribution acceptance, live host behavior, or release approval. Independent packaging and release verification remain external responsibilities."
     },
     {
       "requirement_id": "DF-CON-01",

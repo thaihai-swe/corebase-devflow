@@ -39,10 +39,10 @@ The default host alias is `codex` → `.agents`; `claude` → `.claude`. `--no-i
 uv sync --locked
 uv run --no-sync python tools/check_contracts.py
 uv run --no-sync python tools/validate_artifacts.py --help
-uv run --no-sync python tools/build_release.py --output /tmp/corebase-devflow.zip
+uv run --no-sync python -m unittest discover -s runtime -p 'test_*.py' -q
 ```
 
-Maintainer-only packaging, assessment, provider and self-test scripts stay in the source kit. The installed runtime contains the allowlisted context, validation, assurance and task utilities, launcher, shared contracts, and dependency declaration/lockfile. No removed Codex policy file or `tests/` directory is recreated. If Python is unavailable, automated checks must be reported NOT_RUN.
+Maintainer-only assessment, provider and test scripts stay in the source kit. The installed runtime contains the allowlisted context, validation, assurance and task utilities, launcher, shared contracts, and dependency declaration/lockfile. No removed Codex policy file or `tests/` directory is recreated. If Python is unavailable, automated checks must be reported NOT_RUN.
 
 
 Template differences can be inspected without modifying project-owned documents using `uv run --no-sync python tools/install_skills.py --target /path/to/project --host codex --template-diff`. The comparison reports MISSING, UNCHANGED, or CUSTOMIZED and never overwrites existing starter files.

@@ -8,9 +8,9 @@ Context command names, default bounds and existing fields remain unchanged. Inte
 
 `runtime/tasks/` owns canonical task parsing, state transitions, migration and persistence. `runtime/context_harness/` owns source planning, selective retrieval, evidence projections and freshness. `runtime/validators/` owns artifact and skill-contract validation. `runtime/assurance/` owns read-only engineering diagnostics. `runtime/impact.py` owns read-only change assessment. `runtime/workflow.py` composes a read-only preflight without inventing a second task ledger. `runtime/quality.py` evaluates project gates and records authorized observed checks through the task runtime. `runtime/providers.py` retains explicitly trusted provider execution. `runtime/common.py` supplies shared identifier, lexical path, integer, check-outcome and bounded schema-subset validation.
 
-Task parsing and semantic validation belong to `tasks/schema.py`; `tasks/store.py` owns locked, atomic persistence; `tasks/lifecycle.py` owns transitions and verification freshness. Context planning belongs to `context_harness/cli.py`; `context_sources.py` owns bounded source/reference inspection and `context_tasks.py` projects task and evidence state through those canonical owners. Task-specific freshness calls the lifecycle validator instead of maintaining another task ledger. Installation belongs to `tools/install_skills.py`, distribution to `tools/build_release.py`.
+Task parsing and semantic validation belong to `tasks/schema.py`; `tasks/store.py` owns locked, atomic persistence; `tasks/lifecycle.py` owns transitions and verification freshness. Context planning belongs to `context_harness/cli.py`; `context_sources.py` owns bounded source/reference inspection and `context_tasks.py` projects task and evidence state through those canonical owners. Task-specific freshness calls the lifecycle validator instead of maintaining another task ledger. Installation and managed-file integrity belong to `tools/install_skills.py`.
 
-The dispatcher and installer use these exact runtime sources. The small `tools/` entry points preserve established maintainer commands and imports; they contain no runtime implementation. Other tools own installation, distribution, tests and evaluation. No runtime command imports maintainer-only tools. Source and installed layouts agree. Dependencies are declared in `pyproject.toml`, locked in `uv.lock` and installed with uv into their respective `.venv` directories; third-party source is not bundled.
+The dispatcher and installer use these exact runtime sources. The small `tools/` entry points preserve established maintainer commands and imports; they contain no runtime implementation. Other tools own installation, tests and offline evaluation; release packaging is outside the kit. No runtime command imports maintainer-only tools. Source and installed layouts agree. Dependencies are declared in `pyproject.toml`, locked in `uv.lock` and installed with uv into their respective `.venv` directories; third-party source is not bundled.
 
 ## Commands
 
@@ -19,7 +19,7 @@ Source launcher: `./runtime/bin/corebase-devflow`. Installed launcher: `./.coreb
 | Command group | Supported operations | Owner |
 |---|---|---|
 | `task` | show, list, validate, approve, start, progress, check, finish, block, verify, refresh, revise, migrate | `runtime/tasks/cli.py` |
-| `context` | plan, task, sources, index, reference, evidence, inspect, symbol, assure, resume, handoff, metrics | `runtime/context_harness/cli.py` |
+| `context` | plan, task, sources, index, reference, evidence, inspect, symbol, assure, resume, handoff, metrics | `runtime/context_harness/context_commands.py` (compatibility entry: `cli.py`) |
 | `impact` | analyze | `runtime/impact.py` |
 | `workflow` | preflight | `runtime/workflow.py` |
 | `quality` | validate, evaluate, run, ingest | `runtime/quality.py` |
@@ -155,3 +155,31 @@ corebase-devflow context assemble --project . --work-id FEAT-001 --skill devflow
 `context prompt-layout` retains its v1 `ordered_layers` and `references` fields. The instruction layer additionally exposes ordered `prefix_segments` (`PROJECT`, `CURRENT_SKILL`) for cache-friendly composition. These contain only reference metadata, not prior skill instructions or provider cache keys. Missing selected-skill entry or contract is an error.
 
 Prompt-layout also emits `shared_policy_references` (stable workflow/context policy metadata) and `context_budget` (byte-based retrieval defaults and skill-entry target). These fields are advisory to host prompt construction; package validation enforces the skill entry target. Required evidence cannot be dropped to meet a budget.
+
+## Runtime entry-point consolidation (maintainer contract)
+
+The legacy Python entry points under `tools/` remain public compatibility interfaces. Seven thin wrappers (`check_contracts.py`, `context_harness.py`, `context_sources.py`, `context_tasks.py`, `engineering_assurance.py`, `providers.py`, and `validate_artifacts.py`) delegate through a single local `tools/_runtime_entry.py` loader to implementations in `runtime/`. Do not move implementation logic back into wrappers. Keep wrapper filenames, callable exports, and documented CLI options stable; regression tests cover import and CLI help behavior. The loader uses only Python's standard library and does not invoke an agent or change project artifacts.
+
+## Maintainer utility boundaries
+
+The runtime CLI is the stable public entry point; the seven compatibility wrappers in `tools/` delegate to runtime owners rather than containing separate business logic. The installer is the only owner of the installed file-ownership registry (`.corebase-devflow/manifest.json`). This **necessary safety record** is distinct from the removed release-archive checksum sidecar. Project documentation, task YAML, quality evidence and approvals are never installer-manifest entries.
+
+Maintainer-only checks are `tools/check_contracts.py`, `tools/assess_quality.py`, and the `runtime/test_*.py` suite. The optional `tools/evaluate_pilot.py` accepts externally recorded observations; it does not launch coding hosts. Source ZIP building and archive-manifest issuance are deliberately **outside the kit**; maintainers may use their own version-control or distribution pipeline. No runtime command depends on a release ZIP builder.
+
+The launcher dispatches to existing task, context, impact, workflow, quality, provider, validation, assurance and doctor modules. Public command names remain unchanged. Runtime component dependencies are one-directional where practical: CLI composition may call canonical task and validation owners, while artifact/task owners must not persist derived context projections. Shared invariants belong to `runtime/common.py`; domain-specific policy remains with its domain owner. Avoid adding a duplicate task ledger, a second JSON/YAML parser, or a separate workflow daemon.
+
+Offline benchmarks (`tools/assess_quality.py --benchmark-feature` and `--benchmark-transport`) check fixed local fixtures and subprocess overhead, not actual host token usage. Before asserting AI quality, token/cost or latency improvement, compare real host runs using the recorded pilot observation schema and independent outcome review. Deployment authorization and security decisions remain human/host responsibilities.
+
+
+## Runtime ownership and CLI boundary
+
+`runtime/context_harness/context_commands.py` owns argument parsing and command
+selection for the context CLI. `runtime/context_harness/cli.py` owns the existing
+context orchestration functions and retains a backward-compatible `main(argv=None)`
+entry point. `context_sources.py` owns source selection and read limits;
+`context_tasks.py` owns task-context projection. Domain code must not import
+command parser state or infer authority from a CLI flag.
+
+JSON retrieval metadata in the optional context index is parsed using the shared
+bounded, duplicate-key-rejecting JSON object reader. The cache remains disposable
+and non-authoritative; invalid content is ignored and recomputed.

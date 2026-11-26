@@ -15,8 +15,7 @@ from tasks.store import load, mutate
 
 def workspace(project, work_id):
     # Reuse the existing canonical workspace resolver in source and installed kits.
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'validators'))
-    from validate_artifacts import resolve_feature_workspace
+    from common import resolve_feature_workspace
     return resolve_feature_workspace(project, work_id)
 
 

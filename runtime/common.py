@@ -104,6 +104,26 @@ def relative_parts(value):
     return parts
 
 
+def project_file(root, relative, required=False):
+    """Resolve a portable project-local file without following symlink components.
+
+    Domain-specific restrictions (secrets, allowed extensions, ownership) belong
+    to callers. This only enforces lexical and filesystem containment.
+    """
+    parts = relative_parts(relative)
+    base = Path(root).resolve()
+    cursor = base
+    for part in parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise ValueError('Symlink path rejected: ' + relative)
+    if not cursor.resolve().is_relative_to(base):
+        raise ValueError('Path escapes project: ' + relative)
+    if required and not cursor.is_file():
+        raise ValueError('File missing: ' + relative)
+    return cursor
+
+
 def validate_structure(value, rule, location="artifact"):
     # Supports only the closed schema subset shipped by this kit.
     if 'const' in rule and (value != rule['const'] or isinstance(value, bool) != isinstance(rule['const'], bool)):
@@ -177,16 +197,54 @@ def bounded_json(path, maximum=262144):
     return json_object(raw)
 
 
-def json_object(raw):
+def json_object(raw, duplicate_label="Duplicate JSON key: "):
     """Decode one JSON object and reject duplicate fields."""
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError('Duplicate JSON key: ' + key)
+                raise ValueError(duplicate_label + key)
             result[key] = value
         return result
     data = json.loads(raw, object_pairs_hook=unique)
     if not isinstance(data, dict):
         raise ValueError('JSON input must be an object')
     return data
+
+
+def resolve_feature_workspace(root, feature_id, milestone_id=None):
+    """Resolve a standalone work item; optionally verify explicit milestone membership."""
+    root = Path(root).resolve()
+    if not valid_identifier(feature_id) or (milestone_id is not None and not valid_identifier(milestone_id)):
+        raise ValueError('Unsafe work or milestone ID')
+    parent = root / 'artifacts'
+    if parent.is_symlink() or not parent.is_dir():
+        raise ValueError('Artifacts directory not found or unsafe; explicitly reconcile legacy milestone workspaces before validation')
+    matches = [p for p in sorted(parent.iterdir())
+               if p.name not in ('milestones', 'releases') and
+               (p.name == feature_id or p.name.startswith(feature_id + '-'))]
+    if not matches:
+        raise ValueError('Work workspace not found for ' + feature_id + '; legacy content is not migrated automatically')
+    if len(matches) != 1:
+        raise ValueError('Ambiguous work workspace for ' + feature_id)
+    selected = matches[0]
+    if selected.is_symlink() or not selected.is_dir() or not selected.resolve().is_relative_to(root):
+        raise ValueError('Unsafe work workspace')
+    if milestone_id is not None:
+        grouping = parent / 'milestones'
+        if grouping.is_symlink() or not grouping.is_dir():
+            raise ValueError('Selected milestone not found or unsafe')
+        groups = [p for p in sorted(grouping.iterdir())
+                  if p.name == milestone_id or p.name.startswith(milestone_id + '-')]
+        if len(groups) != 1 or groups[0].is_symlink() or not groups[0].is_dir():
+            raise ValueError('Selected milestone missing, ambiguous or unsafe')
+        plan = groups[0] / 'milestone-plan.md'
+        if plan.is_symlink() or not plan.is_file():
+            raise ValueError('Selected milestone plan missing or unsafe')
+        text = plan.read_text(encoding='utf-8')
+        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(feature_id) + r'(?![A-Za-z0-9_-])', text):
+            raise ValueError('Milestone plan does not reference work ID ' + feature_id)
+        if selected.relative_to(root).as_posix() not in text:
+            raise ValueError('Milestone plan does not reference canonical work path')
+    return selected
+

@@ -110,3 +110,7 @@ Adopter `docs/` holds stable project knowledge: project, product, conditional pr
 - [Target Project Structure](reference/target-project-structure.md)
 
 The architecture also maintains six distinct self-contained Mermaid source diagrams under [architecture/diagrams/](architecture/diagrams/).
+
+## Visualization sources
+
+The canonical illustration sources under `visualization/sources/` follow the associated numbered PNGs when there is a rendered counterpart. Six redundant, renumbered Mermaid copies were removed; the original numbered sources remain authoritative. Optional PNGs are included only in the full distribution. These explanatory diagrams do not override the contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.
