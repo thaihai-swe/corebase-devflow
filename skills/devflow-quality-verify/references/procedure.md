@@ -6,7 +6,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-veri
 
 ## Work method
 
-1. Freeze work ID, evaluated revision, dirty tree state, implementation diff (`context get --git-diff --format slim`), and governing ACs.
+1. **Fresh-context bias guard:** Prefer running verification in a fresh session or isolated subagent (zero implementer context). Freeze work ID, evaluated revision, dirty tree state, diff (`context get --git-diff --format slim`), and governing ACs.
 2. **Axis 1 — Specification correctness:** Verify accepted requirements/ACs reflect the objective and constraints; map each AC to planned tests and observed evidence.
 3. **Axis 2 — Engineering correctness:** Evaluate implementation against architecture, security, conventions, compatibility, quality gates (`quality evaluate`), and impact (`impact analyze`).
 4. **Evidence quality:** Check commands, exit codes, logs, revisions, regression tests, negative/boundary cases, and independent assertions; flag weakened, missing, or stale evidence separately.

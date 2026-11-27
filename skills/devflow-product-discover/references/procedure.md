@@ -14,7 +14,7 @@ Run `corebase-devflow context get --file docs/project/project-profile.md --outli
 
 ## Decision rules and boundaries
 
-- Read-only research skill: do not modify application code, approve product strategy, manufacture stakeholder research, or promote unproven hypotheses into product requirements.
+- Read-only research skill: do not modify application code, approve product strategy, manufacture stakeholder research, or promote unproven hypotheses into product requirements. Any exploratory **throwaway spike/prototype** to answer an architectural unknown MUST stay isolated in scratch/uncommitted paths and never be merged directly.
 
 ## Output and handoff
 

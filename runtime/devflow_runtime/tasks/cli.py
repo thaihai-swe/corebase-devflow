@@ -16,10 +16,12 @@ from .lifecycle import (
     execution_update,
     freshness_details,
     invalidate,
+    next_ready_task,
     receipt,
     revise,
     run_check_command,
     selected,
+    task_graph,
     verify,
 )
 from .schema import EXECUTION, local, parse
@@ -58,17 +60,27 @@ def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
-    actions = ('show', 'list', 'validate', 'start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise')
+    actions = ('show', 'list', 'next', 'graph', 'validate', 'authorize', 'start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise')
     for name in actions:
         p = sub.add_parser(name)
         p.add_argument('--project', default=str(Path.cwd()), help='Project root; defaults to current directory')
         p.add_argument('--work-id', required=True)
         p.add_argument('--human', action='store_true', help='Indented JSON instead of compact JSON')
+        if name == 'graph':
+            p.add_argument('--format', choices=('json', 'ascii', 'mermaid'), default='json')
         if name in ('show', 'start', 'progress', 'check', 'finish', 'block', 'verify'):
             p.add_argument('task_id')
         if name in ('start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise'):
             p.add_argument('--expected', required=True, help='SHA-256 returned by show/list/validate; prevents lost updates')
             p.add_argument('--authorization', required=(name != 'approve'), help='Project-relative host/reviewer authorization JSON')
+        if name == 'authorize':
+            p.add_argument('--skill', required=True,
+                           choices=('devflow-development-implement', 'devflow-quality-verify', 'devflow-development-tasks', 'reviewer'))
+            p.add_argument('--actor', required=True, help='Human authorizer or reviewer identity')
+            p.add_argument('--note', required=True, help='Explicit authorization note')
+            p.add_argument('--task-id', action='append', default=[], help='Specific task ID(s); defaults to all tasks in plan')
+            p.add_argument('--pr-url', help='Optional immutable HTTPS PR review URL')
+            p.add_argument('--git-ref', help='Optional git:<ref> provenance binding')
         if name == 'show':
             p.add_argument('--with-deps', action='store_true')
             p.add_argument('--history', action='store_true')
@@ -114,9 +126,18 @@ def main(argv=None) -> int:
         data, token = load(path, project)
         if data['work_id'] != args.work_id:
             raise ValueError('Task file work_id differs from selected work')
-        if args.action in ('show', 'list', 'validate'):
+        if args.action in ('show', 'list', 'next', 'graph', 'validate'):
             if args.action == 'show':
                 result = view(data, selected(data, args.task_id), token, work, project, args.with_deps, args.history)
+            elif args.action == 'next':
+                result = next_ready_task(data, work, project, token)
+            elif args.action == 'graph':
+                result = task_graph(data, work, project)
+                if args.format in ('ascii', 'mermaid'):
+                    text_out = result[args.format]
+                    print(text_out)
+                    log_telemetry(project_arg, 'task graph', EXIT_OK, started, len(text_out.encode('utf-8')))
+                    return EXIT_OK
             elif args.action == 'list':
                 result = {'work_id': data['work_id'], 'expected': token, 'tasks': []}
                 for task in data['tasks']:
@@ -130,6 +151,50 @@ def main(argv=None) -> int:
                                             'execution': task['execution']['status'], 'verification': state})
             else:
                 result = {'status': 'VALID', 'expected': token, 'work_id': data['work_id']}
+        elif args.action == 'authorize':
+            skill_ops = {
+                'devflow-development-implement': ['start', 'progress', 'check', 'finish', 'block'],
+                'devflow-quality-verify': ['verify', 'refresh'],
+                'devflow-development-tasks': ['revise'],
+                'reviewer': ['approve'],
+            }
+            target_tasks = list(args.task_id) if args.task_id else [t['id'] for t in data['tasks']]
+            known_ids = {t['id'] for t in data['tasks']}
+            for tid in target_tasks:
+                if tid not in known_ids:
+                    raise ValueError('Unknown task_id for authorization: ' + tid)
+            if not args.task_id and args.skill in ('devflow-development-tasks', 'devflow-quality-verify'):
+                target_tasks.append('*')
+            ev_dir = work / 'evidence'
+            ev_dir.mkdir(parents=True, exist_ok=True)
+            tag = uuid.uuid4().hex[:8]
+            note_path = ev_dir / f'auth-note-{tag}.txt'
+            atomic(note_path, f'actor: {args.actor}\nskill: {args.skill}\nnote: {args.note}\n'.encode('utf-8'))
+            auth_obj = {
+                'work_id': args.work_id,
+                'plan_revision': data['plan']['revision'],
+                'tasks': target_tasks,
+                'skill': args.skill,
+                'operations': skill_ops[args.skill],
+                'authority': f'explicit user authorization ({args.skill})',
+                'actor': args.actor,
+                'evidence': note_path.relative_to(project).as_posix(),
+            }
+            if args.pr_url:
+                auth_obj['pr_url'] = args.pr_url
+            if args.git_ref:
+                auth_obj['git_ref'] = args.git_ref
+            auth_path = ev_dir / f'auth-{args.skill.split("-")[-1]}-{tag}.json'
+            atomic(auth_path, (json.dumps(auth_obj, indent=2) + '\n').encode('utf-8'))
+            result = {
+                'status': 'AUTHORIZED',
+                'work_id': args.work_id,
+                'skill': args.skill,
+                'tasks': target_tasks,
+                'expected': token,
+                'authorization_path': auth_path.relative_to(project).as_posix(),
+                'evidence_path': note_path.relative_to(project).as_posix(),
+            }
         else:
             auth_ref = args.authorization
             if args.action == 'approve' and not auth_ref:

@@ -8,8 +8,8 @@ Run `corebase-devflow context get --file docs/requirements/software-requirements
 
 1. Extract architectural drivers, critical scenarios, and measurable NFRs from canonical requirements; rank tradeoffs explicitly.
 2. For brownfield systems, map observed components, interfaces, dependencies, data owners, and deployment boundaries; mark assumptions explicitly.
-3. Define target components (one owner per responsibility), interaction contracts, state/data flows, and trust zones.
-4. Specify startup, normal, failure, degradation, recovery, security, and compatibility behavior.
+3. Define **deep-module** target components (one owner per responsibility, narrow interfaces hiding complexity, no shallow pass-through layers), interaction contracts, state/data flows, and trust zones.
+4. Critique the design through **3 lenses** (Architect / Simplifier / Adversary) covering startup, normal, failure, degradation, recovery, security, and compatibility behavior.
 5. Evaluate at least two options for consequential tradeoffs (or document one-option constraints); link existing ADRs or flag needed ADRs.
 6. Specify migration/rollout considerations and conformance checks; link any architecture diagrams cleanly by path.
 

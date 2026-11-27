@@ -7,7 +7,8 @@ Run `corebase-devflow workflow init-work --type FEAT|BUG|EN --slug NAME` for new
 ## Work method
 
 1. Inspect existing artifacts/IDs. Preserve existing work IDs and canonical paths; allocate an unused `FEAT-001`, `BUG-001`, or `EN-001` ID for new work.
-2. Record explicit user objective, in-scope/out-of-scope boundaries, dependencies, and governing project requirements (or `NOT_APPLICABLE` with reason). Link parent REQ IDs without duplicating SRS text.
+2. **Socratic Interrogation (when ambiguous):** Before drafting, resolve hidden decision branches (edge cases, failure modes, invariants) with 3–5 targeted questions, each with a proposed default. Skip if the user gave a complete spec.
+3. Record explicit objective, scope/exclusions, dependencies, and governing project requirements (or `NOT_APPLICABLE` + reason); link parent REQ IDs without duplicating SRS text.
 3. For brownfield changes, inspect current behavior via bounded reads (`context get --file PATH --outline --format slim`) and keep observed facts separate from proposed deltas.
 4. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 5. If modifying a governing SRS, declare an inline living requirement delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.

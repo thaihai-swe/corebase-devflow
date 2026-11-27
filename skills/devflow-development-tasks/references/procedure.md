@@ -7,7 +7,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-development-
 ## Work method
 
 1. Resolve accepted requirements/ACs, applicable design decisions, and test strategy (existing authoritative scoped decisions suffice for small fixes without inventing extra files).
-2. Decompose into independently reviewable, dependency-ordered tasks with stable IDs (`T001`, `T002`, ...) and bounded objectives.
+2. Decompose into **vertical-slice "tracer bullet" tasks** (thin end-to-end testable slices crossing layers) rather than horizontal layer-only splits (`models` / `service` / `tests`), with stable IDs (`T001`, `T002`, ...) and bounded objectives.
 3. For each task in `implementation-tasks.json` (schema version `"2"`), specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion`, and `stop_conditions`. Use `null` for unavailable optional sources.
 4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
 5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.

@@ -433,3 +433,90 @@ def revise(data: dict, proposal: dict, project: Path | str, work: Path | str, au
         invalidate(task)
     data['plan'] = proposal['plan']
     data['tasks'] = [new[i] for i in old] + [t for i, t in new.items() if i not in old]
+
+
+def next_ready_task(data: dict, work: Path | str, project: Path | str, token: str = '') -> dict:
+    """Deterministically select the next unblocked task (in_progress first, else first ready pending task)."""
+    by_id = {t['id']: t for t in data['tasks']}
+    in_progress = [t for t in data['tasks'] if t['execution']['status'] == 'in_progress']
+    ready_pending = [
+        t for t in data['tasks']
+        if t['execution']['status'] == 'pending'
+        and all(by_id[dep]['execution']['status'] == 'implemented' for dep in t['spec']['depends_on'] if dep in by_id)
+    ]
+    blocked_ids = [
+        t['id'] for t in data['tasks']
+        if t['execution']['status'] == 'blocked'
+        or (t['execution']['status'] == 'pending' and t not in ready_pending)
+    ]
+    all_done = all(t['execution']['status'] == 'implemented' for t in data['tasks'])
+    chosen = in_progress[0] if in_progress else (ready_pending[0] if ready_pending else None)
+    blockers = []
+    if data['plan']['approval'] != 'APPROVED':
+        blockers.append(f'plan.approval is {data["plan"]["approval"]}; run `corebase-devflow task approve` before implementing')
+    if all_done:
+        status = 'ALL_IMPLEMENTED'
+    elif chosen is None:
+        status = 'BLOCKED'
+        blockers.append('No ready task; resolve blocked tasks or incomplete dependencies')
+    else:
+        status = 'READY'
+    wid = data['work_id']
+    suggested = []
+    if chosen is not None:
+        tid = chosen['id']
+        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-development-implement --task-id {tid} --format slim')
+        if chosen['execution']['status'] == 'pending':
+            suggested.append(f'corebase-devflow task start {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE')
+        else:
+            suggested.append(f'corebase-devflow task check {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE --run -- <test-cmd>')
+    elif all_done:
+        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-quality-verify --format slim')
+    return {
+        'schema': 'devflow-task-next-v1',
+        'status': status,
+        'work_id': wid,
+        'plan_approval': data['plan']['approval'],
+        'expected': token,
+        'task_id': chosen['id'] if chosen else None,
+        'title': chosen['title'] if chosen else None,
+        'execution_status': chosen['execution']['status'] if chosen else None,
+        'ready_tasks': [t['id'] for t in in_progress + ready_pending],
+        'blocked_tasks': blocked_ids,
+        'blockers': blockers,
+        'suggested_commands': suggested,
+        'approval': 'NOT_EVALUATED',
+        'next_skill_auto_invoked': False,
+    }
+
+
+def task_graph(data: dict, work: Path | str, project: Path | str) -> dict:
+    """Build a task dependency DAG with live execution/verification states in JSON, ASCII, and Mermaid."""
+    icons = {'pending': '[ ]', 'in_progress': '[~]', 'implemented': '[x]', 'blocked': '[!]'}
+    nodes, edges, ascii_lines = [], [], []
+    mermaid_lines = ['graph TD']
+    for t in data['tasks']:
+        is_fresh, _ = freshness_details(t, work, project, _state=(data, work))
+        vstat = t['verification']['status'] if is_fresh else 'stale'
+        ex = t['execution']['status']
+        deps = list(t['spec']['depends_on'])
+        nodes.append({'id': t['id'], 'title': t['title'], 'execution': ex, 'verification': vstat, 'depends_on': deps})
+        dep_note = f' <- {", ".join(deps)}' if deps else ''
+        ascii_lines.append(f'{icons.get(ex, "[?]")} {t["id"]}: {t["title"]} ({ex}/{vstat}){dep_note}')
+        safe_title = t['title'].replace('"', "'")
+        mermaid_lines.append(f'  {t["id"]}["{t["id"]}: {safe_title}<br/>{ex} / {vstat}"]')
+        for dep in deps:
+            edges.append({'from': dep, 'to': t['id']})
+            mermaid_lines.append(f'  {dep} --> {t["id"]}')
+    return {
+        'schema': 'devflow-task-graph-v1',
+        'status': 'OK',
+        'work_id': data['work_id'],
+        'plan_approval': data['plan']['approval'],
+        'nodes': nodes,
+        'edges': edges,
+        'ascii': '\n'.join(ascii_lines),
+        'mermaid': '\n'.join(mermaid_lines),
+        'approval': 'NOT_EVALUATED',
+        'next_skill_auto_invoked': False,
+    }

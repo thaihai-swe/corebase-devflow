@@ -6,7 +6,8 @@ Run `corebase-devflow context get --file docs/product/discovery.md --outline --f
 
 ## Work method
 
-1. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition, and measurable goals.
+1. **Socratic Interrogation (when ambiguous):** Before drafting, ask up to 3–5 probing questions (each with a proposed default) on target users, non-goals, NFR thresholds, and success metrics to eliminate hidden assumptions.
+2. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition, and measurable goals.
 2. Separate in-scope capabilities, non-goals, assumptions, and constraints; reconcile conflicts with existing approved product records.
 3. Define user journeys and capability boundaries without prescribing internal implementation or architecture.
 4. Assign or preserve stable requirement IDs. For functional requirements state actor, trigger, observable behavior, priority, and acceptance method; for NFRs state conditions, metric, threshold (or `TBD`), and measurement method.

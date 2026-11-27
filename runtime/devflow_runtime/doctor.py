@@ -8,7 +8,7 @@ import re
 import time
 from pathlib import Path
 
-from .common import PROJECT_DOCUMENTS, document_placeholders, document_status, project_file
+from .common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS, document_placeholders, document_status, project_file
 from .errors import EXIT_ERROR, EXIT_OK, INFO, MUST_BLOCK, SHOULD_WARN, classify_error, log_telemetry
 
 STARTERS = {path: owner for path, owner in PROJECT_DOCUMENTS.values()}
@@ -23,10 +23,6 @@ ALLOWED = {
     'BLOCKED': {'BLOCKED', 'DRAFT', 'IN_REVIEW', 'SUPERSEDED'},
     'SUPERSEDED': {'SUPERSEDED'},
 }
-_MANAGED_GITIGNORE = (
-    b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
-    b'.venv/\ncache/\nlocal.json\n__pycache__/\n*.pyc\n.*.tmp\n.devflow-*\n'
-)
 
 
 def finding(severity: str, code: str, path: str, detail: str) -> dict:
@@ -40,7 +36,7 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
         # Opt-in safe repairs: restore missing managed .gitignore and clear corrupt disposable cache files only.
         gi = base / '.corebase-devflow' / '.gitignore'
         if (base / '.corebase-devflow').is_dir() and not gi.exists():
-            gi.write_bytes(_MANAGED_GITIGNORE)
+            gi.write_bytes(MANAGED_GITIGNORE)
             fixed.append('Restored .corebase-devflow/.gitignore')
         cache_dir = base / '.corebase-devflow' / 'cache'
         if cache_dir.is_dir() and not cache_dir.is_symlink():

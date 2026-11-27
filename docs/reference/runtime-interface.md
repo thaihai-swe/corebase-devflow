@@ -34,9 +34,9 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | Command group | Operations | Module |
 |---|---|---|
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
-| `task` | `show`, `list`, `validate`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
-| `check` | Unified validator: `--work-id`, `--lifecycle FILE`, `--strict`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `route`, `delta-preview`, `init-work`, `next`, `close-check`, `archive-check`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `task` | `show`, `list`, `next`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
+| `check` | Unified validator: `--work-id`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
+| `workflow` | `suggest`, `status`, `route`, `delta-preview`, `init-work`, `next`, `close-check`, `archive-check`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `providers` | `list`, `check`, `run` | `devflow_runtime.providers` |

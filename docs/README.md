@@ -1,7 +1,18 @@
 # CoreBase DevFlow — Documentation
 
-This is **documentation for the DevFlow kit**, not a template that is installed into adopter projects. Start with [the product overview](product/product-overview.md), [requirements](requirements/product-requirements.md), [architecture](architecture/architecture-overview.md), [design](design/skill-system-design.md), [workflow selection](workflows/workflow-overview.md), or [getting started](user-guide/getting-started.md).
+This is **documentation for the CoreBase DevFlow kit** (not installed into adopter projects).
 
+## Quick Navigation: Buyer Guides vs. Maintainer Specs
+
+### For Buyers & Daily Users
+- **[5-Minute Quickstart & Prompt Cheat Sheet](../QUICKSTART.md)** — install, pick a route, copy-paste Codex/Claude prompts
+- **[Getting Started](user-guide/getting-started.md)** & **[Installation](user-guide/installation.md)** — setup, `--upgrade`, `.gitattributes`, team onboarding
+- **[CLI Practical Guide](user-guide/Python-Command-Practical-Guide.md)** & **[Runtime Interface](reference/runtime-interface.md)** — all CLI commands, exit codes, and `devflow_runtime.api`
+- **[Practical Examples](user-guide/practical-examples.md)** — 3 worked E2E transcripts (Quick Bug, Brownfield Feature, High-Risk Security)
+- **[Skill Selection](user-guide/skill-selection.md)** & **[Skill Catalog](user-guide/skill-catalog.md)** — choosing the right manual skill
+- **[Target Project Structure](reference/target-project-structure.md)** & **[Artifact Catalog](reference/artifact-catalog.md)** — what lives in `docs/`, `artifacts/`, and `.corebase-devflow/`
+
+### For Kit Maintainers & Architects
 | Section | Responsibility | Authoritative content |
 |---|---|---|
 | [Product](product/product-overview.md) | Why, users, supported outcomes, exclusions | Product intent and features |
@@ -10,8 +21,7 @@ This is **documentation for the DevFlow kit**, not a template that is installed 
 | [Design](design/skill-system-design.md) | How components behave | Detailed subsystem contracts |
 | [Shared policies](../shared/engineering-integrity.md) | Cross-skill normative rules | Integrity, context, task ownership and approval boundaries |
 | [Workflows](workflows/workflow-overview.md) | When and in what order to apply skills | Stage routing, handoffs and recovery |
-| [User Guide](user-guide/getting-started.md) | How to install and operate | Commands, practical prompts, troubleshooting |
-| [Reference](reference/runtime-interface.md) | Public interfaces, shared nouns and paths | Actual CLI, runtime ownership, artifact catalog and structures |
+| [Live Pilot Evaluation](user-guide/live-pilot-evaluation.md) | Controlled host trials | Paired baseline vs. DevFlow comparison protocol |
 
 ## Authority map and reconciliation rules
 

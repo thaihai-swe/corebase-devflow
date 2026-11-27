@@ -9,19 +9,20 @@ import time
 from ..common import resolve_feature_workspace
 from ..context.sources import read_source
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
-from .helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission
+from .helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission, workspace_status
 from .living_specs import preview as delta_preview
-from .router import route
+from .router import route, suggest
 
 
 def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=(
-        'route', 'delta-preview', 'init-work', 'next', 'close-check', 'archive-check', 'set-omission', 'set-delta',
+        'route', 'suggest', 'delta-preview', 'init-work', 'next', 'close-check', 'archive-check', 'set-omission', 'set-delta', 'status',
     ))
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id')
+    parser.add_argument('--goal', help='Plain-English goal for workflow suggest')
     parser.add_argument('--profile', choices=('quick', 'standard', 'high-risk', 'full'), default='standard')
     parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production'),
                         action='append', default=[])
@@ -38,6 +39,10 @@ def main(argv=None) -> int:
         op = args.operation
         if op == 'route':
             result = route(args.profile, args.risk)
+        elif op == 'suggest':
+            result = suggest(args.goal or '')
+        elif op == 'status':
+            result = workspace_status(args.project, args.work_id)
         elif op == 'init-work':
             if not args.work_type or not args.slug:
                 raise ValueError('workflow init-work requires --type FEAT|BUG|EN and --slug NAME')

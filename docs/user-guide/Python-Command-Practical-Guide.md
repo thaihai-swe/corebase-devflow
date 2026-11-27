@@ -22,6 +22,8 @@ corebase-devflow lifecycle --file docs/product/product-definition.md
 ## 2. Workflow helpers (`workflow`)
 
 ```bash
+corebase-devflow workflow suggest --goal "add OAuth token refresh" --human
+corebase-devflow workflow status --human
 corebase-devflow workflow route --profile standard --risk security --human
 corebase-devflow workflow init-work --type FEAT --slug session-timeout
 corebase-devflow workflow set-omission --work-id FEAT-001 --stage technical-design.md --reason "Localized fix" --source-ref src/session.py
@@ -53,7 +55,7 @@ corebase-devflow context assemble --work-id FEAT-001 --skill devflow-engineering
 
 # Handoff creation, validation, compact summary, embedding, and resume check
 corebase-devflow context handoff --create --validate --work-id FEAT-001 --skill devflow-engineering-specify
-corebase-devflow context handoff --compact-summary --work-id FEAT-001
+corebase-devflow context handoff --compact-summary --work-id FEAT-001 --prompt
 corebase-devflow context handoff --resume --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
 corebase-devflow context handoff --embed artifacts/FEAT-001-session-timeout/requirements.md --work-id FEAT-001 --record /tmp/context.json
 
@@ -68,10 +70,13 @@ Structured work uses `artifacts/{work-id-and-name}/implementation-tasks.json` (s
 ```bash
 corebase-devflow task validate --work-id FEAT-001
 corebase-devflow task list --work-id FEAT-001 --human
+corebase-devflow task next --work-id FEAT-001 --human
+corebase-devflow task graph --work-id FEAT-001 --format ascii
 corebase-devflow task show T001 --work-id FEAT-001 --with-deps --human
 
-# Human plan approval
+# Human plan approval & auditable authorization receipt
 corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Reviewed scope and tests" --expected DIGEST
+corebase-devflow task authorize --work-id FEAT-001 --skill devflow-development-implement --actor "Jane Doe" --note "Authorized T001"
 
 # Authorized implementation execution
 corebase-devflow task start T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json

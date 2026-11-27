@@ -8,7 +8,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-development-
 
 1. Verify explicit user authorization, plan approval (`plan.approval == APPROVED`), objective/AC, intended paths/exclusions, dependencies, and stop conditions before editing. For bounded small fixes without a task ledger, verify an authoritative scoped decision instead of inventing a ledger.
 2. Inspect targeted symbols (`context get --file PATH --symbol NAME --with-imports --format slim`) and record baseline test behavior before editing.
-3. For defects/regressions, reproduce the failure with a focused test first when practical (or document why not). Derive assertions from ACs/specs, never from the code under test.
+3. **Vertical-slice TDD:** Follow Red-Green-Refactor slice by slice—write a focused failing test from ACs/specs before editing, make it pass with minimal code, then refactor. Skip TDD only for trivial config/layout tweaks and state why.
 4. Persist `in_progress` (`task start --work-id ID --task-id T001 --expected DIGEST --authorization FILE`) and apply the smallest coherent edit within authorized paths.
 5. Capture real check execution with `task check --work-id ID --task-id T001 --expected DIGEST --run -- <cmd>` (or `--receipt FILE`) and record changed files via `task progress`.
 6. Diagnose failures from actual output, fix within authorized scope, and rerun. If blocked by an upstream gap, emit a structured Escalation Payload (`blocked_by_skill`, `missing_or_conflicting_artifact`, `specific_question`, `proposed_default`, `blocking_severity`) and run `task block --reason`.

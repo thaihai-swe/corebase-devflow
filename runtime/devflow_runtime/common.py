@@ -10,6 +10,16 @@ from .limits import MAX_JSON_INPUT_BYTES, MAX_PATH_DEPTH, MAX_PATH_LEN
 IDENTIFIER = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}'
 CHECK_RESULTS = ('NOT_RUN', 'PASS', 'FAIL', 'BLOCKED', 'DEFERRED', 'WAIVED')
 TASK_FILENAMES = ('implementation-tasks.json', 'implementation-tasks.yaml')
+MANAGED_GITIGNORE = (
+    b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
+    b'.venv/\n'
+    b'cache/\n'
+    b'local.json\n'
+    b'__pycache__/\n'
+    b'*.pyc\n'
+    b'.*.tmp\n'
+    b'.devflow-*\n'
+)
 _SCHEMA_TYPES = {
     'object': dict, 'array': list, 'string': str,
     'integer': int, 'null': type(None), 'boolean': bool,

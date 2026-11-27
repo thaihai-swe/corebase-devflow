@@ -78,6 +78,7 @@ def main(argv=None) -> int:
     h.add_argument('--create', action='store_true', help='Create derived handoff receipt')
     h.add_argument('--validate', action='store_true', help='Combine artifact validation with --create in one call')
     h.add_argument('--compact-summary', action='store_true', help='Emit <=300-token compaction-safe checkpoint')
+    h.add_argument('--prompt', action='store_true', help='With --compact-summary, emit a copy-pasteable fresh-session continuation prompt')
     h.add_argument('--resume', action='store_true', help='Check freshness of --record')
     h.add_argument('--embed', help='Artifact path to embed validated devflow-context-json fence from --record')
     h.add_argument('--record', help='Handoff or context JSON file')
@@ -148,7 +149,11 @@ def main(argv=None) -> int:
             if args.compact_summary:
                 if not args.work_id:
                     raise ValueError('context handoff --compact-summary requires --work-id')
-                result = compact_summary(args.project, args.work_id)
+                result = compact_summary(args.project, args.work_id, as_prompt=args.prompt)
+                if args.prompt:
+                    print(result['continuation_prompt'])
+                    log_telemetry(project_arg, 'context handoff', 0, started, len(result['continuation_prompt'].encode('utf-8')))
+                    return 0
             elif args.embed:
                 if not args.work_id or not args.record:
                     raise ValueError('context handoff --embed PATH requires --work-id and --record FILE')

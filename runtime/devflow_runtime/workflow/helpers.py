@@ -14,7 +14,7 @@ from ..common import (
 )
 from ..context.sources import safe_file
 from ..tasks.lifecycle import freshness_details
-from ..tasks.store import load_work
+from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
 from .living_specs import BLOCK as DELTA_BLOCK, parse_delta, preview as delta_preview
 
@@ -214,3 +214,69 @@ def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
         updated = text.rstrip('\n') + '\n\n' + fence + '\n'
     req.write_text(updated, encoding='utf-8')
     return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'work_id': work_id}
+
+
+def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
+    """Read-only dashboard summarizing active work items, stage completeness, task progress, and stale flags."""
+    base = Path(project).resolve()
+    artifacts_rel = load_project_paths(base)['artifacts_root']
+    artifacts_dir = base / artifacts_rel
+    items = []
+    if work_id:
+        folders = [resolve_feature_workspace(base, work_id)]
+    elif artifacts_dir.is_dir():
+        folders = sorted(
+            p for p in artifacts_dir.iterdir()
+            if p.is_dir() and not p.is_symlink() and p.name not in ('milestones', 'releases', 'archive')
+            and re.match(r'^(?:FEAT|BUG|EN)-\d+', p.name)
+        )
+    else:
+        folders = []
+    for folder in folders:
+        m = re.match(r'^((?:FEAT|BUG|EN)-\d+)', folder.name)
+        wid = work_id or (m.group(1) if m else folder.name)
+        stages = {
+            'requirements': (folder / 'requirements.md').is_file(),
+            'design': (folder / 'technical-design.md').is_file(),
+            'tests': (folder / 'test-specification.md').is_file(),
+            'verification': (folder / 'verification-report.md').is_file(),
+        }
+        task_summary = None
+        stale_tasks = []
+        try:
+            task_path = resolve_task_file(folder)
+            if task_path.is_file():
+                data, _ = load_task_file(task_path, base)
+                counts = {'pending': 0, 'in_progress': 0, 'implemented': 0, 'blocked': 0, 'verified_passed': 0, 'stale': 0}
+                for t in data['tasks']:
+                    ex = t['execution']['status']
+                    counts[ex] = counts.get(ex, 0) + 1
+                    is_fresh, _ = freshness_details(t, folder, base, _state=(data, folder))
+                    if not is_fresh:
+                        counts['stale'] += 1
+                        stale_tasks.append(t['id'])
+                    elif t['verification']['status'] == 'passed':
+                        counts['verified_passed'] += 1
+                task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
+        except ValueError as exc:
+            task_summary = {'error': str(exc)}
+        nxt = next_step(base, wid)
+        items.append({
+            'work_id': wid,
+            'path': folder.relative_to(base).as_posix(),
+            'stages': stages,
+            'tasks': task_summary,
+            'stale_tasks': stale_tasks,
+            'recommended_next_manual_skill': nxt.get('recommended_next_manual_skill'),
+            'reason': nxt.get('reason'),
+        })
+    return {
+        'schema': 'devflow-workspace-status-v1',
+        'status': 'OK',
+        'artifacts_root': artifacts_rel,
+        'work_count': len(items),
+        'items': items,
+        'approval': 'NOT_EVALUATED',
+        'state_mutated': False,
+        'next_skill_auto_invoked': False,
+    }

@@ -219,6 +219,59 @@ tasks:
             self.assertEqual(shown['verification']['status'], 'stale')
             self.assertTrue(shown['verification'].get('stale_reasons'))
 
+    def test_task_next_and_task_graph_dag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            work = project / 'artifacts/FEAT-002-dag'
+            work.mkdir(parents=True)
+            (work / 'requirements.md').write_text('# Req\nAC-001\nAC-002\n', encoding='utf-8')
+            ledger = {
+                'schema_version': '2', 'work_id': 'FEAT-002',
+                'plan': {'revision': 1, 'approval': 'NOT_APPROVED',
+                         'sources': {'requirements': 'requirements.md', 'design': None, 'tests': None}},
+                'tasks': [
+                    {
+                        'id': 'T001', 'title': 'Core parser',
+                        'spec': {'objective': 'Parse', 'ac': ['AC-001'], 'tests': ['TEST-001'], 'depends_on': [],
+                                 'targets': ['src/p.py'], 'preserve': ['API'], 'exclude': [],
+                                 'completion': ['Pass'], 'stop_conditions': ['Scope']},
+                        'execution': {'status': 'implemented', 'changed_files': [], 'checks': [], 'blockers': [], 'revision': 'rev1'},
+                        'verification': {'status': 'not_run', 'report': None, 'revision': None},
+                    },
+                    {
+                        'id': 'T002', 'title': 'CLI integration',
+                        'spec': {'objective': 'Wire CLI', 'ac': ['AC-002'], 'tests': ['TEST-002'], 'depends_on': ['T001'],
+                                 'targets': ['src/c.py'], 'preserve': ['API'], 'exclude': [],
+                                 'completion': ['Pass'], 'stop_conditions': ['Scope']},
+                        'execution': {'status': 'pending', 'changed_files': [], 'checks': [], 'blockers': [], 'revision': None},
+                        'verification': {'status': 'not_run', 'report': None, 'revision': None},
+                    },
+                    {
+                        'id': 'T003', 'title': 'End-to-end polish',
+                        'spec': {'objective': 'Polish', 'ac': ['AC-002'], 'tests': ['TEST-002'], 'depends_on': ['T002'],
+                                 'targets': ['src/e.py'], 'preserve': ['API'], 'exclude': [],
+                                 'completion': ['Pass'], 'stop_conditions': ['Scope']},
+                        'execution': {'status': 'pending', 'changed_files': [], 'checks': [], 'blockers': [], 'revision': None},
+                        'verification': {'status': 'not_run', 'report': None, 'revision': None},
+                    },
+                ],
+            }
+            (work / 'implementation-tasks.json').write_bytes(dump(ledger))
+
+            rc, nxt = run_task(['next', '--project', tmp, '--work-id', 'FEAT-002'])
+            self.assertEqual(rc, 0, nxt)
+            self.assertEqual(nxt['status'], 'READY')
+            self.assertEqual(nxt['task_id'], 'T002')
+            self.assertEqual(nxt['ready_tasks'], ['T002'])
+            self.assertEqual(nxt['blocked_tasks'], ['T003'])
+
+            rc, gr = run_task(['graph', '--project', tmp, '--work-id', 'FEAT-002'])
+            self.assertEqual(rc, 0, gr)
+            self.assertEqual(len(gr['nodes']), 3)
+            self.assertEqual(len(gr['edges']), 2)
+            self.assertIn('[x] T001', gr['ascii'])
+            self.assertIn('T001 --> T002', gr['mermaid'])
+
 
 if __name__ == '__main__':
     unittest.main()

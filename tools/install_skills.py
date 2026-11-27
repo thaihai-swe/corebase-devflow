@@ -18,7 +18,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import SCHEMA_VERSIONS, __version__
-from devflow_runtime.common import PROJECT_DOCUMENTS
+from devflow_runtime.common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS
 
 HOST_ALIASES = {'codex': '.agents', 'claude': '.claude', 'claude-code': '.claude'}
 SHARED_HOME = '.corebase-devflow'
@@ -43,16 +43,6 @@ FOLDERS = (
 )
 MINIMAL_DOCUMENTS = ('docs-readme.md', 'project-profile.md')
 MINIMAL_FOLDERS = ('docs/project', 'artifacts')
-MANAGED_GITIGNORE = (
-    b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
-    b'.venv/\n'
-    b'cache/\n'
-    b'local.json\n'
-    b'__pycache__/\n'
-    b'*.pyc\n'
-    b'.*.tmp\n'
-    b'.devflow-*\n'
-)
 CLAUDE_TOOL_PROFILES = {
     'read_only': 'Read, Glob, Grep, Bash(corebase-devflow:*)',
     'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(corebase-devflow:*)',

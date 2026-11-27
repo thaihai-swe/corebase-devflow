@@ -13,16 +13,16 @@ from .doctor import doctor, lifecycle
 from .errors import DevFlowError, EXIT_ERROR, EXIT_OK, EXIT_REVIEW, EXIT_USAGE
 from .providers import inspect_providers, run_provider
 from .quality import evaluate as evaluate_quality_gates, init_gates, run_gate
-from .tasks.lifecycle import execution_update, freshness, freshness_details, verify
+from .tasks.lifecycle import execution_update, freshness, freshness_details, next_ready_task, task_graph, verify
 from .tasks.schema import dump as dump_tasks, parse as parse_tasks, validate as validate_tasks
 from .tasks.store import load as load_task_file, load_work as load_work_tasks, mutate as mutate_tasks
 from .validators.artifacts import check_work_artifacts, stage_omissions
 from .validators.check_cli import run_check
 from .validators.contracts import check_package, hydrate_contract, load_contract, validate_contract
-from .workflow.helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission
+from .workflow.helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission, workspace_status
 from .workflow.impact import analyze as analyze_impact
 from .workflow.living_specs import parse_delta, preview as preview_delta
-from .workflow.router import route as route_workflow
+from .workflow.router import route as route_workflow, suggest as suggest_workflow
 
 __all__ = [
     '__version__', 'SCHEMA_VERSIONS', 'DevFlowError',
@@ -34,10 +34,10 @@ __all__ = [
     'outline_source', 'heading_excerpt', 'inspect_excerpt', 'inspect_symbol', 'reference',
     'git_diff_context', 'redact', 'present',
     'parse_tasks', 'dump_tasks', 'validate_tasks', 'load_task_file', 'load_work_tasks', 'mutate_tasks',
-    'execution_update', 'verify', 'freshness', 'freshness_details',
+    'execution_update', 'verify', 'freshness', 'freshness_details', 'next_ready_task', 'task_graph',
     'load_contract', 'hydrate_contract', 'validate_contract', 'check_package',
     'check_work_artifacts', 'stage_omissions', 'run_check',
-    'route_workflow', 'init_work', 'next_step', 'close_check', 'archive_check', 'set_omission', 'set_delta',
+    'route_workflow', 'suggest_workflow', 'init_work', 'next_step', 'close_check', 'archive_check', 'set_omission', 'set_delta', 'workspace_status',
     'parse_delta', 'preview_delta', 'analyze_impact',
     'evaluate_quality_gates', 'init_gates', 'run_gate',
     'inspect_providers', 'run_provider', 'doctor', 'lifecycle',
