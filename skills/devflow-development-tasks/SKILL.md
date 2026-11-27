@@ -13,11 +13,11 @@ User wants an executable implementation task plan from resolved scope, applicabl
 
 ## Responsibility and boundaries
 
-This skill owns plan metadata and task specifications in `artifacts/{work-id-and-name}/implementation-tasks.yaml`. Preserve execution and verification fields. Approval decisions belong to the authorized reviewer.
+This skill owns plan metadata and task specifications in `artifacts/{work-id-and-name}/implementation-tasks.json`. Preserve execution and verification fields. Approval decisions belong to the authorized reviewer.
 
 ## Entry and context
 
-Read `references/contract.json` and `.corebase-devflow/shared/workflow-and-handoffs.md` (source kit: `shared/workflow-and-handoffs.md`). Resolve inputs using `.corebase-devflow/shared/context-selection.md`.
+Read `references/contract.json` and `.corebase-devflow/shared/core-protocol.md` (source kit: `shared/core-protocol.md`). Fetch specific sections of `workflow-and-handoffs.md`, `context-selection.md`, or `task-workflow.md` on demand.
 
 ## Execution
 
@@ -25,7 +25,7 @@ Apply relevant steps in `references/procedure.md`.
 
 ## Deliverable and review
 
-Use `templates/implementation-tasks.yaml` to structure the output; validate with `references/quality-checklist.md`.
+Use `templates/implementation-tasks.json` to structure the output; validate against `## Acceptance checklist` in `references/procedure.md`.
 
 ## Manual handoff
 

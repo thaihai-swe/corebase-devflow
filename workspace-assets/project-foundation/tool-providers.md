@@ -84,7 +84,7 @@ These are optional project-owned destinations named by the registry. Normal inst
 
 ## Execution boundary
 
-The provider utility runs through the shared installed launcher; source-kit maintainers can also use `tools/providers.py`. It checks executable availability, not provider health or API compatibility. For `run`, pass extra action arguments after `--`. Select a provider in the project frontmatter before running it. Review registry commands, acknowledge that review with `--trust-project-registry`, and obtain host permission before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.
+The provider utility runs through the shared installed launcher (`corebase-devflow providers`). It checks executable availability, not provider health or API compatibility. For `run`, pass extra action arguments after `--`. Select a provider in the project frontmatter before running it. Review registry commands, acknowledge that review with `--trust-project-registry`, and obtain host permission before execution; commands are not sandboxed. Current third-party compatibility is [UNKNOWN] until tested. Host-native integration can be used instead.
 
 ## Permissions, authentication and operations (conditional before activation)
 

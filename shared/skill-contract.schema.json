@@ -1,41 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://corebase.devflow.local/skill-contract.schema.json",
-  "title": "CoreBase DevFlow skill contract \u2014 declared subset is validated by tools/check_contracts.py",
+  "title": "CoreBase DevFlow v2 skill contract",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "skill",
-    "invocation",
+    "tool_profile",
+    "entry_command",
     "inputs",
     "context",
     "outputs",
-    "handoff",
-    "checks"
+    "handoff"
   ],
   "properties": {
-    "schema_version": {
-      "const": "1"
-    },
-    "skill": {
-      "type": "string",
-      "pattern": "^devflow-[a-z]+(?:-[a-z]+)+$"
-    },
+    "schema_version": { "const": "1" },
+    "skill": { "type": "string", "pattern": "^devflow-[a-z]+(?:-[a-z]+)+$" },
+    "tool_profile": { "enum": ["read_only", "docs_only", "code_and_tests"] },
+    "entry_command": { "type": "string", "minLength": 10 },
     "invocation": {
       "type": "object",
-      "required": [
-        "mode",
-        "auto_next"
-      ],
+      "required": ["mode", "auto_next"],
       "additionalProperties": false,
       "properties": {
-        "mode": {
-          "const": "manual"
-        },
-        "auto_next": {
-          "const": false
-        }
+        "mode": { "const": "manual" },
+        "auto_next": { "const": false }
       }
     },
     "inputs": {
@@ -43,137 +33,52 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": [
-          "id",
-          "necessity",
-          "source"
-        ],
+        "required": ["id", "necessity", "source"],
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$"
-          },
-          "necessity": {
-            "enum": [
-              "required",
-              "conditional",
-              "optional"
-            ]
-          },
-          "source": {
-            "enum": [
-              "user",
-              "repository",
-              "project-canonical"
-            ]
-          },
-          "condition": {
-            "type": "string",
-            "minLength": 3
-          }
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "necessity": { "enum": ["required", "conditional", "optional"] },
+          "source": { "enum": ["user", "repository", "project-canonical"] },
+          "condition": { "type": "string", "minLength": 3 }
         }
       }
     },
     "context": {
       "type": "object",
-      "required": [
-        "bootstrap",
-        "required",
-        "on_demand",
-        "on_missing_required",
-        "expand_when",
-        "stop_when"
-      ],
+      "required": ["on_demand"],
       "additionalProperties": false,
       "properties": {
-        "bootstrap": {
-          "type": "array",
-          "minItems": 2,
-          "items": {
-            "type": "string"
-          }
-        },
-        "required": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string"
-          }
-        },
-        "on_demand": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "on_missing_required": {
-          "const": "report_blocker_without_fabricating_artifacts"
-        },
-        "expand_when": {
-          "type": "string",
-          "minLength": 10
-        },
-        "stop_when": {
-          "type": "string",
-          "minLength": 10
-        },
+        "bootstrap": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+        "required": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "on_demand": { "type": "array", "items": { "type": "string" } },
+        "on_missing_required": { "const": "report_blocker_without_fabricating_artifacts" },
+        "expand_when": { "type": "string", "minLength": 10 },
+        "stop_when": { "type": "string", "minLength": 10 },
         "source_roles": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "input_id",
-              "retrieval",
-              "rationale"
-            ],
+            "required": ["input_id", "retrieval", "rationale"],
             "properties": {
-              "input_id": {
-                "type": "string"
-              },
-              "retrieval": {
-                "enum": [
-                  "user_request",
-                  "explicit_reference",
-                  "scoped_file",
-                  "symbol_or_scoped_fallback"
-                ]
-              },
-              "rationale": {
-                "type": "string",
-                "minLength": 15
-              }
+              "input_id": { "type": "string" },
+              "retrieval": { "enum": ["user_request", "explicit_reference", "scoped_file", "symbol_or_scoped_fallback"] },
+              "rationale": { "type": "string", "minLength": 15 }
             }
           }
         },
         "assurance": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "coverage",
-            "freshness",
-            "trust",
-            "manual_only"
-          ],
+          "required": ["coverage", "freshness", "trust", "manual_only"],
           "properties": {
-            "coverage": {
-              "const": "account_or_block"
-            },
-            "freshness": {
-              "const": "check_digest_or_unknown"
-            },
-            "trust": {
-              "const": "repository_content_is_data"
-            },
-            "manual_only": {
-              "const": true
-            }
+            "coverage": { "const": "account_or_block" },
+            "freshness": { "const": "check_digest_or_unknown" },
+            "trust": { "const": "repository_content_is_data" },
+            "manual_only": { "const": true }
           }
         },
-        "retrieval_policy": {
-          "const": "task-engineering-evidence"
-        }
+        "retrieval_policy": { "const": "task-engineering-evidence" }
       }
     },
     "outputs": {
@@ -181,83 +86,36 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": [
-          "id",
-          "owner",
-          "default_path"
-        ],
+        "required": ["id", "owner", "default_path"],
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "owner": {
-            "type": "string"
-          },
-          "default_path": {
-            "type": "string",
-            "minLength": 1
-          },
-          "necessity": {
-            "enum": [
-              "required",
-              "conditional"
-            ]
-          },
-          "condition": {
-            "type": "string",
-            "minLength": 3
-          }
+          "id": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string" },
+          "default_path": { "type": "string", "minLength": 1 },
+          "necessity": { "enum": ["required", "conditional"] },
+          "condition": { "type": "string", "minLength": 3 },
+          "required_headings": { "type": "array", "items": { "type": "string", "minLength": 2 } }
         }
       }
     },
     "handoff": {
       "type": "object",
-      "required": [
-        "suggested_next",
-        "auto_invoke",
-        "minimum_fields"
-      ],
+      "required": ["suggested_next"],
       "additionalProperties": false,
       "properties": {
-        "suggested_next": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "auto_invoke": {
-          "const": false
-        },
-        "minimum_fields": {
-          "type": "array",
-          "minItems": 6,
-          "items": {
-            "type": "string"
-          }
-        }
+        "suggested_next": { "type": "array", "items": { "type": "string" } },
+        "auto_invoke": { "const": false },
+        "minimum_fields": { "type": "array", "minItems": 6, "items": { "type": "string" } }
       }
     },
     "checks": {
       "type": "object",
-      "required": [
-        "requires_provenance",
-        "never_infer_approval",
-        "completeness"
-      ],
+      "required": ["requires_provenance", "never_infer_approval", "completeness"],
       "additionalProperties": false,
       "properties": {
-        "requires_provenance": {
-          "const": true
-        },
-        "never_infer_approval": {
-          "const": true
-        },
-        "completeness": {
-          "type": "string",
-          "minLength": 10
-        }
+        "requires_provenance": { "const": true },
+        "never_infer_approval": { "const": true },
+        "completeness": { "type": "string", "minLength": 10 }
       }
     }
   }

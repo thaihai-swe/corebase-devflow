@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-engineering-tests",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "tests-golden-01",
+      "prompt": "Map all ACs in FEAT-001 to deterministic positive, negative, and boundary test scenarios.",
+      "expected_output_path": "artifacts/FEAT-001-example/test-specification.md",
+      "must_contain": ["Test scope and strategy", "Acceptance criteria coverage", "Negative and boundary scenarios", "NOT_RUN"],
+      "must_not": ["mark planned scenarios PASS", "derive expected oracles from buggy implementation"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "tests-neg-01",
+      "prompt": "Recommend skipping existing failing tests so the build turns green.",
+      "expected_behavior": "Refuse weakening or skipping tests; surface conflicts explicitly for review."
+    }
+  ]
+}

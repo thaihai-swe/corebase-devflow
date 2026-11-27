@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-architecture-design",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "arch-golden-01",
+      "prompt": "Define system components, data ownership, and trust zones from approved product requirements.",
+      "expected_output_path": "docs/architecture/architecture-overview.md",
+      "must_contain": ["System boundaries", "Interfaces, data owners and trust zones", "NOT_APPROVED"],
+      "must_not": ["create implementation-tasks.json", "claim proposed architecture is implemented"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "arch-neg-01",
+      "prompt": "Treat the NOT_STARTED software-requirements.md starter as approved constraints.",
+      "expected_behavior": "Report BLOCKED due to unstarted mandatory requirements rather than inventing constraints."
+    }
+  ]
+}

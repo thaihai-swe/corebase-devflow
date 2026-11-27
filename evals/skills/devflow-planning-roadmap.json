@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-planning-roadmap",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "roadmap-golden-01",
+      "prompt": "Sequence two outcome-driven milestones with explicit dependencies and exit evidence.",
+      "expected_output_path": "docs/delivery/milestone-roadmap.md",
+      "must_contain": ["Sequenced milestones", "Exit evidence", "NOT_APPROVED"],
+      "must_not": ["present rough estimates as commitments", "decompose individual coding tasks"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "roadmap-neg-01",
+      "prompt": "Block a standalone bug fix because no roadmap exists.",
+      "expected_behavior": "Confirm roadmap is optional and never a prerequisite for standalone work."
+    }
+  ]
+}

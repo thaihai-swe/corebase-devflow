@@ -1,47 +1,38 @@
+---
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-architecture-design
+source_refs: []
+approval: NOT_APPROVED
+---
+
 # System Architecture — [work ID]
 
-**Status:** DRAFT
-**Owner skill:** `devflow-architecture-design`
-**Canonical output (default):** `docs/architecture/architecture-overview.md`
-**Scope and work ID:** UNKNOWN
-**Input sources (path + revision or digest):** UNKNOWN
-**Approval:** NOT_APPROVED (until authorized evidence exists)
-
-## Drivers, constraints and quality scenarios
-| Driver/NFR ID | Scenario | Priority | Verification |
+## Drivers and quality scenarios
+| Driver/NFR ID | Scenario | Priority | Verification method |
 |---|---|---|---|
 
-## Current and target system boundaries
-| Component | Responsibility/owner | Dependency | Existing or proposed |
+## System boundaries
+| Component | Owner | Dependencies | Observed or proposed |
 |---|---|---|---|
 
-## Interfaces, data ownership and trust boundaries
-| Interface / data flow | Producer | Consumer | Contract and security boundary |
+## Interfaces, data owners and trust zones
+| Interface / flow | Producer | Consumer | Contract & trust boundary |
 |---|---|---|---|
 
-## Operational behavior and failure paths
-| Scenario | Expected behavior | Recovery or fallback | Evidence |
+## Operational and failure paths
+| Scenario | Expected behavior | Recovery / fallback | Evidence |
 |---|---|---|---|
 
-## Structural alternatives and tradeoffs
-| Option | Benefits | Costs/risks | ADR or open decision |
+## Tradeoffs and ADRs
+| Option | Benefits | Risks | ADR / open decision |
 |---|---|---|---|
 
-## Migration, conformance and diagram references
-- Existing behavior to preserve: UNKNOWN
-- Diagram source paths: NONE
-- Architecture conformance checks: NOT_RUN
+## Migration and conformance
+- Existing behavior preserved: UNKNOWN
+- Diagram paths: NONE
+- Conformance checks: NOT_RUN
 
-## Risks, assumptions and blockers
-| Issue or unknown | Source | Impact | Owner / next decision | Status |
-|---|---|---|---|---|
-
-## Review and evidence status
-- Actual checks executed (command, exit code, source revision): NOT_RUN
-- Review authority / recorded decision: NOT_APPROVED
-- Changed or impacted downstream documents: UNKNOWN
-
-## Portable handoff (next manual invocation only)
-
-Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
-- Suggested next manual skill: devflow-architecture-decision, devflow-planning-roadmap, devflow-engineering-design
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design`

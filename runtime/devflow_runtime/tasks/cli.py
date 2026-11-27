@@ -1,0 +1,258 @@
+"""Task CLI. JSON stdout; exit 0=OK, 1=ERROR, 2=USAGE, 3=REVIEW_REQUIRED."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import uuid
+from pathlib import Path
+
+from ..common import resolve_feature_workspace, resolve_task_file
+from ..errors import EXIT_ERROR, EXIT_OK, classify_error, log_telemetry
+from .lifecycle import (
+    VERIFY,
+    authorize,
+    execution_update,
+    freshness_details,
+    invalidate,
+    receipt,
+    revise,
+    run_check_command,
+    selected,
+    verify,
+)
+from .schema import EXECUTION, local, parse
+from .store import atomic, digest, load, mutate
+
+
+def view(data: dict, task: dict, token: str, work: Path, project: Path,
+         deps: bool = False, history: bool = False) -> dict:
+    execution = dict(task['execution'])
+    verification = dict(task['verification'])
+    is_fresh, stale_reasons = freshness_details(task, work, project, _state=(data, work))
+    if not is_fresh:
+        verification['status'] = 'stale'
+        verification['stale_reasons'] = stale_reasons
+    if not history:
+        execution.pop('history', None)
+        verification.pop('history', None)
+    result = {
+        'work_id': data['work_id'], 'plan_revision': data['plan']['revision'],
+        'approval': data['plan']['approval'], 'expected': token,
+        'task_id': task['id'], 'title': task['title'], 'spec': task['spec'],
+        'sources': data['plan']['sources'], 'execution': execution, 'verification': verification,
+    }
+    if deps:
+        result['dependencies'] = []
+        for dep in (selected(data, i) for i in task['spec']['depends_on']):
+            dep_fresh, _ = freshness_details(dep, work, project, _state=(data, work))
+            result['dependencies'].append({
+                'id': dep['id'], 'status': dep['execution']['status'],
+                'verification': dep['verification']['status'] if dep_fresh else 'stale',
+            })
+    return result
+
+
+def main(argv=None) -> int:
+    started = time.monotonic()
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='action', required=True)
+    actions = ('show', 'list', 'validate', 'start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise')
+    for name in actions:
+        p = sub.add_parser(name)
+        p.add_argument('--project', default=str(Path.cwd()), help='Project root; defaults to current directory')
+        p.add_argument('--work-id', required=True)
+        p.add_argument('--human', action='store_true', help='Indented JSON instead of compact JSON')
+        if name in ('show', 'start', 'progress', 'check', 'finish', 'block', 'verify'):
+            p.add_argument('task_id')
+        if name in ('start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise'):
+            p.add_argument('--expected', required=True, help='SHA-256 returned by show/list/validate; prevents lost updates')
+            p.add_argument('--authorization', required=(name != 'approve'), help='Project-relative host/reviewer authorization JSON')
+        if name == 'show':
+            p.add_argument('--with-deps', action='store_true')
+            p.add_argument('--history', action='store_true')
+        if name == 'list':
+            p.add_argument('--status', choices=EXECUTION)
+            p.add_argument('--verification-pending', action='store_true')
+        if name == 'progress':
+            p.add_argument('--changed-file', action='append', required=True)
+        if name == 'check':
+            p.add_argument('--receipt', help='Project-relative execution check JSON')
+            p.add_argument('--run', action='store_true', help='Execute authorized test command and record check atomically')
+            p.add_argument('--run-id', help='Optional explicit check ID for --run')
+            p.add_argument('--timeout', type=int, default=120, help='Command timeout in seconds for --run (1..600)')
+        if name == 'verify':
+            p.add_argument('--receipt', help='Project-relative independent evaluation JSON')
+            p.add_argument('--from-report', action='store_true', help='Auto-hash verification-report.md and evidence files')
+            p.add_argument('--result', choices=('passed', 'failed', 'blocked'), default='passed')
+            p.add_argument('--evidence', action='append', default=[], help='Work-relative evidence file(s) for --from-report')
+            p.add_argument('--findings', help='Independent findings summary for --from-report')
+        if name == 'approve':
+            p.add_argument('--actor', help='Human reviewer identity for direct approval shorthand')
+            p.add_argument('--note', help='Approval decision note for direct approval shorthand')
+            p.add_argument('--pr-url', help='Optional immutable HTTPS PR review URL')
+            p.add_argument('--git-ref', help='Optional git:<ref> provenance binding')
+        if name == 'finish':
+            p.add_argument('--revision', required=True, help='Exact source revision including dirty-state digest')
+        if name == 'block':
+            p.add_argument('--reason', required=True)
+        if name == 'revise':
+            p.add_argument('--proposal', required=True, help='Project-relative proposed JSON/YAML plan')
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    run_cmd: list[str] = []
+    if '--' in raw_argv:
+        split_idx = raw_argv.index('--')
+        run_cmd = raw_argv[split_idx + 1:]
+        raw_argv = raw_argv[:split_idx]
+    args = parser.parse_args(raw_argv)
+    project_arg = getattr(args, 'project', None)
+    try:
+        project = Path(args.project).resolve()
+        work = resolve_feature_workspace(project, args.work_id)
+        path = resolve_task_file(work)
+        data, token = load(path, project)
+        if data['work_id'] != args.work_id:
+            raise ValueError('Task file work_id differs from selected work')
+        if args.action in ('show', 'list', 'validate'):
+            if args.action == 'show':
+                result = view(data, selected(data, args.task_id), token, work, project, args.with_deps, args.history)
+            elif args.action == 'list':
+                result = {'work_id': data['work_id'], 'expected': token, 'tasks': []}
+                for task in data['tasks']:
+                    is_fresh, _ = freshness_details(task, work, project, _state=(data, work))
+                    state = task['verification']['status'] if is_fresh else 'stale'
+                    if args.status and task['execution']['status'] != args.status:
+                        continue
+                    if args.verification_pending and (task['execution']['status'] != 'implemented' or state == 'passed'):
+                        continue
+                    result['tasks'].append({'id': task['id'], 'title': task['title'],
+                                            'execution': task['execution']['status'], 'verification': state})
+            else:
+                result = {'status': 'VALID', 'expected': token, 'work_id': data['work_id']}
+        else:
+            auth_ref = args.authorization
+            if args.action == 'approve' and not auth_ref:
+                if not args.actor or not args.note:
+                    raise ValueError('task approve requires --authorization FILE or both --actor and --note')
+                ev_dir = work / 'evidence'
+                ev_dir.mkdir(parents=True, exist_ok=True)
+                tag = uuid.uuid4().hex[:8]
+                dec_path = ev_dir / f'approval-decision-{tag}.txt'
+                atomic(dec_path, f'actor: {args.actor}\nnote: {args.note}\n'.encode('utf-8'))
+                auth_obj = {
+                    'work_id': args.work_id, 'plan_revision': data['plan']['revision'],
+                    'tasks': [t['id'] for t in data['tasks']], 'skill': 'reviewer',
+                    'operations': ['approve'], 'authority': 'recorded reviewer decision',
+                    'actor': args.actor, 'evidence': dec_path.relative_to(project).as_posix(),
+                }
+                if args.pr_url:
+                    auth_obj['pr_url'] = args.pr_url
+                if args.git_ref:
+                    auth_obj['git_ref'] = args.git_ref
+                auth_path = ev_dir / f'approval-{tag}.json'
+                atomic(auth_path, (json.dumps(auth_obj, indent=2) + '\n').encode('utf-8'))
+                auth_ref = auth_path.relative_to(project).as_posix()
+
+            eval_ref = getattr(args, 'receipt', None)
+            if args.action == 'verify' and getattr(args, 'from_report', False):
+                task_cur = selected(data, args.task_id)
+                auth_obj = authorize(data, args.task_id, project, auth_ref, 'verify', VERIFY)
+                report_path = local(work, 'verification-report.md', True)
+                ev_list = []
+                for ev_rel in args.evidence:
+                    ev_file = local(work, ev_rel, True)
+                    ev_list.append({'path': ev_rel, 'sha256': digest(ev_file.read_bytes())})
+                if not ev_list:
+                    raise ValueError('task verify --from-report requires at least one --evidence path')
+                ac_status = 'PASS' if args.result == 'passed' else 'FAIL' if args.result == 'failed' else 'BLOCKED'
+                eval_obj = {
+                    'work_id': args.work_id, 'task_id': args.task_id,
+                    'revision': task_cur['execution']['revision'],
+                    'actor': auth_obj['actor'], 'independent_from': task_cur['execution'].get('actor'),
+                    'result': args.result, 'report': 'verification-report.md',
+                    'report_sha256': digest(report_path.read_bytes()),
+                    'evidence': ev_list,
+                    'ac': {ac_id: ac_status for ac_id in task_cur['spec']['ac']},
+                    'findings': args.findings or 'Independent verification evaluated against verification-report.md.',
+                }
+                ev_dir = work / 'evidence'
+                ev_dir.mkdir(parents=True, exist_ok=True)
+                eval_path = ev_dir / f'evaluation-auto-{uuid.uuid4().hex[:8]}.json'
+                atomic(eval_path, (json.dumps(eval_obj, indent=2) + '\n').encode('utf-8'))
+                eval_ref = eval_path.relative_to(project).as_posix()
+
+            run_receipt = None
+            if args.action == 'check' and getattr(args, 'run', False):
+                cmd = list(run_cmd)
+                task_cur = selected(data, args.task_id)
+                authorize(data, args.task_id, project, auth_ref, 'check', 'devflow-development-implement')
+                run_receipt = run_check_command(project, work, task_cur, cmd, args.run_id, args.timeout)
+
+            def operation(current):
+                if args.action == 'verify':
+                    if not eval_ref:
+                        raise ValueError('task verify requires --receipt FILE or --from-report')
+                    verify(current, args.task_id, project, work, auth_ref, eval_ref)
+                elif args.action == 'approve':
+                    for task in current['tasks']:
+                        authorize(current, task['id'], project, auth_ref, 'approve', 'reviewer')
+                    current['plan'].update(approval='APPROVED', approval_ref=auth_ref)
+                elif args.action == 'revise':
+                    proposal = parse(local(project, args.proposal, True).read_bytes())
+                    revise(current, proposal, project, work, auth_ref)
+                elif args.action == 'refresh':
+                    authorize(current, '*', project, auth_ref, 'refresh', VERIFY)
+                    for task in current['tasks']:
+                        is_fresh, _ = freshness_details(task, work, project, _state=(current, work))
+                        if not is_fresh:
+                            invalidate(task)
+                else:
+                    values = {}
+                    if args.action == 'check':
+                        if run_receipt is not None:
+                            values['check'] = run_receipt
+                        elif args.receipt:
+                            values['check'] = receipt(project, args.receipt)
+                        else:
+                            raise ValueError('task check requires --receipt FILE or --run -- <cmd>')
+                    elif args.action == 'progress':
+                        values['changed_files'] = args.changed_file
+                    elif args.action == 'finish':
+                        values['revision'] = args.revision
+                    elif args.action == 'block':
+                        values['reason'] = args.reason
+                    execution_update(current, args.task_id, args.action, project, work, auth_ref, **values)
+                    if args.action in ('start', 'progress'):
+                        affected = {args.task_id}
+                        while True:
+                            expanded = affected | {t['id'] for t in current['tasks']
+                                                   if affected.intersection(t['spec']['depends_on'])}
+                            if expanded == affected:
+                                break
+                            affected = expanded
+                        for task in current['tasks']:
+                            if task['id'] in affected - {args.task_id}:
+                                invalidate(task)
+
+            data, token = mutate(path, project, args.expected, operation)
+            result = {'status': 'UPDATED', 'work_id': data['work_id'], 'expected': token}
+            if run_receipt is not None:
+                result['check'] = run_receipt
+            if hasattr(args, 'task_id'):
+                result['task'] = view(data, selected(data, args.task_id), token, work, project)
+        rendered = json.dumps(result, indent=2 if args.human else None,
+                              separators=None if args.human else (',', ':'), ensure_ascii=False)
+        print(rendered)
+        log_telemetry(project_arg, 'task ' + args.action, EXIT_OK, started, len(rendered.encode('utf-8')))
+        return EXIT_OK
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        payload = classify_error(exc)
+        rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+        print(rendered)
+        log_telemetry(project_arg, 'task ' + getattr(args, 'action', 'unknown'), EXIT_ERROR, started, len(rendered.encode('utf-8')))
+        return EXIT_ERROR
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

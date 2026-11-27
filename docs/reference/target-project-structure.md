@@ -9,20 +9,16 @@ target-project/
 ├── AGENTS.md
 ├── .agents/skills/                 # Codex when selected
 ├── .claude/skills/                 # Claude when selected
-├── .corebase-devflow/              # Managed utility runtime
-│   ├── bin/corebase-devflow
-│   ├── tasks/
-│   ├── context_harness/
-│   ├── validators/
-│   ├── assurance/
-│   ├── common.py
-│   ├── impact.py
-│   ├── quality.py
-│   ├── providers.py
-│   ├── shared/
-│   ├── pyproject.toml
-│   ├── uv.lock
-│   └── manifest.json              # Managed-file ownership, not task state
+├── .corebase-devflow/              # Managed stdlib runtime (zero third-party deps)
+│   ├── bin/
+│   │   ├── corebase-devflow        # POSIX launcher
+│   │   └── corebase-devflow.cmd    # Windows launcher
+│   ├── runtime/devflow_runtime/    # Pure-stdlib Python 3.9+ package
+│   ├── shared/                     # Shared contracts, headings & schemas
+│   ├── VERSION                     # Installed kit version metadata
+│   ├── .gitignore                  # Ignores local.json machine overrides
+│   ├── paths.json                  # Optional custom docs/artifacts root map
+│   └── manifest.json               # Managed-file SHA-256 ownership, not task state
 ├── docs/                          # Stable project knowledge
 │   ├── README.md
 │   ├── project/
@@ -46,7 +42,7 @@ target-project/
 └── <existing application code and tests>
 ```
 
-All 11 documentation starters have NOT_STARTED status and NOT_APPROVED review state. The root AGENTS.md supplies general instructions, not project facts. `workspace-assets/project-foundation/` supplies the document contents; `runtime/common.py` maps their destinations and maintaining workflows. Provider guides remain optional source/release templates under the foundation's `providers/` subdirectory and are not installed by default.
+All 11 documentation starters have NOT_STARTED status and NOT_APPROVED review state. The root AGENTS.md supplies general instructions, not project facts. `workspace-assets/project-foundation/` supplies the document contents; `runtime/devflow_runtime/common.py` maps their destinations and maintaining workflows. Provider guides remain optional source/release templates under the foundation's `providers/` subdirectory and are not installed by default.
 
 Existing documents are never overwritten. A partial foundation using default paths receives only missing documents. Numbered documentation or unrecognized Markdown outside supported extension areas suppresses foundation creation; the installer reports a reconciliation path instead of choosing document authority. Supported extensions include memory, provider/domain/maintenance notes, ADRs, architecture diagrams, shared component designs and legacy delivery steps. Inspect the reported layout before owner-approved reconciliation. Use `--no-init` for any custom layout or intentional omission. Default `--init` fills missing starters on reapply, including deleted ones; `--no-init` preserves their absence. No project document enters the managed manifest.
 
@@ -60,9 +56,10 @@ artifacts/
 │   ├── requirements.md
 │   ├── technical-design.md
 │   ├── test-specification.md
-│   ├── implementation-tasks.yaml
+│   ├── implementation-tasks.json
 │   ├── verification-report.md
 │   └── evidence/              # Optional actual logs or evidence links
+├── archive/                   # Optional archived completed work items
 ├── milestones/                # Optional coordination, created on demand
 │   └── M1-core-runtime/
 │       ├── milestone-plan.md
@@ -79,11 +76,11 @@ For standalone work, manually invoke `devflow-engineering-specify` first to crea
 
 Milestone plans reference canonical work paths and dependencies. They do not own work folders or duplicate work requirements. A milestone-specific requirements record is optional; a project-wide requirements baseline remains in `docs/requirements/` when applicable. Milestone verification assesses the selected scope and integration evidence. Release readiness is a separate assessment in `artifacts/releases/{release-id-and-name}/release-readiness.md`; it can reference work and milestone reports without requiring a milestone.
 
-Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content remain project-owned and unchanged by installation. Existing artifact content is not inherently legacy. Reconcile conflicting sources explicitly; move or archive records only with owner-approved migration. See the [migration guide](../user-guide/migration-to-milestone-features.md).
+Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content remain project-owned and unchanged by installation. Existing artifact content is not inherently legacy. Reconcile conflicting sources explicitly; move completed items to `artifacts/archive/` only after `corebase-devflow workflow archive-check --work-id ID` and explicit owner approval.
 
 ## Structure invariants for adoption
 
-`docs/` stores durable project-wide truth; `artifacts/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `workflow preflight` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Avoid migrating existing projects just to match the illustrative tree.
+`docs/` stores durable project-wide truth; `artifacts/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `check --work-id` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Avoid migrating existing projects just to match the illustrative tree.
 
 ## Living specifications and derived context
 

@@ -2,26 +2,30 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context get --file docs/architecture/architecture-overview.md --outline --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. State one decision question and its scope, affected requirements, previous decisions and authorized decision maker.
-2. Collect drivers, constraints and dated evidence; identify whether this is a new ADR, amendment or supersession.
-3. Evaluate at least two feasible alternatives including the status quo where meaningful. Use consistent criteria such as security, complexity, reliability, portability and migration cost.
-4. Recommend an option with explicit rationale and conditions; document rejected alternatives without straw-man comparisons.
-5. Describe positive/negative consequences, reversibility, affected interfaces, migration and downstream artifacts needing review.
-6. Leave status PROPOSED or IN_REVIEW until an actual authorized decision is recorded. On replacement, link the superseded ADR and preserve its history.
-7. Create a reviewable ADR with evidence sources, decision owner and next manually invoked design activity.
-
-## Documentation ownership and applicability
-
-Reference the canonical architecture overview and affected shared or work designs by path and ID. Preserve decision history and supersession links; do not copy the system architecture or silently update its authority from this ADR.
+1. State one decision question, scope, affected requirements, prior ADRs, and authorized decision owner.
+2. Gather drivers, constraints, and dated evidence; identify whether this is a new ADR, amendment, or supersession.
+3. Evaluate at least two feasible alternatives (including status quo when viable) using consistent criteria (security, complexity, reliability, portability, migration cost).
+4. Recommend one option with explicit rationale and conditions; document rejected alternatives fairly.
+5. Detail positive/negative consequences, reversibility, affected interfaces, migration steps, and downstream docs needing review.
+6. Leave status `DRAFT` or `IN_REVIEW` until an authorized decision is recorded. On replacement, link the superseded ADR and preserve its history.
 
 ## Decision rules and boundaries
 
-- Do not silently rewrite accepted ADR history or treat a recommendation as authorized approval.
+- Reference canonical architecture and designs by path/ID; do not copy system architecture or overwrite accepted ADR history.
+- Never treat an advisory recommendation as authorized approval.
 
 ## Output and handoff
 
-Populate `templates/architecture-decision.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{work_id}.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-architecture-design` or `devflow-engineering-design` manually.
+
+## Acceptance checklist
+
+- [ ] Decision question is singular and scoped.
+- [ ] At least two feasible alternatives (or documented one-option constraint) evaluated.
+- [ ] Consequences, reversibility, and migration impact are explicit.
+- [ ] Prior accepted ADRs preserved with supersession links, never overwritten.
+- [ ] Proposal/approval state and authority are recorded accurately; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

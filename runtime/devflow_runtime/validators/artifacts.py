@@ -1,0 +1,206 @@
+"""Canonical work artifact structural & traceability checks (3-tier severities, single-source headings)."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from ..common import (
+    document_placeholders,
+    document_status,
+    json_object,
+    resolve_feature_workspace,
+    resolve_task_file,
+    shared_dir,
+)
+from ..errors import INFO, MUST_BLOCK, SHOULD_WARN
+from ..tasks.lifecycle import freshness_details
+from ..tasks.store import load as load_task_file
+from .context_records import CONTEXT_BLOCK, check_context_record, safe_local_path
+
+STAGES = ('requirements.md', 'technical-design.md', 'test-specification.md',
+          'implementation-tasks.json', 'verification-report.md')
+AC = re.compile(r'\bAC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
+TEST_ID = re.compile(r'\bTEST-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b')
+APPLICABILITY_BLOCK = re.compile(r'^```devflow-stage-applicability-json[ \t]*\n(.*?)\n```[ \t]*$', re.M | re.S)
+
+
+def frontmatter(text: str) -> dict | None:
+    if not text.startswith('---\n'):
+        return None
+    parts = text.split('---\n', 2)
+    if len(parts) != 3:
+        return None
+    values = {}
+    for line in parts[1].splitlines():
+        if ':' in line and not line.startswith((' ', '\t')):
+            key, val = line.split(':', 1)
+            values[key.strip()] = val.strip().strip('"\'')
+    return values
+
+
+def load_artifact_headings() -> dict:
+    spec_path = shared_dir() / 'artifact-headings.json'
+    if spec_path.is_file():
+        return json.loads(spec_path.read_text(encoding='utf-8'))
+    return {}
+
+
+def stage_omissions(root: Path | str, text: str) -> dict:
+    blocks = APPLICABILITY_BLOCK.findall(text)
+    if not blocks:
+        if re.search(r'^```devflow-stage-applicability-json\b', text, re.M):
+            raise ValueError('Unclosed or malformed stage applicability block')
+        return {}
+    if len(blocks) != 1 or len(blocks[0].encode('utf-8')) > 16_384:
+        raise ValueError('Expected one stage applicability declaration of at most 16 KiB')
+    data = json_object(blocks[0], duplicate_label='Duplicate stage applicability key: ')
+    allowed_keys = {'technical-design.md', 'test-specification.md', 'implementation-tasks.json', 'implementation-tasks.yaml'}
+    omissions = {}
+    for key, val in data.items():
+        if key not in allowed_keys or not isinstance(val, dict) or set(val) != {'reason', 'source_refs'}:
+            raise ValueError('Invalid stage omission entry: ' + str(key))
+        if not isinstance(val['reason'], str) or not val['reason'].strip():
+            raise ValueError('Stage omission requires nonempty reason: ' + key)
+        refs = val['source_refs']
+        if not isinstance(refs, list) or not refs or len(refs) > 16 or any(not isinstance(r, str) or not safe_local_path(root, r, require_file=True) for r in refs):
+            raise ValueError('Stage omission requires existing safe source_refs: ' + key)
+        omissions[key] = val
+    return omissions
+
+
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None) -> list[dict]:
+    base = Path(root).resolve()
+    findings = []
+
+    def record(severity: str, path: str, message: str, code: str = 'ARTIFACT_FINDING') -> None:
+        findings.append({'severity': severity, 'code': code, 'path': path, 'message': message})
+
+    try:
+        work = resolve_feature_workspace(base, work_id, milestone_id)
+    except ValueError as exc:
+        record(MUST_BLOCK, 'artifacts/', str(exc), 'WORKSPACE_ERROR')
+        return findings
+
+    rel_base = work.relative_to(base).as_posix()
+    omitted = {}
+    req_path = work / 'requirements.md'
+    planning = None
+    if req_path.is_file() and not req_path.is_symlink():
+        planning = req_path.read_text(encoding='utf-8')
+        try:
+            omitted = stage_omissions(base, planning)
+        except ValueError as exc:
+            record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid stage applicability: ' + str(exc), 'INVALID_OMISSION')
+        from ..workflow.living_specs import parse_delta
+        try:
+            parse_delta(planning, work_id)
+        except ValueError as exc:
+            record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid requirement delta: ' + str(exc), 'INVALID_DELTA')
+
+    expected_headings = load_artifact_headings()
+    texts = {}
+    task_data = None
+    for name in STAGES:
+        f = work / name
+        rel = rel_base + '/' + name
+        if name == 'implementation-tasks.json':
+            try:
+                f = resolve_task_file(work)
+                rel = rel_base + '/' + f.name
+            except ValueError as exc:
+                record(MUST_BLOCK, rel, str(exc), 'AMBIGUOUS_LEDGER')
+                continue
+        if not f.is_file():
+            if name in omitted or (name == 'implementation-tasks.json' and 'implementation-tasks.yaml' in omitted):
+                record(INFO, rel, 'Stage omitted via valid stage-applicability declaration', 'STAGE_OMITTED')
+                continue
+            record(SHOULD_WARN, rel, 'Missing stage artifact (may be work in progress)', 'MISSING_STAGE')
+            continue
+        if f.is_symlink() or not f.resolve().is_relative_to(work.resolve()):
+            record(MUST_BLOCK, rel, 'Unsafe artifact symlink', 'UNSAFE_SYMLINK')
+            continue
+        if name == 'implementation-tasks.json':
+            try:
+                task_data, _ = load_task_file(f, base)
+                if task_data['work_id'] != work_id:
+                    raise ValueError('Task ledger work ID differs from selected work')
+                for task in task_data['tasks']:
+                    is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work))
+                    if not is_fresh:
+                        detail = '; '.join(f'{r["path"]}: {r["reason"]}' for r in stale_reasons[:3])
+                        record(MUST_BLOCK, rel, f'{task["id"]}: stale independent verification ({detail})', 'STALE_VERIFICATION')
+            except (ValueError, OSError) as exc:
+                record(MUST_BLOCK, rel, str(exc), 'INVALID_TASKS')
+            continue
+        t = planning if name == 'requirements.md' and planning is not None else f.read_text(encoding='utf-8')
+        texts[name] = t
+        meta = frontmatter(t)
+        if meta is None:
+            record(SHOULD_WARN, rel, 'Missing YAML frontmatter metadata', 'MISSING_FRONTMATTER')
+        else:
+            cid = meta.get('work_id', 'UNKNOWN')
+            if cid not in (work_id, 'UNKNOWN', 'TBD'):
+                record(MUST_BLOCK, rel, 'work_id does not match selected work', 'WORK_ID_MISMATCH')
+            elif cid in ('UNKNOWN', 'TBD'):
+                record(SHOULD_WARN, rel, 'work_id unresolved', 'UNRESOLVED_ID')
+        for heading in expected_headings.get(name, []):
+            if not re.search(r'^##\s+' + re.escape(heading) + r'\s*$', t, re.M):
+                record(SHOULD_WARN, rel, 'Missing expected section heading: ## ' + heading, 'MISSING_HEADING')
+        unfinished = document_status(t) == 'NOT_STARTED' or document_placeholders(t)
+        if unfinished and document_status(t) in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
+            record(MUST_BLOCK, rel, 'Accepted artifact still contains template placeholders', 'PLACEHOLDER_IN_ACCEPTED')
+        elif unfinished:
+            record(SHOULD_WARN, rel, 'Template placeholders remain; review completeness', 'PLACEHOLDER')
+        blocks = list(CONTEXT_BLOCK.finditer(t))
+        if len(blocks) > 1:
+            record(MUST_BLOCK, rel, 'More than one inline context record is ambiguous', 'DUPLICATE_CONTEXT_BLOCK')
+        for match in blocks:
+            try:
+                ctx = json.loads(match.group(1))
+            except (ValueError, UnicodeError) as exc:
+                record(MUST_BLOCK, rel, 'Invalid inline context JSON: ' + str(exc), 'INVALID_CONTEXT_JSON')
+                continue
+            for sev, msg in check_context_record(ctx, base, work_id, rel):
+                record(sev, rel, msg, 'CONTEXT_RECORD')
+        for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', t):
+            dest = raw.strip('<>').split('#')[0].strip()
+            if not dest or '://' in dest or dest.startswith(('mailto:', '#', '{{')):
+                continue
+            if not (f.parent / dest).exists():
+                record(SHOULD_WARN, rel, 'Broken local Markdown link: ' + dest, 'BROKEN_LINK')
+
+    if 'requirements.md' in texts and 'test-specification.md' in texts:
+        acs = set(AC.findall(texts['requirements.md']))
+        tests = set(AC.findall(texts['test-specification.md']))
+        for ac in sorted(acs - tests):
+            record(SHOULD_WARN, rel_base + '/test-specification.md', 'No planned test reference for ' + ac, 'AC_TEST_GAP')
+
+    def rows(doc: str) -> list[list[str]]:
+        out = []
+        for line in texts.get(doc, '').splitlines():
+            if line.lstrip().startswith('|'):
+                fields = [x.strip().strip('`') for x in line.strip().strip('|').split('|')]
+                if not all(set(x) <= set('-: ') for x in fields):
+                    out.append(fields)
+        return out
+
+    planned = set(TEST_ID.findall(texts.get('test-specification.md', '')))
+    if task_data:
+        implemented = {tid for task in task_data['tasks'] for tid in task['spec']['tests']}
+        for test in sorted(planned - implemented):
+            record(SHOULD_WARN, rel_base + '/implementation-tasks.json', 'Planned test not linked from any task: ' + test, 'TEST_TASK_GAP')
+    for fields in rows('verification-report.md'):
+        if len(fields) >= 9 and TEST_ID.fullmatch(fields[0]):
+            test, _, state, cmd, exitcode, timestamp, environment, revision, ev_path = fields[:9]
+            if state.upper() == 'PASS':
+                missing = [k for k, v in (('command', cmd), ('exit code', exitcode), ('UTC timestamp', timestamp),
+                                          ('environment', environment), ('revision', revision), ('evidence', ev_path))
+                           if not v or v.upper() in ('UNKNOWN', 'NOT_RUN', '—', '-', 'N/A')]
+                if missing:
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} claims PASS without {", ".join(missing)}', 'UNSUPPORTED_PASS')
+                elif '://' not in ev_path and not (work / ev_path).is_file():
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file missing: {ev_path}', 'MISSING_EVIDENCE')
+                elif planned and test not in planned:
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
+    return findings

@@ -8,7 +8,7 @@
 
 ## Provider boundary
 
-The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/project/tool-providers.md`. `runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust; the launcher exposes `providers list|check|run`, and `tools/providers.py` preserves the maintainer entry point. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
+The optional registry at `shared/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `docs/project/tool-providers.md`. `runtime/devflow_runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust; the launcher exposes `providers list|check|run`, and `corebase-devflow providers` preserves the maintainer entry point. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
 
 ## Repository boundary
 

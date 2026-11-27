@@ -1,6 +1,6 @@
 # Project quality gates
 
-The normative configuration shape is [quality-gates.schema.json](quality-gates.schema.json). Gate outcomes use [engineering integrity](engineering-integrity.md); human decisions follow [approval rules](approval-and-gates.md). Task state remains in [implementation-tasks.yaml](task-workflow.md).
+The normative configuration shape is [quality-gates.schema.json](quality-gates.schema.json). Gate outcomes use [engineering integrity](engineering-integrity.md); human decisions follow [approval rules](approval-and-gates.md). Task state remains in [implementation-tasks.json](task-workflow.md).
 
 A project may explicitly create `docs/project/quality-gates.json`. Installation does not create or enable gates. Only the conventional path governs automatic task-verification enforcement. `--config` can validate or evaluate an alternate proposal; place the authorized governing configuration at the conventional path before relying on task enforcement. A gate identifies a category, task, applicability, reason and execution-check IDs. Optional `work_ids` restricts a gate to named work items; without it, the gate applies to the selected work item. Task IDs are local to that work item. Nonmatching work gates are excluded before task resolution. Categories cover contracts, specifications, static analysis, types, unit tests, integration, security, verification and release. Categories describe checks; a scanner PASS does not certify security.
 

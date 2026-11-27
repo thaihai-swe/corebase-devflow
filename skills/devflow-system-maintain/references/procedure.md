@@ -2,30 +2,28 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow doctor` (for installed projects) or `PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts` (in source kit) and read `references/contract.json`.
 
 ## Work method
 
-1. Classify scope as installed-project diagnostics or source-kit maintenance; identify which files are installer-managed and which are project-owned.
-2. Read the central manifest, skill contract(s), shared rules, relevant installer source and current test tooling; do not assume missing legacy policy files should be restored.
-3. Reproduce the reported fault non-destructively, recording exact command/environment and the observed condition without using fabricated PASS claims.
-4. For source-kit changes, modify canonical source once and rerun contract, runtime and packaging checks; avoid per-skill copies of shared Python logic.
-5. For installed-project diagnostics, report changes needed upstream rather than editing managed files directly and breaking checksums.
-6. Assess migration, backward compatibility, multi-host ownership and uninstall conflicts; preserve existing user changes and deleted files.
-7. Produce diagnostics distinguishing confirmed defects, suspected causes, rejected hypotheses, safe fixes and unavailable validation; no app-code work.
-
-- For an installed project, run `corebase-devflow doctor` as an optional read-only preflight. Inspect reported manifest drift and starter status without modifying project-owned documents or invoking additional skills.
-
-- When user-supplied retrospective evidence is available, validate optional source-backed feedback with `corebase-devflow assurance feedback --record FILE`; do not store feedback automatically or assume the recommended change is approved.
-
-## Documentation ownership and applicability
-
-Check foundation mappings, template quality, canonical document ownership and selective retrieval during source-kit maintenance. Diagnose alternate layouts before initialization; preserve project-owned files and explicit --no-init semantics. Missing or unfinished starters are gaps, not permission to reset documentation.
+1. Classify scope as installed-project diagnostics or source-kit maintenance; separate installer-managed files (`.corebase-devflow/`, `<host>/skills/`) from project-owned files.
+2. Read manifest, contracts, shared rules, installer source, and test tooling; do not restore deleted legacy wrappers or policy files.
+3. Reproduce the reported defect non-destructively, capturing exact command, environment, exit code, and observed output.
+4. For source-kit maintenance, fix canonical source once and rerun `devflow_runtime.validators.contracts`, `tools/assess_quality.py`, and `unittest discover -s tests`.
+5. For installed-project diagnostics, report upstream fixes or safe recovery (`doctor --fix-safe`, `--upgrade`) instead of hand-editing managed files and breaking SHA-256 digests.
+6. Assess multi-host ownership, upgrade/uninstall safety, and preservation of adopter edits; distinguish confirmed defects from hypotheses.
 
 ## Decision rules and boundaries
 
-- Do not modify the adopter application or treat installed runtime files as editable source-kit authority.
+- Target is the DevFlow kit only—never modify adopter application code or treat installed runtime copies as editable source-kit authority.
 
 ## Output and handoff
 
-Populate `templates/skill-diagnostics.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/skill-diagnostics.md` at `docs/project/maintenance/{work_id}/skill-diagnostics.md`. Return the minimum portable handoff; suggest no automatic next skill.
+
+## Acceptance checklist
+
+- [ ] Maintenance target is strictly the kit, not the adopter application.
+- [ ] Installer-managed files and project-owned files are cleanly distinguished.
+- [ ] Failures include reproducible evidence; hypotheses are not asserted as facts.
+- [ ] Multi-host install, upgrade, and uninstall safety evaluated; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

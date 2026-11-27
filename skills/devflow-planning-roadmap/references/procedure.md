@@ -2,28 +2,28 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context get --file docs/product/product-definition.md --outline --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. Establish product outcomes, capability groups, non-goals, NFR/security drivers, available capacity and release constraints.
-2. Form milestones as independently demonstrable outcomes, not lists of implementation tasks. Preserve existing milestone IDs and naming conventions.
-3. Build a dependency map of required prior capabilities, architectural enablers and external approvals. Detect cycles and missing inputs.
-4. Sequence milestones by dependency, risk retirement, customer value and integration order; explicitly expose optional/candidate work.
-5. For each milestone define entry conditions, owned scope, measurable integration exit criteria, evidence and known decision gates.
-6. Identify critical path, external blockers and re-planning triggers; do not convert rough estimates into promises.
-7. Publish a roadmap table and dependency narrative, with a manual handoff to milestone planning for the selected milestone.
-
-- Reconcile the preinitialized milestone-roadmap starter without overwriting its project-owned content. Document the real stage and do not set ACCEPTED from script output.
-
-## Documentation ownership and applicability
-
-Maintain the optional project delivery roadmap. Its precreated template does not require milestone planning. Reference independent work and milestone plans; leave detailed allocation, execution state and verification evidence in their existing artifacts/.
+1. Gather product outcomes, capability groups, non-goals, NFR/security drivers, capacity constraints, and release goals.
+2. Group delivery into milestones representing independently demonstrable outcomes—not lists of coding tasks. Preserve existing milestone IDs.
+3. Map milestone dependencies (prior capabilities, architectural enablers, external approvals); detect cycles and missing prerequisites.
+4. Sequence milestones by dependency, risk retirement, value, and integration order; mark candidate/optional items explicitly.
+5. Define entry conditions, owned scope, measurable integration exit criteria, required evidence, and decision gates per milestone.
+6. Surface critical path, external blockers, and replanning triggers; label rough estimates as assumptions, never commitments.
 
 ## Decision rules and boundaries
 
-- Do not require a roadmap for a standalone feature or claim milestone acceptance without evidence.
+- Reconcile existing `docs/delivery/milestone-roadmap.md` without overwriting project-owned content. A roadmap starter does not mandate milestone planning for standalone features; never claim milestone acceptance without evidence.
 
 ## Output and handoff
 
-Populate `templates/roadmap.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/roadmap.md` at `docs/delivery/milestone-roadmap.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-planning-milestone` manually.
+
+## Acceptance checklist
+
+- [ ] Milestones represent measurable outcomes rather than task bundles.
+- [ ] Dependency edges have explicit reasons; cycles and missing prerequisites are flagged.
+- [ ] Exit criteria require concrete evidence, not elapsed time.
+- [ ] Dates/capacities state assumptions and are not presented as commitments; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

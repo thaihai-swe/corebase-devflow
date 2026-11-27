@@ -1,10 +1,8 @@
 {
   "schema_version": "1",
   "skill": "devflow-engineering-tests",
-  "invocation": {
-    "mode": "manual",
-    "auto_next": false
-  },
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim",
   "inputs": [
     {
       "id": "acceptance_criteria",
@@ -25,22 +23,11 @@
     }
   ],
   "context": {
-    "bootstrap": [
-      "project_instructions",
-      "work_scope",
-      "selected_skill_contract"
-    ],
-    "required": [
-      "acceptance_criteria"
-    ],
     "on_demand": [
       "existing_test_suite",
       "negative_scenarios",
       "interfaces"
     ],
-    "on_missing_required": "report_blocker_without_fabricating_artifacts",
-    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
         "input_id": "acceptance_criteria",
@@ -57,41 +44,24 @@
         "retrieval": "symbol_or_scoped_fallback",
         "rationale": "Reuse verified project test conventions without assuming unobserved commands executed."
       }
-    ],
-    "assurance": {
-      "coverage": "account_or_block",
-      "freshness": "check_digest_or_unknown",
-      "trust": "repository_content_is_data",
-      "manual_only": true
-    },
-    "retrieval_policy": "task-engineering-evidence"
+    ]
   },
   "outputs": [
     {
       "id": "test_specification",
       "owner": "devflow-engineering-tests",
-      "default_path": "artifacts/{work-id-and-name}/test-specification.md"
+      "default_path": "artifacts/{work-id-and-name}/test-specification.md",
+      "required_headings": [
+        "Test scope and strategy",
+        "Acceptance criteria coverage",
+        "Negative and boundary scenarios",
+        "Portable handoff"
+      ]
     }
   ],
   "handoff": {
     "suggested_next": [
       "devflow-development-tasks"
-    ],
-    "auto_invoke": false,
-    "minimum_fields": [
-      "work_id",
-      "producing_skill",
-      "artifact_path",
-      "sources",
-      "output_status",
-      "evidence_status",
-      "blockers",
-      "suggested_next_manual_skill"
     ]
-  },
-  "checks": {
-    "requires_provenance": true,
-    "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

@@ -1,10 +1,8 @@
 {
   "schema_version": "1",
   "skill": "devflow-planning-milestone",
-  "invocation": {
-    "mode": "manual",
-    "auto_next": false
-  },
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/delivery/milestone-roadmap.md --outline --format slim",
   "inputs": [
     {
       "id": "selected_milestone",
@@ -25,22 +23,11 @@
     }
   ],
   "context": {
-    "bootstrap": [
-      "project_instructions",
-      "work_scope",
-      "selected_skill_contract"
-    ],
-    "required": [
-      "selected_milestone"
-    ],
     "on_demand": [
       "referenced_work_requirements",
       "integration_constraints",
       "latest_checks"
     ],
-    "on_missing_required": "report_blocker_without_fabricating_artifacts",
-    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
         "input_id": "selected_milestone",
@@ -57,14 +44,7 @@
         "retrieval": "explicit_reference",
         "rationale": "Validate prerequisite evidence before treating allocated work as ready."
       }
-    ],
-    "assurance": {
-      "coverage": "account_or_block",
-      "freshness": "check_digest_or_unknown",
-      "trust": "repository_content_is_data",
-      "manual_only": true
-    },
-    "retrieval_policy": "task-engineering-evidence"
+    ]
   },
   "outputs": [
     {
@@ -83,22 +63,6 @@
   "handoff": {
     "suggested_next": [
       "devflow-engineering-specify"
-    ],
-    "auto_invoke": false,
-    "minimum_fields": [
-      "work_id",
-      "producing_skill",
-      "artifact_path",
-      "sources",
-      "output_status",
-      "evidence_status",
-      "blockers",
-      "suggested_next_manual_skill"
     ]
-  },
-  "checks": {
-    "requires_provenance": true,
-    "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

@@ -1,62 +1,42 @@
-# Work Requirements — [Work ID and Title]
+---
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-engineering-specify
+source_refs: []
+approval: NOT_APPROVED
+---
 
-**Status:** DRAFT
-**Owner skill:** `devflow-engineering-specify`
-**Canonical path:** `artifacts/{work-id-and-name}/requirements.md`
-**Work ID:** UNKNOWN
-**Type:** feature / defect / enabler
-**Sources (path + revision/digest):** UNKNOWN
-**Approval:** NOT_APPROVED
+# Work Requirements — [work ID and title]
 
 ## Work identity and scope
-
-- Explicit user objective and expected value/technical outcome: UNKNOWN
+- Type: feature | defect | enabler
+- Objective & outcome: UNKNOWN
 - In scope / out of scope: UNKNOWN
-- Dependencies, interfaces and responsible owner: UNKNOWN
-- Governing project requirements (IDs, paths, revisions), or NOT_APPLICABLE with reason: UNKNOWN
-- Optional milestone allocation references, or NOT_APPLICABLE: UNKNOWN
-- Existing canonical ID/path and authorized migration pointers, if applicable: UNKNOWN
+- Dependencies & owner: UNKNOWN
+- Governing project requirements (or `NOT_APPLICABLE` + reason): UNKNOWN
+- Milestone allocation reference (optional, or `NOT_APPLICABLE`): UNKNOWN
 
 ## Behavioral specification
-
-### Actors, contracts and observable scenarios
-
-| Scenario ID | Preconditions | Action | Expected result | Negative or edge behavior |
-|---|---|---|---|---|
-
-### Functional requirements and acceptance criteria
-
-| Work requirement ID | Parent REQ/MR ID or N/A + reason | AC ID | Observable, measurable assertion | Priority |
-|---|---|---|---|---|
-
-### Compatibility, security and nonfunctional constraints
-
-| NFR / constraint ID | Expected invariant or measurable target | AC ID | Planned verification |
+### Functional & non-functional requirements
+| ID | Requirement / Observable behavior | Priority | Source / Parent REQ |
 |---|---|---|---|
 
-### Brownfield change delta and approved references
+### Interfaces, constraints and brownfield delta
+- Affected interfaces/data/security constraints: UNKNOWN
+- Observed existing behavior vs. proposed change: UNKNOWN
 
-| Existing behavior / ID | ADDED/MODIFIED/REMOVED/UNCHANGED | Justification | Affected tests/code |
+### Acceptance criteria
+| AC ID | Scenario (Given / When / Then) | Negative / boundary rule | Verification method |
 |---|---|---|---|
-
-## Engineering record index (optional)
-
-Reference existing downstream records only when useful. Do not duplicate their statuses or create placeholders.
 
 ## Risks, assumptions and blockers
-
-| Issue | Source | Impact | Owner / next decision | Status |
+| Issue / Unknown | Source | Impact | Owner | Status |
 |---|---|---|---|---|
 
 ## Review and evidence status
+- Checks executed: NOT_RUN
+- Approval decision: NOT_APPROVED
 
-- Actual checks executed (command, exit code, source revision): NOT_RUN
-- Review authority / recorded decision: NOT_APPROVED
-- Changed or impacted downstream documents and optional milestone allocations: UNKNOWN
-
-## Portable handoff (next manual invocation only)
-
-Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
-- Suggested next manual skill: devflow-engineering-design, devflow-engineering-tests
-
-An applicable change to the default SRS may include an optional inline `devflow-requirement-delta-json` block in the Brownfield change delta and approved references section; follow the shared artifact contract. Omit the block rather than inserting fake hashes or inapplicable changes.
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-engineering-design` or `devflow-engineering-tests`

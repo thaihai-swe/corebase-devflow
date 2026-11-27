@@ -44,7 +44,7 @@ UNKNOWN — Record key alternatives, rationale and consequences. Link governing 
 
 ## Diagram References (conditional)
 
-UNKNOWN — Link real diagram sources under `docs/architecture/diagrams/`. If Mermaid is used, retain self-contained *.source.md files. Do not fabricate diagrams to fill this section.
+UNKNOWN — Link real diagram sources under `docs/architecture/diagrams/`. If Mermaid is used, retain self-contained diagrams files. Do not fabricate diagrams to fill this section.
 
 ## Review, risks and unknowns (required)
 

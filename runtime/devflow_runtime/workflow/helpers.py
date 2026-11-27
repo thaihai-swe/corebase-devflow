@@ -1,0 +1,216 @@
+"""E2E workflow helpers: init-work, next, close-check, archive-check, and fence generators (2.3, 5.3, 5.5, 5.7, 6.7)."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from ..common import (
+    load_project_paths,
+    project_file,
+    resolve_feature_workspace,
+    resolve_task_file,
+    valid_identifier,
+)
+from ..context.sources import safe_file
+from ..tasks.lifecycle import freshness_details
+from ..tasks.store import load_work
+from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
+from .living_specs import BLOCK as DELTA_BLOCK, parse_delta, preview as delta_preview
+
+_PREFIX_MAP = {'FEAT': 'FEAT', 'BUG': 'BUG', 'EN': 'EN'}
+_SLUG_RE = re.compile(r'^[a-z0-9][a-z0-9-]{0,60}$')
+
+
+def init_work(project: Path | str, kind: str, slug: str) -> dict:
+    """Allocate the next unused FEAT/BUG/EN ID and create its canonical workspace folder (5.3)."""
+    prefix = _PREFIX_MAP.get(kind.upper())
+    if not prefix:
+        raise ValueError('Work type must be FEAT, BUG, or EN')
+    if not _SLUG_RE.fullmatch(slug):
+        raise ValueError('Slug must match ^[a-z0-9][a-z0-9-]{0,60}$')
+    base = Path(project).resolve()
+    artifacts_rel = load_project_paths(base)['artifacts_root']
+    artifacts_dir = project_file(base, artifacts_rel, required=False)
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    max_num = 0
+    pattern = re.compile(r'^' + prefix + r'-(\d+)(?:-|$)')
+    for root_dir in (artifacts_dir, artifacts_dir / 'archive'):
+        if root_dir.is_dir() and not root_dir.is_symlink():
+            for entry in root_dir.iterdir():
+                m = pattern.match(entry.name)
+                if m:
+                    max_num = max(max_num, int(m.group(1)))
+    work_id = f'{prefix}-{max_num + 1:03d}'
+    folder = artifacts_dir / f'{work_id}-{slug}'
+    folder.mkdir(parents=True, exist_ok=False)
+    rel = folder.relative_to(base).as_posix()
+    return {
+        'schema': 'devflow-init-work-v1', 'status': 'CREATED',
+        'work_id': work_id, 'workspace': rel,
+        'next_manual_skill': 'devflow-engineering-specify',
+        'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',
+        'next_skill_auto_invoked': False,
+    }
+
+
+def next_step(project: Path | str, work_id: str) -> dict:
+    """Read-only advisor inspecting artifacts, tasks, and freshness to recommend the exact next manual skill (5.5)."""
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    req = work / 'requirements.md'
+    design = work / 'technical-design.md'
+    tests = work / 'test-specification.md'
+    task_file = resolve_task_file(work)
+    verif = work / 'verification-report.md'
+    omissions = {}
+    if req.is_file():
+        try:
+            omissions = stage_omissions(base, req.read_text(encoding='utf-8'))
+        except ValueError:
+            omissions = {}
+
+    blockers = []
+    if not req.is_file():
+        skill = 'devflow-engineering-specify'
+        reason = 'Canonical requirements.md does not exist yet'
+    elif not design.is_file() and 'technical-design.md' not in omissions:
+        skill = 'devflow-engineering-design'
+        reason = 'requirements.md exists; technical-design.md missing and not omitted'
+    elif not tests.is_file() and 'test-specification.md' not in omissions:
+        skill = 'devflow-engineering-tests'
+        reason = 'test-specification.md missing and not omitted'
+    elif not task_file.is_file() and 'implementation-tasks.json' not in omissions and 'implementation-tasks.yaml' not in omissions:
+        skill = 'devflow-development-tasks'
+        reason = 'Canonical task plan missing and not omitted'
+    else:
+        data, _, _ = load_work(base, work_id)
+        if data is not None:
+            if data['plan']['approval'] != 'APPROVED':
+                skill = 'human-plan-approval'
+                reason = f'Task plan approval is {data["plan"]["approval"]}'
+                blockers.append('Obtain reviewer approval via `corebase-devflow task approve`')
+            else:
+                pending = [t['id'] for t in data['tasks'] if t['execution']['status'] in ('pending', 'in_progress', 'blocked')]
+                stale_or_unverified = []
+                for t in data['tasks']:
+                    if t['execution']['status'] == 'implemented':
+                        is_fresh, _ = freshness_details(t, work, base, _state=(data, work))
+                        if t['verification']['status'] != 'passed' or not is_fresh:
+                            stale_or_unverified.append(t['id'])
+                if pending:
+                    skill = 'devflow-development-implement'
+                    reason = f'Pending/active tasks: {", ".join(pending)}'
+                elif stale_or_unverified or not verif.is_file():
+                    skill = 'devflow-quality-verify'
+                    reason = f'Tasks awaiting fresh verification: {", ".join(stale_or_unverified) or "verification-report.md"}'
+                else:
+                    skill = 'devflow-quality-release'
+                    reason = 'All tasks implemented with fresh passing verification'
+        else:
+            skill = 'devflow-quality-verify' if not verif.is_file() else 'devflow-quality-release'
+            reason = 'Lightweight route without canonical task ledger'
+
+    cmd = (f'corebase-devflow context assemble --work-id {work_id} --skill {skill} --format slim'
+           if skill.startswith('devflow-') else f'corebase-devflow task approve --work-id {work_id} --expected <DIGEST> --actor <NAME> --note "<DECISION>"')
+    return {
+        'schema': 'devflow-workflow-next-v1', 'status': 'REVIEW_REQUIRED' if blockers else 'ADVISORY',
+        'work_id': work_id, 'recommended_next_manual_skill': skill, 'reason': reason,
+        'suggested_command': cmd, 'blockers': blockers,
+        'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
+    }
+
+
+def close_check(project: Path | str, work_id: str) -> dict:
+    """Pre-merge closure check: all tasks implemented, fresh passing verifications, reconciled deltas, clean workspace (5.7)."""
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    blockers = []
+    findings = check_work_artifacts(base, work_id)
+    for f in findings:
+        if f['severity'] == 'MUST_BLOCK':
+            blockers.append(f'{f["path"]}: {f["message"]}')
+    data, _, _ = load_work(base, work_id)
+    if data is not None:
+        if data['plan']['approval'] != 'APPROVED':
+            blockers.append('Task plan is not APPROVED')
+        for t in data['tasks']:
+            if t['execution']['status'] != 'implemented':
+                blockers.append(f'{t["id"]}: execution status is {t["execution"]["status"]}')
+            is_fresh, reasons = freshness_details(t, work, base, _state=(data, work))
+            if t['verification']['status'] != 'passed' or not is_fresh:
+                detail = '; '.join(r['path'] for r in reasons) if reasons else t['verification']['status']
+                blockers.append(f'{t["id"]}: verification not current passed ({detail})')
+    elif not (work / 'verification-report.md').is_file():
+        blockers.append('Missing verification-report.md')
+    req = work / 'requirements.md'
+    if req.is_file():
+        delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
+        if delta.get('status') not in ('NOT_DECLARED', 'MATCHES_PREVIEW_AS_CHECKED'):
+            blockers.append(f'Living requirement delta not reconciled ({delta.get("status")})')
+    stray = [p.name for p in work.iterdir() if p.name.endswith('.tmp') or p.name.startswith('.task-write-')]
+    if stray:
+        blockers.append('Stray temporary files in workspace: ' + ', '.join(sorted(stray)))
+    return {
+        'schema': 'devflow-close-check-v1',
+        'status': 'READY_FOR_HUMAN_MERGE_REVIEW' if not blockers else 'REVIEW_REQUIRED',
+        'work_id': work_id, 'blockers': blockers,
+        'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
+    }
+
+
+def archive_check(project: Path | str, work_id: str) -> dict:
+    """Verify whether a work item is eligible to be moved to artifacts/archive/ by its owner (6.7)."""
+    res = close_check(project, work_id)
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    artifacts_rel = load_project_paths(base)['artifacts_root']
+    dest = f'{artifacts_rel}/archive/{work.name}'
+    return {
+        'schema': 'devflow-archive-check-v1',
+        'status': 'ELIGIBLE_FOR_ARCHIVE' if not res['blockers'] else 'REVIEW_REQUIRED',
+        'work_id': work_id, 'current_path': work.relative_to(base).as_posix(),
+        'target_archive_path': dest, 'blockers': res['blockers'],
+        'state_mutated': False, 'approval': 'NOT_EVALUATED',
+    }
+
+
+def set_omission(project: Path | str, work_id: str, stage: str, reason: str, source_refs: list[str]) -> dict:
+    """CLI fence generator for ```devflow-stage-applicability-json``` inside requirements.md (2.3)."""
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    req = work / 'requirements.md'
+    if not req.is_file():
+        raise ValueError('requirements.md must exist before recording stage omissions')
+    text = req.read_text(encoding='utf-8')
+    existing = stage_omissions(base, text) if APPLICABILITY_BLOCK.search(text) else {}
+    candidate = dict(existing)
+    candidate[stage] = {'reason': reason, 'source_refs': list(source_refs)}
+    fence = '```devflow-stage-applicability-json\n' + json.dumps(candidate, indent=2, ensure_ascii=False) + '\n```'
+    stage_omissions(base, fence)  # Validate atomically before writing
+    if APPLICABILITY_BLOCK.search(text):
+        updated = APPLICABILITY_BLOCK.sub(lambda _: fence, text, count=1)
+    else:
+        updated = text.rstrip('\n') + '\n\n' + fence + '\n'
+    req.write_text(updated, encoding='utf-8')
+    return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'omissions': candidate}
+
+
+def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
+    """CLI fence generator for ```devflow-requirement-delta-json``` inside requirements.md (2.3)."""
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    req = work / 'requirements.md'
+    if not req.is_file():
+        raise ValueError('requirements.md must exist before embedding requirement delta')
+    raw_path = safe_file(base, delta_file, must_exist=True)
+    delta_obj = json.loads(raw_path.read_text(encoding='utf-8'))
+    fence = '```devflow-requirement-delta-json\n' + json.dumps(delta_obj, indent=2, ensure_ascii=False) + '\n```'
+    parse_delta(fence, work_id)  # Validate strictly before writing
+    text = req.read_text(encoding='utf-8')
+    if DELTA_BLOCK.search(text):
+        updated = DELTA_BLOCK.sub(lambda _: fence, text, count=1)
+    else:
+        updated = text.rstrip('\n') + '\n\n' + fence + '\n'
+    req.write_text(updated, encoding='utf-8')
+    return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'work_id': work_id}

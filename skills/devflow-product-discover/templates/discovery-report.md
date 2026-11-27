@@ -1,42 +1,25 @@
+---
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-product-discover
+source_refs: []
+approval: NOT_APPROVED
+---
+
 # Discovery Report — [work ID]
 
-**Status:** DRAFT
-**Owner skill:** `devflow-product-discover`
-**Canonical output (default):** `docs/product/discovery.md`
-**Scope and work ID:** UNKNOWN
-**Input sources (path + revision or digest):** UNKNOWN
-**Approval:** NOT_APPROVED (until authorized evidence exists)
+## Discovery questions and boundaries
+- Questions & stakeholders: UNKNOWN
+- Evidence criteria: UNKNOWN
 
-## Discovery questions and scope
-| Question | Why it matters | Evidence required |
-|---|---|---|
-
-## Source and observation register
-| Source path/interview/command | Observed result | Revision/date | Reliability |
-|---|---|---|---|
-
-## Findings versus hypotheses
-| ID | Finding or hypothesis | Evidence | Confidence | Conflicting view |
+## Finding ledger
+| Finding ID | Observation / claim | Source + revision | Confidence (`OBSERVED\|INFERRED\|ASSUMED\|UNKNOWN`) | Observed vs. desired |
 |---|---|---|---|---|
 
-## User problems, existing behavior and constraints
-| Actor | Observed problem | Current workaround | Impact |
+## Opportunities, constraints and open questions
+| Item | Impact | Concrete evidence needed to resolve | Owner |
 |---|---|---|---|
 
-## Open questions and research follow-up
-| Question | Priority | Needed source/owner | Status |
-|---|---|---|---|
-
-## Risks, assumptions and blockers
-| Issue or unknown | Source | Impact | Owner / next decision | Status |
-|---|---|---|---|---|
-
-## Review and evidence status
-- Actual checks executed (command, exit code, source revision): NOT_RUN
-- Review authority / recorded decision: NOT_APPROVED
-- Changed or impacted downstream documents: UNKNOWN
-
-## Portable handoff (next manual invocation only)
-
-Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
-- Suggested next manual skill: devflow-product-define, devflow-engineering-specify
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-product-define` or `devflow-engineering-specify`

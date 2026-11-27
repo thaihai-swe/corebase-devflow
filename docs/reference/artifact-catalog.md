@@ -17,8 +17,8 @@
 | Work requirements and ACs | `devflow-engineering-specify` | `{work-root}/requirements.md` |
 | Technical design | `devflow-engineering-design` | `{work-root}/technical-design.md` |
 | Test specification | `devflow-engineering-tests` | `{work-root}/test-specification.md` |
-| Task plan | `devflow-development-tasks` | `{work-root}/implementation-tasks.yaml` |
-| Execution and verification state | implementation and verification skills own their fields | `{work-root}/implementation-tasks.yaml` |
+| Task plan | `devflow-development-tasks` | `{work-root}/implementation-tasks.json` |
+| Execution and verification state | implementation and verification skills own their fields | `{work-root}/implementation-tasks.json` |
 | Verification report | `devflow-quality-verify` | `{work-root}/verification-report.md` |
 | Optional milestone plan and scoped requirements | `devflow-planning-milestone` | `{milestone-root}/milestone-plan.md`; `milestone-requirements.md` only if needed |
 | Optional milestone verification | `devflow-quality-release` | `{milestone-root}/milestone-verification.md` |
@@ -32,7 +32,7 @@ The specify skill can create standalone requirements without a milestone plan or
 
 ## Template-to-skill correspondence
 
-For default project foundation documents, obtain the complete source name → installed path → maintaining workflow map from `runtime/common.py` (`PROJECT_DOCUMENTS`). The source contents are the 11 top-level Markdown files in `workspace-assets/project-foundation/`; provider guidance in its `providers/` subtree is not installed by default.
+For default project foundation documents, obtain the complete source name → installed path → maintaining workflow map from `runtime/devflow_runtime/common.py` (`PROJECT_DOCUMENTS`). The source contents are the 11 top-level Markdown files in `workspace-assets/project-foundation/`; provider guidance in its `providers/` subtree is not installed by default.
 
 For on-demand work, use the selected skill's `references/contract.json` **output path**, not the directory of its template. Its `templates/` directory is a drafting pattern and should not be installed as an authoritative document before the skill is invoked. The skill's `procedure.md` and quality checklist determine the required content and checks. If these disagree about whether a file is mandatory, classify it as a contract defect and reconcile before making a completion claim.
 

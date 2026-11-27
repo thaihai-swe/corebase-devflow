@@ -2,38 +2,29 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-development-tasks --format slim` and read `references/contract.json`.
 
 ## Work method
 
-Resolve task and test-strategy roles from authoritative scoped decisions, including existing accepted project records. Require design decisions only when material interface, data, architecture or security constraints apply. Small fixes may use a bounded task decision and existing regression criteria; do not invent separate task, design or test documents merely to satisfy file names. Never skip necessary acceptance, security or actual evidence checks.
-
-1. Resolve design and test-specification evidence, scope of change, ownership boundaries and approval status; handle small-change cases without invented documents.
-2. Decompose into independently reviewable tasks with explicit result, affected modules/symbols and stable task IDs.
-3. For each task list governing requirement/AC IDs, planned test IDs, required input artifacts, dependencies and completion evidence. Include a compact execution contract in the existing plan or task entry: objective and AC; intended paths, preservation and exclusions; governing context and revisions; validation and independently expected results; and stop conditions with escalation owner. Do not require a new file.
-4. Prioritize prerequisite contracts and risk-bearing work before integration; avoid cycles, hidden cross-task scope and oversized tasks.
-5. Separate implementation, migration, regression and integration checks when they require distinct acceptance evidence.
-6. Identify unapproved scope, missing prerequisites and blockers instead of turning uncertain designs into executable work.
-7. Produce an ordered task plan, with separate execution and verification states for each item and a manual implementation handoff.
-
-## Documentation ownership and applicability
-
-Reference applicable project conventions, shared designs and work AC/test IDs in the existing task specification. Do not copy whole documentation indexes or starter guidance into tasks. implementation-tasks.yaml remains the single authoritative task-state artifact.
+1. Resolve accepted requirements/ACs, applicable design decisions, and test strategy (existing authoritative scoped decisions suffice for small fixes without inventing extra files).
+2. Decompose into independently reviewable, dependency-ordered tasks with stable IDs (`T001`, `T002`, ...) and bounded objectives.
+3. For each task in `implementation-tasks.json` (schema version `"2"`), specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion`, and `stop_conditions`. Use `null` for unavailable optional sources.
+4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
+5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.
+6. Validate with `corebase-devflow task validate --work-id ID`. For authorized revisions to an existing ledger, use `task revise --proposal FILE --expected DIGEST --authorization FILE` while preserving execution/verification history.
+7. Leave `plan.approval` as `NOT_APPROVED` until a human reviewer runs `corebase-devflow task approve --work-id ID --actor NAME --note TEXT`.
 
 ## Decision rules and boundaries
 
-- Do not create a second roadmap or implement changes while planning tasks.
+- Do not create a second roadmap, edit code while planning, reset unrelated task execution/verification fields, or infer approval.
 
 ## Output and handoff
 
-Create schema version "2" from `templates/implementation-tasks.yaml` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Write `artifacts/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Run `context handoff --create --validate --work-id ID --skill devflow-development-tasks` and suggest `devflow-development-implement` manually.
 
-## Canonical task runtime
+## Acceptance checklist
 
-Read `.corebase-devflow/shared/task-workflow.md` for the schema, ownership and exact commands. Create `implementation-tasks.yaml` with stable IDs, bounded objectives, AC/test references, dependencies, target paths, preservation/exclusions, completion expectations and stop conditions. Use null for unavailable optional sources; never invent evidence. Validate with `corebase-devflow task validate --work-id ID`.
-
-For authorized revisions, retrieve current data and digest, then use `task revise --proposal FILE --expected DIGEST --authorization FILE`. Preserve every existing task's execution and verification fields in the proposal. The runtime preserves task order, invalidates affected tasks and dependent assumptions, and requires renewed plan approval. Do not edit another owner's fields or reset unrelated progress. Return the canonical YAML path and current plan revision in the manual handoff.
-
-### Engineering handoff and reuse
-
-Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
+- [ ] Schema version `"2"` JSON validates via `task validate`; task IDs are unique and dependencies are acyclic.
+- [ ] Each task defines objective/AC, test IDs, target paths, preservation/exclusions, completion evidence, and stop conditions.
+- [ ] Unapproved design changes and missing preconditions remain visible; approval is `NOT_APPROVED` until explicitly approved.
+- [ ] Plan revisions preserve execution/verification history; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

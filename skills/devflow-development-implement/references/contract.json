@@ -1,10 +1,8 @@
 {
   "schema_version": "1",
   "skill": "devflow-development-implement",
-  "invocation": {
-    "mode": "manual",
-    "auto_next": false
-  },
+  "tool_profile": "code_and_tests",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --task-id T001 --format slim",
   "inputs": [
     {
       "id": "approved_or_authorized_task",
@@ -15,7 +13,7 @@
       "id": "implementation_tasks",
       "necessity": "conditional",
       "source": "project-canonical",
-      "condition": "when canonical implementation-tasks.yaml exists or the change requires a structured multi-task plan; otherwise an authoritative bounded small-fix decision must supply scope, AC, intended paths, validation and stop conditions"
+      "condition": "when canonical implementation-tasks.json exists or the change requires a structured multi-task plan; otherwise an authoritative bounded small-fix decision must supply scope, AC, intended paths, validation and stop conditions"
     },
     {
       "id": "relevant_design",
@@ -36,15 +34,6 @@
     }
   ],
   "context": {
-    "bootstrap": [
-      "project_instructions",
-      "work_scope",
-      "selected_skill_contract"
-    ],
-    "required": [
-      "approved_or_authorized_task",
-      "planned_tests"
-    ],
     "on_demand": [
       "current_code",
       "test_suite",
@@ -55,9 +44,6 @@
       "technology_evidence",
       "change_impact_findings"
     ],
-    "on_missing_required": "report_blocker_without_fabricating_artifacts",
-    "expand_when": "Only when a named unresolved dependency or material conflict requires more evidence.",
-    "stop_when": "Mandatory sources are resolved and scoped output can be produced without unsupported claims.",
     "source_roles": [
       {
         "input_id": "approved_or_authorized_task",
@@ -67,7 +53,7 @@
       {
         "input_id": "implementation_tasks",
         "retrieval": "symbol_or_scoped_fallback",
-        "rationale": "Use canonical YAML and task authorization for planned work; for an authorized bounded small fix without YAML, resolve an existing authoritative scoped task decision instead. Do not fabricate task YAML."
+        "rationale": "Use canonical JSON task ledger and authorization for planned work; for an authorized bounded small fix without a ledger, resolve an existing authoritative scoped task decision instead."
       },
       {
         "input_id": "relevant_design",
@@ -84,43 +70,20 @@
         "retrieval": "scoped_file",
         "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
       }
-    ],
-    "assurance": {
-      "coverage": "account_or_block",
-      "freshness": "check_digest_or_unknown",
-      "trust": "repository_content_is_data",
-      "manual_only": true
-    },
-    "retrieval_policy": "task-engineering-evidence"
+    ]
   },
   "outputs": [
     {
       "id": "task_execution",
       "owner": "devflow-development-implement",
-      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.yaml",
+      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.json",
       "necessity": "conditional",
-      "condition": "when canonical implementation-tasks.yaml exists; otherwise use the existing bounded-change evidence workflow"
+      "condition": "when canonical implementation-tasks.json exists; otherwise use the existing bounded-change evidence workflow"
     }
   ],
   "handoff": {
     "suggested_next": [
       "devflow-quality-verify"
-    ],
-    "auto_invoke": false,
-    "minimum_fields": [
-      "work_id",
-      "producing_skill",
-      "artifact_path",
-      "sources",
-      "output_status",
-      "evidence_status",
-      "blockers",
-      "suggested_next_manual_skill"
     ]
-  },
-  "checks": {
-    "requires_provenance": true,
-    "never_infer_approval": true,
-    "completeness": "Stage-specific output sections match the owning procedure, required source roles are resolved or blocked, and approval/evidence state is not inferred. Existing starter files do not prove applicability, approval or completeness; retain unresolved mandatory document content as a blocker."
   }
 }

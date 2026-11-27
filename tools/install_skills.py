@@ -1,7 +1,8 @@
-"""Install manually invoked DevFlow skills with one host-independent shared harness.
+"""Install and upgrade CoreBase DevFlow v2 skills and zero-dependency shared runtime.
 
-The central .corebase-devflow/manifest.json records immutable file ownership and
-installed host locations. No skill execution, daemon, or shell PATH modification.
+Central .corebase-devflow/manifest.json records managed file ownership, kit version,
+and registered hosts. Supports --apply, --upgrade, --dry-run, --validate, --uninstall,
+and --template-diff. Never overwrites project-owned files.
 """
 from __future__ import annotations
 
@@ -16,42 +17,22 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
-from common import PROJECT_DOCUMENTS
+from devflow_runtime import SCHEMA_VERSIONS, __version__
+from devflow_runtime.common import PROJECT_DOCUMENTS
+
 HOST_ALIASES = {'codex': '.agents', 'claude': '.claude', 'claude-code': '.claude'}
 SHARED_HOME = '.corebase-devflow'
 MANIFEST = SHARED_HOME + '/manifest.json'
-LEGACY_MANIFEST = '.devflow-skills.json'
+
 RUNTIME_SOURCES = {
-    'context_harness/cli.py': 'runtime/context_harness/cli.py',
-    'context_harness/context_commands.py': 'runtime/context_harness/context_commands.py',
-    'context_harness/context_sources.py': 'runtime/context_harness/context_sources.py',
-    'context_harness/context_tasks.py': 'runtime/context_harness/context_tasks.py',
-    'context_harness/context_index.py': 'runtime/context_harness/context_index.py',
-    'context_harness/context_reuse.py': 'runtime/context_harness/context_reuse.py',
-    'context_harness/context_handoff_auto.py': 'runtime/context_harness/context_handoff_auto.py',
-    'validators/check_contracts.py': 'runtime/validators/check_contracts.py',
-    'validators/validate_artifacts.py': 'runtime/validators/validate_artifacts.py',
-    'assurance/engineering_assurance.py': 'runtime/assurance/engineering_assurance.py',
-    'providers.py': 'runtime/providers.py',
-    'common.py': 'runtime/common.py',
-    'impact.py': 'runtime/impact.py',
-    'workflow.py': 'runtime/workflow.py',
-    'roadmap.py': 'runtime/roadmap.py',
-    'living_specs.py': 'runtime/living_specs.py',
-    'quality.py': 'runtime/quality.py',
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
+    'bin/corebase-devflow.cmd': 'runtime/bin/corebase-devflow.cmd',
     'pyproject.toml': 'pyproject.toml',
-    'uv.lock': 'uv.lock',
 }
-for _source in sorted((KIT / 'runtime/tasks').rglob('*.py')):
+for _source in sorted((KIT / 'runtime/devflow_runtime').rglob('*.py')):
     if _source.is_file() and '__pycache__' not in _source.parts:
         RUNTIME_SOURCES[_source.relative_to(KIT / 'runtime').as_posix()] = _source.relative_to(KIT).as_posix()
 
-LEGACY_DOC_FOLDERS = (
-    'docs/00-project', 'docs/01-product', 'docs/02-requirements',
-    'docs/03-architecture', 'docs/04-design', 'docs/05-delivery',
-    'docs/05-workflows', 'docs/06-user-guide',
-)
 FOLDERS = (
     'docs/project', 'docs/project/memory',
     'docs/product', 'docs/requirements',
@@ -60,17 +41,34 @@ FOLDERS = (
     'docs/design/component-designs', 'docs/delivery',
     'artifacts',
 )
+MINIMAL_DOCUMENTS = ('docs-readme.md', 'project-profile.md')
+MINIMAL_FOLDERS = ('docs/project', 'artifacts')
+MANAGED_GITIGNORE = (
+    b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
+    b'.venv/\n'
+    b'cache/\n'
+    b'local.json\n'
+    b'__pycache__/\n'
+    b'*.pyc\n'
+    b'.*.tmp\n'
+    b'.devflow-*\n'
+)
+CLAUDE_TOOL_PROFILES = {
+    'read_only': 'Read, Glob, Grep, Bash(corebase-devflow:*)',
+    'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(corebase-devflow:*)',
+    'code_and_tests': 'Read, Glob, Grep, Edit, Write, Bash',
+}
 
 
-def resolve_host(host):
+def resolve_host(host: str) -> str:
     return HOST_ALIASES.get(host, host)
 
 
-def digest(content):
+def digest(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def atomic_write(path, content, executable=False):
+def atomic_write(path: Path, content: bytes, executable: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.devflow-', dir=path.parent)
     try:
@@ -86,7 +84,7 @@ def atomic_write(path, content, executable=False):
             os.unlink(name)
 
 
-def within(root, relative):
+def within(root: Path, relative: str) -> Path:
     if not isinstance(relative, str) or not relative or '\\' in relative:
         raise ValueError('Expected project-relative path: ' + str(relative))
     path = Path(relative)
@@ -102,10 +100,10 @@ def within(root, relative):
     return cursor
 
 
-def safe_host(root, name):
+def safe_host(root: Path, name: str) -> str:
     name = resolve_host(name)
     path = within(root, name)
-    reserved = {'.git', '.devflow', SHARED_HOME, 'docs', 'milestones', 'development-steps', 'artifacts', 'skills', 'shared', 'tools'}
+    reserved = {'.git', '.devflow', SHARED_HOME, 'docs', 'milestones', 'artifacts', 'skills', 'shared', 'tools'}
     if path == root or any(part in reserved for part in Path(name).parts):
         raise ValueError('Host directory overlaps a protected project area: ' + name)
     if path.exists() and not path.is_dir():
@@ -113,7 +111,7 @@ def safe_host(root, name):
     return name
 
 
-def validate_hashmap(root, files, prefix):
+def validate_hashmap(root: Path, files: dict, prefix: str) -> None:
     if not isinstance(files, dict):
         raise ValueError('Invalid managed file map')
     for path, sha in files.items():
@@ -124,15 +122,15 @@ def validate_hashmap(root, files, prefix):
         within(root, path)
 
 
-def load_state(root):
+def load_state(root: Path) -> dict:
     path = within(root, MANIFEST)
     if not path.exists():
-        return {'schema': 2, 'hosts': {}, 'shared': {'files': {}}}
+        return {'schema': 2, 'kit_version': __version__, 'hosts': {}, 'shared': {'files': {}}}
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
         raise ValueError('Malformed central manifest: ' + str(exc)) from exc
-    if not isinstance(data, dict) or set(data) != {'schema', 'hosts', 'shared'} or data['schema'] != 2:
+    if not isinstance(data, dict) or not {'schema', 'hosts', 'shared'}.issubset(data) or data['schema'] != 2:
         raise ValueError('Unsupported central manifest schema')
     hosts, shared = data['hosts'], data['shared']
     if not isinstance(hosts, dict) or not isinstance(shared, dict) or set(shared) != {'files'}:
@@ -148,27 +146,65 @@ def load_state(root):
     return data
 
 
-def load_legacy(root, host):
-    path = within(root, host + '/' + LEGACY_MANIFEST)
-    if not path.exists():
-        return {}, None
-    try:
-        obj = json.loads(path.read_text(encoding='utf-8'))
-    except (ValueError, UnicodeDecodeError) as exc:
-        raise ValueError('Malformed legacy host manifest: ' + str(exc)) from exc
-    if not isinstance(obj, dict) or not isinstance(obj.get('files'), dict):
-        raise ValueError('Malformed legacy host manifest')
-    validate_hashmap(root, obj['files'], host)
-    return obj['files'], path
+def detect_stack(root: Path) -> dict:
+    """Read-only stack auto-detector for adopter starter hints (6.1)."""
+    stacks, cmds = [], []
+    if (root / 'pyproject.toml').is_file() or (root / 'requirements.txt').is_file():
+        stacks.append('Python')
+        cmds.append('python3 -m unittest / pytest')
+    if (root / 'package.json').is_file():
+        stacks.append('Node.js / TypeScript' if (root / 'tsconfig.json').is_file() else 'Node.js / JavaScript')
+        cmds.append('npm test')
+    if (root / 'go.mod').is_file():
+        stacks.append('Go')
+        cmds.append('go test ./...')
+    if (root / 'Cargo.toml').is_file():
+        stacks.append('Rust')
+        cmds.append('cargo test')
+    if (root / 'pom.xml').is_file() or (root / 'build.gradle').is_file():
+        stacks.append('Java')
+        cmds.append('mvn test / gradle test')
+    if (root / 'Makefile').is_file():
+        cmds.append('make test')
+    return {
+        'stack': ', '.join(stacks) + ' (DETECTED_REQUIRES_REVIEW)' if stacks else 'UNKNOWN (update during `devflow-product-init`)',
+        'commands': '; '.join(dict.fromkeys(cmds)) + ' (DETECTED_REQUIRES_REVIEW)' if cmds else 'UNKNOWN',
+    }
 
 
-def desired_files(host, include_shared=True):
+def adapt_skill_entry(host: str, content: bytes, contract_path: Path | None = None, host_policy: bool = True) -> bytes:
+    """Inject host-native Claude frontmatter (`disable-model-invocation` + `allowed-tools`) during install only."""
+    if not host_policy or host != '.claude':
+        return content
+    text = content.decode('utf-8')
+    if not text.startswith('---\n'):
+        return content
+    parts = text.split('\n---\n', 1)
+    if len(parts) != 2:
+        return content
+    fm = parts[0]
+    if not re.search(r'^disable-model-invocation\s*:', fm, re.M):
+        fm += '\ndisable-model-invocation: true'
+    if contract_path and contract_path.is_file() and not re.search(r'^allowed-tools\s*:', fm, re.M):
+        try:
+            profile = json.loads(contract_path.read_text(encoding='utf-8')).get('tool_profile')
+            if profile in CLAUDE_TOOL_PROFILES:
+                fm += '\nallowed-tools: ' + CLAUDE_TOOL_PROFILES[profile]
+        except (ValueError, OSError):
+            pass
+    return (fm + '\n---\n' + parts[1]).encode('utf-8')
+
+
+def desired_files(host: str, include_shared: bool = True, host_policy: bool = True) -> dict[str, bytes]:
     files = {}
     for source in sorted((KIT / 'skills').rglob('*')):
         if source.is_symlink():
             raise ValueError('Symlink in packaged skills: ' + str(source))
         if source.is_file():
-            files[host + '/skills/' + source.relative_to(KIT / 'skills').as_posix()] = source.read_bytes()
+            raw = source.read_bytes()
+            if source.name == 'SKILL.md':
+                raw = adapt_skill_entry(host, raw, source.parent / 'references/contract.json', host_policy=host_policy)
+            files[host + '/skills/' + source.relative_to(KIT / 'skills').as_posix()] = raw
     if include_shared:
         for source in sorted((KIT / 'shared').rglob('*')):
             if source.is_symlink():
@@ -180,13 +216,25 @@ def desired_files(host, include_shared=True):
             if not path.is_file() or path.is_symlink():
                 raise ValueError('Missing or unsafe packaged utility: ' + src)
             files[SHARED_HOME + '/' + dst] = path.read_bytes()
+        files[SHARED_HOME + '/.gitignore'] = MANAGED_GITIGNORE
+        version_payload = json.dumps({'kit_version': __version__, 'schemas': SCHEMA_VERSIONS}, indent=2, sort_keys=True) + '\n'
+        files[SHARED_HOME + '/VERSION'] = version_payload.encode('utf-8')
     return files
 
 
-def starter_files():
+def starter_files(root: Path, init_mode: str = 'minimal') -> dict[str, bytes]:
     assets = KIT / 'workspace-assets/project-foundation'
-    scaffolds = {'AGENTS.md': (KIT / 'AGENTS.md').read_bytes()}
-    for name, (destination, _) in PROJECT_DOCUMENTS.items():
+    agents_starter = KIT / 'workspace-assets/agents-starter.md'
+    if agents_starter.is_symlink():
+        raise ValueError('Symlink in agents starter')
+    detected = detect_stack(root)
+    agents_text = (agents_starter if agents_starter.is_file() else KIT / 'AGENTS.md').read_text(encoding='utf-8')
+    agents_text = agents_text.replace('UNKNOWN (update during `devflow-product-init`)', detected['stack'], 1)
+    agents_text = agents_text.replace('- **Build / lint / test commands:** UNKNOWN', f'- **Build / lint / test commands:** {detected["commands"]}', 1)
+    scaffolds = {'AGENTS.md': agents_text.encode('utf-8')}
+    selected = MINIMAL_DOCUMENTS if init_mode == 'minimal' else tuple(PROJECT_DOCUMENTS)
+    for name in selected:
+        destination, _ = PROJECT_DOCUMENTS[name]
         source = assets / name
         if source.is_symlink():
             raise ValueError('Symlink in project foundation: ' + name)
@@ -194,72 +242,79 @@ def starter_files():
     return scaffolds
 
 
-def foundation_conflicts(root):
-    """Detect layouts requiring owner reconciliation, without choosing authority."""
-    legacy = [p for p in LEGACY_DOC_FOLDERS if (root / p).exists()]
-    if legacy:
-        return legacy
+def foundation_conflicts(root: Path) -> list[str]:
+    """Block initialization only on symlinks under docs/."""
+    docs = within(root, 'docs')
+    if not docs.is_dir():
+        return []
+    for directory, folders, names in os.walk(docs, followlinks=False):
+        for name in sorted(folders) + sorted(names):
+            path = Path(directory) / name
+            if path.is_symlink():
+                return [path.relative_to(root).as_posix()]
+    return []
+
+
+def existing_brownfield_docs(root: Path) -> list[str]:
     docs = within(root, 'docs')
     if not docs.is_dir():
         return []
     defaults = {path for path, _ in PROJECT_DOCUMENTS.values()}
-    extensions = ('docs/project/memory/', 'docs/project/providers/',
-                  'docs/project/domains/', 'docs/project/maintenance/',
-                  'docs/architecture/decisions/', 'docs/architecture/diagrams/',
-                  'docs/design/component-designs/', 'docs/delivery/development-steps/')
-    # Unknown Markdown may be an equivalent baseline. Suppress initialization
-    # rather than guessing its meaning or silently creating competing documents.
+    found = []
     for directory, folders, names in os.walk(docs, followlinks=False):
-        for name in sorted(folders):
-            path = Path(directory) / name
-            if path.is_symlink():
-                return [path.relative_to(root).as_posix()]
         folders.sort()
         for name in sorted(names):
             relative = (Path(directory) / name).relative_to(root).as_posix()
-            if name.lower().endswith('.md') and relative not in defaults and not relative.startswith(extensions):
-                return [relative]
-    return []
+            if name.lower().endswith('.md') and relative not in defaults:
+                found.append(relative)
+                if len(found) >= 50:
+                    return found
+    return found
 
 
-def install(root, host='codex', mode='apply', initialize=True):
+def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
+            init_mode: str = 'minimal', host_policy: bool = True) -> dict:
     root = Path(root).resolve()
     if not root.is_dir():
         raise ValueError('Target project does not exist')
+    if init_mode not in ('minimal', 'full'):
+        raise ValueError('Unknown init mode: ' + str(init_mode))
     host = safe_host(root, host)
-    if mode not in ('apply', 'validate', 'dry-run', 'uninstall', 'template-diff'):
+    if mode not in ('apply', 'upgrade', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
+    if mode == 'upgrade':
+        initialize = False
     reconciliation = foundation_conflicts(root) if initialize and mode != 'uninstall' else []
+    brownfield = existing_brownfield_docs(root) if initialize and mode != 'uninstall' and not reconciliation else []
     if reconciliation:
         initialize = False
-    initialization = {'enabled': initialize and mode != 'uninstall',
-                      'reconciliation_paths': reconciliation,
-                      'reason': 'Existing documentation needs owner reconciliation; no project foundations created' if reconciliation else
-                                'Create missing project foundations only' if initialize and mode != 'uninstall' else 'Project initialization disabled'}
+    initialization = {
+        'enabled': initialize and mode != 'uninstall',
+        'init_mode': init_mode,
+        'reconciliation_paths': reconciliation,
+        'existing_docs_detected': brownfield,
+        'reason': 'Symlink under docs/ requires reconciliation; no foundations created' if reconciliation
+        else f'Create missing {init_mode} project foundations only (existing files preserved)' if initialize and mode != 'uninstall'
+        else 'Project initialization disabled',
+    }
     state = load_state(root)
-    legacy, legacy_path = load_legacy(root, host)
-    if host in state['hosts'] and legacy:
-        raise ValueError('Conflicting legacy and central manifests for host: ' + host)
-    host_owned = state['hosts'].get(host, {}).get('files', legacy)
+    if mode == 'upgrade' and host not in state['hosts']:
+        raise ValueError(f'Cannot upgrade {host}: not currently installed (run --apply first)')
+    host_owned = state['hosts'].get(host, {}).get('files', {})
     shared_owned = state['shared']['files']
-    shared_desired = desired_files(host)
-    host_desired = {p: v for p, v in shared_desired.items() if p.startswith(host + '/')}
-    shared_desired = {p: v for p, v in shared_desired.items() if p.startswith(SHARED_HOME + '/')}
+    all_desired = desired_files(host, host_policy=host_policy)
+    host_desired = {p: v for p, v in all_desired.items() if p.startswith(host + '/')}
+    shared_desired = {p: v for p, v in all_desired.items() if p.startswith(SHARED_HOME + '/')}
     if mode == 'uninstall':
         host_desired = {}
-        # Shared runtime is retained until the last registered host is uninstalled.
         if not (set(state['hosts']) - {host}):
             shared_desired = {}
         else:
             shared_desired = {p: within(root, p).read_bytes() for p in shared_owned}
-    # Previous host installations had tools and shared under the host root.
-    # Those are removed only when their recorded digests still match.
-    before = dict(host_owned)
-    before.update(shared_owned)
+    before = {**host_owned, **shared_owned}
     expected = {**host_desired, **shared_desired}
     expected_hashes = {p: digest(content) for p, content in expected.items()}
-    conflicts = []
-    actions = []
+    conflicts, actions = [], []
     for relative in sorted(set(before) | set(expected)):
         dest = within(root, relative)
         observed = None
@@ -272,9 +327,7 @@ def install(root, host='codex', mode='apply', initialize=True):
                 conflicts.append(relative)
                 continue
         if relative in expected:
-            if not dest.exists(): action = 'write'
-            elif observed == expected_hashes[relative]: action = 'preserve'
-            else: action = 'write'
+            action = 'write' if not dest.exists() or observed != expected_hashes[relative] else 'preserve'
         else:
             action = 'remove' if dest.exists() else 'absent'
         actions.append({'path': relative, 'action': action})
@@ -283,10 +336,11 @@ def install(root, host='codex', mode='apply', initialize=True):
     if mode == 'validate':
         if host not in state['hosts'] or not within(root, MANIFEST).is_file():
             conflicts.append('No central installation for ' + host)
-    scaffold = starter_files() if initialize and mode != 'uninstall' else {}
+    scaffold = starter_files(root, init_mode) if initialize and mode != 'uninstall' else {}
+    active_folders = MINIMAL_FOLDERS if init_mode == 'minimal' else FOLDERS
     folders = []
     if initialize and mode != 'uninstall':
-        for p in FOLDERS:
+        for p in active_folders:
             dest = within(root, p)
             if dest.exists() and not dest.is_dir():
                 conflicts.append(p)
@@ -297,24 +351,30 @@ def install(root, host='codex', mode='apply', initialize=True):
                 conflicts.append(p)
             actions.append({'path': p, 'action': 'preserve' if dest.exists() else 'create'})
     if mode == 'validate' and initialize:
-        for p in FOLDERS:
-            if not within(root, p).is_dir(): conflicts.append(p)
+        for p in active_folders:
+            if not within(root, p).is_dir():
+                conflicts.append(p)
         for p in scaffold:
-            if not within(root, p).is_file(): conflicts.append(p)
+            if not within(root, p).is_file():
+                conflicts.append(p)
     if mode == 'template-diff':
-        return {'mode': mode, 'status': 'PASS' if not conflicts else 'WARN',
-                'initialization': initialization,
-                'starter_comparison': [{'path': p, 'status': ('MISSING' if not within(root,p).exists() else 'UNCHANGED' if within(root,p).is_file() and within(root,p).read_bytes()==content else 'CUSTOMIZED'), 'source_sha256': digest(content)} for p, content in sorted(scaffold.items())],
-                'files_modified': 0}
+        return {
+            'mode': mode, 'status': 'PASS' if not conflicts else 'WARN',
+            'initialization': initialization,
+            'starter_comparison': [
+                {'path': p, 'status': ('MISSING' if not within(root, p).exists()
+                                       else 'UNCHANGED' if within(root, p).is_file() and within(root, p).read_bytes() == content
+                                       else 'CUSTOMIZED'), 'source_sha256': digest(content)}
+                for p, content in sorted(scaffold.items())
+            ],
+            'files_modified': 0,
+        }
     if conflicts:
         raise ValueError('Installation blocked: ' + ', '.join(sorted(set(conflicts))))
-    if mode in ('apply', 'uninstall'):
+    if mode in ('apply', 'upgrade', 'uninstall'):
         previous = {}
         manifest = within(root, MANIFEST)
-        tracked = [a['path'] for a in actions if a['action'] in ('write', 'remove', 'create')]
-        tracked += [MANIFEST]
-        if legacy_path is not None:
-            tracked.append(host + '/' + LEGACY_MANIFEST)
+        tracked = [a['path'] for a in actions if a['action'] in ('write', 'remove', 'create')] + [MANIFEST]
         for p in sorted(set(tracked)):
             path = within(root, p)
             previous[p] = (path.read_bytes(), bool(path.stat().st_mode & 0o111)) if path.is_file() else None
@@ -327,9 +387,11 @@ def install(root, host='codex', mode='apply', initialize=True):
                     atomic_write(path, expected[item['path']], executable=item['path'] == SHARED_HOME + '/bin/corebase-devflow')
                 elif item['action'] == 'create':
                     atomic_write(path, scaffold[item['path']])
-            if mode == 'apply':
+            if mode in ('apply', 'upgrade'):
                 if initialize:
-                    for p in FOLDERS: within(root, p).mkdir(parents=True, exist_ok=True)
+                    for p in active_folders:
+                        within(root, p).mkdir(parents=True, exist_ok=True)
+                state['kit_version'] = __version__
                 state['hosts'][host] = {'files': {p: expected_hashes[p] for p in host_desired}}
                 state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
                 manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
@@ -341,36 +403,40 @@ def install(root, host='codex', mode='apply', initialize=True):
                     atomic_write(manifest, (json.dumps(state, indent=2, sort_keys=True) + '\n').encode())
                 elif manifest.exists():
                     manifest.unlink()
-            if legacy_path is not None:
-                legacy_path.unlink()
         except Exception:
             for p, contents in reversed(list(previous.items())):
                 path = within(root, p)
                 if contents is None:
-                    if path.is_file(): path.unlink()
+                    if path.is_file():
+                        path.unlink()
                 else:
                     atomic_write(path, contents[0], executable=contents[1])
             raise
-    return {'mode': mode, 'status': 'PASS', 'target': str(root), 'host': host,
-            'skill_count': len(list((KIT / 'skills').glob('*/SKILL.md'))),
-            'shared_runtime': SHARED_HOME, 'installed_hosts': sorted(state['hosts']),
-            'initialization': initialization,
-            'folders': folders, 'files': actions}
+    summary = {k: sum(a['action'] == k for a in actions) for k in ('write', 'create', 'remove', 'preserve')}
+    return {
+        'mode': mode, 'status': 'PASS', 'kit_version': __version__, 'target': str(root), 'host': host,
+        'skill_count': len(list((KIT / 'skills').glob('*/SKILL.md'))),
+        'shared_runtime': SHARED_HOME, 'installed_hosts': sorted(state['hosts']),
+        'initialization': initialization, 'summary': summary, 'folders': folders, 'files': actions,
+    }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', default='.')
     parser.add_argument('--host', default='codex')
     modes = parser.add_mutually_exclusive_group()
-    for name in ('apply', 'dry-run', 'validate', 'uninstall', 'template-diff'):
+    for name in ('apply', 'upgrade', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
     parser.add_argument('--init', dest='initialize', action='store_true')
     parser.add_argument('--no-init', dest='initialize', action='store_false')
-    parser.set_defaults(mode='apply', initialize=True)
+    parser.add_argument('--init-mode', choices=('minimal', 'full'), default='minimal')
+    parser.add_argument('--host-policy', dest='host_policy', action='store_true')
+    parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
+    parser.set_defaults(mode='apply', initialize=True, host_policy=True)
     a = parser.parse_args()
     try:
-        print(json.dumps(install(a.target, a.host, a.mode, a.initialize), indent=2))
+        print(json.dumps(install(a.target, a.host, a.mode, a.initialize, a.init_mode, a.host_policy), indent=2))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + '\n')
 

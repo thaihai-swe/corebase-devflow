@@ -15,8 +15,8 @@
 | DF-INST-01 | MUST | Support install, dry-run, validation, uninstall and no-init; do not replace pre-existing project documents | Installer unit tests |
 | DF-INST-02 | MUST | Track package ownership with checksums; refuse to overwrite unowned or modified files | Ownership and conflict tests |
 | DF-INST-03 | MUST | Reject unsafe host paths, traversal and symlink escape | Host safety tests |
-| DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `tools/check_contracts.py` |
-| DF-VAL-02 | SHOULD | Offer standalone opt-in inspection of generated artifact metadata and ID mappings with clear warnings vs failures | `tools/validate_artifacts.py` and tests |
+| DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `python3 -m devflow_runtime.validators.contracts` |
+| DF-VAL-02 | SHOULD | Offer standalone opt-in inspection of generated artifact metadata and ID mappings with clear warnings vs failures | `corebase-devflow check` and tests |
 | DF-PORT-01 | MUST | Installer and utilities that do not parse task YAML use the Python 3.9+ standard library; canonical task operations use the pinned, explicitly installed YAML dependency | Static review + runtime CI matrix |
 | DF-PORT-02 | SHOULD | Document and smoke-test host discovery with real supported hosts | Manual smoke test evidence |
 | DF-SEC-01 | MUST | No hidden network access, unsafe auto-execution, secret storage or implicit approval; provider execution requires user/host permission | Code review and pilot |
@@ -42,7 +42,7 @@
 | DF-CTX-11 | MUST | Evaluate context selection with offline positive and adversarial fixtures while preserving required-source coverage | Current traceability map; partial proxy or NOT_RUN |
 | DF-CTX-12 | MUST | Only use technology-specific context and verified exemplar sources applicable to the selected task and proven stack | Current traceability map; partial proxy or NOT_RUN |
 
-| DF-CTX-13 | MUST | Make per-skill source-role context plans explicit, with source selection rationale and a blocker for omitted required inputs | Current traceability map; scoped coverage only |
+| DF-CTX-13 | MUST | Make per-skill source-role context assembles explicit, with source selection rationale and a blocker for omitted required inputs | Current traceability map; scoped coverage only |
 | DF-CTX-14 | SHOULD | Prefer verified symbol-level source inspection with bounded AST/text fallback; avoid claiming text matches prove semantic references | Current traceability map; scoped coverage only |
 | DF-CTX-15 | MUST | Verify declared source roles, inclusion/exclusion rationale, digest freshness and blocked context before claiming completion | Current traceability map; scoped coverage only |
 | DF-CTX-16 | MUST | Support read-only resumption against source snapshots without invoking another skill or treating unknown Git state as clean | Current traceability map; scoped coverage only |

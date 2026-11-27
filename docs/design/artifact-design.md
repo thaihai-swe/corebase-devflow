@@ -4,13 +4,13 @@
 
 ## Authority boundaries
 
-The package mapping of foundation source templates to installed project paths and maintaining workflows is defined exclusively by `runtime/common.py` (`PROJECT_DOCUMENTS`). The on-demand artifact locations are governed by [`shared/artifact-contracts.md`](../../shared/artifact-contracts.md). An individual skill's `references/contract.json` governs its own input and output applicability, and its procedure defines the working method; conflicts must be reported and reconciled, not bypassed. `docs/reference/` and this document summarize those sources without replacing them.
+The package mapping of foundation source templates to installed project paths and maintaining workflows is defined exclusively by `runtime/devflow_runtime/common.py` (`PROJECT_DOCUMENTS`). The on-demand artifact locations are governed by [`shared/artifact-contracts.md`](../../shared/artifact-contracts.md). An individual skill's `references/contract.json` governs its own input and output applicability, and its procedure defines the working method; conflicts must be reported and reconciled, not bypassed. `docs/reference/` and this document summarize those sources without replacing them.
 
 Project-owned documents capture actual facts, decisions and approvals. Neither a kit template, artifact index nor context handoff has authority to accept requirements, mark a test PASS or grant a code change. Foundation `Owner:` metadata names the maintaining workflow; project ownership and authorized review remain with the adopter.
 
 ## Ownership
 
-The project owns generated records. For new standalone work with no established alternative, use `artifacts/{work-id-and-name}/requirements.md`, `technical-design.md`, `test-specification.md`, `implementation-tasks.yaml`, and `verification-report.md`. Store immutable logs or stable CI evidence references under `artifacts/{work-id-and-name}/evidence/` when needed. Project `docs/` contains stable project/product knowledge, conditional project-wide requirements, architecture, shared design, and optional roadmap. Work IDs are independent of milestones; preserve existing IDs. Optional milestone records under `artifacts/milestones/{milestone-id-and-name}/` reference work paths without owning or moving them. Release readiness lives independently under `artifacts/releases/{release-id-and-name}/release-readiness.md`. Standalone specify can create requirements first without inventing an SRS or milestone.
+The project owns generated records. For new standalone work with no established alternative, use `artifacts/{work-id-and-name}/requirements.md`, `technical-design.md`, `test-specification.md`, `implementation-tasks.json`, and `verification-report.md`. Store immutable logs or stable CI evidence references under `artifacts/{work-id-and-name}/evidence/` when needed. Project `docs/` contains stable project/product knowledge, conditional project-wide requirements, architecture, shared design, and optional roadmap. Work IDs are independent of milestones; preserve existing IDs. Optional milestone records under `artifacts/milestones/{milestone-id-and-name}/` reference work paths without owning or moving them. Release readiness lives independently under `artifacts/releases/{release-id-and-name}/release-readiness.md`. Standalone specify can create requirements first without inventing an SRS or milestone.
 
 ## Required record semantics
 
@@ -26,7 +26,7 @@ Do not overwrite project documents during installation. For engineering edits, i
 
 ## Validation limits
 
-`runtime/validators/validate_artifacts.py` performs optional structural checks on selected work IDs and references; `tools/validate_artifacts.py` delegates to it. It cannot prove the requirements are correct or the code passes tests. See [validation design](validation-design.md) and [artifact catalog](../reference/artifact-catalog.md).
+`runtime/devflow_runtime/validators/artifacts.py` (invoked via `corebase-devflow check --work-id ID`) performs optional structural checks on selected work IDs and references. It cannot prove the requirements are correct or the code passes tests. See [validation design](validation-design.md) and [artifact catalog](../reference/artifact-catalog.md).
 
 ## Living system requirements and bounded change deltas
 

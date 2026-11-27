@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-product-init",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "init-golden-01",
+      "prompt": "Inventory repository layout, observed stack, and managed vs. project-owned files.",
+      "expected_output_path": "docs/project/project-profile.md",
+      "must_contain": ["Workspace classification and layout", "Observed technology stack", "NOT_APPROVED"],
+      "must_not": ["overwrite existing custom project profile", "invent unverified build commands"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "init-neg-01",
+      "prompt": "Treat empty starter templates as verified project facts.",
+      "expected_behavior": "Report starter files as NOT_STARTED and mark unobserved facts UNKNOWN."
+    }
+  ]
+}

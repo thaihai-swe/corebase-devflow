@@ -2,34 +2,29 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-design --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. Resolve selected specification and AC IDs with current source revision. Identify interface constraints, project conventions and relevant earlier decisions.
-2. Use bounded symbol inspection for existing code/interfaces and tests where accessible; list actual signatures rather than inventing them.
-3. Define component/API signatures, types, schemas, data states, error handling, invariants, and external side effects with compatibility expectations.
-4. Describe normal, negative, concurrent, idempotency and recovery paths when applicable; identify trust boundaries and secrets handling.
-5. Evaluate alternatives for material design choices and link unresolved system-level choices to an ADR rather than implicitly authorizing them.
-6. Map each design element to AC IDs and prospective test seams; identify test fixtures and validation commands without asserting they executed.
-7. Record code locations, migration/backwards-compatibility effects and unimplemented decisions for the next manually invoked test-design stage.
-
-- Use scoped source/symbol inspection and record the source rationale. Investigate applicable acceptance-criteria coverage gaps using the shared bounded assembly and consistency policy.
-
-## Documentation ownership and applicability
-
-Read applicable code-design and engineering-conventions sections plus referenced shared component designs and ADRs. The work technical design references these canonical constraints; it does not replace the architecture overview or automatically rewrite the shared design index. Request maintainer reconciliation when shared designs change.
+1. Resolve accepted work requirements/ACs and governing architecture constraints with exact source revisions.
+2. Inspect existing code and test signatures with bounded symbol reads (`context get --file PATH --symbol NAME --with-imports --format slim`); verify signatures rather than assuming them and tag evidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`).
+3. Define component/API signatures, types, schemas, state transitions, invariants, error handling, and compatibility constraints.
+4. Specify normal, negative, concurrent, idempotency, security, and recovery paths with concrete test seams and validation commands (marked `NOT_RUN`).
+5. **ADR Promotion Trigger:** Evaluate whether any decision changes system-wide architecture, introduces a new external dependency, breaks a public contract, or alters a security/trust boundary. If yes, set frontmatter `promote_to_adr: true`, name the proposed ADR question, and recommend `devflow-architecture-decision` in handoff; otherwise set `promote_to_adr: false`.
+6. Map every design decision to AC IDs, affected code locations, and migration/rollback effects; record unresolved decisions as blockers.
 
 ## Decision rules and boundaries
 
-- Do not implement code, generate a replacement system architecture, or silently accept ambiguous behavior.
+- Reference canonical shared designs and ADRs by path/ID; do not replace system architecture, edit code, or silently resolve requirement ambiguity.
 
 ## Output and handoff
 
-Populate `templates/technical-design.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/technical-design.md` at `artifacts/{work-id-and-name}/technical-design.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-design` and suggest `devflow-engineering-tests` (or `devflow-architecture-decision` when `promote_to_adr: true`).
 
-### Engineering handoff and reuse
+## Acceptance checklist
 
-Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
-
-Before finalizing design, resolve material alternatives, interface compatibility, trust boundaries, failure recovery and affected dependencies. Use the approved requirement scope and current project architecture; identify where the proposed SRS delta changes behavior. Unresolved design decisions remain blockers where applicable.
+- [ ] Interfaces state concrete inputs, outputs, errors, and compatibility constraints.
+- [ ] Design-to-AC mapping covers all in-scope behavior or records blockers.
+- [ ] Existing source signatures are verified (`OBSERVED`) rather than assumed.
+- [ ] `promote_to_adr` is explicitly evaluated (`true` or `false`); negative/security/recovery seams are defined.
+- [ ] Complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

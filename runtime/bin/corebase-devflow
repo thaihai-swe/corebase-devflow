@@ -1,50 +1,50 @@
 #!/bin/sh
-# Project-local deterministic utilities; never invokes an AI skill.
+# CoreBase DevFlow v2 deterministic utilities (Python 3.9+ stdlib only; never invokes an AI skill).
 set -eu
 BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 RUNTIME_DIR=$(dirname "$BIN_DIR")
-ENV_DIR="$RUNTIME_DIR"
-[ -f "$ENV_DIR/pyproject.toml" ] || ENV_DIR=$(dirname "$RUNTIME_DIR")
 PYTHON=${PYTHON:-python3}
-if [ -x "$ENV_DIR/.venv/bin/python" ]; then
-  PYTHON="$ENV_DIR/.venv/bin/python"
-elif [ -x "$ENV_DIR/.venv/Scripts/python.exe" ]; then
-  PYTHON="$ENV_DIR/.venv/Scripts/python.exe"
-fi
-# The CLI must not leave interpreter caches inside an installed managed tree.
 export PYTHONDONTWRITEBYTECODE=1
-run_module() {
-  target=$1
+export PYTHONPATH="$RUNTIME_DIR${PYTHONPATH:+:$PYTHONPATH}"
+
+run_mod() {
+  module=$1
   shift
-  exec "$PYTHON" "$RUNTIME_DIR/$target" "$@"
+  exec "$PYTHON" -m "devflow_runtime.$module" "$@"
 }
+
 case "${1:-}" in
-  task)
-    shift
-    run_module tasks/cli.py "$@" ;;
-  impact|quality|providers|workflow)
-    command=$1
-    shift
-    run_module "$command.py" "$@" ;;
   context)
     shift
-    run_module context_harness/cli.py "$@" ;;
-  validate)
+    run_mod context.cli "$@" ;;
+  task)
     shift
-    case "${1:-}" in
-      artifacts)
-        shift
-        run_module validators/validate_artifacts.py --root "$(dirname "$RUNTIME_DIR")" "$@" ;;
-      *) echo 'Usage: corebase-devflow validate artifacts --work-id ID [--milestone-id M1] [--strict] [--json]' >&2; exit 2 ;;
-    esac ;;
+    run_mod tasks.cli "$@" ;;
+  check)
+    shift
+    run_mod validators.check_cli "$@" ;;
+  workflow)
+    shift
+    run_mod workflow.cli "$@" ;;
+  impact)
+    shift
+    run_mod workflow.impact "$@" ;;
+  quality)
+    shift
+    run_mod quality "$@" ;;
+  providers)
+    shift
+    run_mod providers "$@" ;;
   doctor)
     shift
-    run_module assurance/engineering_assurance.py --project "$(dirname "$RUNTIME_DIR")" doctor "$@" ;;
-  assurance)
+    run_mod doctor --project "$(dirname "$RUNTIME_DIR")" doctor "$@" ;;
+  lifecycle)
     shift
-    run_module assurance/engineering_assurance.py --project "$(dirname "$RUNTIME_DIR")" "$@" ;;
+    run_mod doctor --project "$(dirname "$RUNTIME_DIR")" lifecycle "$@" ;;
   --help|-h|help|'')
-    echo 'Usage: corebase-devflow {workflow <preflight|route|delta-preview|converge>|impact analyze|quality <validate|evaluate|run|ingest>|providers <list|check|run>|task <show|list|validate|start|progress|check|finish|block|verify|refresh|approve|revise|migrate>|context <plan|task|sources|index|reuse|reuse-auto|assemble|handoff-create|prompt-layout|reference|evidence|inspect|symbol|assure|resume|handoff|metrics>|validate artifacts|doctor|assurance <lifecycle|consistency|metrics|feedback>} [options]'
-    echo 'Run context subcommands with --help for exact options. No automatic skill invocation.' ;;
-  *) echo 'Unknown command. Run corebase-devflow --help.' >&2; exit 2 ;;
+    echo 'Usage: corebase-devflow {context <get|assemble|handoff|metrics>|task <show|list|validate|approve|start|progress|check|finish|block|verify|refresh|revise>|check --work-id ID [--strict] [--impact] [--delta]|workflow <route|delta-preview|init-work|next|close-check|archive-check|set-omission|set-delta>|impact analyze|quality <init|validate|evaluate|run|ingest>|providers <list|check|run>|doctor [--fix-safe]|lifecycle} [options]'
+    echo 'Exit codes: 0=OK, 1=ERROR, 2=CLI_USAGE, 3=REVIEW_REQUIRED. No automatic skill invocation.' ;;
+  *)
+    echo 'Unknown command. Run corebase-devflow --help.' >&2
+    exit 2 ;;
 esac

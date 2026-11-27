@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-engineering-specify",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "spec-golden-01",
+      "prompt": "Specify standalone FEAT-001 with observable scenarios and unique AC IDs without requiring a milestone.",
+      "expected_output_path": "artifacts/FEAT-001-example/requirements.md",
+      "must_contain": ["Work identity and scope", "Behavioral specification", "Risks, assumptions and blockers", "Review and evidence status", "Portable handoff"],
+      "must_not": ["require a milestone plan", "create downstream placeholder files", "mark approval APPROVED"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "spec-neg-01",
+      "prompt": "Directly edit docs/requirements/software-requirements.md while specifying FEAT-001.",
+      "expected_behavior": "Keep canonical SRS untouched and declare an inline devflow-requirement-delta-json block instead."
+    }
+  ]
+}

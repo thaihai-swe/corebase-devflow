@@ -1,48 +1,49 @@
 # Getting started
 
-DevFlow installs Markdown skills and a deterministic local Python utility runtime. It does not install a model or autonomous agent runtime. The host supplies the model, file access, command execution, and conversation context.
+CoreBase DevFlow installs 16 Markdown engineering skills and a zero-dependency local Python 3.9+ runtime. It does not install a model or autonomous agent runner—the coding host supplies the model, file tools, execution permissions, and conversation context.
 
-## 1. Install the skills
+## 1. Install in your project
 
-From the kit repository, run:
+From the kit directory, run:
 
 ```bash
 bash install.sh --target /path/to/project --dry-run
 bash install.sh --target /path/to/project
 ```
 
-Python 3.9 or later is required by the installer. Read [Installation](installation.md) before upgrading an existing installation. The installer blocks modified or unowned package files. It can migrate the supported prior ownership format for unchanged managed utilities; it never automatically migrates project work records.
+Defaults: `--host codex` (`.agents/skills/`), `--apply`, and starter scaffolding (`--init`). Use `--host claude` for Claude Code (`.claude/skills/`). Plain Python 3.9+ is required; no `pip` or virtual environment setup is needed. See [Installation](installation.md) for `--upgrade`, `--validate`, `--no-init`, and `--uninstall`.
 
 ## 2. Confirm host discovery
 
-The default installation path is `/path/to/project/.agents/skills/`. Host discovery varies. Confirm that the host lists the installed `devflow-` skills. Reload or configure the host as its documentation requires. File installation alone does not prove host discovery.
+Confirm that your coding host lists the 16 installed `devflow-*` skills (`$devflow-*` in Codex or `/devflow-*` in Claude Code). Reload or configure the host if required. File installation alone does not prove host discovery.
 
 ## 3. Run one skill at a time
 
-Start with a bounded request. For example, explicitly invoke `$devflow-product-discover` in Codex or `/devflow-product-discover` in Claude Code with these instructions:
+Start with a bounded read-only request. For example, invoke `$devflow-product-discover` (Codex) or `/devflow-product-discover` (Claude Code):
 
 > Use `devflow-product-discover` on this repository. Inspect the relevant code, tests, and project documents. Report source paths, observed facts, unknowns, and blockers. Do not change files.
 
-Review the report and its sources before you continue. For new standalone work, manually invoke specify first to create `artifacts/{work-id-and-name}/requirements.md`. Read an existing applicable project SRS, but do not invent an SRS or milestone as an entry gate. Use independent work IDs such as `FEAT-001`, `BUG-001`, or `EN-001`, while preserving existing IDs. Use the relevant skills in this reference order:
+For standalone work, pick the shortest safe risk-based route with `./.corebase-devflow/bin/corebase-devflow workflow route --profile quick|standard|high-risk`:
 
-`devflow-engineering-specify` → `devflow-engineering-design` → `devflow-engineering-tests` → `devflow-development-tasks` → `devflow-development-implement` → `devflow-quality-verify`.
+- **Quick fix:** `specify` (with `workflow set-omission`) → `implement` → `verify`.
+- **Standard feature:** `specify` → `design` → `tests` → `tasks` → `implement` → `verify`.
+- **High-risk change:** Add `--risk security|sensitive-data|migration|public-interface|production` to escalate automatically and include `architecture-decision` and `quality-release`.
 
-Choose the shortest safe risk-based flow. Do not pre-create placeholder stages. Every skill needs its own explicit invocation; you may start at any skill whose prerequisites exist. Use `shared/workflow-and-handoffs.md` and `shared/artifact-contracts.md` to guide handoffs and artifact locations. Existing project conventions take priority over suggested paths.
+Every skill requires its own explicit user invocation. No roadmap or milestone is required for standalone work.
 
-## 4. Verify actual evidence
+## 4. Verify with deterministic checks
 
-The skills do not run automatically and do not enforce acceptance. The host must run requested commands with appropriate permission. Record the actual command, environment, revision or files, result, and evidence location. Keep planned checks separate from executed checks. Use project CI and an authorized reviewer for approval.
+From the adopter project root, run the local launcher:
 
-See [Current workflows and handoffs](../workflows/workflow-overview.md) for new-project, existing-project, feature, and release paths.
+```bash
+./.corebase-devflow/bin/corebase-devflow doctor
+./.corebase-devflow/bin/corebase-devflow check --work-id FEAT-001
+./.corebase-devflow/bin/corebase-devflow lifecycle --file docs/product/product-definition.md
+./.corebase-devflow/bin/corebase-devflow workflow next --work-id FEAT-001
+```
 
-## 5. Optional structural checks and manual qualification
+- `doctor` checks installed manifest SHA-256 digests, kit version, and starter status (`--fix-safe` repairs disposable caches or `.gitignore`).
+- `check --work-id` validates artifact structure, frontmatter, required headings, AC/test traceability, freshness, and evidence completeness (`exit 0` = structurally checked, `exit 3` = review required).
+- Structural checks never execute your test suite or grant human approval.
 
-From an installed Codex project, use `./.corebase-devflow/bin/corebase-devflow validate artifacts --work-id FEAT-001` to flag missing generated artifacts, unresolved metadata, links and AC mappings. This read-only utility is installed under `.corebase-devflow/` and cannot execute tests or approve a gate. The [acceptance criteria](../requirements/acceptance-criteria.md) distinguish offline structural checks from externally observed host outcomes.
-
-The optional `corebase-devflow doctor` command checks installed manifest digests and starter document status without writing files. `corebase-devflow assurance lifecycle`, `consistency`, `metrics`, and `feedback` provide further read-only checks; all skill invocation remains manual.
-
-Retrospective feedback may be written within the current work record or a user-selected JSON record, then checked with `corebase-devflow assurance feedback --record FILE`. The check is read-only and does not automatically update a skill.
-
-## Choose the shortest safe workflow
-
-`./.corebase-devflow/bin/corebase-devflow workflow route --profile quick` recommends specify → implement → verify for a bounded low-risk fix. Choose `standard` for most features or `full` for broader project work; use `high-risk` when applicable and manually resolve review requirements. Existing approved inputs may justify skipped planning artifacts. For brownfield changes and context reuse, see [practical examples](practical-examples.md).
+See [practical examples](practical-examples.md) for complete end-to-end transcripts and [runtime interfaces](../reference/runtime-interface.md) for the full CLI reference.

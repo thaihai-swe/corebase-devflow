@@ -8,7 +8,7 @@ The installer resolves host roots and places each `SKILL.md` under `<host>/skill
 
 ## Optional tooling
 
-The bundled provider catalog `shared/tool-providers-registry.json` is kit-controlled. Each project may choose active providers using `docs/project/tool-providers.md`; unselected providers are disabled. `runtime/providers.py` implements list/check/run registry actions, exposed through the launcher and the `tools/providers.py` compatibility entry point. Command execution requires explicit registry trust and host permission, and any provider result is untrusted. Provider guide templates are distributed under `workspace-assets/project-foundation/providers/`; the installer copies top-level foundation documents only. Registry guide paths identify optional project-owned destinations, not files guaranteed by installation.
+The bundled provider catalog `shared/tool-providers-registry.json` is kit-controlled. Each project may choose active providers using `docs/project/tool-providers.md`; unselected providers are disabled. `runtime/devflow_runtime/providers.py` implements list/check/run registry actions, exposed through the launcher and the `corebase-devflow providers` compatibility entry point. Command execution requires explicit registry trust and host permission, and any provider result is untrusted. Provider guide templates are distributed under `workspace-assets/project-foundation/providers/`; the installer copies top-level foundation documents only. Registry guide paths identify optional project-owned destinations, not files guaranteed by installation.
 
 ## Trust boundary
 

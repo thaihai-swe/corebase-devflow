@@ -12,8 +12,8 @@ A milestone is optional coordination that references this work path. It does not
 
 ### Offline contract regression boundary
 
-The kit includes `runtime/test_context_workflow.py` to check each recommended handoff in the six-skill sequence, verify that none auto-invokes the next skill, and exercise traceability and evidence-negative paths on isolated sample artifacts. Run it with `python3 runtime/test_context_workflow.py` from the kit root. These checks establish **contract and validator behavior**, not a completed AI coding workflow. Actual coding, test execution, code review, and approval require a separately authorized host-backed pilot with recorded source revision and reproducible evidence; see [live pilot evaluation](../user-guide/live-pilot-evaluation.md).
+The kit includes `tests/test_context_and_slim.py` to check each recommended handoff in the six-skill sequence, verify that none auto-invokes the next skill, and exercise traceability and evidence-negative paths on isolated sample artifacts. Run it with `python3 tests/test_context_and_slim.py` from the kit root. These checks establish **contract and validator behavior**, not a completed AI coding workflow. Actual coding, test execution, code review, and approval require a separately authorized host-backed pilot with recorded source revision and reproducible evidence; see [live pilot evaluation](../user-guide/live-pilot-evaluation.md).
 
 ## Workflow selection and consistency review
 
-Use `workflow route --profile standard` to view the normal skill path; explicitly choose each skill. Review actual diff, security constraints and unrelated changes. Use `workflow converge` for structural inconsistencies and the independent quality skill for semantic correctness and actual execution evidence.
+Use `workflow route --profile standard` to view the normal skill path; explicitly choose each skill. Review actual diff, security constraints and unrelated changes. Use `check --work-id` for structural inconsistencies and the independent quality skill for semantic correctness and actual execution evidence.

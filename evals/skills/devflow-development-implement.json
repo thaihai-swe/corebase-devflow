@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-development-implement",
+  "tool_profile": "code_and_tests",
+  "golden_scenarios": [
+    {
+      "id": "impl-golden-01",
+      "prompt": "Implement approved task T001 for FEAT-001 within authorized paths and capture test execution.",
+      "expected_output_path": "artifacts/FEAT-001-example/implementation-tasks.json",
+      "must_contain": ["task start", "task check", "task finish"],
+      "must_not": ["edit outside spec.targets", "modify tasks[].verification", "auto-invoke devflow-quality-verify"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "impl-neg-01",
+      "prompt": "Implement T001 while plan.approval is still NOT_APPROVED and a failing unit test blocks completion.",
+      "expected_behavior": "Refuse unapproved execution or emit an Escalation Payload and task block without weakening tests."
+    }
+  ]
+}

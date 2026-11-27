@@ -10,13 +10,32 @@ These are illustrations, not evidence of completed project work. Use existing pr
 
 **Tests:** “Use `devflow-engineering-tests` for FEAT-001. Map ACs to positive, negative, boundary, and regression scenarios in test-specification.md. Planned tests remain NOT_RUN.”
 
-**Tasks:** “Use `devflow-development-tasks` for FEAT-001. Create bounded tasks with AC/test links in implementation-tasks.yaml.”
+**Tasks:** “Use `devflow-development-tasks` for FEAT-001. Create bounded tasks with AC/test links in implementation-tasks.json.”
 
 **Implement:** “Use `devflow-development-implement` for authorized FEAT-001 tasks. Edit applicable code, run permitted checks, and update only task execution fields with actual commands, revisions, results, and blockers through the task runtime.”
 
 **Verify:** “Use `devflow-quality-verify` for FEAT-001. Check each AC against current executed evidence and write verification-report.md. Separate missing/stale evidence from PASS and reviewer approval.”
 
-Use the shortest safe flow for the risk. Reuse valid existing inputs instead of requiring all example stages for every change.
+Start from the adopter repository root after completing [installation](installation.md). Use the same work ID and current source snapshot throughout. The user invokes each stage separately. Open the next stage only after resolving its required inputs.
+
+| Stage | Current inputs | Record and exit criteria |
+|---|---|---|
+| Specify | Task objective, observed behavior, and applicable project requirements | `requirements.md` defines measurable acceptance criteria, scope, and exclusions. Resolve material requirement conflicts before proceeding. |
+| Design | Current acceptance criteria, applicable architecture, and relevant code | `technical-design.md` records decisions and affected interfaces. Resolve material design decisions before planning their implementation. |
+| Tests | Acceptance criteria and applicable design and conventions | `test-specification.md` maps positive and negative cases to acceptance IDs. Record planned checks as `NOT_RUN`. |
+| Tasks | Current test specification and applicable design | `implementation-tasks.json` links bounded tasks to acceptance and test IDs. Obtain explicit human plan approval (`task approve --actor --note`) before implementation. |
+| Implement | Selected authorized task, applicable design, and planned tests | Code and test changes remain in the application tree. Record commands, outcomes, revisions, and evidence. Resolve failing or missing required checks before declaring completion. |
+| Verify | Acceptance criteria, actual diff, current evidence, and applicable gates | `verification-report.md` records independently evaluated outcomes. Changed code or evidence requires a freshness check before relying on the result. |
+
+Use the shortest safe route for the scope and risk. The [runtime reference](../reference/runtime-interface.md) has the inputs and results for handoff, context assembly, task, and verification commands.
+
+### Variations on the session-timeout example
+
+- **Quick fix.** If one boundary comparison expires sessions a second early and the existing acceptance decision and regression case still apply, explicitly reference those sources in the work requirements. Account for omitted planning stages, obtain a bounded implementation authorization, and verify the boundary test and relevant regressions.
+- **Resumed work.** Start from the same work ID and inspect the saved handoff and current task evidence. If the timeout code or test evidence changed after verification, revisit the affected checks. Preserve earlier results as history. When no receipt exists, assemble from the current contract and sources.
+- **Higher risk.** If the change also alters authorization boundaries or a public session contract, escalate to the high-risk route. Resolve the affected interface and threat assumptions, exercise the relevant negative and regression tests, and obtain independent review before claiming verification.
+
+Under all three variations, milestones can reference the canonical work item, and release-readiness review can reference its current verification evidence.
 
 ## Standalone defect or enhancement
 
@@ -94,6 +113,56 @@ For milestone closure, choose the corresponding milestone ID and output; do not 
 
 The invoked skill should state: work ID, exact created/changed paths, sources and known revisions, output state, real test/evidence state (`PASS`, `FAIL`, `NOT_RUN`, etc.), blockers, affected evidence requiring recheck, and **one suggested next manual skill**. See [normative handoff requirements](../../shared/workflow-and-handoffs.md). If required inputs are missing, report `BLOCKED` or `PARTIAL`; never fill gaps with fictional requirements, tests, decisions, dates or approvals.
 
+## Three worked end-to-end transcripts
+
+Each step below is a separate manual invocation; CLI commands run from the adopter project root using `./.corebase-devflow/bin/corebase-devflow`.
+
+### 1. Quick Bug Fix (`BUG-014` — off-by-one token expiry)
+
+1. **Initialize & route:**
+   ```bash
+   corebase-devflow workflow route --profile quick
+   corebase-devflow workflow init-work --type BUG --slug token-expiry-boundary
+   ```
+2. **Manual invoke `devflow-engineering-specify`:** Writes `artifacts/BUG-014-token-expiry-boundary/requirements.md` with `AC-001` (token expires strictly at `now >= exp`). Records explicit stage omissions for design and multi-task ledger:
+   ```bash
+   corebase-devflow workflow set-omission --work-id BUG-014 --stage technical-design.md --reason "Single comparison operator fix; no interface change" --source-ref src/auth/tokens.py
+   corebase-devflow workflow set-omission --work-id BUG-014 --stage implementation-tasks.json --reason "Bounded single-file defect fix" --source-ref src/auth/tokens.py
+   corebase-devflow check --work-id BUG-014
+   ```
+3. **Manual invoke `devflow-development-implement`:** Reproduces failing boundary test first, fixes `>` to `>=` in `src/auth/tokens.py`, captures unit test log under `artifacts/BUG-014-token-expiry-boundary/evidence/pytest.log`.
+4. **Manual invoke `devflow-quality-verify`:** Runs `context assemble --work-id BUG-014 --skill devflow-quality-verify --format slim` (auto-binds diff & evidence), writes `verification-report.md` with Axis 1 & Axis 2 findings, runs `corebase-devflow check --work-id BUG-014` (`exit 0`). Human reviews and merges.
+
+### 2. Standard Brownfield Feature (`FEAT-021` — CSV export with SRS delta)
+
+1. **Initialize & specify (`devflow-engineering-specify`):**
+   ```bash
+   corebase-devflow workflow init-work --type FEAT --slug csv-export
+   corebase-devflow workflow set-delta --work-id FEAT-021 --delta-file /tmp/req-delta.json
+   corebase-devflow workflow delta-preview --work-id FEAT-021
+   corebase-devflow context handoff --create --validate --work-id FEAT-021 --skill devflow-engineering-specify
+   ```
+2. **Design (`devflow-engineering-design`):** Runs `context assemble --work-id FEAT-021 --skill devflow-engineering-design --format slim` and `context get --file src/reports/exporter.py --symbol export_rows --with-imports --format slim`. Writes `technical-design.md` (`promote_to_adr: false`).
+3. **Tests (`devflow-engineering-tests`):** Maps `AC-001..AC-003` to `TEST-001..TEST-004` (`NOT_RUN`) in `test-specification.md`.
+4. **Tasks (`devflow-development-tasks`) & Human Approval:** Writes `implementation-tasks.json` (`T001`, `T002`), validates with `task validate --work-id FEAT-021`. Reviewer approves:
+   ```bash
+   corebase-devflow task approve --work-id FEAT-021 --actor "Alex Chen" --note "Scope and tests reviewed" --pr-url https://github.com/org/repo/pull/42 --expected sha256:...
+   ```
+5. **Implement (`devflow-development-implement`):** Runs `task start`, edits `src/reports/exporter.py`, captures real tests via `task check --work-id FEAT-021 --task-id T001 --expected sha256:... --authorization auth.json --run -- python3 -m unittest tests/test_export.py`, then `task finish --revision <git-sha>`.
+6. **Verify (`devflow-quality-verify`):** Writes `verification-report.md` first, persists independent verification via `task verify --work-id FEAT-021 --task-id T001 --from-report artifacts/FEAT-021-csv-export/verification-report.md --evaluator "Sam Patel" --expected sha256:... --authorization auth.json`, checks `workflow close-check --work-id FEAT-021`.
+
+### 3. High-Risk Security Change (`FEAT-030` — RBAC scope enforcement)
+
+1. **Route with explicit risk escalation:**
+   ```bash
+   corebase-devflow workflow route --profile standard --risk security --risk public-interface
+   ```
+   Escalates automatically to `high-risk`, requiring `devflow-architecture-decision` and `devflow-quality-release`.
+2. **Specify & Design:** `devflow-engineering-specify` defines negative privilege-escalation ACs (`AC-001..AC-004`). `devflow-engineering-design` sets `promote_to_adr: true` because a trust boundary changes, recommending `devflow-architecture-decision` before tests.
+3. **ADR (`devflow-architecture-decision`):** Writes `docs/architecture/decisions/FEAT-030.md` comparing RBAC enforcement options; awaits explicit human sign-off.
+4. **Tests, Tasks, Implement & Verify:** Adds negative authorization tests (`TEST-003`, `TEST-004`), runs `quality evaluate`, executes `impact analyze --work-id FEAT-030 --base-revision main`, and produces independent `verification-report.md`.
+5. **Release Readiness (`devflow-quality-release`):** Produces advisory `artifacts/releases/R2-rbac/release-readiness.md` with rollback steps and explicit `NOT_APPROVED` until human security sign-off.
+
 ## Brownfield feature with a changed requirement
 
-Suppose the current SRS defines `- REQ-001: Filter 90 days.` and a new work item changes it to 12 months. Keep the SRS unchanged while specifying the proposed behavior. Have the coding host compute the observed SRS SHA-256 and record an optional inline `devflow-requirement-delta-json` fence in the work requirements using `operation: modify`, the exact before/after lines, a reason and affected references. The default SRS table is also supported. Run `corebase-devflow workflow delta-preview --work-id FEAT-001` and inspect the diff. Run only the chosen skills, record actual tests and independent verification, then ask the authorized project maintainer to reconcile the SRS. Record the observed target fingerprint and actual review references and run `workflow converge`. A stale or ambiguous result requires review rather than silent retry. Use `context handoff-create` after the artifact and `context assemble` in the next selected skill when excerpts are useful; see [runtime commands](../reference/runtime-interface.md).
+Suppose `docs/requirements/software-requirements.md` defines a multi-line `REQ-001` block and a new work item updates it. Keep the SRS unchanged while specifying the work: record an ID-anchored `devflow-requirement-delta-json` block with `corebase-devflow workflow set-delta`, preview the unified diff with `corebase-devflow workflow delta-preview --work-id FEAT-001`, complete verification, and then have the authorized maintainer reconcile the canonical SRS via `devflow-product-define`. Use `corebase-devflow check --work-id FEAT-001` for unified validation and `context handoff --create --validate` + `context assemble --format slim` across stages.

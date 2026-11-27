@@ -7,7 +7,7 @@ Approval: NOT_APPROVED
 
 ## Purpose and maintenance
 
-Maintain an optional delivery planning foundation for integrated outcomes. Standalone work does not require a roadmap. Detailed milestone plans belong under artifacts/milestones/ and implementation state remains in each work implementation-tasks.yaml.
+Maintain an optional delivery planning foundation for integrated outcomes. Standalone work does not require a roadmap. Detailed milestone plans belong under artifacts/milestones/ and implementation state remains in each work implementation-tasks.json.
 
 Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
 

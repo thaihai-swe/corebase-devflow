@@ -2,26 +2,27 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context get --file docs/project/project-profile.md --outline --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. Frame explicit discovery questions, stakeholders and boundaries; identify what would count as evidence rather than treating hypotheses as findings.
-2. Inventory the smallest applicable documents, source files, observed behaviors, usage data and user-provided statements; record origin and revision of each.
-3. Use bounded source inspection and relevant commands only with host permission; distinguish current behavior from intended requirements.
-4. Create a finding ledger with confidence and evidence type; contrast stakeholder claims, code observations and gaps instead of collapsing disagreement.
-5. Identify user problems, constraints, possible opportunities and unresolved questions. Mark speculative explanations as hypotheses.
-6. Prioritize unanswered questions by impact and what evidence could settle them; avoid recommending a solution with unsupported feasibility claims.
-7. Produce a discovery report and a decision-ready handoff, not a PRD or approved architectural decision.
-
-## Documentation ownership and applicability
-
-Treat starter status and repository observations separately. Record source-backed facts and unknowns in the discovery report; reference the project profile and canonical documents without replacing them or turning observations into approved requirements.
+1. Frame explicit discovery questions, stakeholders, and scope; state what counts as evidence before investigating.
+2. Inspect the smallest applicable docs, source outlines (`context get --file PATH --outline --format slim`), observed behaviors, and user-provided statements; record origin and revision of each.
+3. Distinguish current observed behavior from desired behavior and speculative explanations.
+4. Record findings in a ledger tagged with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`); surface disagreements between stakeholder claims and code instead of collapsing them.
+5. Identify user problems, constraints, opportunities, and open questions ranked by impact with the concrete evidence needed to settle each.
 
 ## Decision rules and boundaries
 
-- Do not approve product strategy, change implementation, or manufacture stakeholder research.
+- Read-only research skill: do not modify application code, approve product strategy, manufacture stakeholder research, or promote unproven hypotheses into product requirements.
 
 ## Output and handoff
 
-Populate `templates/discovery-report.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/discovery-report.md` at `docs/product/discovery.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-product-define` or `devflow-engineering-specify` manually.
+
+## Acceptance checklist
+
+- [ ] Every factual finding cites an observable source or stakeholder statement with Evidence Confidence tag.
+- [ ] Unproven hypotheses are labeled (`ASSUMED`/`INFERRED`) and never promoted to requirements.
+- [ ] Current implementation behavior is distinguished from desired behavior.
+- [ ] Open questions specify concrete evidence needed to resolve them; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

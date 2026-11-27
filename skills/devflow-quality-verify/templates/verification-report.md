@@ -1,50 +1,40 @@
+---
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-quality-verify
+source_refs: []
+approval: NOT_APPROVED
+---
+
 # Verification Report — [work ID]
 
-**Status:** DRAFT
-**Owner skill:** `devflow-quality-verify`
-**Canonical output (default):** `artifacts/{work-id-and-name}/verification-report.md`
-**Scope and work ID:** UNKNOWN
-**Input sources (path + revision or digest):** UNKNOWN
-**Approval:** NOT_APPROVED (until authorized evidence exists)
+## Verification scope
+- Work ID, evaluated revision & dirty state: UNKNOWN
+- Inspected diff, task IDs & governing ACs: UNKNOWN
 
-## Evaluated revision, implementation scope and environment
-- Work ID, source revision and dirty state: UNKNOWN
-- Target changes, commands and evidence locations: UNKNOWN
-
-The two axes cover three questions: Does the specification reflect the work objective, user intent and constraints? Is the implementation correct? Is the evidence for both conclusions relevant, current, reproducible and of sufficient test quality? Record actual evidence and gaps below; human decisions remain separate from recommendations.
-
-## Axis 1 — Specification correctness
-| Requirement/AC ID | Expected result | Actual evidence/test ID | Result | Gap / impact |
-|---|---|---|---|---|
-
-## Axis 2 — Engineering correctness
-| Standard / architectural / security invariant | Observed code or check | Evidence | Result |
-|---|---|---|---|
-
-## Test execution evidence ledger
+## Executed evidence
+### Test execution evidence ledger
 | Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |
 |---|---|---|---|---|---|---|---|---|
 
-## Missing, stale, deferred and waived checks
-| Check | Reason | Authority / waiver record | Status |
+### Missing, stale, deferred and waived checks
+| Check | Reason | Waiver authority | Status |
 |---|---|---|---|
 
-## Gate recommendation — not approval
+## Independent assessment
+### Axis 1 — Specification correctness
+| Requirement/AC ID | Expected oracle | Actual evidence/test ID | Result | Gap / impact |
+|---|---|---|---|---|
+
+### Axis 2 — Engineering correctness
+| Invariant (architecture / security / conventions / quality gates) | Observed code or check | Evidence | Result |
+|---|---|---|---|
+
+### Gate recommendation (not human approval)
 - Specification assessment: BLOCKED / NOT_RUN
 - Engineering assessment: BLOCKED / NOT_RUN
 - Authorized decision: NOT_APPROVED
-- Required remediation: UNKNOWN
 
-## Risks, assumptions and blockers
-| Issue or unknown | Source | Impact | Owner / next decision | Status |
-|---|---|---|---|---|
-
-## Review and evidence status
-- Actual checks executed (command, exit code, source revision): NOT_RUN
-- Review authority / recorded decision: NOT_APPROVED
-- Changed or impacted downstream documents: UNKNOWN
-
-## Portable handoff (next manual invocation only)
-
-Reference the identity, source revisions and status above; record missing portable handoff fields once per the shared workflow contract (including remaining work, blockers and prerequisites). Do not repeat existing evidence.
-- Suggested next manual skill: devflow-quality-release, devflow-development-implement
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-quality-release` or `devflow-development-implement`

@@ -2,43 +2,33 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify --format slim` (auto-binds diff & execution receipts) and `corebase-devflow check --work-id ID`.
 
 ## Work method
 
-1. Freeze selected work ID, target revision and dirty working-tree state. Identify verified implementation diff and governing AC/requirement scope.
-2. Pass 1 — Specification correctness: ask whether the accepted requirements and ACs express the work objective, user intent and applicable constraints. Identify conflicts or unsupported assumptions for human resolution; map each applicable AC to planned tests, observed execution evidence and outcome.
-3. Pass 2 — Engineering correctness: ask whether the implementation correctly satisfies those requirements and constraints. Evaluate observed changes against architecture boundaries, security, project conventions, compatibility, code quality and regression invariants.
-4. Ask whether the evidence is relevant, current, reproducible and of sufficient test quality for each conclusion. Inspect exact commands, exit codes, CI/test logs, source revisions and evaluated environments. Check meaningful regression tests and applicable negative or boundary cases; inspect whether tests were weakened and whether expected results were independently derived from requirements or trusted behavior rather than copied from the implementation. Flag missing, stale or inadequate evidence separately. Tool or structural checks do not imply semantic correctness.
-5. Classify each check as PASS, FAIL, BLOCKED, NOT_RUN, DEFERRED or WAIVED with recorded waiver authority. Missing waiver/approval is not a PASS.
-6. Reconcile contradictions and risks across both passes; recommend release consideration, remediation or additional evidence without granting human approval.
-7. Create distinct two-axis findings, coverage summary and honest reviewer handoff. Leave authorized approval NOT_APPROVED until actually recorded.
-
-- The first question maps to specification correctness; the second maps to engineering correctness. The third evaluates the evidence supporting both axes, not a third axis. Record actual evidence and gaps in the existing findings and ledger; retain NOT_RUN for unexecuted checks. Existing reports remain valid and need no new file or schema migration.
-- Apply the shared consistency policy to current inputs; structural findings are not approval. Independently review specification correctness and engineering correctness; retain NOT_RUN for unexecuted checks.
-
-If project quality gates are configured, inspect their applicable results using `quality evaluate`; missing or stale required evidence blocks a supported PASS. Gate execution needs explicit host authorization and the existing task authorization receipt. Use read-only `impact analyze` when changed sources require dependency review. Findings do not authorize scope changes or another skill. See `.corebase-devflow/shared/quality-gates.md` and `.corebase-devflow/shared/change-impact-rules.md`.
-
-## Documentation ownership and applicability
-
-Check documentation changes against their canonical owners, source revisions and applicable requirements. Unfilled or unreviewed templates do not establish approval, implementation or acceptance. Report missing mandatory information without creating another requirement baseline or altering upstream documents.
+1. Freeze work ID, evaluated revision, dirty tree state, implementation diff (`context get --git-diff --format slim`), and governing ACs.
+2. **Axis 1 — Specification correctness:** Verify accepted requirements/ACs reflect the objective and constraints; map each AC to planned tests and observed evidence.
+3. **Axis 2 — Engineering correctness:** Evaluate implementation against architecture, security, conventions, compatibility, quality gates (`quality evaluate`), and impact (`impact analyze`).
+4. **Evidence quality:** Check commands, exit codes, logs, revisions, regression tests, negative/boundary cases, and independent assertions; flag weakened, missing, or stale evidence separately.
+5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
+6. Write `verification-report.md` FIRST. If a canonical task ledger exists, persist independent verification via `corebase-devflow task verify --work-id ID --task-id T001 --from-report artifacts/.../verification-report.md --evaluator NAME --expected DIGEST --authorization FILE` (or `task refresh` for stale states).
+7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
 ## Decision rules and boundaries
 
-- Do not grant release approval, claim unrun checks passed or modify implementation as part of verification.
+- Never modify application code, self-verify, grant human release approval, or update the task ledger before writing `verification-report.md`.
+
+Example:
+- Good: `TEST-001 PASS (cmd: python3 -m unittest, exit 0, rev a1b2c3, evidence: evidence/t001.log); TEST-002 NOT_RUN -> Verdict: BLOCKED.`
+- Bad: Marking `TEST-002 PASS` based on reading code without an execution receipt or commit revision.
 
 ## Output and handoff
 
-Populate `templates/verification-report.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/verification-report.md` at `artifacts/{work-id-and-name}/verification-report.md`. Run `context handoff --create --validate --work-id ID --skill devflow-quality-verify` and suggest `devflow-quality-release` or `devflow-development-implement`.
 
-## Canonical task runtime
+## Acceptance checklist
 
-Read `.corebase-devflow/shared/task-workflow.md`. If YAML exists, retrieve only selected tasks and dependencies. Resolve implementation revision, inspect actual diff and current changed files, evaluate each AC and relevant tests independently, and open detailed logs only as required. `implemented` does not mean verified; `passed` does not grant release approval.
-
-Write `verification-report.md` first, then record a separate evaluator receipt with exact report/evidence digests, evaluated revision, AC outcomes, findings and evaluator identity. Use `task verify --receipt FILE --authorization FILE --expected DIGEST`. The runtime rejects missing evidence, self-verification and revision mismatches, archives report snapshots before YAML updates, and preserves unrelated tasks. A failed report write must never be followed by a passed YAML update. If YAML update fails, retain the report as an uncommitted evaluation and retry after reconciliation; never claim verification succeeded.
-
-Use `task refresh` under the authorized verification process to persist stale states when code, report, receipt or execution evidence changes. Read-only retrieval also exposes detected stale results. Relevant unrecorded code changes require explicit authorized rework; preserve prior failures and report snapshots. For valid small fixes without YAML, use the existing bounded source and evidence workflow with this report; do not force a task plan.
-
-### Engineering handoff and reuse
-
-Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
+- [ ] Axis 1 (specification) and Axis 2 (engineering) assessed separately with observed evidence.
+- [ ] Every `PASS` cites command, exit code, UTC timestamp, environment, revision, and existing evidence path.
+- [ ] Report written before `task verify --from-report`; evaluator differs from implementer; stale/missing checks never marked `PASS`.
+- [ ] Approval remains `NOT_APPROVED`; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

@@ -2,33 +2,28 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow check --work-id ID` (for each included work item) and `corebase-devflow workflow close-check --work-id ID`. No milestone prerequisite applies.
 
 ## Work method
 
-Start with the explicit release scope, independent work IDs and canonical verification reports. A milestone is not required. Create release readiness at `artifacts/releases/{release-id-and-name}/release-readiness.md`. Only when the selected scope includes a named milestone closure assessment, resolve its plan, complete work allocation and integration exit gates; create or update the separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md` evidence record when its sources are available. Missing closure sources block closure, not unrelated release scope. Record output applicability. Neither a work PASS nor a release recommendation closes a milestone or grants approval.
-
-
-1. Identify release candidate, included work IDs, evaluated revision, target environment and intended delivery mode.
-2. Aggregate current verification reports and unresolved risk/acceptance gaps; distinguish feature pass states from whole-system release readiness.
-3. Review packaging integrity, compatibility matrix, migrations, observability, operational rollback and recovery readiness with actual source evidence.
-4. Check documentation and user-visible behavior changes, known issues and required approvals; mark checks NOT_RUN when evidence is absent.
-5. Evaluate regression/integration coverage across components and make explicit release blockers and conditions rather than relying solely on individual feature reports.
-6. Produce an advisory GO / NO-GO / CONDITIONAL recommendation, each linked to evidence, residual risks and authorized decision owner.
-7. Record sign-off separately when actually granted; end with release-readiness report and no automatic handoff to unrelated kit maintenance.
-
-If project quality gates are configured, inspect their applicable results using `quality evaluate`; missing or stale required evidence blocks a supported PASS. Gate execution needs explicit host authorization and the existing task authorization receipt. Use read-only `impact analyze` when changed sources require dependency review. Findings do not authorize scope changes or another skill. See `.corebase-devflow/shared/quality-gates.md` and `.corebase-devflow/shared/change-impact-rules.md`.
-
-## Documentation ownership and applicability
-
-Review applicable project documentation and delivered work reports by reference. A roadmap or SRS starter is not evidence of scope approval or completion. Keep readiness advice and milestone closure evidence in their separate canonical artifacts/.
+1. Freeze release candidate revision, included independent work IDs, canonical verification reports, target environment, and delivery mode.
+2. Aggregate current verification reports, quality gates (`quality evaluate`), and impact analysis (`impact analyze`); distinguish feature pass states from whole-system release readiness.
+3. Review cross-work integration evidence, packaging integrity, compatibility, migrations, observability, rollback, and recovery readiness with actual source-backed evidence.
+4. Check user-visible docs, known issues, and required approvals; retain `NOT_RUN` where evidence is absent.
+5. Only when release scope explicitly includes a named milestone closure assessment, evaluate its plan, work allocation, and integration gates and write separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`; otherwise record `NOT_APPLICABLE`.
+6. Produce an advisory `GO | NO-GO | CONDITIONAL` recommendation linked to evidence, residual risks, and authorized decision owner; leave sign-off `NOT_APPROVED` until granted.
 
 ## Decision rules and boundaries
 
-- Do not deploy, publish, automatically run a release, or substitute for authorized sign-off.
+- Read-only assessment: never deploy, publish, push, merge, close work, or substitute an advisory recommendation for authorized human sign-off. Do not auto-suggest `devflow-system-maintain`.
 
 ## Output and handoff
 
-Populate `templates/release-readiness.md` at the contract's primary output path unless the project has an established canonical destination. Use `templates/milestone-verification.md` only for the separate applicable milestone closure evidence/update; do not substitute it for the release-readiness report. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/release-readiness.md` at `artifacts/releases/{release-id-and-name}/release-readiness.md` (and `templates/milestone-verification.md` only for applicable milestone closure). Return the minimum portable handoff; suggest no automatic next skill.
 
-Inspect applicable release/branch/PR readiness, integration checks, security risks, migration/rollback and actual CI evidence. Use `workflow converge` for referenced work items where useful; structural output does not establish release approval. Report missing or stale evidence, and do not automatically push, merge, deploy or close work.
+## Acceptance checklist
+
+- [ ] Included independent work IDs, candidate revision, target environment, and current verification reports cited.
+- [ ] Cross-work integration, migration, rollback, and operational evidence assessed; unrun checks remain `NOT_RUN`.
+- [ ] Milestone closure applicability recorded and kept separate from `release-readiness.md`.
+- [ ] Advisory recommendation separated from authorized sign-off; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

@@ -2,25 +2,28 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow doctor` and read `references/contract.json`.
 
 ## Work method
 
-1. Locate the project root and classify it as greenfield, brownfield or partly initialized from observable files; do not infer intent from an empty directory.
-2. Inventory existing docs, code, test entry points, host skill installations, and the central `.corebase-devflow/` launcher. Distinguish installer-managed files from project-owned files.
-3. Compare observed paths to the expected adopter layout; record missing versus deliberately absent items without recreating removed host policy files.
-4. Extract only evidenced languages, build commands, dependencies and project conventions; mark unavailable information UNKNOWN and link each observation to its path.
-5. Look for both `docs/project/project-profile.md` and legacy `docs/PROJECT_PROFILE.md` (and any established project-owned equivalent); reconcile existing content before selecting a canonical path, never silently create a second authoritative profile. Record conflict and ownership before proposing edits.
-6. Write the canonical project profile with repository map, current state, unresolved owners, source references and safe follow-up options; do not run other skills.
-
-## Documentation ownership and applicability
-
-Initialization establishes reusable navigation and the canonical project profile. Reconcile existing docs/README.md and alternate profile paths before filling the existing starter; preserve unrelated document contents. Installer initialization supplies foundations, not verified facts. Report missing foundations without inventing product requirements, architecture or approvals.
+1. Locate project root and classify it as greenfield, brownfield, or partly initialized strictly from observable files.
+2. Inventory existing docs, code, test entry points, installed host skills, and `.corebase-devflow/` runtime/version; separate installer-managed files from project-owned files.
+3. Compare observed paths against the expected adopter layout (and `.corebase-devflow/paths.json` if present); distinguish missing from intentionally absent items.
+4. Record only evidenced languages, build/test commands, dependencies, and conventions; mark unavailable facts `UNKNOWN` and link each observation to its source path.
+5. Check `docs/project/project-profile.md` and any existing project-owned equivalent; reconcile existing content before writing, never silently create a second profile.
+6. Write the canonical project profile with repository map, current state, unresolved owners, and safe next options.
 
 ## Decision rules and boundaries
 
-- Do not replace install.sh, reset project-owned starter content, invent a technology stack or write the PRD.
+- Do not replace `install.sh`, reset project-owned starter edits, invent a technology stack, or write a PRD. Installer starters supply structure, not verified facts.
 
 ## Output and handoff
 
-Populate `templates/project-profile.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/project-profile.md` at `docs/project/project-profile.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-product-discover` or `devflow-product-define` manually.
+
+## Acceptance checklist
+
+- [ ] Existing project documents and installer-managed files are clearly distinguished.
+- [ ] Toolchain and stack claims cite observed files or commands; unknowns marked `UNKNOWN`.
+- [ ] Existing project-owned profile reconciled without silent overwrite or duplication.
+- [ ] Missing paths are reported rather than marked complete; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

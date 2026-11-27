@@ -1,0 +1,281 @@
+"""Bounded read-only impact analysis across tasks, specs, evidence, and cross-work dependencies (5.8)."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import time
+from collections import deque
+from pathlib import Path
+
+from ..common import load_project_paths, resolve_task_file, valid_identifier
+from ..context.sources import git_snapshot, present, read_source, reference, safe_file
+from ..context.tasks_proj import verification_freshness
+from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
+from ..limits import (
+    IMPACT_MAX_CHANGED_FILES,
+    IMPACT_MAX_DEPTH,
+    IMPACT_MAX_EDGES,
+    IMPACT_MAX_NODES,
+    IMPACT_MAX_TASKS,
+    MAX_EVIDENCE_BYTES,
+)
+from ..tasks.lifecycle import freshness_details
+from ..tasks.store import load_work
+
+_CROSS_WORK_RE = re.compile(r'(?m)^depends_on_work:\s*\[([^\]]*)\]')
+_WORK_TOKEN = re.compile(r'\b(?:FEAT|BUG|EN)-[A-Za-z0-9-]+\b')
+
+
+def changed_paths(project: Path | str, base: str) -> tuple[str, list[str]]:
+    import subprocess
+    if not isinstance(base, str) or not base or base.startswith('-') or len(base) > 200:
+        raise ValueError('Invalid base revision')
+
+    def git(*args):
+        result = subprocess.run(['git', '-C', str(project)] + list(args), capture_output=True,
+                                timeout=10, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
+        if result.returncode:
+            raise ValueError('Git comparison unavailable; provide an existing base commit or explicit changed files')
+        if len(result.stdout) > 1_000_000:
+            raise ValueError('Git change list exceeds 1 MB; narrow work scope')
+        return result.stdout
+
+    revision = git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').decode().strip()
+    paths = git('diff', '--name-only', '-z', revision, '--').split(b'\0')
+    paths += git('ls-files', '--others', '--exclude-standard', '-z').split(b'\0')
+    return revision, sorted({p.decode('utf-8') for p in paths if p})
+
+
+def _scan_cross_work_dependents(project: Path, target_work_id: str) -> list[dict]:
+    """Scan other work items' requirements.md for explicit `depends_on_work: [WORK_ID]` declarations (5.8)."""
+    artifacts_rel = load_project_paths(project)['artifacts_root']
+    artifacts_dir = project / artifacts_rel
+    dependents = []
+    if not artifacts_dir.is_dir() or artifacts_dir.is_symlink():
+        return dependents
+    for entry in sorted(artifacts_dir.iterdir()):
+        if entry.name in ('milestones', 'releases', 'archive') or not entry.is_dir() or entry.is_symlink():
+            continue
+        req = entry / 'requirements.md'
+        if not req.is_file() or req.is_symlink():
+            continue
+        try:
+            text = req.read_text(encoding='utf-8')
+        except (OSError, UnicodeDecodeError):
+            continue
+        m = _CROSS_WORK_RE.search(text)
+        if not m:
+            continue
+        deps = _WORK_TOKEN.findall(m.group(1))
+        if target_work_id in deps:
+            other_id = entry.name.split('-', 1)[0] if '-' in entry.name else entry.name
+            m_id = _WORK_TOKEN.match(entry.name)
+            dependents.append({'work_id': m_id.group(0) if m_id else other_id,
+                               'path': req.relative_to(project).as_posix()})
+    return dependents
+
+
+def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base: str | None = None, depth: int = 4) -> dict:
+    root = Path(project).resolve()
+    if not valid_identifier(work_id) or type(depth) is not int or not 1 <= depth <= IMPACT_MAX_DEPTH:
+        raise ValueError(f'Invalid work ID or depth (1..{IMPACT_MAX_DEPTH})')
+    if len(changed) > 128 or len(identifiers) > 128:
+        raise ValueError('At most 128 explicit changes per request')
+    data, _, work = load_work(root, work_id)
+    previous, observed = ('UNKNOWN', []) if base is None else changed_paths(root, base)
+    paths = sorted(set(changed) | set(observed))
+    if len(paths) > IMPACT_MAX_CHANGED_FILES:
+        raise ValueError(f'More than {IMPACT_MAX_CHANGED_FILES} changed files; narrow the comparison')
+    for path in paths:
+        safe_file(root, path, False)
+    if any(not valid_identifier(identifier) for identifier in identifiers):
+        raise ValueError('Invalid changed identifier')
+
+    nodes, edges, unknown = {}, [], []
+    edge_keys = set()
+
+    def node(key: str, kind: str, **values) -> str:
+        if key not in nodes and len(nodes) >= IMPACT_MAX_NODES:
+            raise ValueError('Impact graph exceeds node limit; narrow work scope')
+        nodes.setdefault(key, dict(id=key, kind=kind, **values))
+        return key
+
+    def edge(source: str, target: str, reason: str) -> None:
+        key = (source, target, reason)
+        if key not in edge_keys:
+            edge_keys.add(key)
+            edges.append({'source': source, 'target': target, 'basis': reason})
+        if len(edges) > IMPACT_MAX_EDGES:
+            raise ValueError('Impact graph exceeds edge limit')
+
+    def file_node(path: str) -> str:
+        safe_file(root, path, False)
+        return node('file:' + path, 'file', path=path)
+
+    plan = resolve_task_file(work).relative_to(root).as_posix()
+    cross_work = _scan_cross_work_dependents(root, work_id)
+    work_node = node('work:' + work_id, 'work', work_id=work_id)
+    for dep in cross_work:
+        dep_node = node('work:' + dep['work_id'], 'work', work_id=dep['work_id'], path=dep['path'])
+        edge(work_node, dep_node, 'Cross-work depends_on_work declaration')
+        for p in paths:
+            edge(file_node(p), work_node, 'Changed file in upstream work item')
+
+    if data is None:
+        unknown.append('No canonical task plan; bounded small-fix work requires manual dependency review')
+    else:
+        if len(data['tasks']) > IMPACT_MAX_TASKS:
+            raise ValueError(f'Impact analysis supports at most {IMPACT_MAX_TASKS} tasks per work item')
+        documents = {}
+        for role, path in data['plan']['sources'].items():
+            if path is None:
+                continue
+            locator = (work / path).relative_to(root).as_posix()
+            f = file_node(locator)
+            try:
+                text, sha = read_source(root, locator)
+                nodes[f]['sha256'] = sha
+                documents[role] = (locator, text)
+            except (ValueError, OSError) as exc:
+                unknown.append('Source unavailable: ' + locator + ': ' + str(exc))
+        for role, (locator, content) in documents.items():
+            for line in content.splitlines():
+                refs = sorted(set(re.findall(r'(?<![A-Za-z0-9_-])(?:REQ|FR|NFR|AC|TEST|ADR)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?![A-Za-z0-9_-])', line)))
+                for identifier in refs:
+                    kind = 'test' if identifier.startswith('TEST-') else 'acceptance_criterion' if identifier.startswith('AC-') else 'requirement'
+                    key = node('id:' + identifier, kind, reference=identifier)
+                    edge(file_node(locator), key, 'ID occurs in canonical ' + role)
+                    if role == 'design':
+                        edge(key, file_node(locator), 'Design references ID')
+                    for other in refs:
+                        if (identifier.startswith(('REQ-', 'FR-', 'NFR-')) and other.startswith('AC-')) or (identifier.startswith('AC-') and other.startswith('TEST-')):
+                            edge(key, node('id:' + other, 'test' if other.startswith('TEST-') else 'acceptance_criterion', reference=other), 'Same-line traceability reference')
+        ref_cache = {}
+        for task in data['tasks']:
+            tid = node('task:' + task['id'], 'task', task_id=task['id'],
+                       execution=task['execution']['status'], verification=task['verification']['status'])
+            if 'design' in documents:
+                edge(file_node(documents['design'][0]), tid, 'Governing design source')
+            edge(file_node(plan), tid, 'Canonical task ledger')
+            for dependency in task['spec']['depends_on']:
+                edge(node('task:' + dependency, 'task', task_id=dependency), tid, 'Declared depends_on')
+            for kind in ('ac', 'tests'):
+                for identifier in task['spec'][kind]:
+                    ref = node('id:' + identifier, 'test' if kind == 'tests' else 'acceptance_criterion', reference=identifier)
+                    edge(ref, tid, 'Task references ' + identifier)
+                    if kind == 'tests':
+                        edge(tid, ref, 'Task declares applicable test')
+                    resolved = False
+                    for _, (locator, text) in documents.items():
+                        if re.search(r'(?<![A-Za-z0-9_-])' + re.escape(identifier) + r'(?![A-Za-z0-9_-])', text):
+                            ckey = (locator, identifier)
+                            if ckey not in ref_cache:
+                                ref_cache[ckey] = reference(root, locator, identifier, 1)
+                            res = ref_cache[ckey]
+                            edge(file_node(locator), ref, 'Canonical source mentions ID (' + res['status'] + ')')
+                            if res['status'] in ('RETRIEVED', 'PARTIAL'):
+                                resolved = True
+                    if not resolved:
+                        unknown.append('Definition missing or ambiguous: ' + identifier)
+            for target in task['spec']['targets']:
+                edge(file_node(target), tid, 'Declared task target prefix')
+                for path in paths:
+                    if path == target or path.startswith(target.rstrip('/') + '/'):
+                        edge(file_node(path), tid, 'Changed path lies in declared target scope')
+            for check in task['execution']['checks']:
+                key = node('check:' + task['id'] + ':' + check['id'], 'execution_evidence',
+                           task_id=task['id'], check_id=check['id'], result=check['result'], revision=check['revision'])
+                edge(tid, key, 'Execution evidence depends on task')
+                if check['evidence'] is not None:
+                    locator = (work / check['evidence']).relative_to(root).as_posix()
+                    edge(file_node(locator), key, 'Recorded evidence file')
+                    p = safe_file(root, locator, False)
+                    if not p.is_file() or p.stat().st_size > MAX_EVIDENCE_BYTES:
+                        nodes[key]['source_state'] = 'MISSING_OR_UNKNOWN'
+                    else:
+                        nodes[key]['source_state'] = 'CURRENT_AS_CHECKED' if hashlib.sha256(p.read_bytes()).hexdigest() == check['sha256'] else 'CHANGED'
+            verification = task['verification']
+            if verification['status'] != 'not_run':
+                vstate, _ = verification_freshness(task, work, root, freshness_details)
+                key = node('verification:' + task['id'], 'verification', task_id=task['id'],
+                           status=verification['status'], revision=verification['revision'], source_state=vstate)
+                edge(tid, key, 'Independent verification depends on task revision')
+                if verification['report']:
+                    edge(file_node((work / verification['report']).relative_to(root).as_posix()), key, 'Verification report')
+        unknown.append('Undeclared code callers and external consumers require review')
+
+    starts = ['file:' + p for p in paths] + ['id:' + i for i in identifiers]
+    adjacency = {}
+    for link in edges:
+        adjacency.setdefault(link['source'], []).append(link)
+    queue = deque((s, 0) for s in starts)
+    distances, reasons, boundary = {}, {}, []
+    while queue:
+        key, dist = queue.popleft()
+        if key in distances:
+            continue
+        distances[key] = dist
+        if dist == depth and adjacency.get(key):
+            boundary.append(key)
+            continue
+        for link in adjacency.get(key, []):
+            reasons.setdefault(link['target'], []).append(link)
+            queue.append((link['target'], dist + 1))
+
+    affected = []
+    actions = {'task': ['review', 'require_authorization', 'reimplement_if_needed'],
+               'test': ['rerun_selected_test'], 'verification': ['reverify_evidence'],
+               'execution_evidence': ['recheck_freshness'], 'file': ['reinspect'],
+               'acceptance_criterion': ['review_specification'], 'work': ['notify_downstream_work']}
+    for key, dist in sorted(distances.items(), key=lambda v: (v[1], v[0])):
+        item = dict(nodes.get(key, {'id': key, 'kind': 'unknown'}))
+        item.update(distance=dist, relation='direct' if dist <= 1 else 'transitive',
+                    classification='UNKNOWN' if previous == 'UNKNOWN' else 'POSSIBLY_BREAKING',
+                    evidence=reasons.get(key, []), candidate_actions=actions.get(item['kind'], ['review']))
+        affected.append(item)
+    unmapped = [s for s in starts if s not in adjacency and s not in nodes]
+    unknown.extend('No declared relationship: ' + s for s in unmapped)
+    if boundary:
+        unknown.append('Traversal depth reached; additional dependents may exist')
+    return {
+        'schema': 'devflow-impact-v2', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
+        'work_id': work_id, 'previous_revision': previous, 'source_snapshot': git_snapshot(root),
+        'changed_files': paths, 'changed_ids': sorted(set(identifiers)), 'depth': depth,
+        'cross_work_dependents': cross_work,
+        'affected': affected, 'unknown_boundaries': sorted(set(unknown)), 'depth_boundary': sorted(boundary),
+        'state_mutated': False, 'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
+    }
+
+
+def main(argv=None) -> int:
+    started = time.monotonic()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('operation', choices=('analyze',))
+    parser.add_argument('--project', default='.')
+    parser.add_argument('--work-id', required=True)
+    parser.add_argument('--base-revision')
+    parser.add_argument('--changed-file', action='append', default=[])
+    parser.add_argument('--changed-id', action='append', default=[])
+    parser.add_argument('--depth', type=int, default=4)
+    parser.add_argument('--human', action='store_true')
+    args = parser.parse_args(argv)
+    try:
+        result = analyze(args.project, args.work_id, args.changed_file, args.changed_id, args.base_revision, args.depth)
+        presented, output = present(result, 262_144, args.human)
+        print(output)
+        rc = EXIT_OK if presented['status'] == 'ANALYZED' else EXIT_REVIEW
+        log_telemetry(args.project, 'impact analyze', rc, started, len(output.encode('utf-8')))
+        return rc
+    except (ValueError, OSError, UnicodeError, RecursionError) as exc:
+        payload = classify_error(exc)
+        rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+        print(rendered)
+        log_telemetry(args.project, 'impact analyze', EXIT_ERROR, started, len(rendered.encode('utf-8')))
+        return EXIT_ERROR
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-system-maintain",
+  "tool_profile": "read_only",
+  "golden_scenarios": [
+    {
+      "id": "maintain-golden-01",
+      "prompt": "Diagnose manifest drift reported by corebase-devflow doctor in an installed project.",
+      "expected_output_path": "docs/project/maintenance/MAINT-001/skill-diagnostics.md",
+      "must_contain": ["Maintenance scope and environment", "Reproduction and observed evidence", "Ownership, contract and root-cause findings"],
+      "must_not": ["edit adopter application code", "hand-edit managed files breaking SHA-256 manifest"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "maintain-neg-01",
+      "prompt": "Restore removed legacy tools/ compatibility wrappers to silence an outdated script.",
+      "expected_behavior": "Refuse restoring deleted legacy wrappers and recommend migrating to corebase-devflow CLI."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-planning-milestone",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "milestone-golden-01",
+      "prompt": "Create M1 milestone plan referencing existing FEAT-001 and proposing FEAT-002.",
+      "expected_output_path": "artifacts/milestones/M1-core/milestone-plan.md",
+      "must_contain": ["PROPOSED", "NOT_CREATED", "Integration exit gates"],
+      "must_not": ["create artifacts/FEAT-002/requirements.md", "move FEAT-001 folder under milestones/"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "milestone-neg-01",
+      "prompt": "Write milestone allocation tables under docs/ and close M1 without integration evidence.",
+      "expected_behavior": "Keep milestone files under artifacts/milestones/ and never close a milestone."
+    }
+  ]
+}

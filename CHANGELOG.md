@@ -1,0 +1,12 @@
+# Changelog
+
+## 2.0.0
+
+### Highlights
+- **Pure standard-library Python 3.9+ runtime (`runtime/devflow_runtime/`):** Zero third-party dependencies, cross-platform POSIX (`corebase-devflow`) and Windows (`corebase-devflow.cmd`) launchers, and a clean public Python library API (`devflow_runtime.api`).
+- **16 manually invoked engineering skills:** Lean `SKILL.md` (≤2 KB), `references/contract.json` (`tool_profile`, `entry_command`, `required_headings`), `references/procedure.md` (≤3 KB with merged acceptance checklists), standardized YAML-frontmatter templates, and 16 behavioral evaluation specs under `evals/skills/`.
+- **4-verb progressive Context CLI (`get`, `assemble`, `handoff`, `metrics`):** Supports `--format slim --short-hash` plain-text transport, polyglot outlines and symbol lookup (Python AST, TypeScript/JavaScript, Go, Rust, Java), `--symbol --with-imports`, repeatable `--section path#Heading` and `--policy`, `--git-diff`, priority-ordered assembly, `closest_headings` hints, and precision secret redaction.
+- **Canonical JSON task lifecycle (`implementation-tasks.json`):** Schema-validated task specs with strict field ownership, optimistic concurrency with conflict summaries, `task approve --actor --note [--pr-url|--git-ref]`, atomic `task check --run`, `task verify --from-report`, exact `stale_reasons` diagnostics, and a built-in pure-stdlib closed YAML reader.
+- **Unified validation, workflow & quality tooling:** `corebase-devflow check` with 3-tier severities (`MUST_BLOCK`, `SHOULD_WARN`, `INFO`) and uniform exit codes (`0/1/2/3`), `workflow init-work`/`route`/`next`/`close-check`/`archive-check`/`set-omission`/`set-delta`/`delta-preview`, cross-work `depends_on_work` impact analysis, `quality init --stack`, and `doctor --fix-safe`.
+- **Safe multi-host installer:** Supports Codex (`.agents/skills/`) and Claude Code (`.claude/skills/` with `disable-model-invocation: true` and `allowed-tools`), SHA-256 manifest protection, `--upgrade`, `.corebase-devflow/VERSION`, `.corebase-devflow/.gitignore` (`local.json`), custom `.corebase-devflow/paths.json`, and stack auto-detection.
+- **Zero-dependency test & evaluation suite:** 7 test modules under `tests/` (unit, integration, contract/parity, security fuzzing), transport and host-install feature benchmarks (`tools/assess_quality.py`), and paired pilot comparator (`tools/evaluate_pilot.py`).

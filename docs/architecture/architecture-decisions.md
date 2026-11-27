@@ -8,7 +8,7 @@
 | DD-004 Scenario planning before implementation | Prevent untested acceptance claims | Test plans remain NOT_RUN until executed |
 | DD-005 Explicit evidence and approvals | Prevent hallucinated completion | CI/reviewer gates outside skill execution |
 | DD-006 Optional provider integrations | Avoid mandatory dependencies | Host/user must approve and verify providers |
-| DD-007 Python 3.9+ with one pinned YAML dependency | Preserve task comments, quotes and order through ruamel.yaml 0.18.6 | Explicit locked uv setup; installer and utilities that do not parse task YAML use the standard library |
+| DD-007 Pure-stdlib Python 3.9+ (zero third-party dependencies) | Zero-dependency Python 3.9+ stdlib JSON task ledger with pure-stdlib closed YAML reader | Explicit locked uv setup; installer and utilities that do not parse task YAML use the standard library |
 | AD-01 | One skill runs per explicit user invocation, including end-to-end requests | No automatic skill selection or chaining |
 | AD-02 | Host owns model, context window, tools, permissions | No DevFlow agent runtime |
 | AD-03 | Adopter repository owns project records and evidence | Contracts are kit-owned, deliverables project-owned |

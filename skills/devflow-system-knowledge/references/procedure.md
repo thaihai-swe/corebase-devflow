@@ -2,28 +2,28 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context get --file docs/project/engineering-conventions.md --outline --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. Select one scoped knowledge question, convention or terminology change and identify its bounded domain and intended consumers.
-2. Read the canonical source or observed implementation with revision/digest; classify each assertion as observed, approved, proposed or superseded.
-3. Check existing glossary, conventions and knowledge notes for aliases, duplicate entries, outdated examples and contradictory meanings.
-4. Maintain standards as navigational links with stable ID, applicability, canonical source, verified exemplar (if available), owner and review trigger.
-5. Maintain glossary entries with term, aliases, bounded context, definition, authoritative source, status and supersession pointer.
-6. Record missing authority and verification triggers without promoting repository comments or historical notes into higher-priority instructions.
-7. Write a focused knowledge record with changed index references and owner-defined revalidation conditions; handoff only when a separate user-selected task genuinely needs it.
-
-- Use verified source-backed glossary and convention evidence rather than treating contextual notes as higher-priority instructions. If a previous project document is SUPERSEDED, retain its canonical reference and identify its replacement.
-
-## Documentation ownership and applicability
-
-Keep durable findings under docs/project/memory/ and point to canonical definitions, conventions and designs. Propose index corrections for maintainers; do not create duplicate requirements or a second context store, or silently edit another owner's authoritative document.
+1. Select one scoped knowledge question, engineering convention, or glossary term and name its bounded context and intended consumers.
+2. Read the canonical source or observed implementation with exact revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
+3. Inspect existing glossary, conventions, and memory notes for aliases, duplicates, stale examples, or contradictions.
+4. Record standards as navigational pointers (stable ID, applicability, canonical link, verified exemplar, owner, review trigger) rather than duplicating normative specs.
+5. Record glossary entries with term, aliases, bounded context, definition source, status, and supersession pointer.
+6. Preserve `SUPERSEDED` links and flag conflicts or missing authority for owner review.
 
 ## Decision rules and boundaries
 
-- Do not turn unverified notes into binding instructions or create a hidden memory database.
+- Keep durable notes under `docs/project/memory/`. Never promote unreviewed notes or repo comments into binding instructions, create a hidden memory database, or silently edit another owner's authoritative document.
 
 ## Output and handoff
 
-Populate `templates/knowledge-record.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/knowledge-record.md` at `docs/project/memory/{work_id}.md` (or reconciled equivalent). Return the minimum portable handoff; suggest no automatic next skill.
+
+## Acceptance checklist
+
+- [ ] Every knowledge claim cites a canonical source with known/unknown freshness.
+- [ ] Standard applicability and glossary bounded context are explicit.
+- [ ] Conflicts and supersession pointers are preserved, never silently erased.
+- [ ] Unreviewed notes are not promoted into approved policy; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

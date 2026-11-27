@@ -17,7 +17,7 @@ This skill owns `docs/architecture/decisions/{work_id}.md` (or the adopter proje
 
 ## Entry and context
 
-Read `references/contract.json` and `.corebase-devflow/shared/workflow-and-handoffs.md` (source kit: `shared/workflow-and-handoffs.md`). Resolve inputs using `.corebase-devflow/shared/context-selection.md`.
+Read `references/contract.json` and `.corebase-devflow/shared/core-protocol.md` (source kit: `shared/core-protocol.md`). Fetch specific sections of `workflow-and-handoffs.md`, `context-selection.md`, or `task-workflow.md` on demand.
 
 ## Execution
 
@@ -25,7 +25,7 @@ Apply relevant steps in `references/procedure.md`.
 
 ## Deliverable and review
 
-Use `templates/architecture-decision.md` to structure the output; validate with `references/quality-checklist.md`.
+Use `templates/architecture-decision.md` to structure the output; validate against `## Acceptance checklist` in `references/procedure.md`.
 
 ## Manual handoff
 

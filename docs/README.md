@@ -19,7 +19,7 @@ The hierarchy below defines *scope and responsibility*, not automatic approval p
 
 | Question | Canonical owner | Explanation/navigation |
 |---|---|---|
-| Which foundation file is installed, where, and by whom maintained? | `runtime/common.py` → `PROJECT_DOCUMENTS` | [Installation design](design/installation-design.md), [target structure](reference/target-project-structure.md) |
+| Which foundation file is installed, where, and by whom maintained? | `runtime/devflow_runtime/common.py` → `PROJECT_DOCUMENTS` | [Installation design](design/installation-design.md), [target structure](reference/target-project-structure.md) |
 | What may a selected skill consume and produce? | That skill's `references/contract.json` and `procedure.md` | [Skill design](design/skill-system-design.md), [workflow matrix](design/workflow-design.md) |
 | Which cross-skill integrity and handoff policies apply? | `shared/` contracts | [Workflow overview](workflows/workflow-overview.md) |
 | Who owns current project facts, acceptance and decisions? | Applicable current project-owned `docs/` and `artifacts/` records, with authorized review | [Artifact catalog](reference/artifact-catalog.md) |
@@ -40,7 +40,7 @@ Claims use **implemented**, **documented**, or **not verified** precisely. Packa
 
 ## Artifact-first adopter model
 
-Adopter `docs/` holds stable project knowledge: project, product, conditional project-wide requirements, architecture, shared design, and optional delivery roadmap. Standalone work starts at `artifacts/{work-id-and-name}/requirements.md`, without a mandatory milestone or invented SRS. Milestone coordination and release readiness are optional, separate records. See [target structure](reference/target-project-structure.md), [artifact catalog](reference/artifact-catalog.md), and [explicit migration guidance](user-guide/migration-to-milestone-features.md). Every skill requires a separate explicit manual invocation; use the shortest safe risk-based flow.
+Adopter `docs/` holds stable project knowledge: project, product, conditional project-wide requirements, architecture, shared design, and optional delivery roadmap. Standalone work starts at `artifacts/{work-id-and-name}/requirements.md`, without a mandatory milestone or invented SRS. Milestone coordination and release readiness are optional, separate records. See [target structure](reference/target-project-structure.md) and [artifact catalog](reference/artifact-catalog.md). Every skill requires a separate explicit manual invocation; use the shortest safe risk-based flow.
 
 ## Full document index
 
@@ -96,7 +96,6 @@ Adopter `docs/` holds stable project knowledge: project, product, conditional pr
 - [Integrations](user-guide/integrations.md)
 - [Live Pilot Evaluation](user-guide/live-pilot-evaluation.md)
 - [Practical Examples](user-guide/practical-examples.md)
-- [Migration to Artifact-first Work](user-guide/migration-to-milestone-features.md)
 - [Skill Catalog](user-guide/skill-catalog.md)
 - [Skill Selection](user-guide/skill-selection.md)
 - [Troubleshooting](user-guide/troubleshooting.md)
@@ -109,8 +108,6 @@ Adopter `docs/` holds stable project knowledge: project, product, conditional pr
 - [Repository Structure](reference/repository-structure.md)
 - [Target Project Structure](reference/target-project-structure.md)
 
-The architecture also maintains six distinct self-contained Mermaid source diagrams under [architecture/diagrams/](architecture/diagrams/).
+## Visualizations
 
-## Visualization sources
-
-The canonical illustration sources under `visualization/sources/` follow the associated numbered PNGs when there is a rendered counterpart. Six redundant, renumbered Mermaid copies were removed; the original numbered sources remain authoritative. Optional PNGs are included only in the full distribution. These explanatory diagrams do not override the contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.
+Rendered v2 architecture, workflow, context, and lifecycle diagrams live under `visualization/*.png`. These explanatory diagrams do not override the contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.

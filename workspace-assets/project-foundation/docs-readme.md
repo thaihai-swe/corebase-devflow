@@ -26,12 +26,12 @@ Navigate project-wide knowledge and current work without duplicating it. Project
 ## Development artifacts (`../artifacts/`)
 
 - A standalone feature, defect or enabler uses `../artifacts/{work-id-and-name}/requirements.md`. The explicitly invoked specify skill creates or reconciles work identity, scope, behavior and ACs from the user objective and applicable sources.
-- Applicable design, test plan, canonical implementation-tasks.yaml (plan, execution and verification state), evidence and verification report live in the same work folder. Create them when needed, not as empty placeholders.
+- Applicable design, test plan, canonical implementation-tasks.json (plan, execution and verification state), evidence and verification report live in the same work folder. Create them when needed, not as empty placeholders.
 - IDs such as `FEAT-001`, `BUG-001` and `EN-001` do not depend on a milestone. Preserve established IDs, including existing `M*-F*` IDs.
 - Optional `../artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` references work IDs and canonical paths. Adding a milestone never moves work artifacts or changes their identity. Optional allocation and closure records live beside the plan.
 - Release review uses `../artifacts/releases/{release-id-and-name}/release-readiness.md`, with or without milestones.
 
-Current work references: UNKNOWN — Add links to actual work requirements and reports after creation. Do not create sample work folders or copy task state into this index. Detailed status remains in each canonical `implementation-tasks.yaml`.
+Current work references: UNKNOWN — Add links to actual work requirements and reports after creation. Do not create sample work folders or copy task state into this index. Detailed status remains in each canonical `implementation-tasks.json`.
 
 ## Selective reading and review
 

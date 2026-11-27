@@ -2,33 +2,32 @@
 
 ## Required context and entry
 
-Apply the selected `SKILL.md` and its contract.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim` and read `references/contract.json`.
 
 ## Work method
 
-1. Enumerate all current AC IDs and relevant design decisions; classify externally observable outcomes versus internal invariants.
-2. Write positive, negative, boundary, authorization/security and recovery scenarios according to applicability; explain deliberate omissions.
-3. For each scenario specify fixture/setup, exact action/input, deterministic expected outcome, cleanup and environment dependencies.
-4. Define each expected outcome and meaningful assertion from AC, a trusted specification or independently derived example, not from the implementation under test. Avoid circular assertions, assertions that cannot detect the defect, and checks that only confirm execution. For a regression, plan a focused test that demonstrates the reported failure before the fix when practical; document when this is impractical.
-5. Map scenario IDs to AC IDs and requirement IDs, checking for uncovered criteria and untestable ambiguity.
-6. Distinguish unit, integration, contract, end-to-end and nonfunctional checks; include exact command when known, otherwise NOT_SPECIFIED.
-7. Publish planned scenarios only with status NOT_RUN, ownership and downstream task implications; execution evidence belongs to implementation/verification.
-
-- For each governing acceptance criterion, define a test oracle. Compare acceptance ID references using the shared consistency policy; explain unresolved gaps rather than inventing executable evidence.
-
-## Documentation ownership and applicability
-
-Use applicable project testing and security conventions with work ACs and relevant design references. Keep planned tests under the canonical work folder; do not create duplicate project requirements or treat template guidance as an acceptance oracle.
+1. Enumerate all in-scope `AC-*` IDs and applicable design decisions; separate externally observable behavior from internal invariants.
+2. Design positive, negative, boundary, authorization/security, and recovery scenarios (`TEST-001`, ...); document explicit reasons for any omitted category.
+3. For each scenario specify setup/fixtures, exact input/action, deterministic expected oracle, cleanup, and environment dependencies.
+4. Derive expected outcomes independently from ACs or trusted specifications—never by copying current implementation output. For regressions, plan a focused test that fails before the fix when practical.
+5. Map every `TEST-*` ID to its `AC-*` IDs; flag uncovered ACs or untestable ambiguity as blockers.
+6. Classify unit, integration, contract, E2E, and NFR checks with exact commands when known (else `NOT_SPECIFIED`); mark all planned scenarios `NOT_RUN`.
 
 ## Decision rules and boundaries
 
-- Do not claim tests executed or mark a planned scenario as passing. Do not prescribe weakening, removing or skipping existing tests to obtain a pass; surface conflicting or obsolete tests for review.
+- Never mark a planned test `PASS` or imply execution occurred. Never prescribe weakening, skipping, or deleting existing tests to obtain a pass; surface conflicts for review.
+
+Example:
+- Good: `TEST-002 (AC-001): Given expired token t_exp, POST /tokens -> HTTP 401, body.code == "TOKEN_EXPIRED", session table unchanged. Status: NOT_RUN.`
+- Bad: `TEST-002: Run login test and check it does not crash. Status: PASS.`
 
 ## Output and handoff
 
-Populate `templates/test-specification.md` at the contract’s `outputs[0].default_path` unless the project has an established canonical destination. Validate against `references/quality-checklist.md`, report gaps, and provide a compact handoff containing ID, exact source revisions, changed files, observed checks, blockers and suggested **manual** next skill.
+Populate `templates/test-specification.md` at `artifacts/{work-id-and-name}/test-specification.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
 
-### Engineering handoff and reuse
+## Acceptance checklist
 
-Follow the **Engineering handoff and context assembly** section of `.corebase-devflow/shared/workflow-and-handoffs.md` for this selected skill. Use the actual work ID and current skill name; do not load prior skill instructions.
-
+- [ ] Every applicable `AC-*` maps to at least one `TEST-*` scenario or a documented gap.
+- [ ] Scenarios define setup, action, independent expected oracle, and cleanup.
+- [ ] Negative, boundary, security, and recovery applicability evaluated explicitly.
+- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.

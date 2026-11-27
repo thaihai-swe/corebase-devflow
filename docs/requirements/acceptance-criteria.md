@@ -4,9 +4,9 @@
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
-| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `tools/check_contracts.py` |
+| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `python3 -m devflow_runtime.validators.contracts` |
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
-| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/validators/validate_artifacts.py`, `runtime/test_context_workflow.py` |
+| DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/devflow_runtime/validators/artifacts.py`, `tests/test_context_and_slim.py` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |
 | DF-KNOW-02..03 | Scoped standards and vocabulary indexes link to existing canonical sources and review state | Missing sources, conflicting verified terms and superseded terminology flagged | Current traceability map; partial proxy or NOT_RUN |
 | DF-CON-06, DF-CTX-12 | Bounded task context contains TASK/AC, design, relevant code references and verified stack evidence | Unsafe example, mismatched technology, missing design, unsupported PASS rejected | Current traceability map; partial proxy or NOT_RUN |
@@ -33,4 +33,4 @@
 | DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | Current traceability map; scoped offline coverage, full behavior not established |
 | DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | Current traceability map; scoped offline coverage, full behavior not established |
 
-The current roadmap adds explicit route escalation, declared living SRS delta validation, bounded assembly with digest checks, and convergence fixtures in `runtime/test_roadmap.py`. This supplements existing requirements and does not replace the independent review/evidence requirements.
+The current roadmap adds explicit route escalation, declared living SRS delta validation, bounded assembly with digest checks, and convergence fixtures in `tests/test_workflow_and_check.py`. This supplements existing requirements and does not replace the independent review/evidence requirements.

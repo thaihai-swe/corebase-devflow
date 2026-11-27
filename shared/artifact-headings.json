@@ -1,0 +1,28 @@
+{
+  "requirements.md": [
+    "Work identity and scope",
+    "Behavioral specification",
+    "Risks, assumptions and blockers",
+    "Review and evidence status",
+    "Portable handoff"
+  ],
+  "technical-design.md": [
+    "Scope and constraints",
+    "Design decisions",
+    "Interfaces and data flow",
+    "Verification and risks",
+    "Portable handoff"
+  ],
+  "test-specification.md": [
+    "Test scope and strategy",
+    "Acceptance criteria coverage",
+    "Negative and boundary scenarios",
+    "Portable handoff"
+  ],
+  "verification-report.md": [
+    "Verification scope",
+    "Executed evidence",
+    "Independent assessment",
+    "Portable handoff"
+  ]
+}

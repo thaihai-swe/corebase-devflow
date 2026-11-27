@@ -1,0 +1,42 @@
+{
+  "schema_version": "2",
+  "work_id": "FEAT-001",
+  "plan": {
+    "revision": 1,
+    "approval": "NOT_APPROVED",
+    "sources": {
+      "requirements": "requirements.md",
+      "design": null,
+      "tests": null
+    }
+  },
+  "tasks": [
+    {
+      "id": "T001",
+      "title": "Replace with bounded task title",
+      "spec": {
+        "objective": "Replace with observable objective",
+        "ac": [],
+        "tests": [],
+        "depends_on": [],
+        "targets": [],
+        "preserve": [],
+        "exclude": [],
+        "completion": [],
+        "stop_conditions": []
+      },
+      "execution": {
+        "status": "pending",
+        "changed_files": [],
+        "checks": [],
+        "blockers": [],
+        "revision": null
+      },
+      "verification": {
+        "status": "not_run",
+        "report": null,
+        "revision": null
+      }
+    }
+  ]
+}
