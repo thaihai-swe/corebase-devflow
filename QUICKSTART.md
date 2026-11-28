@@ -65,7 +65,6 @@ Invoke **one skill per turn** (`$devflow-*` in Codex or `/devflow-*` in Claude C
 
 ### Daily Utility Commands
 ```bash
-corebase-devflow workflow suggest --goal "fix auth token expiry bug"        # Plain-English skill router
 corebase-devflow workflow status --human                                    # Dashboard of all active work items
 corebase-devflow workflow next --work-id ID                                 # Next recommended manual skill
 corebase-devflow task next --work-id ID --human                             # Next unblocked ready task
@@ -78,6 +77,7 @@ corebase-devflow quality init --stack python                                # Bo
 ---
 
 ## Next Steps
+- Full Day 1 onboarding walkthrough: [docs/user-guide/onboarding-guide.md](docs/user-guide/onboarding-guide.md)
 - Full CLI reference: [docs/reference/runtime-interface.md](docs/reference/runtime-interface.md)
 - Practical CLI cookbook: [docs/user-guide/Python-Command-Practical-Guide.md](docs/user-guide/Python-Command-Practical-Guide.md)
 - Worked E2E transcripts: [docs/user-guide/practical-examples.md](docs/user-guide/practical-examples.md)

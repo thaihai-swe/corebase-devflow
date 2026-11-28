@@ -176,21 +176,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertTrue(Path(payload['sha256_file']).is_file())
             self.assertGreater(payload['file_count'], 100)
 
-    def test_workflow_suggest_and_handoff_prompt_mode(self):
-        rc, sug = run_mod('devflow_runtime.workflow.cli', [
-            'suggest', '--goal', 'Fix OAuth token expiry bug in auth middleware',
-        ])
-        self.assertEqual(rc, 0, sug)
-        self.assertEqual(sug['recommended_skill'], 'devflow-engineering-specify')
-        self.assertIn('security', sug['detected_risk_flags'])
-        self.assertEqual(sug['recommended_profile'], 'high-risk')
-
-        rc, adr = run_mod('devflow_runtime.workflow.cli', [
-            'suggest', '--goal', 'Compare Redis vs Postgres for session locking ADR',
-        ])
-        self.assertEqual(rc, 0, adr)
-        self.assertEqual(adr['recommended_skill'], 'devflow-architecture-decision')
-
+    def test_handoff_prompt_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / 'artifacts/FEAT-002-prompt'
             work.mkdir(parents=True)

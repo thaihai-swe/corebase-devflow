@@ -2,7 +2,7 @@
 
 CoreBase DevFlow combines an **AI Software Engineering Harness**, a **Project Documentation and Template Kit**, and a **Context Engineering Harness**. Sixteen manually invoked skills use lean JSON contracts, reusable templates, canonical JSON task ledgers, and a **zero-dependency Python 3.9+ stdlib runtime**. The host supplies the model, context window, file tools, and execution permissions; the adopter repository owns code, documents, and evidence.
 
-> **New here?** Start with the 1-page **[5-Minute Quickstart & Prompt Cheat Sheet](QUICKSTART.md)**.
+> **New here?** Start with the 1-page **[5-Minute Quickstart & Prompt Cheat Sheet](QUICKSTART.md)** or the full **[New Team Member Onboarding Guide](docs/user-guide/onboarding-guide.md)**.
 
 ## Install skills in an existing project
 

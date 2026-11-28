@@ -6,6 +6,7 @@ This is **documentation for the CoreBase DevFlow kit** (not installed into adopt
 
 ### For Buyers & Daily Users
 - **[5-Minute Quickstart & Prompt Cheat Sheet](../QUICKSTART.md)** — install, pick a route, copy-paste Codex/Claude prompts
+- **[New Team Member Onboarding Guide](user-guide/onboarding-guide.md)** — full Day 1 to verified PR end-to-end walkthrough
 - **[Getting Started](user-guide/getting-started.md)** & **[Installation](user-guide/installation.md)** — setup, `--upgrade`, `.gitattributes`, team onboarding
 - **[CLI Practical Guide](user-guide/Python-Command-Practical-Guide.md)** & **[Runtime Interface](reference/runtime-interface.md)** — all CLI commands, exit codes, and `devflow_runtime.api`
 - **[Practical Examples](user-guide/practical-examples.md)** — 3 worked E2E transcripts (Quick Bug, Brownfield Feature, High-Risk Security)

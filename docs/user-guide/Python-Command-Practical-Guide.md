@@ -22,7 +22,6 @@ corebase-devflow lifecycle --file docs/product/product-definition.md
 ## 2. Workflow helpers (`workflow`)
 
 ```bash
-corebase-devflow workflow suggest --goal "add OAuth token refresh" --human
 corebase-devflow workflow status --human
 corebase-devflow workflow route --profile standard --risk security --human
 corebase-devflow workflow init-work --type FEAT --slug session-timeout
