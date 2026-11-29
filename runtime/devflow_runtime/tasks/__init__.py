@@ -1,4 +1,4 @@
-"""Deterministic zero-dependency task state engine (JSON canonical + pure-stdlib YAML reader)."""
+"""Deterministic zero-dependency JSON task state engine."""
 from __future__ import annotations
 
 import sys

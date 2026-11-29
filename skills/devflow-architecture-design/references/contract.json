@@ -2,7 +2,7 @@
   "schema_version": "1",
   "skill": "devflow-architecture-design",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/requirements/software-requirements.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/product/requirements.md --outline --format slim",
   "inputs": [
     {
       "id": "requirements",
@@ -50,7 +50,7 @@
     {
       "id": "system_architecture",
       "owner": "devflow-architecture-design",
-      "default_path": "docs/architecture/architecture-overview.md"
+      "default_path": "docs/architecture/overview.md"
     }
   ],
   "handoff": {

@@ -14,6 +14,7 @@ from ..common import (
     document_status,
     json_object,
     kit_root,
+    parse_frontmatter,
     project_file,
     shared_dir,
     validate_structure,
@@ -86,7 +87,7 @@ def hydrate_contract(contract: dict) -> dict:
 
 
 def _contract_schema() -> dict:
-    return json.loads((shared_dir() / 'skill-contract.schema.json').read_text(encoding='utf-8'))
+    return json.loads((shared_dir() / 'schemas' / 'skill-contract.schema.json').read_text(encoding='utf-8'))
 
 
 def validate_contract(contract: dict, skill: str, allowed=REQUIRED_SKILLS, *, _schema=None) -> list[str]:
@@ -222,7 +223,7 @@ def shared_policy_paths(folder: Path) -> list[str]:
     for name in SKILL_INSTRUCTIONS:
         path = folder / name
         if path.is_file():
-            paths.update(re.findall(r'\bshared/[\w.-]+\.(?:md|json)\b', path.read_text(encoding='utf-8')))
+            paths.update(re.findall(r'\bshared/(?:policies|schemas)/[\w.-]+\.(?:md|json)\b', path.read_text(encoding='utf-8')))
     return sorted(paths)
 
 
@@ -296,13 +297,13 @@ def check_install_parity(root: Path) -> list[str]:
 
 
 def check_cli_doc_parity(root: Path) -> list[str]:
-    """Verify primary CLI command groups documented in runtime-interface.md match launcher (1.3)."""
-    doc = root / 'docs/reference/runtime-interface.md'
+    """Verify primary CLI command groups documented in cli-and-api.md match launcher (1.3)."""
+    doc = root / 'docs/reference/cli-and-api.md'
     if not doc.is_file():
-        return ['Missing docs/reference/runtime-interface.md']
+        return ['Missing docs/reference/cli-and-api.md']
     text = doc.read_text(encoding='utf-8')
     required_verbs = ('`context`', '`task`', '`check`', '`workflow`', '`impact`', '`quality`', '`providers`', '`doctor`')
-    return [f'docs/reference/runtime-interface.md: missing documented command group {v}' for v in required_verbs if v not in text]
+    return [f'docs/reference/cli-and-api.md: missing documented command group {v}' for v in required_verbs if v not in text]
 
 
 def check_package(root: Path | str | None = None) -> list[str]:
@@ -313,30 +314,37 @@ def check_package(root: Path | str | None = None) -> list[str]:
         actual_templates = {p.name for p in assets.glob('*.md')}
         if actual_templates != set(PROJECT_DOCUMENTS):
             failures.append('Project foundation template inventory differs from installed mapping')
-        for name, (_, owner) in PROJECT_DOCUMENTS.items():
+        for name, (dest, owner) in PROJECT_DOCUMENTS.items():
             source = assets / name
             if not source.is_file() or source.is_symlink():
                 failures.append('Missing or unsafe project foundation template: ' + name)
                 continue
             content = source.read_text(encoding='utf-8')
-            if document_status(content) != 'NOT_STARTED' or 'Owner: ' + owner not in content:
-                failures.append('Project foundation status or owner mismatch: ' + name)
-            if 'Approval: NOT_APPROVED' not in content or '## Purpose and maintenance' not in content:
-                failures.append('Project foundation review guidance missing: ' + name)
+            if dest.startswith('.corebase-devflow/'):
+                if document_status(content) != 'NOT_STARTED' or 'Owner: ' + owner not in content:
+                    failures.append('Project foundation status or owner mismatch: ' + name)
+                if 'Approval: NOT_APPROVED' not in content or '## Purpose and maintenance' not in content:
+                    failures.append('Project foundation review guidance missing: ' + name)
+            else:
+                meta = parse_frontmatter(content)
+                if (meta.get('status') or '').upper() != 'NOT_STARTED' or meta.get('owner') != owner:
+                    failures.append('Project foundation frontmatter status or owner mismatch: ' + name)
+                if (meta.get('approval') or '').upper() != 'NOT_APPROVED' or '## Purpose and maintenance' not in content:
+                    failures.append('Project foundation frontmatter approval or review guidance missing: ' + name)
     schema = _contract_schema()
     actual = {p.parent.name for p in (root / 'skills').glob('*/SKILL.md')}
     if actual != REQUIRED_SKILLS:
         failures.append(f'Skill catalog mismatch. Missing: {sorted(REQUIRED_SKILLS - actual)} Extra: {sorted(actual - REQUIRED_SKILLS)}')
-    core_protocol = root / 'shared/core-protocol.md'
+    core_protocol = root / 'shared/policies/core-protocol.md'
     if not core_protocol.is_file():
-        failures.append('Missing shared/core-protocol.md')
+        failures.append('Missing shared/policies/core-protocol.md')
     elif len(core_protocol.read_bytes()) > CORE_PROTOCOL_MAX_BYTES:
-        failures.append(f'shared/core-protocol.md exceeds {CORE_PROTOCOL_MAX_BYTES}-byte core budget')
+        failures.append(f'shared/policies/core-protocol.md exceeds {CORE_PROTOCOL_MAX_BYTES}-byte core budget')
     contracts = {}
     for skill in sorted(REQUIRED_SKILLS):
         folder = root / 'skills' / skill
         if (folder / 'references/quality-checklist.md').exists():
-            failures.append(skill + ': legacy references/quality-checklist.md must be merged into procedure.md')
+            failures.append(skill + ': references/quality-checklist.md must be merged into procedure.md')
         for relative in SKILL_INSTRUCTIONS:
             instruction = folder / relative
             if not instruction.is_file():
@@ -369,7 +377,7 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 failures.append(skill + ': frontmatter explicitly allows implicit invocation')
             if len(skill_text.encode('utf-8')) > SKILL_ENTRY_MAX_BYTES:
                 failures.append(skill + ': SKILL.md exceeds 2048-byte entry budget')
-            if '.corebase-devflow/shared/core-protocol.md' not in skill_text:
+            if '.corebase-devflow/shared/policies/core-protocol.md' not in skill_text:
                 failures.append(skill + ': missing shared core-protocol reference')
             if 'references/contract.json' not in skill_text:
                 failures.append(skill + ': SKILL.md must reference its contract')

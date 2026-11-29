@@ -22,8 +22,8 @@ DOMAINS = {'product_requirements': 15, 'architecture': 20, 'skill_contracts': 20
 
 def assess(root: Path | str) -> dict:
     root = Path(root)
-    mapping = json.loads((root / 'docs/requirements/requirements-traceability.json').read_text(encoding='utf-8'))['requirements']
-    baseline = (root / 'docs/requirements/product-requirements.md').read_text(encoding='utf-8')
+    mapping = json.loads((root / 'docs/specs/requirements-traceability.json').read_text(encoding='utf-8'))['requirements']
+    baseline = (root / 'docs/specs/product-and-requirements.md').read_text(encoding='utf-8')
     defined = set(re.findall(r'^\| (DF-[A-Z]+-\d+) \|', baseline, re.M))
     actual = [r['requirement_id'] for r in mapping]
     skills = sorted((root / 'skills').glob('*/SKILL.md'))
@@ -50,14 +50,14 @@ def assess(root: Path | str) -> dict:
             issues.append('Unknown owning skill for ' + r['requirement_id'])
         if not r.get('verification') or not r.get('limitations'):
             issues.append('Missing verification specification for ' + r['requirement_id'])
-    for name in ('architecture/architecture-overview.md', 'architecture/architecture-decisions.md',
-                 'workflows/workflow-overview.md', 'user-guide/skill-selection.md',
-                 'design/validation-design.md', 'requirements/non-functional-requirements.md'):
+    for name in ('specs/architecture.md', 'specs/system-design.md',
+                 'specs/product-and-requirements.md', 'guides/workflows.md',
+                 'guides/onboarding.md', 'reference/skills.md', 'reference/cli-and-api.md'):
         if not (root / 'docs' / name).is_file():
             issues.append('Missing documentation ' + name)
-    required_domains = {'product', 'requirements', 'architecture', 'design', 'workflows', 'user-guide', 'reference'}
+    required_domains = {'guides', 'reference', 'specs'}
     current_domains = {p.name for p in (root / 'docs').iterdir() if p.is_dir()} if (root / 'docs').is_dir() else set()
-    unsupported = current_domains - required_domains - {'visualization'}
+    unsupported = current_domains - required_domains - {'diagrams'}
     missing = required_domains - current_domains
     if unsupported or missing:
         issues.append('Unexpected/missing documentation domains: ' + repr(sorted(unsupported | missing)))

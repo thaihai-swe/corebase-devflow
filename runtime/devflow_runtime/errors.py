@@ -65,9 +65,6 @@ def classify_error(exc: Exception) -> dict:
     elif 'ambiguous' in lower and 'heading' in lower:
         code = 'DF_ERR_AMBIGUOUS_HEADING'
         hint = 'Inspect document structure with `context get --file PATH --outline` and pick a unique heading or line range.'
-    elif 'ambiguous task ledger' in lower:
-        code = 'DF_ERR_AMBIGUOUS_LEDGER'
-        hint = 'Keep either implementation-tasks.json or implementation-tasks.yaml in the work folder, not both.'
     elif 'plan is not approved' in lower or 'not approved' in lower:
         code = 'DF_ERR_UNAPPROVED_PLAN'
         hint = 'Record an authorized reviewer approval using `corebase-devflow task approve` before starting implementation.'

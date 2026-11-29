@@ -1,29 +1,35 @@
 ---
-work_id: UNKNOWN
 status: DRAFT
-owner_skill: devflow-product-define
+owner: devflow-product-define
 source_refs: []
 approval: NOT_APPROVED
 ---
 
-# Product Definition — [product or scope]
+# Product Definition
 
-## Problem, users and goals
-- Problem statement & target users: UNKNOWN
+## Problem and product purpose
+- Evidenced problem and intended outcome: UNKNOWN
+- Target users and stakeholders: UNKNOWN
+
+## Goals, non-goals and scope
 - Measurable goals: UNKNOWN
-- Non-goals & constraints: UNKNOWN
+- Non-goals and exclusions: UNKNOWN
 
 ## Capabilities and functional requirements
-| REQ ID | Capability / Actor & trigger | Observable behavior | Priority | Acceptance method |
-|---|---|---|---|---|
+| REQ ID | Capability / Actor & trigger | Observable behavior | Priority | Acceptance reference | Status |
+|---|---|---|---|---|---|
 
 ## Non-functional requirements
 | NFR ID | Operating condition | Metric & threshold (or `TBD`) | Measurement method |
 |---|---|---|---|
 
-## SRS alignment, risks and decisions
-- Canonical SRS (`docs/requirements/software-requirements.md`) applicability: UNKNOWN
+## Assumptions, constraints and SRS alignment
+- Canonical SRS (`docs/product/requirements.md`) applicability: UNKNOWN
 - Open decisions & owners: UNKNOWN
+
+## Review and freshness
+- Discovery evidence and source revisions: UNKNOWN
+- Authorized scope review and source revision: NOT_APPROVED
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE

@@ -25,4 +25,4 @@ Populate `templates/discovery-report.md` at `docs/product/discovery.md` (or reco
 - [ ] Every factual finding cites an observable source or stakeholder statement with Evidence Confidence tag.
 - [ ] Unproven hypotheses are labeled (`ASSUMED`/`INFERRED`) and never promoted to requirements.
 - [ ] Current implementation behavior is distinguished from desired behavior.
-- [ ] Open questions specify concrete evidence needed to resolve them; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Open questions specify concrete evidence needed to resolve them; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

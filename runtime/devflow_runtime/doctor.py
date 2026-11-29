@@ -6,13 +6,21 @@ import hashlib
 import json
 import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
-from .common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS, document_placeholders, document_status, project_file
+from .common import (
+    MANAGED_GITIGNORE,
+    PROJECT_DOCUMENTS,
+    document_placeholders,
+    document_status,
+    parse_frontmatter,
+    project_file,
+    update_frontmatter,
+)
 from .errors import EXIT_ERROR, EXIT_OK, INFO, MUST_BLOCK, SHOULD_WARN, classify_error, log_telemetry
 
 STARTERS = {path: owner for path, owner in PROJECT_DOCUMENTS.values()}
-MINIMAL_STARTERS = {'docs/README.md', 'docs/project/project-profile.md'}
 STATES = {'NOT_STARTED', 'DRAFT', 'IN_REVIEW', 'ACCEPTED', 'BLOCKED', 'STALE', 'SUPERSEDED'}
 ALLOWED = {
     'STALE': {'STALE', 'DRAFT', 'IN_REVIEW', 'BLOCKED', 'SUPERSEDED'},
@@ -88,19 +96,16 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
             findings.append(finding(MUST_BLOCK, 'BAD_STARTER_PATH', rel, str(exc)))
             continue
         if not p.is_file():
-            if rel in MINIMAL_STARTERS:
-                findings.append(finding(SHOULD_WARN, 'MISSING_STARTER', rel, 'Core starter not initialized'))
-            else:
-                findings.append(finding(INFO, 'OPTIONAL_STARTER_UNINITIALIZED', rel, 'Optional foundation not initialized yet'))
+            findings.append(finding(SHOULD_WARN, 'MISSING_STARTER', rel, 'Project foundation starter not initialized'))
         elif document_status(p.read_text(encoding='utf-8', errors='replace')) == 'NOT_STARTED':
             findings.append(finding(INFO, 'NOT_STARTED', rel, 'No engineering work claimed'))
     return findings, fixed
 
 
-def lifecycle(root: Path | str, requested=None, proposed=None, authority=None) -> tuple[list[dict], list[dict]]:
+def lifecycle(root: Path | str, requested=None, proposed=None, authority=None, apply: bool = False) -> tuple[list[dict], list[dict]]:
     base = Path(root).resolve()
     results, changes = [], []
-    names = [requested] if requested else list(STARTERS)
+    names = [requested] if requested else [p for p in STARTERS if not p.startswith('.corebase-devflow/')]
     for name in names:
         try:
             path = project_file(base, name, required=True)
@@ -108,23 +113,40 @@ def lifecycle(root: Path | str, requested=None, proposed=None, authority=None) -
             results.append(finding(MUST_BLOCK, 'MISSING_OR_UNSAFE', name, str(exc)))
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
+        meta = parse_frontmatter(text)
         current = document_status(text)
         if current not in STATES:
             results.append(finding(MUST_BLOCK, 'INVALID_STATUS', name, str(current)))
             continue
-        if 'Owner: ' + STARTERS.get(name, '') not in text and name in STARTERS:
+        expected_owner = STARTERS.get(name, '')
+        declared_owner = meta.get('owner') or meta.get('owner_skill') or ''
+        if name in STARTERS and declared_owner != expected_owner and ('Owner: ' + expected_owner) not in text:
             results.append(finding(SHOULD_WARN, 'OWNER_MISMATCH', name, 'Declared owner differs from canonical starter owner'))
-        if current == 'ACCEPTED' and ('NOT_APPROVED' in text or document_placeholders(text)):
+        approval_val = (meta.get('approval') or '').upper()
+        not_approved = (approval_val == 'NOT_APPROVED') if approval_val else ('NOT_APPROVED' in text)
+        if current == 'ACCEPTED' and (not_approved or document_placeholders(text)):
             results.append(finding(MUST_BLOCK, 'UNSUPPORTED_ACCEPTANCE', name, 'Accepted starter contains placeholders or NOT_APPROVED'))
         if proposed:
             if proposed not in STATES or proposed not in ALLOWED[current]:
                 results.append(finding(MUST_BLOCK, 'INVALID_TRANSITION', name, f'{current} -> {proposed}'))
             elif proposed == 'ACCEPTED' and not authority:
                 results.append(finding(MUST_BLOCK, 'MISSING_AUTHORITY', name, 'Acceptance requires independent recorded reviewer identity'))
-            elif proposed == 'ACCEPTED' and ('NOT_APPROVED' in text or document_placeholders(text)):
+            elif proposed == 'ACCEPTED' and document_placeholders(text):
                 results.append(finding(MUST_BLOCK, 'UNSUPPORTED_ACCEPTANCE', name, 'Resolve template placeholders before proposing acceptance'))
             else:
-                changes.append({'path': name, 'from': current, 'proposed': proposed, 'applied': False})
+                applied = False
+                if apply:
+                    updates = {'status': proposed}
+                    if proposed == 'ACCEPTED':
+                        updates['approval'] = 'APPROVED'
+                        updates['reviewed_by'] = str(authority).strip()
+                        updates['reviewed_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+                    elif proposed in ('DRAFT', 'STALE'):
+                        updates['approval'] = 'NOT_APPROVED'
+                    updated_text = update_frontmatter(text, updates)
+                    path.write_text(updated_text, encoding='utf-8')
+                    applied = True
+                changes.append({'path': name, 'from': current, 'proposed': proposed, 'applied': applied})
     return results, changes
 
 
@@ -141,6 +163,7 @@ def main(argv=None) -> int:
     lc.add_argument('--file')
     lc.add_argument('--propose')
     lc.add_argument('--authority')
+    lc.add_argument('--apply', action='store_true', help='Apply valid lifecycle transition to document YAML frontmatter')
     args = parser.parse_args(argv)
     if args.project is None:
         args.project = '.'
@@ -149,7 +172,7 @@ def main(argv=None) -> int:
             findings, fixed = doctor(args.project, fix_safe=args.fix_safe)
             extras = {'fixed': fixed} if fixed else {}
         else:
-            findings, proposals = lifecycle(args.project, args.file, args.propose, args.authority)
+            findings, proposals = lifecycle(args.project, args.file, args.propose, args.authority, apply=args.apply)
             extras = {'proposals': proposals}
         status = 'FAIL' if any(f['severity'] == MUST_BLOCK for f in findings) else ('WARN' if any(f['severity'] == SHOULD_WARN for f in findings) else 'PASS')
         rendered = json.dumps({'status': status, 'operation': args.operation, 'findings': findings, **extras}, indent=2)

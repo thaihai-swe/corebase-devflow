@@ -73,12 +73,11 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
         default_path = out.get('default_path')
         if not default_path:
             continue
-        resolved = default_path.replace('{work-id-and-name}', folder.split('/')[-1])
+        if 'artifacts/work/{work-id-and-name}' in default_path:
+            resolved = default_path.replace('artifacts/work/{work-id-and-name}', folder)
+        else:
+            resolved = default_path.replace('{work-id-and-name}', folder.split('/')[-1])
         allowed.append(resolved)
-        if resolved.endswith('/implementation-tasks.yaml'):
-            allowed.append(resolved[:-5] + '.json')
-        elif resolved.endswith('/implementation-tasks.json'):
-            allowed.append(resolved[:-5] + '.yaml')
     paths = list(paths) if paths else [p for p in allowed if safe_file(project, p, False).is_file()]
     if not paths or len(paths) > 16:
         raise ValueError('No output artifact found. Complete the skill artifact before handoff preparation')
@@ -274,7 +273,7 @@ def prompt_layout(kit: Path | str, project: Path | str, skill: str, work_id: str
     for name, load_hint in (('core-protocol.md', 'CORE_OPERATING_PROTOCOL'),
                             ('workflow-and-handoffs.md', 'RELEVANT_SECTIONS_ONLY'),
                             ('context-selection.md', 'RELEVANT_SECTIONS_ONLY')):
-        relative = 'shared/' + name
+        relative = 'shared/policies/' + name
         file = safe_file(kit, relative)
         raw = file.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()

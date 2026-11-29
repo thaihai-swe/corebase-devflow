@@ -153,7 +153,7 @@ def direct_sources(kit: Path | str, project: Path | str, file: str | None = None
             for name in policies:
                 if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*\.md', name):
                     raise ValueError('Expected shared Markdown policy filename: ' + str(name))
-                selectors.append({'path': 'shared/' + name, 'start_line': 1, 'lines': limits(preferences)['max_excerpt_lines'],
+                selectors.append({'path': 'shared/policies/' + name, 'start_line': 1, 'lines': limits(preferences)['max_excerpt_lines'],
                                   'reason': 'Direct shared policy retrieval'})
         else:
             selectors = []
@@ -161,9 +161,9 @@ def direct_sources(kit: Path | str, project: Path | str, file: str | None = None
                 if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*\.md', name):
                     raise ValueError('Expected shared Markdown policy filename: ' + str(name))
                 for ident in ids:
-                    selectors.append({'path': 'shared/' + name, 'reference': ident, 'reason': 'Direct shared policy ID'})
+                    selectors.append({'path': 'shared/policies/' + name, 'reference': ident, 'reason': 'Direct shared policy ID'})
                 for head in headings:
-                    selectors.append({'path': 'shared/' + name, 'heading': head, 'reason': 'Direct shared policy heading'})
+                    selectors.append({'path': 'shared/policies/' + name, 'heading': head, 'reason': 'Direct shared policy heading'})
         result = retrieve_sources(kit, selectors, preferences)
         result['source_scope'] = 'KIT_SHARED_POLICY'
         return result

@@ -30,7 +30,7 @@
       "id": "quality_gates",
       "necessity": "conditional",
       "source": "project-canonical",
-      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {
@@ -74,7 +74,7 @@
     {
       "id": "verification_report",
       "owner": "devflow-quality-verify",
-      "default_path": "artifacts/{work-id-and-name}/verification-report.md",
+      "default_path": "artifacts/work/{work-id-and-name}/verification-report.md",
       "required_headings": [
         "Verification scope",
         "Executed evidence",
@@ -85,7 +85,7 @@
     {
       "id": "task_verification",
       "owner": "devflow-quality-verify",
-      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.json",
+      "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json",
       "necessity": "conditional",
       "condition": "when canonical task ledger exists; update verification fields only after independent evaluation"
     }

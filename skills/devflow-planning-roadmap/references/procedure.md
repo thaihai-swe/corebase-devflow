@@ -26,4 +26,4 @@ Populate `templates/roadmap.md` at `docs/delivery/milestone-roadmap.md` (or reco
 - [ ] Milestones represent measurable outcomes rather than task bundles.
 - [ ] Dependency edges have explicit reasons; cycles and missing prerequisites are flagged.
 - [ ] Exit criteria require concrete evidence, not elapsed time.
-- [ ] Dates/capacities state assumptions and are not presented as commitments; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Dates/capacities state assumptions and are not presented as commitments; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

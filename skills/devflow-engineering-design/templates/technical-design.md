@@ -23,6 +23,8 @@ promote_to_adr: false
 |---|---|---|---|---|
 
 ## Verification and risks
+- **Testable seams (I/O, DB, network, clock isolation):** UNKNOWN
+
 | Case / Risk | Failure or recovery path | Test seam / Command (`NOT_RUN`) | Owner / Status |
 |---|---|---|---|
 

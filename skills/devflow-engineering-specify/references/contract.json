@@ -51,7 +51,7 @@
     {
       "id": "work_requirements",
       "owner": "devflow-engineering-specify",
-      "default_path": "artifacts/{work-id-and-name}/requirements.md",
+      "default_path": "artifacts/work/{work-id-and-name}/requirements.md",
       "required_headings": [
         "Work identity and scope",
         "Behavioral specification",

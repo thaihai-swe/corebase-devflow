@@ -26,4 +26,4 @@ Populate `templates/project-profile.md` at `docs/project/project-profile.md` (or
 - [ ] Existing project documents and installer-managed files are clearly distinguished.
 - [ ] Toolchain and stack claims cite observed files or commands; unknowns marked `UNKNOWN`.
 - [ ] Existing project-owned profile reconciled without silent overwrite or duplication.
-- [ ] Missing paths are reported rather than marked complete; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Missing paths are reported rather than marked complete; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

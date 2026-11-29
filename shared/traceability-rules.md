@@ -1,5 +1,0 @@
-# Traceability rules
-
-Explicit user objective → work requirements in `artifacts/{work-id-and-name}/requirements.md` → acceptance criterion `AC-*` → planned `TEST-*` → implementation `TASK-*` → executed evidence → verification decision. Link governing `REQ-*` when applicable; document why parent links are not applicable for standalone work. Optional milestone allocations (`MR-*` when used) reference independent work IDs and canonical paths, not copied work requirements. Release readiness aggregates selected work and integration evidence; milestone closure is a separate conditional assessment.
-
-Preserve stable IDs, source paths and revisions. An identifier mention alone proves neither a validated link nor execution. Engineering-specify owns work requirements; the milestone planner owns only its plan and optional local allocations. All work types share this lifecycle. Existing accepted project records can satisfy scoped task/design/test roles without fabricated files. See [artifact ownership](artifact-contracts.md).

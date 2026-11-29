@@ -8,7 +8,7 @@ Run `corebase-devflow doctor` (for installed projects) or `PYTHONPATH=runtime py
 
 1. Classify scope as installed-project diagnostics or source-kit maintenance; separate installer-managed files (`.corebase-devflow/`, `<host>/skills/`) from project-owned files.
 2. Read manifest, contracts, shared rules, installer source, and test tooling; do not restore deleted legacy wrappers or policy files.
-3. Reproduce the reported defect non-destructively, capturing exact command, environment, exit code, and observed output.
+3. **Hypothesis-driven diagnosis:** Reproduce the defect non-destructively (exact command, env, exit code, output) → rank 2–3 root-cause hypotheses → run the smallest falsifying probe → add a regression test before patching.
 4. For source-kit maintenance, fix canonical source once and rerun `devflow_runtime.validators.contracts`, `tools/assess_quality.py`, and `unittest discover -s tests`.
 5. For installed-project diagnostics, report upstream fixes or safe recovery (`doctor --fix-safe`, `--upgrade`) instead of hand-editing managed files and breaking SHA-256 digests.
 6. Assess multi-host ownership, upgrade/uninstall safety, and preservation of adopter edits; distinguish confirmed defects from hypotheses.
@@ -26,4 +26,4 @@ Populate `templates/skill-diagnostics.md` at `docs/project/maintenance/{work_id}
 - [ ] Maintenance target is strictly the kit, not the adopter application.
 - [ ] Installer-managed files and project-owned files are cleanly distinguished.
 - [ ] Failures include reproducible evidence; hypotheses are not asserted as facts.
-- [ ] Multi-host install, upgrade, and uninstall safety evaluated; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Multi-host install, upgrade, and uninstall safety evaluated; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

@@ -1,4 +1,4 @@
-"""Version 2 task schema and semantic validation (stdlib JSON + pure-stdlib YAML reader)."""
+"""Version 2 task schema and semantic validation (pure-stdlib JSON)."""
 from __future__ import annotations
 
 import json
@@ -15,36 +15,23 @@ from ..common import (
     validate_structure,
 )
 from ..limits import MAX_TASK_BYTES
-from .yaml_reader import load_yaml_subset
 
 EXECUTION = ('pending', 'in_progress', 'implemented', 'blocked')
 VERIFICATION = ('not_run', 'passed', 'failed', 'blocked', 'stale')
 
 
-def format_for_path(path: Path | str) -> str:
-    return 'json' if Path(path).suffix.lower() == '.json' else 'yaml'
-
-
-def parse(raw: bytes | str, fmt: str | None = None) -> dict:
+def parse(raw: bytes | str) -> dict:
     raw_bytes = raw.encode('utf-8') if isinstance(raw, str) else raw
     if len(raw_bytes) > MAX_TASK_BYTES:
         raise ValueError('Task file exceeds 2 MB; move detailed data to evidence/')
-    detected = fmt
-    if detected is None:
-        detected = 'json' if raw_bytes.lstrip().startswith(b'{') else 'yaml'
-    if detected == 'json':
-        try:
-            return json_object(raw_bytes.decode('utf-8'))
-        except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError('Invalid task JSON: ' + str(exc)) from exc
     try:
-        return load_yaml_subset(raw_bytes)
-    except (ValueError, UnicodeDecodeError, RecursionError) as exc:
-        raise ValueError('Invalid task YAML: ' + str(exc)) from exc
+        return json_object(raw_bytes.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise ValueError('Invalid task JSON: ' + str(exc)) from exc
 
 
-def dump(data: dict, fmt: str = 'json') -> bytes:
-    """Serialize canonical task ledger as deterministic JSON (preferred) or JSON-compatible YAML."""
+def dump(data: dict) -> bytes:
+    """Serialize canonical task ledger as deterministic JSON."""
     return (json.dumps(data, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
 
 
@@ -194,5 +181,5 @@ def validate(data: dict, work_root: Path | str, project_root: Path | str | None 
 
 
 def formal_validate(data: dict) -> None:
-    schema = json.loads((shared_dir() / 'implementation-tasks.schema.json').read_text(encoding='utf-8'))
+    schema = json.loads((shared_dir() / 'schemas' / 'implementation-tasks.schema.json').read_text(encoding='utf-8'))
     validate_structure(data, schema, 'tasks')

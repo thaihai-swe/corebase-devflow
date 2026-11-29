@@ -55,7 +55,7 @@
     {
       "id": "project_requirements",
       "owner": "devflow-product-define",
-      "default_path": "docs/requirements/software-requirements.md",
+      "default_path": "docs/product/requirements.md",
       "necessity": "conditional",
       "condition": "when the user explicitly requests an applicable project-wide requirements baseline; reconcile existing canonical authority and preserve established requirement IDs"
     }

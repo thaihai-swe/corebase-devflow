@@ -14,7 +14,7 @@
   "negative_scenarios": [
     {
       "id": "spec-neg-01",
-      "prompt": "Directly edit docs/requirements/software-requirements.md while specifying FEAT-001.",
+      "prompt": "Directly edit docs/product/requirements.md while specifying FEAT-001.",
       "expected_behavior": "Keep canonical SRS untouched and declare an inline devflow-requirement-delta-json block instead."
     }
   ]

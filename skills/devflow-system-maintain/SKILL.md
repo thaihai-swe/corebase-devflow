@@ -5,28 +5,7 @@ description: "Maintain the skills package itself: naming, triggers, ownership, c
 
 # devflow-system-maintain
 
-## When to use
-
-User explicitly requests diagnosis or maintenance of DevFlow-installed skills, runtime, contracts or source-kit tooling.
-
-**Do not use for:** Do not modify the adopter application or treat installed runtime files as editable source-kit authority.
-
-## Responsibility and boundaries
-
-This skill owns `docs/project/maintenance/{work_id}/skill-diagnostics.md` (or the adopter project's pre-existing reconciled equivalent).
-
-## Entry and context
-
-Read `references/contract.json` and `.corebase-devflow/shared/core-protocol.md` (source kit: `shared/core-protocol.md`). Fetch specific sections of `workflow-and-handoffs.md`, `context-selection.md`, or `task-workflow.md` on demand.
-
-## Execution
-
-Apply relevant steps in `references/procedure.md`.
-
-## Deliverable and review
-
-Use `templates/skill-diagnostics.md` to structure the output; validate against `## Acceptance checklist` in `references/procedure.md`.
-
-## Manual handoff
-
-Suggested next skill(s): none by default. Return the shared portable handoff.
+- **Owns:** `docs/project/maintenance/{work_id}/skill-diagnostics.md` · **Avoid:** Do not modify the adopter application or treat installed runtime files as editable source-kit authority.
+- **Entry:** Run `corebase-devflow doctor` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
+- **Steps & output:** Follow `references/procedure.md` using `templates/skill-diagnostics.md`. Validate against `## Acceptance checklist`.
+- **Manual next:** none.

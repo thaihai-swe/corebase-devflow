@@ -43,7 +43,7 @@ STACK_TEMPLATES = {
 }
 
 
-def init_gates(project: Path | str, stack: str, dest: str = 'docs/project/quality-gates.json') -> dict:
+def init_gates(project: Path | str, stack: str, dest: str = '.corebase-devflow/config/quality-gates.json') -> dict:
     if stack not in STACK_TEMPLATES:
         raise ValueError('Unsupported stack; choose python, node, go, or rust')
     target = project_file(project, dest, required=False)
@@ -60,7 +60,7 @@ def init_gates(project: Path | str, stack: str, dest: str = 'docs/project/qualit
 def configuration(project: Path | str, locator: str) -> tuple[dict, str]:
     content, _ = read_source(project, locator, MAX_JSON_INPUT_BYTES)
     config = json_object(content)
-    validate_structure(config, json.loads((shared_dir() / 'quality-gates.schema.json').read_text(encoding='utf-8')), 'gates')
+    validate_structure(config, json.loads((shared_dir() / 'schemas' / 'quality-gates.schema.json').read_text(encoding='utf-8')), 'gates')
     seen = set()
     for gate in config['gates']:
         if gate['id'] in seen:
@@ -159,7 +159,7 @@ def validate_disposition(project: Path | str, data: dict, gate: dict, locator: s
     return decision['status']
 
 
-def evaluate(project: Path | str, work_id: str, locator: str = 'docs/project/quality-gates.json',
+def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflow/config/quality-gates.json',
              require_verification: bool = False, task_id: str | None = None,
              check_verification: bool = True, *, _state=None) -> dict:
     base = Path(project).resolve()
@@ -377,7 +377,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=('validate', 'evaluate', 'run', 'ingest', 'init'))
     parser.add_argument('--project', default='.')
-    parser.add_argument('--config', default='docs/project/quality-gates.json')
+    parser.add_argument('--config', default='.corebase-devflow/config/quality-gates.json')
     parser.add_argument('--stack', choices=tuple(STACK_TEMPLATES))
     parser.add_argument('--work-id')
     parser.add_argument('--task-id')

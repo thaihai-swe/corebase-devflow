@@ -2,7 +2,7 @@
   "schema_version": "1",
   "skill": "devflow-architecture-decision",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/architecture/architecture-overview.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/architecture/overview.md --outline --format slim",
   "inputs": [
     {
       "id": "decision_question",

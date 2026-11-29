@@ -15,9 +15,9 @@ from .limits import MAX_SOURCE_BYTES
 
 def registry(root: Path) -> list[dict]:
     candidates = [
-        root / 'shared/tool-providers-registry.json',
-        root / '.corebase-devflow/shared/tool-providers-registry.json',
-        kit_root() / 'shared/tool-providers-registry.json',
+        root / 'shared/schemas/tool-providers-registry.json',
+        root / '.corebase-devflow/shared/schemas/tool-providers-registry.json',
+        kit_root() / 'shared/schemas/tool-providers-registry.json',
     ]
     for path in candidates:
         if path.is_file():
@@ -29,7 +29,7 @@ def registry(root: Path) -> list[dict]:
 
 
 def configuration(root: Path) -> dict:
-    path = root / 'docs/project/tool-providers.md'
+    path = root / '.corebase-devflow/config/tool-providers.md'
     if not path.is_file():
         return {}
     text = path.read_text(encoding='utf-8')
@@ -74,7 +74,7 @@ def run_provider(root: Path | str, provider_id: str, action: str, timeout: int =
     base = Path(root).resolve()
     provider = inspect_providers(base, provider_id)[0]
     if not provider['active']:
-        raise ValueError('Provider is not selected in docs/project/tool-providers.md')
+        raise ValueError('Provider is not selected in .corebase-devflow/config/tool-providers.md')
     command = provider.get('actions', {}).get(action)
     if not isinstance(command, list) or not command or any(not isinstance(x, str) or not x for x in command):
         raise ValueError('Unknown or invalid provider action: ' + action)

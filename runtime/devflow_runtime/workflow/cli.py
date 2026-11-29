@@ -32,6 +32,7 @@ def main(argv=None) -> int:
     parser.add_argument('--reason')
     parser.add_argument('--source-ref', action='append', default=[])
     parser.add_argument('--delta-file')
+    parser.add_argument('--format', choices=('json', 'slim'), default='json')
     parser.add_argument('--human', action='store_true')
     args = parser.parse_args(argv)
     try:
@@ -66,8 +67,18 @@ def main(argv=None) -> int:
                 if not args.delta_file:
                     raise ValueError('workflow set-delta requires --delta-file PATH')
                 result = set_delta(args.project, args.work_id, args.delta_file)
-        rendered = json.dumps(result, indent=2 if args.human else None,
-                              separators=None if args.human else (',', ':'), ensure_ascii=False)
+        if op == 'status' and args.format == 'slim':
+            lines = [f'# workflow-status | active={result["work_count"]}']
+            for item in result.get('items', []):
+                st = item['stages']
+                flags = ''.join(k[0].upper() if st.get(k) else '-' for k in ('requirements', 'design', 'tests', 'verification'))
+                ts = item.get('tasks') or {}
+                tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
+                lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))}')
+            rendered = '\n'.join(lines)
+        else:
+            rendered = json.dumps(result, indent=2 if args.human else None,
+                                  separators=None if args.human else (',', ':'), ensure_ascii=False)
         print(rendered)
         rc = status_exit_code(result)
         log_telemetry(args.project, 'workflow ' + op, rc, started, len(rendered.encode('utf-8')))

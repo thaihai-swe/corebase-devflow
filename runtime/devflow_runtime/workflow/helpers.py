@@ -32,17 +32,18 @@ def init_work(project: Path | str, kind: str, slug: str) -> dict:
     base = Path(project).resolve()
     artifacts_rel = load_project_paths(base)['artifacts_root']
     artifacts_dir = project_file(base, artifacts_rel, required=False)
-    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    work_dir = artifacts_dir / 'work'
+    work_dir.mkdir(parents=True, exist_ok=True)
     max_num = 0
     pattern = re.compile(r'^' + prefix + r'-(\d+)(?:-|$)')
-    for root_dir in (artifacts_dir, artifacts_dir / 'archive'):
+    for root_dir in (work_dir, artifacts_dir, artifacts_dir / 'archive'):
         if root_dir.is_dir() and not root_dir.is_symlink():
             for entry in root_dir.iterdir():
                 m = pattern.match(entry.name)
                 if m:
                     max_num = max(max_num, int(m.group(1)))
     work_id = f'{prefix}-{max_num + 1:03d}'
-    folder = artifacts_dir / f'{work_id}-{slug}'
+    folder = work_dir / f'{work_id}-{slug}'
     folder.mkdir(parents=True, exist_ok=False)
     rel = folder.relative_to(base).as_posix()
     return {
@@ -80,7 +81,7 @@ def next_step(project: Path | str, work_id: str) -> dict:
     elif not tests.is_file() and 'test-specification.md' not in omissions:
         skill = 'devflow-engineering-tests'
         reason = 'test-specification.md missing and not omitted'
-    elif not task_file.is_file() and 'implementation-tasks.json' not in omissions and 'implementation-tasks.yaml' not in omissions:
+    elif not task_file.is_file() and 'implementation-tasks.json' not in omissions:
         skill = 'devflow-development-tasks'
         reason = 'Canonical task plan missing and not omitted'
     else:
@@ -225,11 +226,15 @@ def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
     if work_id:
         folders = [resolve_feature_workspace(base, work_id)]
     elif artifacts_dir.is_dir():
-        folders = sorted(
-            p for p in artifacts_dir.iterdir()
-            if p.is_dir() and not p.is_symlink() and p.name not in ('milestones', 'releases', 'archive')
-            and re.match(r'^(?:FEAT|BUG|EN)-\d+', p.name)
-        )
+        candidates = []
+        for scan_dir in (artifacts_dir / 'work', artifacts_dir):
+            if scan_dir.is_dir() and not scan_dir.is_symlink():
+                candidates.extend(
+                    p for p in scan_dir.iterdir()
+                    if p.is_dir() and not p.is_symlink() and p.name not in ('work', 'milestones', 'releases', 'archive')
+                    and re.match(r'^(?:FEAT|BUG|EN)-\d+', p.name)
+                )
+        folders = sorted(candidates, key=lambda p: p.name)
     else:
         folders = []
     for folder in folders:

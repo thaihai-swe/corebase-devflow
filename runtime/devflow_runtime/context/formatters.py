@@ -38,7 +38,7 @@ def pack_excerpt_lines(value):
     return value
 
 
-def render_slim(result: dict, short_hash: bool = False) -> str:
+def render_slim(result: dict, short_hash: bool = True) -> str:
     """Minimal plain-text envelope preserving status, digests, blockers, and untrusted boundaries."""
     status = result.get('status', 'UNKNOWN')
     complete = result.get('mandatory_context_complete')
@@ -47,6 +47,9 @@ def render_slim(result: dict, short_hash: bool = False) -> str:
     lines = [f'# devflow-slim-v1 | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
     if result.get('work_id'):
         lines.append(f'# work_id={result["work_id"]}' + (f' | skill={result["selected_skill"]}' if result.get('selected_skill') else ''))
+    if result.get('skipped_starters'):
+        skipped = ', '.join(f'{s["path"]}(NOT_STARTED)' for s in result['skipped_starters'])
+        lines.append(f'# skipped_starters={skipped}')
     blockers = list(result.get('blockers') or []) + list(result.get('assembly_blockers') or [])
     if isinstance(result.get('reuse_plan'), dict):
         blockers.extend(result['reuse_plan'].get('blockers') or [])

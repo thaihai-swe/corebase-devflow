@@ -56,8 +56,12 @@ def _scan_cross_work_dependents(project: Path, target_work_id: str) -> list[dict
     dependents = []
     if not artifacts_dir.is_dir() or artifacts_dir.is_symlink():
         return dependents
-    for entry in sorted(artifacts_dir.iterdir()):
-        if entry.name in ('milestones', 'releases', 'archive') or not entry.is_dir() or entry.is_symlink():
+    scan_dirs = [d for d in (artifacts_dir / 'work', artifacts_dir) if d.is_dir() and not d.is_symlink()]
+    entries = []
+    for sd in scan_dirs:
+        entries.extend(sorted(sd.iterdir()))
+    for entry in entries:
+        if entry.name in ('work', 'milestones', 'releases', 'archive') or not entry.is_dir() or entry.is_symlink():
             continue
         req = entry / 'requirements.md'
         if not req.is_file() or req.is_symlink():

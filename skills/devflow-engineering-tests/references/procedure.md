@@ -9,7 +9,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-
 1. Enumerate all in-scope `AC-*` IDs and applicable design decisions; separate externally observable behavior from internal invariants.
 2. Design positive, negative, boundary, authorization/security, and recovery scenarios (`TEST-001`, ...); document explicit reasons for any omitted category.
 3. For each scenario specify setup/fixtures, exact input/action, deterministic expected oracle, cleanup, and environment dependencies.
-4. Derive expected outcomes independently from ACs or trusted specifications—never by copying current implementation output. For regressions, plan a focused test that fails before the fix when practical.
+4. **Anti-mock & independent oracles:** Test through public seams with real fixtures; never mock the unit under test, assert private call counts, or copy current implementation output as expected results. For regressions, plan a focused test that fails before the fix when practical.
 5. Map every `TEST-*` ID to its `AC-*` IDs; flag uncovered ACs or untestable ambiguity as blockers.
 6. Classify unit, integration, contract, E2E, and NFR checks with exact commands when known (else `NOT_SPECIFIED`); mark all planned scenarios `NOT_RUN`.
 
@@ -23,11 +23,11 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/test-specification.md` at `artifacts/{work-id-and-name}/test-specification.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
+Populate `templates/test-specification.md` at `artifacts/work/{work-id-and-name}/test-specification.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
 
 ## Acceptance checklist
 
 - [ ] Every applicable `AC-*` maps to at least one `TEST-*` scenario or a documented gap.
 - [ ] Scenarios define setup, action, independent expected oracle, and cleanup.
 - [ ] Negative, boundary, security, and recovery applicability evaluated explicitly.
-- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

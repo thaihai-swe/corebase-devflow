@@ -221,9 +221,9 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
     if next_skill == 'devflow-development-tasks' and task_file.is_file():
         file_conditions['existing_plan'] = task_rel
     if next_skill in QUALITY_GATE_SKILLS:
-        file_conditions['quality_gates'] = 'docs/project/quality-gates.json'
+        file_conditions['quality_gates'] = '.corebase-devflow/config/quality-gates.json'
     if next_skill == 'devflow-engineering-specify' and 'governing_requirements' in declared and 'governing_requirements' not in bindings:
-        srs_rel = 'docs/requirements/software-requirements.md'
+        srs_rel = 'docs/product/requirements.md'
         srs_path = safe_file(base, srs_rel, False)
         if srs_path.is_file():
             try:

@@ -11,7 +11,8 @@ Run `corebase-devflow check --work-id ID` (for each included work item) and `cor
 3. Review cross-work integration evidence, packaging integrity, compatibility, migrations, observability, rollback, and recovery readiness with actual source-backed evidence.
 4. Check user-visible docs, known issues, and required approvals; retain `NOT_RUN` where evidence is absent.
 5. Only when release scope explicitly includes a named milestone closure assessment, evaluate its plan, work allocation, and integration gates and write separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`; otherwise record `NOT_APPLICABLE`.
-6. Produce an advisory `GO | NO-GO | CONDITIONAL` recommendation linked to evidence, residual risks, and authorized decision owner; leave sign-off `NOT_APPROVED` until granted.
+6. **Retro Capture:** Record 3 concise bullets: (a) root cause of any surprise/rework, (b) guardrail/test preventing recurrence, (c) pointer to update `docs/project/conventions.md` or `docs/project/memory/` via `devflow-system-knowledge` if warranted.
+7. Produce an advisory `GO | NO-GO | CONDITIONAL` recommendation linked to evidence, residual risks, and authorized decision owner; leave sign-off `NOT_APPROVED` until granted.
 
 ## Decision rules and boundaries
 
@@ -26,4 +27,4 @@ Populate `templates/release-readiness.md` at `artifacts/releases/{release-id-and
 - [ ] Included independent work IDs, candidate revision, target environment, and current verification reports cited.
 - [ ] Cross-work integration, migration, rollback, and operational evidence assessed; unrun checks remain `NOT_RUN`.
 - [ ] Milestone closure applicability recorded and kept separate from `release-readiness.md`.
-- [ ] Advisory recommendation separated from authorized sign-off; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Advisory recommendation separated from authorized sign-off; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

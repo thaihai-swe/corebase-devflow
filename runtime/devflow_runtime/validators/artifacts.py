@@ -40,7 +40,7 @@ def frontmatter(text: str) -> dict | None:
 
 
 def load_artifact_headings() -> dict:
-    spec_path = shared_dir() / 'artifact-headings.json'
+    spec_path = shared_dir() / 'schemas' / 'artifact-headings.json'
     if spec_path.is_file():
         return json.loads(spec_path.read_text(encoding='utf-8'))
     return {}
@@ -55,7 +55,7 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     if len(blocks) != 1 or len(blocks[0].encode('utf-8')) > 16_384:
         raise ValueError('Expected one stage applicability declaration of at most 16 KiB')
     data = json_object(blocks[0], duplicate_label='Duplicate stage applicability key: ')
-    allowed_keys = {'technical-design.md', 'test-specification.md', 'implementation-tasks.json', 'implementation-tasks.yaml'}
+    allowed_keys = {'technical-design.md', 'test-specification.md', 'implementation-tasks.json'}
     omissions = {}
     for key, val in data.items():
         if key not in allowed_keys or not isinstance(val, dict) or set(val) != {'reason', 'source_refs'}:
@@ -112,7 +112,7 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                 record(MUST_BLOCK, rel, str(exc), 'AMBIGUOUS_LEDGER')
                 continue
         if not f.is_file():
-            if name in omitted or (name == 'implementation-tasks.json' and 'implementation-tasks.yaml' in omitted):
+            if name in omitted:
                 record(INFO, rel, 'Stage omitted via valid stage-applicability declaration', 'STAGE_OMITTED')
                 continue
             record(SHOULD_WARN, rel, 'Missing stage artifact (may be work in progress)', 'MISSING_STAGE')
@@ -203,4 +203,42 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                     record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file missing: {ev_path}', 'MISSING_EVIDENCE')
                 elif planned and test not in planned:
                     record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
+    return findings
+
+
+def check_docs(root: Path | str) -> list[dict]:
+    """Validate adopter docs/ frontmatter, acceptance hygiene, and relative Markdown links."""
+    from urllib.parse import unquote
+    from ..common import document_placeholders, document_status, load_project_paths, parse_frontmatter, project_file
+
+    base = Path(root).resolve()
+    docs_rel = load_project_paths(base)['docs_root']
+    docs_dir = project_file(base, docs_rel, required=False)
+    findings = []
+    if not docs_dir.is_dir() or docs_dir.is_symlink():
+        return [{'severity': MUST_BLOCK, 'code': 'MISSING_DOCS_ROOT', 'path': docs_rel,
+                 'message': f'Docs directory not found or unsafe: {docs_rel}'}]
+    for md in sorted(docs_dir.rglob('*.md')):
+        if md.is_symlink() or not md.is_file():
+            continue
+        rel = md.relative_to(base).as_posix()
+        text = md.read_text(encoding='utf-8', errors='replace')
+        meta = parse_frontmatter(text)
+        status = document_status(text)
+        if not meta:
+            findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel,
+                             'message': 'Missing YAML frontmatter metadata'})
+        elif status == 'ACCEPTED':
+            approval_val = (meta.get('approval') or '').upper()
+            if approval_val == 'NOT_APPROVED' or document_placeholders(text):
+                findings.append({'severity': MUST_BLOCK, 'code': 'UNSUPPORTED_ACCEPTANCE', 'path': rel,
+                                 'message': 'ACCEPTED document still contains NOT_APPROVED or unresolved placeholders'})
+        for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', text):
+            ref = unquote(raw.strip('<>').split('#')[0].strip())
+            if not ref or '://' in ref or ref.startswith(('mailto:', '{{')):
+                continue
+            target = (md.parent / ref).resolve()
+            if not target.is_relative_to(base) or not target.exists():
+                findings.append({'severity': SHOULD_WARN, 'code': 'BROKEN_DOC_LINK', 'path': rel,
+                                 'message': f'Broken relative link: {ref}'})
     return findings

@@ -34,15 +34,12 @@ for _source in sorted((KIT / 'runtime/devflow_runtime').rglob('*.py')):
         RUNTIME_SOURCES[_source.relative_to(KIT / 'runtime').as_posix()] = _source.relative_to(KIT).as_posix()
 
 FOLDERS = (
-    'docs/project', 'docs/project/memory',
-    'docs/product', 'docs/requirements',
-    'docs/architecture', 'docs/architecture/decisions',
-    'docs/architecture/diagrams', 'docs/design',
-    'docs/design/component-designs', 'docs/delivery',
-    'artifacts',
+    'docs/project',
+    'docs/product',
+    'docs/architecture',
+    '.corebase-devflow/config',
+    'artifacts/work',
 )
-MINIMAL_DOCUMENTS = ('docs-readme.md', 'project-profile.md')
-MINIMAL_FOLDERS = ('docs/project', 'artifacts')
 CLAUDE_TOOL_PROFILES = {
     'read_only': 'Read, Glob, Grep, Bash(corebase-devflow:*)',
     'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(corebase-devflow:*)',
@@ -212,7 +209,7 @@ def desired_files(host: str, include_shared: bool = True, host_policy: bool = Tr
     return files
 
 
-def starter_files(root: Path, init_mode: str = 'minimal') -> dict[str, bytes]:
+def starter_files(root: Path) -> dict[str, bytes]:
     assets = KIT / 'workspace-assets/project-foundation'
     agents_starter = KIT / 'workspace-assets/agents-starter.md'
     if agents_starter.is_symlink():
@@ -222,9 +219,7 @@ def starter_files(root: Path, init_mode: str = 'minimal') -> dict[str, bytes]:
     agents_text = agents_text.replace('UNKNOWN (update during `devflow-product-init`)', detected['stack'], 1)
     agents_text = agents_text.replace('- **Build / lint / test commands:** UNKNOWN', f'- **Build / lint / test commands:** {detected["commands"]}', 1)
     scaffolds = {'AGENTS.md': agents_text.encode('utf-8')}
-    selected = MINIMAL_DOCUMENTS if init_mode == 'minimal' else tuple(PROJECT_DOCUMENTS)
-    for name in selected:
-        destination, _ = PROJECT_DOCUMENTS[name]
+    for name, (destination, _) in PROJECT_DOCUMENTS.items():
         source = assets / name
         if source.is_symlink():
             raise ValueError('Symlink in project foundation: ' + name)
@@ -263,12 +258,10 @@ def existing_brownfield_docs(root: Path) -> list[str]:
 
 
 def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
-            init_mode: str = 'minimal', host_policy: bool = True) -> dict:
+            host_policy: bool = True) -> dict:
     root = Path(root).resolve()
     if not root.is_dir():
         raise ValueError('Target project does not exist')
-    if init_mode not in ('minimal', 'full'):
-        raise ValueError('Unknown init mode: ' + str(init_mode))
     host = safe_host(root, host)
     if mode not in ('apply', 'upgrade', 'validate', 'dry-run', 'uninstall', 'template-diff'):
         raise ValueError('Unknown installation mode')
@@ -280,11 +273,10 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
         initialize = False
     initialization = {
         'enabled': initialize and mode != 'uninstall',
-        'init_mode': init_mode,
         'reconciliation_paths': reconciliation,
         'existing_docs_detected': brownfield,
         'reason': 'Symlink under docs/ requires reconciliation; no foundations created' if reconciliation
-        else f'Create missing {init_mode} project foundations only (existing files preserved)' if initialize and mode != 'uninstall'
+        else 'Create missing project foundations only (existing files preserved)' if initialize and mode != 'uninstall'
         else 'Project initialization disabled',
     }
     state = load_state(root)
@@ -326,8 +318,8 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
     if mode == 'validate':
         if host not in state['hosts'] or not within(root, MANIFEST).is_file():
             conflicts.append('No central installation for ' + host)
-    scaffold = starter_files(root, init_mode) if initialize and mode != 'uninstall' else {}
-    active_folders = MINIMAL_FOLDERS if init_mode == 'minimal' else FOLDERS
+    scaffold = starter_files(root) if initialize and mode != 'uninstall' else {}
+    active_folders = FOLDERS
     folders = []
     if initialize and mode != 'uninstall':
         for p in active_folders:
@@ -420,13 +412,12 @@ def main() -> None:
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
     parser.add_argument('--init', dest='initialize', action='store_true')
     parser.add_argument('--no-init', dest='initialize', action='store_false')
-    parser.add_argument('--init-mode', choices=('minimal', 'full'), default='minimal')
     parser.add_argument('--host-policy', dest='host_policy', action='store_true')
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
     parser.set_defaults(mode='apply', initialize=True, host_policy=True)
     a = parser.parse_args()
     try:
-        print(json.dumps(install(a.target, a.host, a.mode, a.initialize, a.init_mode, a.host_policy), indent=2))
+        print(json.dumps(install(a.target, a.host, a.mode, a.initialize, a.host_policy), indent=2))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + '\n')
 

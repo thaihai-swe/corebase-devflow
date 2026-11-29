@@ -63,7 +63,7 @@
     {
       "id": "technical_design",
       "owner": "devflow-engineering-design",
-      "default_path": "artifacts/{work-id-and-name}/technical-design.md",
+      "default_path": "artifacts/work/{work-id-and-name}/technical-design.md",
       "required_headings": [
         "Scope and constraints",
         "Design decisions",

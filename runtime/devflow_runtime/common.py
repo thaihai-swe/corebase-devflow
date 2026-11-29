@@ -9,7 +9,7 @@ from .limits import MAX_JSON_INPUT_BYTES, MAX_PATH_DEPTH, MAX_PATH_LEN
 
 IDENTIFIER = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}'
 CHECK_RESULTS = ('NOT_RUN', 'PASS', 'FAIL', 'BLOCKED', 'DEFERRED', 'WAIVED')
-TASK_FILENAMES = ('implementation-tasks.json', 'implementation-tasks.yaml')
+TASK_FILENAME = 'implementation-tasks.json'
 MANAGED_GITIGNORE = (
     b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
     b'.venv/\n'
@@ -29,15 +29,12 @@ _SCHEMA_TYPES = {
 PROJECT_DOCUMENTS = {
     'docs-readme.md': ('docs/README.md', 'project documentation index'),
     'project-profile.md': ('docs/project/project-profile.md', 'devflow-product-init'),
-    'engineering-conventions.md': ('docs/project/engineering-conventions.md', 'project maintainers'),
-    'code-design.md': ('docs/project/code-design.md', 'project maintainers'),
+    'conventions.md': ('docs/project/conventions.md', 'project maintainers'),
     'glossary.md': ('docs/project/glossary.md', 'project maintainers'),
-    'tool-providers.md': ('docs/project/tool-providers.md', 'project maintainers'),
     'product-definition.md': ('docs/product/product-definition.md', 'devflow-product-define'),
-    'software-requirements.md': ('docs/requirements/software-requirements.md', 'devflow-product-define'),
-    'architecture-overview.md': ('docs/architecture/architecture-overview.md', 'devflow-architecture-design'),
-    'design-overview.md': ('docs/design/design-overview.md', 'project documentation index'),
-    'milestone-roadmap.md': ('docs/delivery/milestone-roadmap.md', 'devflow-planning-roadmap'),
+    'requirements.md': ('docs/product/requirements.md', 'devflow-product-define'),
+    'architecture-overview.md': ('docs/architecture/overview.md', 'devflow-architecture-design'),
+    'tool-providers.md': ('.corebase-devflow/config/tool-providers.md', 'project maintainers'),
 }
 
 
@@ -60,6 +57,14 @@ def runtime_project_root() -> Path:
 def shared_dir() -> Path:
     base = kit_root()
     return base / 'shared'
+
+
+def shared_policies_dir() -> Path:
+    return shared_dir() / 'policies'
+
+
+def shared_schemas_dir() -> Path:
+    return shared_dir() / 'schemas'
 
 
 def load_project_paths(root: Path | str) -> dict:
@@ -94,14 +99,48 @@ def load_local_settings(root: Path | str) -> dict:
         return {}
 
 
-def document_status(content: str) -> str | None:
-    """Read conventional document status metadata (frontmatter or top-header Status)."""
+def parse_frontmatter(content: str) -> dict[str, str]:
+    """Parse flat key: value metadata from leading YAML frontmatter."""
+    if not content.startswith('---\n'):
+        return {}
+    parts = content.split('---\n', 2)
+    if len(parts) != 3:
+        return {}
+    meta: dict[str, str] = {}
+    for line in parts[1].splitlines():
+        m = re.match(r'^([A-Za-z0-9_-]+):\s*(.*?)\s*$', line)
+        if m:
+            meta[m.group(1).lower()] = m.group(2).strip().strip('"').strip("'")
+    return meta
+
+
+def update_frontmatter(content: str, updates: dict[str, str]) -> str:
+    """Update or insert flat key: value fields inside leading YAML frontmatter."""
     if content.startswith('---\n'):
-        header = content.split('---\n', 2)
-        if len(header) == 3:
-            match = re.search(r'(?m)^status:\s*([A-Za-z_]+)\s*$', header[1])
-            if match:
-                return match.group(1).upper()
+        parts = content.split('---\n', 2)
+        if len(parts) == 3:
+            lines = parts[1].splitlines()
+            remaining = {k.lower(): (k, v) for k, v in updates.items()}
+            out = []
+            for line in lines:
+                m = re.match(r'^([A-Za-z0-9_-]+):', line)
+                if m and m.group(1).lower() in remaining:
+                    key, val = remaining.pop(m.group(1).lower())
+                    out.append(f'{key}: {val}')
+                else:
+                    out.append(line)
+            for key, val in remaining.values():
+                out.append(f'{key}: {val}')
+            return '---\n' + '\n'.join(out) + '\n---\n' + parts[2]
+    header = '\n'.join(f'{k}: {v}' for k, v in updates.items())
+    return f'---\n{header}\n---\n\n' + content
+
+
+def document_status(content: str) -> str | None:
+    """Read document status metadata from YAML frontmatter (or top-header Status)."""
+    meta = parse_frontmatter(content)
+    if meta.get('status'):
+        return meta['status'].upper()
     fenced = False
     for line in content.splitlines()[:80]:
         if re.match(r'^\s*(```|~~~)', line):
@@ -281,19 +320,9 @@ def bounded_json(path: Path | str, maximum: int = MAX_JSON_INPUT_BYTES) -> dict:
     return json_object(raw)
 
 
-def resolve_task_file(work: Path | str, default_name: str = 'implementation-tasks.json') -> Path:
-    """Resolve canonical task file (.json or .yaml); reject ambiguous dual ledgers."""
-    work_dir = Path(work)
-    existing = []
-    for name in TASK_FILENAMES:
-        candidate = project_file(work_dir, name, required=False)
-        if candidate.is_file():
-            existing.append(candidate)
-    if len(existing) > 1:
-        raise ValueError('Ambiguous task ledger: both implementation-tasks.json and implementation-tasks.yaml exist; reconcile explicitly')
-    if existing:
-        return existing[0]
-    return project_file(work_dir, default_name, required=False)
+def resolve_task_file(work: Path | str, default_name: str = TASK_FILENAME) -> Path:
+    """Resolve the canonical JSON task ledger path."""
+    return project_file(Path(work), default_name, required=False)
 
 
 def resolve_feature_workspace(root: Path | str, feature_id: str, milestone_id: str | None = None,
@@ -306,11 +335,19 @@ def resolve_feature_workspace(root: Path | str, feature_id: str, milestone_id: s
     parent = project_file(base, artifacts_rel, required=False)
     if parent.is_symlink() or not parent.is_dir():
         raise ValueError('Artifacts directory not found or unsafe')
-    reserved = {'milestones', 'releases', 'archive'}
-    matches = [
-        p for p in sorted(parent.iterdir())
-        if p.name not in reserved and (p.name == feature_id or p.name.startswith(feature_id + '-'))
-    ]
+    reserved = {'work', 'milestones', 'releases', 'archive'}
+    matches = []
+    work_root = parent / 'work'
+    if work_root.is_dir() and not work_root.is_symlink():
+        matches.extend(
+            p for p in sorted(work_root.iterdir())
+            if p.name == feature_id or p.name.startswith(feature_id + '-')
+        )
+    if not matches:
+        matches = [
+            p for p in sorted(parent.iterdir())
+            if p.name not in reserved and (p.name == feature_id or p.name.startswith(feature_id + '-'))
+        ]
     if not matches and include_archive:
         arch = parent / 'archive'
         if arch.is_dir() and not arch.is_symlink():

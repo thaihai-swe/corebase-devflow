@@ -1,27 +1,37 @@
 ---
-work_id: UNKNOWN
 status: DRAFT
-owner_skill: devflow-product-init
+owner: devflow-product-init
 source_refs: []
 approval: NOT_APPROVED
 ---
 
 # Project Profile
 
-## Workspace classification and layout
+## Project identity and scope
+- Project name: UNKNOWN
+- Purpose and intended users: UNKNOWN
+- Scope summary and exclusions: UNKNOWN
 - Classification (`greenfield | brownfield | partly_initialized`): UNKNOWN
-- Managed kit paths (`.corebase-devflow/`, `<host>/skills/`) vs. project-owned paths: UNKNOWN
 
-## Observed technology stack and commands
-| Aspect | Observed value (or `UNKNOWN`) | Source path |
-|---|---|---|
-| Languages / runtimes | UNKNOWN | UNKNOWN |
-| Build / test / lint commands | UNKNOWN | UNKNOWN |
-| Key dependencies | UNKNOWN | UNKNOWN |
+## Repository and entry points
+| Concern | Observed path or command | Source / revision | Confirmed or unknown |
+|---|---|---|---|
+| Languages / runtimes | UNKNOWN | UNKNOWN | UNKNOWN |
+| Build / test / lint commands | UNKNOWN | UNKNOWN | UNKNOWN |
+| Key dependencies | UNKNOWN | UNKNOWN | UNKNOWN |
 
-## Documentation reconciliation and gaps
-| Canonical path | State (`PRESENT \| MISSING \| ALTERNATE`) | Owner / note |
-|---|---|---|
+## Canonical project document index
+| Concern | Canonical path | State (`PRESENT \| MISSING \| ALTERNATE`) | Owner / note |
+|---|---|---|---|
+
+## Confirmed facts and unknowns
+| Fact or unresolved question | Source / revision | Confidence or status | Owner / next check |
+|---|---|---|---|
+
+## Review and freshness
+- Inspected paths and revision: UNKNOWN
+- Actual checks and evidence: NOT_RUN
+- Review decision and authority: NOT_APPROVED
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE

@@ -1,4 +1,4 @@
-"""Clean 4-verb Context CLI (get, assemble, handoff, metrics) — zero legacy aliases."""
+"""Clean 4-verb Context CLI (get, assemble, handoff, metrics)."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +34,8 @@ def main(argv=None) -> int:
         if name in ('get', 'assemble'):
             p.add_argument('--format', choices=('json', 'compact', 'slim'), default=None,
                            help='Output format (default: local.json default_format or json)')
-            p.add_argument('--short-hash', action='store_true', help='Display 12-char SHA-256 prefix in slim output')
+            p.add_argument('--short-hash', action='store_true', help='Display 12-char SHA-256 prefix in slim output (default in slim)')
+            p.add_argument('--full-hash', action='store_true', help='Display full 64-char SHA-256 digest in slim output')
             p.add_argument('--max-lines', type=int, default=None)
             p.add_argument('--max-sources', type=int, default=None)
             p.add_argument('--max-context-bytes', type=int, default=None)
@@ -179,7 +180,10 @@ def main(argv=None) -> int:
             result = context_metrics(args.project, bounded_json(args.selection))
 
         fmt = getattr(args, 'format', None) or local_cfg.get('default_format')
-        short_hash = bool(getattr(args, 'short_hash', False) or local_cfg.get('short_hash', False))
+        if fmt == 'slim':
+            short_hash = not bool(getattr(args, 'full_hash', False))
+        else:
+            short_hash = bool(getattr(args, 'short_hash', False) or local_cfg.get('short_hash', False))
         output, rendered = present(result, options['max_response_bytes'], args.human, fmt=fmt, short_hash=short_hash)
         rc = status_exit_code(output)
         print(rendered)

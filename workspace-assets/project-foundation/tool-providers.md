@@ -48,9 +48,9 @@ Configure active providers and execution modes in this file's frontmatter:
   - `optional` (default): Missing or unavailable executables report `DEFERRED` without breaking gates or workflows.
   - `required`: A missing executable returns `BLOCKED`. A command with a nonzero exit code returns `FAIL`.
 
-All supported providers, executable commands, and action mappings are declared in `shared/tool-providers-registry.json`.
+All supported providers, executable commands, and action mappings are declared in `shared/schemas/tool-providers-registry.json`.
 
-The project may supply an explicitly reviewed local provider registry. The installed reference registry is `.corebase-devflow/shared/tool-providers-registry.json`; provider execution is optional and does not come from the context launcher. Use a maintainer-selected provider utility when available, with explicit host tool authorization. No provider is activated by installing skills.
+The project may supply an explicitly reviewed local provider registry. The installed reference registry is `.corebase-devflow/shared/schemas/tool-providers-registry.json`; provider execution is optional and does not come from the context launcher. Use a maintainer-selected provider utility when available, with explicit host tool authorization. No provider is activated by installing skills.
 
 ---
 
@@ -61,11 +61,11 @@ Detailed setup, prerequisite, and tool mapping guides:
 These are optional project-owned destinations named by the registry. Normal installation does not create them. The source kit and release include guide templates under `workspace-assets/project-foundation/providers/`.
 
 1. **Review Provider**:
-   - `docs/project/providers/open-code-review.md` (`ocr`)
+   - `.corebase-devflow/config/providers/open-code-review.md` (`ocr`)
 2. **Code Intelligence Provider**:
-   - `docs/project/providers/gitnexus.md` (`gitnexus`)
+   - `.corebase-devflow/config/providers/gitnexus.md` (`gitnexus`)
 3. **Model Context Protocol (MCP) Provider**:
-   - `docs/project/providers/codebase-memory-mcp.md` (`codebase-memory-mcp`)
+   - `.corebase-devflow/config/providers/codebase-memory-mcp.md` (`codebase-memory-mcp`)
 
 ---
 

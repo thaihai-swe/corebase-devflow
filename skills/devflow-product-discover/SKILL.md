@@ -5,28 +5,7 @@ description: Research product problems or existing repository behavior and surfa
 
 # devflow-product-discover
 
-## When to use
-
-User asks for evidence-backed discovery of an existing product, problem, workflow or codebase.
-
-**Do not use for:** Do not approve product strategy, change implementation, or manufacture stakeholder research.
-
-## Responsibility and boundaries
-
-This skill owns `docs/product/discovery.md` (or the adopter project's pre-existing reconciled equivalent).
-
-## Entry and context
-
-Read `references/contract.json` and `.corebase-devflow/shared/core-protocol.md` (source kit: `shared/core-protocol.md`). Fetch specific sections of `workflow-and-handoffs.md`, `context-selection.md`, or `task-workflow.md` on demand.
-
-## Execution
-
-Apply relevant steps in `references/procedure.md`.
-
-## Deliverable and review
-
-Use `templates/discovery-report.md` to structure the output; validate against `## Acceptance checklist` in `references/procedure.md`.
-
-## Manual handoff
-
-Suggested next skill(s): devflow-product-define, devflow-engineering-specify. Return the shared portable handoff.
+- **Owns:** `docs/product/discovery.md` · **Avoid:** Do not approve product strategy, change implementation, or manufacture stakeholder research.
+- **Entry:** Run `corebase-devflow context get --file docs/project/project-profile.md --outline --format slim` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
+- **Steps & output:** Follow `references/procedure.md` using `templates/discovery-report.md`. Validate against `## Acceptance checklist`.
+- **Manual next:** devflow-product-define, devflow-engineering-specify.

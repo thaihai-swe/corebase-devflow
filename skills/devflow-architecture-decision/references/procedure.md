@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/architecture/architecture-overview.md --outline --format slim` and read `references/contract.json`.
+Run `corebase-devflow context get --file docs/architecture/overview.md --outline --format slim` and read `references/contract.json`.
 
 ## Work method
 
@@ -28,4 +28,4 @@ Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{w
 - [ ] At least two feasible alternatives (or documented one-option constraint) evaluated.
 - [ ] Consequences, reversibility, and migration impact are explicit.
 - [ ] Prior accepted ADRs preserved with supersession links, never overwritten.
-- [ ] Proposal/approval state and authority are recorded accurately; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Proposal/approval state and authority are recorded accurately; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

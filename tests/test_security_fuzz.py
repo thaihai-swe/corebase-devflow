@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.common import json_object, project_file  # noqa: E402
 from devflow_runtime.context.sources import inspect_excerpt, safe_file  # noqa: E402
 from devflow_runtime.tasks.lifecycle import run_check_command  # noqa: E402
-from devflow_runtime.tasks.yaml_reader import load_yaml_subset  # noqa: E402
+from devflow_runtime.tasks.schema import parse as parse_task_json  # noqa: E402
 
 
 class SecurityFuzzTests(unittest.TestCase):
@@ -50,12 +50,9 @@ class SecurityFuzzTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             json_object('{"a": 1, "a": 2}')
 
-    def test_yaml_depth_and_size_bombs_rejected(self):
-        deep = '\n'.join(('  ' * i) + f'k{i}:' for i in range(40)) + '\n' + ('  ' * 40) + 'v: 1\n'
+    def test_oversized_task_json_rejected(self):
         with self.assertRaises(ValueError):
-            load_yaml_subset(deep)
-        with self.assertRaises(ValueError):
-            load_yaml_subset('a: ' + ('x' * 600_000))
+            parse_task_json('{"a": "' + ('x' * 2_100_000) + '"}')
 
     def test_prompt_injection_treated_as_untrusted_data(self):
         with tempfile.TemporaryDirectory() as tmp:

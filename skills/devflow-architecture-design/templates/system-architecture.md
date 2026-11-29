@@ -1,37 +1,42 @@
 ---
-work_id: UNKNOWN
 status: DRAFT
-owner_skill: devflow-architecture-design
+owner: devflow-architecture-design
 source_refs: []
 approval: NOT_APPROVED
 ---
 
-# System Architecture — [work ID]
+# Architecture & Shared Design Overview
 
-## Drivers and quality scenarios
+## Architectural Drivers
 | Driver/NFR ID | Scenario | Priority | Verification method |
 |---|---|---|---|
 
-## System boundaries
-| Component | Owner | Dependencies | Observed or proposed |
-|---|---|---|---|
+## System Context and Boundaries
+- Actors, external systems, trust boundaries, and scope: UNKNOWN
 
-## Interfaces, data owners and trust zones
+## Components and Shared Design Index
+| Component | Responsibility | Data owner | Canonical design / source | Status |
+|---|---|---|---|---|
+
+## Interfaces and Data Flows
 | Interface / flow | Producer | Consumer | Contract & trust boundary |
 |---|---|---|---|
 
-## Operational and failure paths
+## Operational and Failure Behavior
 | Scenario | Expected behavior | Recovery / fallback | Evidence |
 |---|---|---|---|
 
-## Tradeoffs and ADRs
+## Tradeoffs and Decisions
 | Option | Benefits | Risks | ADR / open decision |
 |---|---|---|---|
 
-## Migration and conformance
-- Existing behavior preserved: UNKNOWN
-- Diagram paths: NONE
-- Conformance checks: NOT_RUN
+## Diagram References
+- Diagram paths under `docs/architecture/diagrams/`: NONE
+
+## Review, risks and unknowns
+- Requirement sources and revisions: UNKNOWN
+- Code conventions: `docs/project/conventions.md`
+- Authorized architecture review and evaluated revision: NOT_APPROVED
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE

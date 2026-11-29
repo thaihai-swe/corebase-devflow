@@ -5,28 +5,7 @@ description: Curate durable project knowledge with sources, scope, freshness and
 
 # devflow-system-knowledge
 
-## When to use
-
-User requests to record, reconcile, or refresh source-backed project knowledge, standards or glossary terms.
-
-**Do not use for:** Do not turn unverified notes into binding instructions or create a hidden memory database.
-
-## Responsibility and boundaries
-
-This skill owns `docs/project/memory/{work_id}.md` (or the adopter project's pre-existing reconciled equivalent).
-
-## Entry and context
-
-Read `references/contract.json` and `.corebase-devflow/shared/core-protocol.md` (source kit: `shared/core-protocol.md`). Fetch specific sections of `workflow-and-handoffs.md`, `context-selection.md`, or `task-workflow.md` on demand.
-
-## Execution
-
-Apply relevant steps in `references/procedure.md`.
-
-## Deliverable and review
-
-Use `templates/knowledge-record.md` to structure the output; validate against `## Acceptance checklist` in `references/procedure.md`.
-
-## Manual handoff
-
-Suggested next skill(s): none by default. Return the shared portable handoff.
+- **Owns:** `docs/project/memory/{work_id}.md` · **Avoid:** Do not turn unverified notes into binding instructions or create a hidden memory database.
+- **Entry:** Run `corebase-devflow context get --file docs/project/conventions.md --outline --format slim` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
+- **Steps & output:** Follow `references/procedure.md` using `templates/knowledge-record.md`. Validate against `## Acceptance checklist`.
+- **Manual next:** none.

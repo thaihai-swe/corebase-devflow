@@ -20,11 +20,11 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-development-
 
 ## Output and handoff
 
-Write `artifacts/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Run `context handoff --create --validate --work-id ID --skill devflow-development-tasks` and suggest `devflow-development-implement` manually.
+Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Run `context handoff --create --validate --work-id ID --skill devflow-development-tasks` and suggest `devflow-development-implement` manually.
 
 ## Acceptance checklist
 
 - [ ] Schema version `"2"` JSON validates via `task validate`; task IDs are unique and dependencies are acyclic.
 - [ ] Each task defines objective/AC, test IDs, target paths, preservation/exclusions, completion evidence, and stop conditions.
 - [ ] Unapproved design changes and missing preconditions remain visible; approval is `NOT_APPROVED` until explicitly approved.
-- [ ] Plan revisions preserve execution/verification history; complete Shared completion checks in `.corebase-devflow/shared/engineering-integrity.md`.
+- [ ] Plan revisions preserve execution/verification history; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

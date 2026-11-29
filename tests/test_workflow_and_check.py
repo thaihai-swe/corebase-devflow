@@ -52,7 +52,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(created['work_id'], 'BUG-001')
 
             # Write requirements.md before recording stage omissions
-            req = p / 'artifacts/BUG-001-off-by-one/requirements.md'
+            req = p / 'artifacts/work/BUG-001-off-by-one/requirements.md'
             req.write_text(
                 '---\nwork_id: BUG-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n---\n\n'
                 '# BUG-001\n\n## Work identity and scope\nFix\n\n## Behavioral specification\nAC-001\n\n'
@@ -84,7 +84,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
     def test_resilient_multiline_srs_delta_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
-            srs = p / 'docs/requirements/software-requirements.md'
+            srs = p / 'docs/product/requirements.md'
             srs.parent.mkdir(parents=True)
             srs_text = (
                 '# Software Requirements\n\n'
@@ -144,7 +144,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
 
             rc, qinit = run_mod('devflow_runtime.quality', ['init', '--project', tmp, '--stack', 'python'])
             self.assertEqual(rc, 0, qinit)
-            self.assertTrue((p / 'docs/project/quality-gates.json').is_file())
+            self.assertTrue((p / '.corebase-devflow/config/quality-gates.json').is_file())
             rc, qval = run_mod('devflow_runtime.quality', ['validate', '--project', tmp])
             self.assertEqual(rc, 0, qval)
 

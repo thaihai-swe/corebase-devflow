@@ -20,7 +20,26 @@ from ..errors import (
 )
 from ..workflow.impact import analyze as impact_analyze
 from ..workflow.living_specs import preview as delta_preview
-from .artifacts import check_work_artifacts
+from .artifacts import check_docs, check_work_artifacts
+
+
+def run_check_docs(project: Path | str, *, strict: bool = False) -> dict:
+    base = Path(project).resolve()
+    findings = check_docs(base)
+    must_blocks = [f for f in findings if f['severity'] == MUST_BLOCK]
+    warns = [f for f in findings if f['severity'] == SHOULD_WARN]
+    blocked = bool(must_blocks) or (strict and bool(warns))
+    return {
+        'schema': 'devflow-check-v2',
+        'scope': 'docs',
+        'status': 'REVIEW_REQUIRED' if blocked else 'STRUCTURALLY_CHECKED',
+        'project_snapshot': git_snapshot(base),
+        'counts': {MUST_BLOCK: len(must_blocks), SHOULD_WARN: len(warns),
+                   'INFO': sum(f['severity'] == 'INFO' for f in findings)},
+        'findings': findings,
+        'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
+        'next_skill_auto_invoked': False,
+    }
 
 
 def run_check(project: Path | str, work_id: str, *, strict: bool = False,
@@ -92,7 +111,8 @@ def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description='Unified DevFlow structural, freshness, impact, and delta check.')
     parser.add_argument('--project', default='.')
-    parser.add_argument('--work-id', required=True)
+    parser.add_argument('--work-id')
+    parser.add_argument('--docs', action='store_true', help='Check adopter docs/ frontmatter, acceptance hygiene, and internal links')
     parser.add_argument('--milestone-id')
     parser.add_argument('--strict', action='store_true', help='Fail on SHOULD_WARN findings too')
     parser.add_argument('--impact', action='store_true', help='Include declared dependency impact analysis')
@@ -101,17 +121,39 @@ def main(argv=None) -> int:
     parser.add_argument('--changed-file', action='append', default=[])
     parser.add_argument('--changed-id', action='append', default=[])
     parser.add_argument('--base-revision')
+    parser.add_argument('--format', choices=('json', 'slim'), default='json')
     parser.add_argument('--human', action='store_true')
     args = parser.parse_args(argv)
     try:
-        expected = bounded_json(safe_file(args.project, args.expected_sources, True), 65_536) if args.expected_sources else None
-        result = run_check(
-            args.project, args.work_id, strict=args.strict, milestone_id=args.milestone_id,
-            include_impact=args.impact, include_delta=args.delta, expected_sources=expected,
-            changed_files=args.changed_file, changed_ids=args.changed_id, base_revision=args.base_revision,
-        )
-        rendered = json.dumps(result, indent=2 if args.human else None,
-                              separators=None if args.human else (',', ':'), ensure_ascii=False)
+        if args.docs and not args.work_id:
+            result = run_check_docs(args.project, strict=args.strict)
+        elif args.work_id:
+            expected = bounded_json(safe_file(args.project, args.expected_sources, True), 65_536) if args.expected_sources else None
+            result = run_check(
+                args.project, args.work_id, strict=args.strict, milestone_id=args.milestone_id,
+                include_impact=args.impact, include_delta=args.delta, expected_sources=expected,
+                changed_files=args.changed_file, changed_ids=args.changed_id, base_revision=args.base_revision,
+            )
+            if args.docs:
+                doc_findings = check_docs(args.project)
+                result['findings'].extend(doc_findings)
+                must_blocks = [f for f in result['findings'] if f['severity'] == MUST_BLOCK]
+                warns = [f for f in result['findings'] if f['severity'] == SHOULD_WARN]
+                result['counts'] = {MUST_BLOCK: len(must_blocks), SHOULD_WARN: len(warns),
+                                    'INFO': sum(f['severity'] == 'INFO' for f in result['findings'])}
+                if must_blocks or (args.strict and warns):
+                    result['status'] = 'REVIEW_REQUIRED'
+        else:
+            raise ValueError('Provide --work-id, --docs, or both')
+        if args.format == 'slim':
+            c = result['counts']
+            lines = [f'# devflow-check-v2 | status={result["status"]} | blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]} info={c["INFO"]}']
+            for f in result['findings']:
+                lines.append(f'{f["severity"]} | {f["code"]} | {f["path"]} | {f["message"]}')
+            rendered = '\n'.join(lines)
+        else:
+            rendered = json.dumps(result, indent=2 if args.human else None,
+                                  separators=None if args.human else (',', ':'), ensure_ascii=False)
         print(rendered)
         rc = EXIT_REVIEW if result['status'] != 'STRUCTURALLY_CHECKED' else EXIT_OK
         log_telemetry(args.project, 'check', rc, started, len(rendered.encode('utf-8')))

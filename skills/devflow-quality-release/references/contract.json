@@ -30,7 +30,7 @@
       "id": "quality_gates",
       "necessity": "conditional",
       "source": "project-canonical",
-      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {

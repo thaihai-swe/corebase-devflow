@@ -57,6 +57,7 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     assembly_blockers = []
     projected_roles = []
     refresh_diffs = {}
+    skipped_starters = []
 
     for decision in plan_result['decisions']:
         role = decision['role']
@@ -70,11 +71,21 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
                 continue
             if source['decision'] not in ('READ_SECTION', 'REFRESH', 'REUSE_REFERENCE'):
                 continue
+            if not is_high and role not in choices and source['path'].startswith('docs/'):
+                from ..common import document_status
+                p_cand = Path(project).resolve() / source['path']
+                if p_cand.is_file() and not p_cand.is_symlink():
+                    try:
+                        if document_status(p_cand.read_text(encoding='utf-8', errors='replace')) == 'NOT_STARTED':
+                            skipped_starters.append({'path': source['path'], 'role': role, 'status': 'NOT_STARTED'})
+                            continue
+                    except OSError:
+                        pass
             if source['decision'] == 'REFRESH':
                 diff_lines = _git_refresh_diff(project, source['path'])
                 if diff_lines:
                     refresh_diffs[source['path']] = diff_lines
-            if Path(source['path']).name in ('implementation-tasks.yaml', 'implementation-tasks.json'):
+            if Path(source['path']).name == 'implementation-tasks.json':
                 if role in choices:
                     raise ValueError('Use --task-id for canonical task ledger rather than a text selector')
                 if not task_id:
@@ -114,4 +125,6 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     }
     if refresh_diffs:
         result['refresh_diffs'] = refresh_diffs
+    if skipped_starters:
+        result['skipped_starters'] = skipped_starters
     return result

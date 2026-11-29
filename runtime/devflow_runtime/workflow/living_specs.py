@@ -9,7 +9,7 @@ from pathlib import Path
 from ..common import document_placeholders, document_status, load_project_paths
 from ..context.sources import read_source, safe_file
 
-SRS = 'docs/requirements/software-requirements.md'
+SRS = 'docs/product/requirements.md'
 BLOCK = re.compile(r'^```devflow-requirement-delta-json[ \t]*\n(.*?)\n```[ \t]*$', re.M | re.S)
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 REQ = re.compile(r'REQ-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')
@@ -104,7 +104,7 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
     if delta is None:
         return {'status': 'NOT_DECLARED', 'work_id': work_id, 'state_mutated': False}
     docs_root = load_project_paths(project)['docs_root']
-    srs_path = f'{docs_root}/requirements/software-requirements.md'
+    srs_path = f'{docs_root}/product/requirements.md'
     current, digest = read_source(project, srs_path)
     result = {
         'schema': 'devflow-requirement-preview-v2', 'work_id': work_id, 'path': srs_path,

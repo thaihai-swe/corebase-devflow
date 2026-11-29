@@ -10,7 +10,7 @@ from pathlib import Path
 from ..common import bounded_read, resolve_feature_workspace, resolve_task_file
 from ..errors import DevFlowError
 from ..limits import MAX_TASK_BYTES
-from .schema import dump, format_for_path, local, parse, validate
+from .schema import dump, local, parse, validate
 
 
 def digest(raw: bytes) -> str:
@@ -61,7 +61,7 @@ def load(path: Path, project: Path | str) -> tuple[dict, str]:
     if path.stat().st_size > MAX_TASK_BYTES:
         raise ValueError('Task file exceeds 2 MB; move detailed data to evidence/')
     raw = bounded_read(path, MAX_TASK_BYTES + 1)
-    data = validate(parse(raw, format_for_path(path)), path.parent, project)
+    data = validate(parse(raw), path.parent, project)
     return data, digest(raw)
 
 
@@ -79,7 +79,6 @@ def load_work(project: Path | str, work_id: str) -> tuple[dict | None, str | Non
 
 
 def mutate(path: Path, project: Path | str, expected: str, operation) -> tuple[dict, str]:
-    fmt = format_for_path(path)
     with lock(path):
         data, current = load(path, project)
         if expected != current:
@@ -97,7 +96,7 @@ def mutate(path: Path, project: Path | str, expected: str, operation) -> tuple[d
                 remediation='Retry with --expected ' + current,
                 details=summary,
             )
-        before = dump(data, fmt)
+        before = dump(data)
         operation(data)
         validate(data, path.parent, project)
         if digest(path.read_bytes()) != current:
@@ -106,7 +105,7 @@ def mutate(path: Path, project: Path | str, expected: str, operation) -> tuple[d
                 'Concurrent external edit detected; no task update applied',
                 remediation='Reload task state and re-apply changes.',
             )
-        raw = dump(data, fmt)
+        raw = dump(data)
         if raw != before:
             atomic(path, raw)
         return data, digest(path.read_bytes())

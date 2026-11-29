@@ -1,17 +1,15 @@
-# Architecture Overview
+---
+status: NOT_STARTED
+owner: devflow-architecture-design
+source_refs: []
+approval: NOT_APPROVED
+---
 
-Status: NOT_STARTED
-Owner: devflow-architecture-design
-Source: Not yet established
-Approval: NOT_APPROVED
+# Architecture & Shared Design Overview
 
 ## Purpose and maintenance
 
-Describe the system-level architectural foundation and governing constraints. Code conventions belong in code-design.md; feature contracts belong in work technical-design.md. Record observed and proposed architecture separately.
-
-Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
-
-The project owns this document and project maintainers control its review and approval. The workflow named in the `Owner:` metadata is responsible for producing or updating content within its defined scope; when the owner is a maintainer rather than a skill, a designated project maintainer performs that work. No skill invocation grants approval or authorizes another skill. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
+Describe the system-level architectural foundation, governing constraints, and shared cross-component design index. Code conventions belong in `docs/project/conventions.md`; feature contracts belong in `artifacts/work/{work-id-and-name}/technical-design.md`. Record observed and proposed architecture separately.
 
 ## Architectural Drivers (required)
 
@@ -21,9 +19,11 @@ UNKNOWN — Link governing requirements, architectural objectives, quality attri
 
 UNKNOWN — Identify actors, external systems, trust boundaries and system scope from source-backed evidence. Do not invent dependencies or diagrams.
 
-## Components and Ownership (required)
+## Components and Shared Design Index (required)
 
-| Observed or proposed component | Responsibility | Data owner | Dependency / source | Status |
+Link enduring shared component designs under `docs/architecture/components/` (created on demand) without duplicating work designs.
+
+| Observed or proposed component | Responsibility | Data owner | Canonical design / source | Status |
 |---|---|---|---|---|
 
 ## Interfaces and Data Flows (required)
@@ -40,15 +40,16 @@ UNKNOWN — Record verified runtime/deployment boundaries, configuration and ope
 
 ## Tradeoffs and Decisions (required)
 
-UNKNOWN — Record key alternatives, rationale and consequences. Link governing ADRs under `docs/architecture/decisions/`; proposals are not accepted decisions. Preserve history and supersession links.
+UNKNOWN — Record key alternatives, rationale and consequences. Link governing ADRs under `docs/architecture/decisions/` (created on demand); proposals are not accepted decisions. Preserve history and supersession links.
 
 ## Diagram References (conditional)
 
-UNKNOWN — Link real diagram sources under `docs/architecture/diagrams/`. If Mermaid is used, retain self-contained diagrams files. Do not fabricate diagrams to fill this section.
+UNKNOWN — Link real diagram sources under `docs/architecture/diagrams/` (created on demand). Do not fabricate diagrams to fill this section.
 
 ## Review, risks and unknowns (required)
 
 - Requirement sources and revisions: UNKNOWN
+- Code conventions: `docs/project/conventions.md`
 - Known risks, unresolved boundaries and decision owners: UNKNOWN
 - Authorized architecture review and evaluated revision: NOT_APPROVED
 - Recheck affected shared and work-specific designs after architectural changes.

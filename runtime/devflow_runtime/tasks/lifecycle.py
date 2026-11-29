@@ -107,7 +107,7 @@ def evidence(work: Path | str, check: dict) -> None:
 
 
 def quality_ready(project: Path | str, work_id: str, identifier: str, *, _state=None) -> bool:
-    config = local(project, 'docs/project/quality-gates.json')
+    config = local(project, '.corebase-devflow/config/quality-gates.json')
     if not config.is_file():
         return True
     from ..quality import evaluate
@@ -123,14 +123,14 @@ def freshness_details(task: dict, work: Path | str, project: Path | str, *, _sta
         return True, []
     reasons = []
     try:
-        if local(project, 'docs/project/quality-gates.json').is_file():
+        if verification['status'] == 'passed' and local(project, '.corebase-devflow/config/quality-gates.json').is_file():
             if _state is None:
                 from .store import load
                 data, _ = load(resolve_task_file(work), project)
                 _state = (data, work)
             data, _ = _state
             if not quality_ready(project, data['work_id'], task['id'], _state=_state):
-                reasons.append({'path': 'docs/project/quality-gates.json', 'reason': 'Required quality gate is not current PASS'})
+                reasons.append({'path': '.corebase-devflow/config/quality-gates.json', 'reason': 'Required quality gate is not current PASS'})
         if verification['revision'] != task['execution']['revision']:
             reasons.append({'path': 'execution.revision', 'reason': 'Execution revision changed',
                             'expected': verification['revision'], 'actual': task['execution']['revision']})
@@ -454,7 +454,9 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
     blockers = []
     if data['plan']['approval'] != 'APPROVED':
         blockers.append(f'plan.approval is {data["plan"]["approval"]}; run `corebase-devflow task approve` before implementing')
-    if all_done:
+    if blockers:
+        status = 'BLOCKED'
+    elif all_done:
         status = 'ALL_IMPLEMENTED'
     elif chosen is None:
         status = 'BLOCKED'
@@ -463,7 +465,9 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
         status = 'READY'
     wid = data['work_id']
     suggested = []
-    if chosen is not None:
+    if data['plan']['approval'] != 'APPROVED':
+        suggested.append(f'corebase-devflow task approve --work-id {wid} --expected {token or "DIGEST"} --actor REVIEWER --note NOTE')
+    elif chosen is not None:
         tid = chosen['id']
         suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-development-implement --task-id {tid} --format slim')
         if chosen['execution']['status'] == 'pending':
@@ -471,7 +475,11 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
         else:
             suggested.append(f'corebase-devflow task check {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE --run -- <test-cmd>')
     elif all_done:
-        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-quality-verify --format slim')
+        for task in data['tasks']:
+            verification = task['verification']
+            if verification['status'] == 'not_run' or verification['status'] == 'stale' or not freshness(task, work, project, _state=(data, work)):
+                suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-quality-verify --task-id {task["id"]} --format slim')
+                break
     return {
         'schema': 'devflow-task-next-v1',
         'status': status,

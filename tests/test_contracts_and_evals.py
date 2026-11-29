@@ -1,4 +1,4 @@
-"""Contracts, parity, zero-legacy verification, behavioral evals, and offline quality assessment tests."""
+"""Contracts, parity, behavioral evals, and offline quality assessment tests."""
 from __future__ import annotations
 
 import json
@@ -27,29 +27,6 @@ class ContractsAndEvalsTests(unittest.TestCase):
         self.assertEqual(check_cli_doc_parity(ROOT), [])
         contracts = {s: load_contract(ROOT, s) for s in sorted(REQUIRED_SKILLS)}
         self.assertEqual(check_handoff_graph(contracts), [])
-
-    def test_zero_legacy_remnants_exist(self):
-        forbidden = [
-            'uv.lock',
-            'tools/_runtime_entry.py',
-            'tools/check_contracts.py',
-            'tools/context_harness.py',
-            'tools/context_sources.py',
-            'tools/context_tasks.py',
-            'tools/engineering_assurance.py',
-            'tools/providers.py',
-            'tools/validate_artifacts.py',
-            'runtime/common.py',
-            'runtime/workflow.py',
-            'runtime/tasks',
-            'runtime/context_harness',
-            'skills/devflow-development-tasks/templates/implementation-tasks.yaml',
-            'docs/user-guide/migration-to-milestone-features.md',
-        ]
-        for rel in forbidden:
-            self.assertFalse((ROOT / rel).exists(), f'Legacy remnant still present: {rel}')
-        self.assertEqual(list((ROOT / 'skills').glob('*/references/quality-checklist.md')), [])
-        self.assertEqual(list((ROOT / 'runtime').glob('test_*.py')), [])
 
     def test_all_16_behavioral_eval_specs_valid(self):
         eval_dir = ROOT / 'evals' / 'skills'

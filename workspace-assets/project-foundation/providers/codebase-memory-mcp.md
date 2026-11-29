@@ -33,7 +33,7 @@ Add to your host's MCP client configuration (e.g. Claude Desktop, Cursor, or Cod
 
 ## 2. DevFlow Activation
 
-Enable the provider in `docs/project/tool-providers.md`:
+Enable the provider in `.corebase-devflow/config/tool-providers.md`:
 
 ```yaml
 providers:

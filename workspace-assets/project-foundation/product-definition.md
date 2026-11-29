@@ -1,17 +1,15 @@
-# Product Definition
+---
+status: NOT_STARTED
+owner: devflow-product-define
+source_refs: []
+approval: NOT_APPROVED
+---
 
-Status: NOT_STARTED
-Owner: devflow-product-define
-Source: Not yet established
-Approval: NOT_APPROVED
+# Product Definition
 
 ## Purpose and maintenance
 
-Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in software-requirements.md when applicable. Feature requirements and ACs belong under artifacts/. Link them rather than copying normative text.
-
-Required sections contain the minimum information for review. Conditional sections need an applicability reason; do not invent content. Replace UNKNOWN with source-backed facts or retain it with an owner and next check. Record references as project-relative paths plus section/ID and revision or digest when material. Preserve existing canonical paths and identifiers.
-
-The project owns this document and project maintainers control its review and approval. The workflow named in the `Owner:` metadata is responsible for producing or updating content within its defined scope; when the owner is a maintainer rather than a skill, a designated project maintainer performs that work. No skill invocation grants approval or authorizes another skill. Change status to DRAFT after real content is recorded; use IN_REVIEW for a review request. ACCEPTED requires a recorded authorized reviewer, decision, scope and source revision. A starter, a structural check or a retrieved excerpt never grants approval. Keep unknowns and proposed decisions distinct from confirmed facts.
+Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in `docs/product/requirements.md` when applicable. Feature requirements and ACs belong under `artifacts/work/`. Link them rather than copying normative text.
 
 ## Problem and product purpose (required)
 
@@ -40,9 +38,9 @@ UNKNOWN — Define observable success, measurement method and known targets. Lea
 
 ## Requirement and discovery references (required)
 
-- Project requirement baseline, when applicable: `docs/requirements/software-requirements.md`
+- Project requirement baseline, when applicable: `docs/product/requirements.md`
 - Discovery evidence and source revisions: UNKNOWN
-- Feature requirements: `artifacts/{work-id-and-name}/requirements.md`, created on demand
+- Feature requirements: `artifacts/work/{work-id-and-name}/requirements.md`, created on demand
 
 ## Review and freshness (required)
 

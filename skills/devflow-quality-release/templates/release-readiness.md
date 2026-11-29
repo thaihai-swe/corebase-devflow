@@ -26,6 +26,11 @@ approval: NOT_APPROVED
 - Advisory recommendation: `GO | NO-GO | CONDITIONAL`
 - Authorized release sign-off: NOT_APPROVED
 
+## Retro capture
+- Surprise / rework root cause: NONE
+- Guardrail / test preventing recurrence: NONE
+- Follow-up `devflow-system-knowledge` update: NOT_APPLICABLE
+
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
 - Suggested next manual skill: none

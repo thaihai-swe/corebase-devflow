@@ -2,7 +2,7 @@
   "schema_version": "1",
   "skill": "devflow-development-implement",
   "tool_profile": "code_and_tests",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --task-id T001 --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --format slim",
   "inputs": [
     {
       "id": "approved_or_authorized_task",
@@ -30,7 +30,7 @@
       "id": "quality_gates",
       "necessity": "conditional",
       "source": "project-canonical",
-      "condition": "when docs/project/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
     }
   ],
   "context": {
@@ -76,7 +76,7 @@
     {
       "id": "task_execution",
       "owner": "devflow-development-implement",
-      "default_path": "artifacts/{work-id-and-name}/implementation-tasks.json",
+      "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json",
       "necessity": "conditional",
       "condition": "when canonical implementation-tasks.json exists; otherwise use the existing bounded-change evidence workflow"
     }

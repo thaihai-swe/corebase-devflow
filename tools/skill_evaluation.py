@@ -47,14 +47,16 @@ class InstalledFeature:
         self.project = project
         self.env = dict(os.environ, PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1')
         self.cli = str(project / '.corebase-devflow/bin/corebase-devflow')
-        self.work_id = 'FEAT-001'
-        self.work = project / 'artifacts/FEAT-001-example'
-        self.evidence = self.work / 'evidence'
-        self.relative = self.work.relative_to(project).as_posix()
         self.cli_calls = 0
         subprocess.run(['bash', str(kit / 'install.sh'), '--target', str(project), '--host', host, '--apply'],
                        capture_output=True, check=True, timeout=30, env=self.env)
-        self.evidence.mkdir(parents=True)
+        self.invoke('doctor')
+        work, _ = self.invoke('workflow', 'init-work', '--type', 'FEAT', '--slug', 'example')
+        self.work_id = work['work_id']
+        self.work = project / work['workspace']
+        self.relative = work['workspace']
+        self.evidence = self.work / 'evidence'
+        self.evidence.mkdir()
 
     def invoke(self, *args, expected_exit: int = 0):
         self.cli_calls += 1
@@ -77,19 +79,6 @@ class InstalledFeature:
         if result['work_id'] != self.work_id or result['status'] != status:
             raise ValueError('Unexpected fixture assembly readiness')
         return result, size
-
-    def write_receipt(self, name: str, data: dict) -> str:
-        path = self.evidence / (name + '.json')
-        path.write_text(json.dumps(data), encoding='utf-8')
-        return path.relative_to(self.project).as_posix()
-
-    def authorization(self, skill: str, actor: str, tasks: list[str], operations: list[str]) -> str:
-        decision = self.evidence / 'fixture-decision.txt'
-        decision.write_text('Synthetic decisions for this temporary fixture.\n', encoding='utf-8')
-        return self.write_receipt(actor, dict(
-            work_id=self.work_id, plan_revision=1, skill=skill, actor=actor, tasks=tasks,
-            operations=operations, authority='Synthetic fixture decision',
-            evidence=decision.relative_to(self.project).as_posix()))
 
     def change_task(self, action: str, auth: str | None, *args):
         task = () if action == 'approve' else ('T001',)
@@ -173,8 +162,11 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         flow.handoff(tests)
         flow.assemble(plan, tests, '--source', 'technical_design=' + design_path, '--not-applicable', 'existing_plan')
         plan_fixture(flow, criteria, plan)
-        execution = flow.authorization(implement, 'fixture-implementer', ['T001'], ['start', 'progress', 'check', 'finish'])
-        review = flow.authorization(verify, 'fixture-evaluator', ['T001'], ['verify'])
+        flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id)
+        execution = flow.invoke('task', 'authorize', '--work-id', flow.work_id, '--task-id', 'T001',
+                                '--skill', implement, '--actor', 'fixture-implementer', '--note', 'Fixture scope')[0]['authorization_path']
+        review = flow.invoke('task', 'authorize', '--work-id', flow.work_id, '--task-id', 'T001',
+                             '--skill', verify, '--actor', 'fixture-evaluator', '--note', 'Fixture verification')[0]['authorization_path']
         # Use new direct approve shorthand (5.6)
         flow.change_task('approve', None, '--actor', 'fixture-plan-reviewer', '--note', 'Approved fixture plan')
         flow.handoff(plan)
@@ -222,6 +214,54 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         if stale['task_context']['verification']['status'] != 'stale' or not stale['task_context']['verification'].get('stale_reasons'):
             raise ValueError('Changed implementation did not report stale verification with stale_reasons')
 
+        bug, _ = flow.invoke('workflow', 'init-work', '--type', 'BUG', '--slug', 'empty-label')
+        bug_dir = flow.project / bug['workspace']
+        (bug_dir / 'evidence').mkdir()
+        bug_req = bug['workspace'] + '/requirements.md'
+        (flow.project / bug_req).write_text(
+            '# Requirements\n\n## Bounded fix\n\nAC-001: An empty label displays as Unknown.\n'
+            'Regression: check an empty label. Scope: label.py. Stop if display contracts change.\n\n## Applicability\n',
+            encoding='utf-8',
+        )
+        label = flow.project / 'label.py'
+        label.write_text('def display(value):\n    return value\n', encoding='utf-8')
+        for stage in ('technical-design.md', 'test-specification.md', 'implementation-tasks.json'):
+            flow.invoke('workflow', 'set-omission', '--work-id', bug['work_id'], '--stage', stage,
+                        '--reason', 'Existing scoped regression decision', '--source-ref', bug_req)
+        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', implement, '--format', 'compact',
+                    '--objective', 'Fix the empty label', '--not-applicable', 'relevant_design',
+                    '--source', 'implementation_tasks=' + bug_req, '--source', 'planned_tests=' + bug_req,
+                    '--heading', 'implementation_tasks=Bounded fix', '--heading', 'planned_tests=Bounded fix',
+                    '--not-applicable', 'quality_gates')
+        command = [sys.executable, '-c', 'from label import display; assert display("") == "Unknown"']
+        before = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
+        label.write_text('def display(value):\n    return value or "Unknown"\n', encoding='utf-8')
+        after = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
+        if (before.returncode, after.returncode) != (1, 0):
+            raise ValueError('Ledger-free regression did not fail before and pass after the edit')
+        log = bug['workspace'] + '/evidence/regression.log'
+        (flow.project / log).write_text(
+            json.dumps({'command': command, 'before_exit': before.returncode, 'after_exit': after.returncode,
+                        'source_sha256': digest(label)}) + '\n' + before.stderr.decode('utf-8'),
+            encoding='utf-8',
+        )
+        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', verify, '--format', 'compact',
+                    '--source', 'implemented_change=label.py', '--source', 'actual_execution_evidence=' + log,
+                    '--heading', 'acceptance_criteria=Bounded fix',
+                    '--not-applicable', 'implementation_tasks', '--not-applicable', 'quality_gates')
+
+        (bug_dir / 'verification-report.md').write_text(
+            f'---\nwork_id: {bug["work_id"]}\nstatus: DRAFT\n---\n# Scripted bug verification\n\n'
+            '## Verification scope\n\nAC-001 and label.py.\n\n'
+            '## Executed evidence\n\n'
+            f'Regression exited {before.returncode} before the edit and {after.returncode} after it. '
+            'See [regression log](evidence/regression.log).\n\n'
+            '## Independent assessment\n\nScripted fixture. Live review was not evaluated.\n\n'
+            '## Portable handoff\n\nReview the recorded source digest and regression output.\n',
+            encoding='utf-8',
+        )
+        flow.invoke('check', '--work-id', bug['work_id'])
+
         return {
             'schema': 'devflow-scripted-feature-v2',
             'basis': 'installed v2 CLI with scripted edit and synthetic approval/evaluation',
@@ -236,6 +276,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
                 'fresh_elapsed_ms': round(fresh_elapsed, 2), 'receipt_elapsed_ms': round(backed_elapsed, 2),
             },
             'fixture_verification_after_source_change': 'stale',
+            'ledger_free_regression': {'before_exit_code': before.returncode, 'after_exit_code': after.returncode},
             'elapsed_ms': round((time.perf_counter() - started) * 1000, 2),
             'host_tokens': 'NOT_MEASURED', 'model_cost': 'NOT_MEASURED', 'independent_review': 'NOT_EVALUATED',
         }

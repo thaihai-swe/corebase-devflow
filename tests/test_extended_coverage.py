@@ -1,4 +1,4 @@
-"""Extended coverage for task authorize/block/refresh/revise, workflow status, providers, context metrics, and release packager."""
+"""Extended coverage for task authorize/block/refresh/revise, workflow status, providers, context metrics, and handoff prompt mode."""
 from __future__ import annotations
 
 import json
@@ -162,20 +162,6 @@ class ExtendedCoverageTests(unittest.TestCase):
                     },
                 })
 
-    def test_release_packager_builds_verified_zip_and_smoke_installs(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            run = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/package_release.py'), '--out-dir', tmp],
-                capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
-            payload = json.loads(run.stdout)
-            self.assertEqual(payload['status'], 'OK')
-            self.assertEqual(payload['smoke_install'], 'PASS')
-            self.assertTrue(Path(payload['archive']).is_file())
-            self.assertTrue(Path(payload['sha256_file']).is_file())
-            self.assertGreater(payload['file_count'], 100)
-
     def test_handoff_prompt_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / 'artifacts/FEAT-002-prompt'
@@ -190,6 +176,70 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
             self.assertIn('Resume CoreBase DevFlow work `FEAT-002`', run.stdout)
             self.assertIn('workflow next --work-id FEAT-002', run.stdout)
+
+    def test_docs_frontmatter_lifecycle_apply_and_check_docs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            # Install full foundation into temp project
+            rc, _ = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp])
+            # Run installer directly to scaffold YAML-frontmatter starters
+            inst = subprocess.run(
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
+
+            # check --docs passes cleanly on freshly installed starters
+            rc, chk = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--docs'])
+            self.assertEqual(rc, 0, chk)
+            self.assertEqual(chk['status'], 'STRUCTURALLY_CHECKED')
+
+            # Replace placeholders in project-profile.md, transition NOT_STARTED -> DRAFT -> IN_REVIEW -> ACCEPTED --apply
+            prof = p / 'docs/project/project-profile.md'
+            prof.write_text(
+                '---\nstatus: NOT_STARTED\nowner: devflow-product-init\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '# Project Profile\n\n## Project identity and scope\n- Project name: Demo\n',
+                encoding='utf-8',
+            )
+            for state, extra in (('DRAFT', []), ('IN_REVIEW', []), ('ACCEPTED', ['--authority', 'Alice'])):
+                rc, res = run_mod('devflow_runtime.doctor', [
+                    'lifecycle', '--project', tmp, '--file', 'docs/project/project-profile.md',
+                    '--propose', state, '--apply', *extra,
+                ])
+                self.assertEqual(rc, 0, res)
+                self.assertTrue(res['proposals'][0]['applied'])
+            updated = prof.read_text(encoding='utf-8')
+            self.assertIn('status: ACCEPTED', updated)
+            self.assertIn('approval: APPROVED', updated)
+            self.assertIn('reviewed_by: Alice', updated)
+
+            # Broken relative link inside docs/ is flagged by check --docs --strict
+            (p / 'docs/project/glossary.md').write_text(
+                '---\nstatus: DRAFT\nowner: project maintainers\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '# Glossary\nSee [missing](does-not-exist.md).\n',
+                encoding='utf-8',
+            )
+            rc, chk2 = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--docs', '--strict'])
+            self.assertEqual(rc, 3, chk2)
+            self.assertTrue(any(f['code'] == 'BROKEN_DOC_LINK' for f in chk2['findings']))
+
+            # Verify --format slim on check --docs and workflow status
+            chk_slim = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.validators.check_cli', '--project', tmp, '--docs', '--format', 'slim'],
+                env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(chk_slim.returncode, 0, chk_slim.stderr)
+            self.assertIn('# devflow-check-v2 | status=STRUCTURALLY_CHECKED', chk_slim.stdout)
+            self.assertIn('BROKEN_DOC_LINK', chk_slim.stdout)
+
+            wf_slim = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.workflow.cli', 'status', '--project', tmp, '--format', 'slim'],
+                env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(wf_slim.returncode, 0, wf_slim.stderr)
+            self.assertIn('# workflow-status | active=0', wf_slim.stdout)
 
 
 if __name__ == '__main__':

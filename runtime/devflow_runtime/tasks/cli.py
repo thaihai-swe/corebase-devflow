@@ -68,6 +68,8 @@ def main(argv=None) -> int:
         p.add_argument('--human', action='store_true', help='Indented JSON instead of compact JSON')
         if name == 'graph':
             p.add_argument('--format', choices=('json', 'ascii', 'mermaid'), default='json')
+        elif name in ('show', 'list'):
+            p.add_argument('--format', choices=('json', 'slim'), default='json')
         if name in ('show', 'start', 'progress', 'check', 'finish', 'block', 'verify'):
             p.add_argument('task_id')
         if name in ('start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise'):
@@ -110,7 +112,7 @@ def main(argv=None) -> int:
         if name == 'block':
             p.add_argument('--reason', required=True)
         if name == 'revise':
-            p.add_argument('--proposal', required=True, help='Project-relative proposed JSON/YAML plan')
+            p.add_argument('--proposal', required=True, help='Project-relative proposed JSON plan')
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     run_cmd: list[str] = []
     if '--' in raw_argv:
@@ -306,8 +308,28 @@ def main(argv=None) -> int:
                 result['check'] = run_receipt
             if hasattr(args, 'task_id'):
                 result['task'] = view(data, selected(data, args.task_id), token, work, project)
-        rendered = json.dumps(result, indent=2 if args.human else None,
-                              separators=None if args.human else (',', ':'), ensure_ascii=False)
+        if getattr(args, 'format', 'json') == 'slim' and args.action in ('show', 'list'):
+            if args.action == 'list':
+                lines = [f'# tasks | work={result["work_id"]} | expected={result["expected"][:12]}']
+                for t in result['tasks']:
+                    lines.append(f'{t["id"]} | exec={t["execution"]} | verify={t["verification"]} | {t["title"]}')
+                rendered = '\n'.join(lines)
+            else:
+                spec = result['spec']
+                lines = [
+                    f'# task {result["task_id"]} | work={result["work_id"]} | expected={result["expected"][:12]}',
+                    f'title: {result["title"]}',
+                    f'status: exec={result["execution"]["status"]} | verify={result["verification"]["status"]} | plan={result["plan_approval"]}',
+                    f'objective: {spec["objective"]}',
+                    f'ac: {", ".join(spec["ac"])} | tests: {", ".join(spec["tests"])}',
+                    f'targets: {", ".join(spec["targets"])}',
+                ]
+                if spec.get('depends_on'):
+                    lines.append(f'depends_on: {", ".join(spec["depends_on"])}')
+                rendered = '\n'.join(lines)
+        else:
+            rendered = json.dumps(result, indent=2 if args.human else None,
+                                  separators=None if args.human else (',', ':'), ensure_ascii=False)
         print(rendered)
         log_telemetry(project_arg, 'task ' + args.action, EXIT_OK, started, len(rendered.encode('utf-8')))
         return EXIT_OK
