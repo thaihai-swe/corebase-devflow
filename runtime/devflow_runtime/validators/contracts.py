@@ -25,7 +25,7 @@ REQUIRED_SKILLS = {
     'devflow-product-discover', 'devflow-product-define',
     'devflow-architecture-design', 'devflow-architecture-decision',
     'devflow-planning-roadmap', 'devflow-planning-milestone',
-    'devflow-engineering-specify', 'devflow-engineering-design',
+    'devflow-engineering-investigate', 'devflow-engineering-specify', 'devflow-engineering-design',
     'devflow-engineering-tests', 'devflow-development-tasks',
     'devflow-development-implement', 'devflow-quality-verify',
     'devflow-quality-release', 'devflow-system-knowledge', 'devflow-system-maintain',
@@ -320,7 +320,7 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 failures.append('Missing or unsafe project foundation template: ' + name)
                 continue
             content = source.read_text(encoding='utf-8')
-            if dest.startswith('.corebase-devflow/'):
+            if name == 'tool-providers.md':
                 if document_status(content) != 'NOT_STARTED' or 'Owner: ' + owner not in content:
                     failures.append('Project foundation status or owner mismatch: ' + name)
                 if 'Approval: NOT_APPROVED' not in content or '## Purpose and maintenance' not in content:
@@ -396,6 +396,26 @@ def check_package(root: Path | str | None = None) -> list[str]:
     failures.extend(check_handoff_graph(contracts))
     failures.extend(check_install_parity(root))
     failures.extend(check_cli_doc_parity(root))
+    # Verify docs/ starters share core H2 headings with their owning skill templates
+    starter_template_pairs = (
+        ('workspace-assets/project-foundation/product-definition.md', 'skills/devflow-product-define/templates/product-requirements.md'),
+        ('workspace-assets/project-foundation/architecture-overview.md', 'skills/devflow-architecture-design/templates/system-architecture.md'),
+    )
+    for starter_rel, tpl_rel in starter_template_pairs:
+        sp, tp = root / starter_rel, root / tpl_rel
+        if sp.is_file() and tp.is_file():
+            s_h2 = {re.sub(r'\s*\([^)]*\)\s*$', '', h.strip()).lower() for h in re.findall(r'^##\s+(.+)$', sp.read_text(encoding='utf-8'), re.M)}
+            t_h2 = {re.sub(r'\s*\([^)]*\)\s*$', '', h.strip()).lower() for h in re.findall(r'^##\s+(.+)$', tp.read_text(encoding='utf-8'), re.M)}
+            if len(s_h2 & t_h2) < 3:
+                failures.append(f'Starter/template heading drift between {starter_rel} and {tpl_rel}')
+    # Verify every skill in REQUIRED_SKILLS is indexed in key user-facing docs
+    for doc_rel in ('docs/reference/skills.md', 'docs/guides/onboarding.md', 'docs/guides/cheat-sheet.md'):
+        doc_path = root / doc_rel
+        if doc_path.is_file():
+            doc_text = doc_path.read_text(encoding='utf-8')
+            for skill in sorted(REQUIRED_SKILLS):
+                if skill not in doc_text:
+                    failures.append(f'{doc_rel}: missing skill {skill}')
     for path in active_files(root):
         content = path.read_text(encoding='utf-8')
         refs = re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', content)

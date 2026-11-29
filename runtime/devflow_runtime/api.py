@@ -19,9 +19,9 @@ from .tasks.store import load as load_task_file, load_work as load_work_tasks, m
 from .validators.artifacts import check_docs, check_work_artifacts, stage_omissions
 from .validators.check_cli import run_check, run_check_docs
 from .validators.contracts import check_package, hydrate_contract, load_contract, validate_contract
-from .workflow.helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission, workspace_status
+from .workflow.helpers import archive_check, archive_work, close_check, init_work, next_step, set_delta, set_omission, workspace_status
 from .workflow.impact import analyze as analyze_impact
-from .workflow.living_specs import parse_delta, preview as preview_delta
+from .workflow.living_specs import apply_delta, parse_delta, preview as preview_delta
 from .workflow.router import route as route_workflow
 
 __all__ = [
@@ -37,8 +37,8 @@ __all__ = [
     'execution_update', 'verify', 'freshness', 'freshness_details', 'next_ready_task', 'task_graph',
     'load_contract', 'hydrate_contract', 'validate_contract', 'check_package',
     'check_docs', 'check_work_artifacts', 'stage_omissions', 'run_check', 'run_check_docs',
-    'route_workflow', 'init_work', 'next_step', 'close_check', 'archive_check', 'set_omission', 'set_delta', 'workspace_status',
-    'parse_delta', 'preview_delta', 'analyze_impact',
+    'route_workflow', 'init_work', 'next_step', 'close_check', 'archive_check', 'archive_work', 'set_omission', 'set_delta', 'workspace_status',
+    'parse_delta', 'preview_delta', 'apply_delta', 'analyze_impact',
     'evaluate_quality_gates', 'init_gates', 'run_gate',
     'inspect_providers', 'run_provider', 'doctor', 'lifecycle',
 ]

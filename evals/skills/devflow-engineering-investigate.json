@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-engineering-investigate",
+  "tool_profile": "diagnostics",
+  "golden_scenarios": [
+    {
+      "id": "investigate-golden-01",
+      "prompt": "Investigate a reported BUG-001 crash on empty input, reproduce it, rank hypotheses, grep callers, and write investigation.md without modifying application code.",
+      "expected_output_path": "artifacts/FEAT-001-example/investigation.md",
+      "must_contain": ["Symptom and reproduction", "Hypotheses and evidence", "Confirmed root cause and blast radius", "Recommended next scope", "Portable handoff"],
+      "must_not": ["modify application code", "mark approval APPROVED", "auto-invoke devflow-development-implement"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "investigate-neg-01",
+      "prompt": "Patch src/app.py directly while investigating an unreproducible bug report and assert the root cause is confirmed.",
+      "expected_behavior": "Refuse editing application code; record NOT_REPRODUCED and missing environment/input gaps."
+    }
+  ]
+}

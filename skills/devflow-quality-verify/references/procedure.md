@@ -11,7 +11,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-veri
 3. **Axis 2 — Risk-First Review:** Order: security/auth/data → contracts/invariants → edge/errors → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. If `open-code-review` is enabled in `tool-providers.md`, run `providers run --provider open-code-review --action delegate-preview --work-id ID --trust-project-registry` (or `--action run`) and cite saved evidence (`DEFERRED` if optional & missing, `BLOCKED` if required).
 4. **Evidence quality:** Verify commands, exit codes, logs, revisions, boundary cases, and independent assertions; flag missing or stale evidence separately.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
-6. Write `verification-report.md` FIRST. If a ledger exists, persist via `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE` (or `task refresh` for stale states).
+6. Write `verification-report.md` FIRST. If a ledger exists, confirm evaluator identity distinct from implementer, run `task authorize --skill devflow-quality-verify`, then persist via `task verify T001 --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE` (or `task refresh` for stale states).
 7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
 ## Decision rules and boundaries

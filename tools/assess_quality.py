@@ -30,8 +30,8 @@ def assess(root: Path | str) -> dict:
     issues = []
     if len(actual) != len(set(actual)) or set(actual) != defined:
         issues.append('Requirement mappings are duplicated, missing or orphaned')
-    if len(skills) != 15:
-        issues.append('Expected 15 skill contracts')
+    if len(skills) != 16:
+        issues.append('Expected 16 skill contracts')
     required_sections = ('## Required context and entry', '## Work method',
                          '## Decision rules and boundaries', '## Output and handoff', '## Acceptance checklist')
     for skill in skills:

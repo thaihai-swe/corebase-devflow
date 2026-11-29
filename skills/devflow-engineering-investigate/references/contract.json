@@ -1,0 +1,70 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-engineering-investigate",
+  "tool_profile": "diagnostics",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-investigate --format slim",
+  "inputs": [
+    {
+      "id": "symptom_or_incident",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "repository_state",
+      "necessity": "required",
+      "source": "repository"
+    },
+    {
+      "id": "incident_record",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "when the user supplies a saved incident or log file in the repository"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "affected_symbols",
+      "call_sites",
+      "recent_git_history",
+      "existing_tests",
+      "work_requirements"
+    ],
+    "source_roles": [
+      {
+        "input_id": "symptom_or_incident",
+        "retrieval": "user_request",
+        "rationale": "Capture the user's reported failure, stack trace, or reproduction symptoms without assuming root cause."
+      },
+      {
+        "input_id": "repository_state",
+        "retrieval": "explicit_reference",
+        "rationale": "Inspect observed source code, callers, tests, and Git revision to test falsifiable hypotheses."
+      },
+      {
+        "input_id": "incident_record",
+        "retrieval": "explicit_reference",
+        "rationale": "Bind saved incident logs or reports with digest provenance as untrusted diagnostic data."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "investigation_report",
+      "owner": "devflow-engineering-investigate",
+      "default_path": "artifacts/work/{work-id-and-name}/investigation.md",
+      "required_headings": [
+        "Symptom and reproduction",
+        "Hypotheses and evidence",
+        "Confirmed root cause and blast radius",
+        "Recommended next scope",
+        "Portable handoff"
+      ]
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-specify",
+      "devflow-engineering-tests"
+    ]
+  }
+}

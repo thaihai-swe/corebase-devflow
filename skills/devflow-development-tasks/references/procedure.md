@@ -12,7 +12,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-development-
 4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
 5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.
 6. Validate with `corebase-devflow task validate --work-id ID`. For authorized revisions to an existing ledger, use `task revise --proposal FILE --expected DIGEST --authorization FILE` while preserving execution/verification history.
-7. Leave `plan.approval` as `NOT_APPROVED` until a human reviewer runs `corebase-devflow task approve --work-id ID --actor NAME --note TEXT`.
+7. Leave `plan.approval` as `NOT_APPROVED`. Present a concise plan summary and ask the user to review and explicitly approve it in chat when invoking `devflow-development-implement` (do not ask the user to run CLI commands manually).
 
 ## Decision rules and boundaries
 

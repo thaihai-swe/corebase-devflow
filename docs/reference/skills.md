@@ -1,6 +1,6 @@
 # Current skill catalogue
 
-DevFlow provides 15 Markdown skills. Each skill contains its own instructions and may link to procedures, checklists, and templates. The runtime assembles bounded context, stores task state, and evaluates configured gates. The host supplies model access and tools for each explicit skill invocation.
+DevFlow provides 16 Markdown skills. Skills are the sole user interface—each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf to assemble bounded context, store task state, and evaluate configured gates. The host supplies model access and tools for each explicit skill invocation.
 
 ## Delivery workflow
 
@@ -20,6 +20,7 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 | [devflow-architecture-decision](../../skills/devflow-architecture-decision/SKILL.md) | Compare options and record an architecture decision | Decision record |
 | [devflow-planning-roadmap](../../skills/devflow-planning-roadmap/SKILL.md) | Sequence outcomes into milestones | Roadmap |
 | [devflow-planning-milestone](../../skills/devflow-planning-milestone/SKILL.md) | Coordinate independent work paths and dependencies | Optional milestone plan and scoped requirements |
+| [devflow-engineering-investigate](../../skills/devflow-engineering-investigate/SKILL.md) | Reproduce unknown bugs/incidents, test hypotheses, and isolate root cause without editing code | Investigation report (`investigation.md`) and diagnostic logs under `evidence/` |
 | [devflow-engineering-specify](../../skills/devflow-engineering-specify/SKILL.md) | Define behavior, boundaries, and acceptance criteria | Standalone requirements.md |
 | [devflow-engineering-design](../../skills/devflow-engineering-design/SKILL.md) | Design implementation contracts and component changes | Technical design |
 | [devflow-engineering-tests](../../skills/devflow-engineering-tests/SKILL.md) | Plan tests for requirements and design | Test specification; this is a plan, not execution evidence |
@@ -34,6 +35,7 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 
 - **New project:** product-discover → product-define → architecture-design as needed. Add roadmap and milestone planning only when useful.
 - **Existing project:** product-discover → specify → design → tests → tasks → implement → verify.
+- **Unknown bug / incident:** engineering-investigate → specify (or tests) → implement → verify.
 - **Known feature:** specify → design → tests → tasks → implement → verify.
 - **Release assessment:** quality-verify → quality-release.
 

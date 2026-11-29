@@ -1,6 +1,6 @@
 # CoreBase DevFlow
 
-CoreBase DevFlow combines an **AI Software Engineering Harness**, a **Project Documentation and Template Kit**, and a **Context Engineering Harness**. Fifteen manually invoked skills use lean JSON contracts, reusable templates, canonical JSON task ledgers, and a **zero-dependency Python 3.9+ stdlib runtime**. The host supplies the model, context window, file tools, and execution permissions; the adopter repository owns code, documents, and evidence.
+CoreBase DevFlow combines an **AI Software Engineering Harness**, a **Project Documentation and Template Kit**, and a **Context Engineering Harness**. Sixteen manually invoked skills serve as the sole user interface—running a **zero-dependency Python 3.9+ stdlib runtime** internally for lean JSON contracts, reusable templates, bounded context assembly, and canonical JSON task ledgers so end-users never type CLI commands. The host supplies the model, context window, file tools, and execution permissions; the adopter repository owns code, documents, and evidence.
 
 Install in an existing project:
 
@@ -9,7 +9,7 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
 - [Quickstart](QUICKSTART.md) — installation, diagnostics, and your first skill.
-- [Onboarding guide](docs/guides/onboarding.md) — full end-to-end walkthrough of all 15 skills.
+- [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
 - [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.
 - [Documentation index](docs/README.md) — guides, reference, and diagrams.
 - [Maintainer guide](docs/specs/README.md) — specifications and contract checks.

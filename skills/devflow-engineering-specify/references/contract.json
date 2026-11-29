@@ -24,6 +24,7 @@
   ],
   "context": {
     "on_demand": [
+      "investigation_report",
       "existing_interfaces",
       "affected_tests",
       "decisions",

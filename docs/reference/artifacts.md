@@ -18,6 +18,7 @@ Canonical artifact catalog, ownership rules, and adopter repository directory la
 | Shared design navigation and component designs | Project maintainers / designated design owners | `docs/architecture/overview.md`, `docs/architecture/components/` |
 | Architecture and ADR | `devflow-architecture-design`, `devflow-architecture-decision` | `docs/architecture/` |
 | Optional roadmap | `devflow-planning-roadmap` | `docs/delivery/milestone-roadmap.md` |
+| Bug / incident investigation | `devflow-engineering-investigate` | `{work-root}/investigation.md` (optional) |
 | Work requirements and ACs | `devflow-engineering-specify` | `{work-root}/requirements.md` |
 | Technical design | `devflow-engineering-design` | `{work-root}/technical-design.md` |
 | Test specification | `devflow-engineering-tests` | `{work-root}/test-specification.md` |
@@ -88,9 +89,9 @@ target-project/
 │   │   └── glossary.md                 # (memory/ & maintenance/ created lazily on demand)
 │   ├── product/
 │   │   ├── product-definition.md
-│   │   └── requirements.md             # Conditional SRS (discovery.md created on demand)
+│   │   └── requirements.md             # Conditional SRS (discovery.md, domain-model.md created on demand)
 │   └── architecture/
-│       └── overview.md                 # Architecture & shared design index (decisions/, diagrams/, components/ created lazily)
+│       └── overview.md                 # Architecture & shared design index (security.md, data-model.md, api.md, decisions/, diagrams/, components/ created on demand)
 ├── artifacts/                          # Scoped work records (4 predictable top-level folders)
 │   └── work/                           # Active work items (`{FEAT|BUG|EN}-NNN-slug/`)
 └── <existing application code and tests>

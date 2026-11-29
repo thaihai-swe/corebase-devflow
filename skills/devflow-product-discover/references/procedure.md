@@ -12,7 +12,7 @@ Run `corebase-devflow doctor` and read `references/contract.json`. If `docs/proj
 2. Inventory docs, code, test entry points, host skills, and `.corebase-devflow/`; separate managed files from project-owned files.
 3. Compare observed paths against the expected layout (and `.corebase-devflow/paths.json` if present); separate missing from intentionally absent items.
 4. Record only evidenced languages, build/test commands, dependencies, and conventions; mark gaps `UNKNOWN` and link each observation to its source path.
-5. Reconcile `docs/project/project-profile.md` (or an existing equivalent) without overwriting or duplicating it.
+5. Reconcile `docs/project/project-profile.md` (or equivalent) without overwriting it. On explicit user request, run `quality init --stack <stack>` or `lifecycle --propose ACCEPTED --authority <user> --apply`.
 
 ### Phase B — Product & codebase discovery (`discovery.md`)
 

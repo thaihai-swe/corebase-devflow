@@ -45,7 +45,7 @@ Offline fixtures verify deterministic CLI behavior, contract parity, transport b
 
 ## Executable skill behavioral evals (`tools/run_skill_evals.py`)
 
-Run the 15 `evals/skills/*.json` specs offline (`--mode dry-run`) or live against local `claude` / `codex` CLIs in isolated temporary repositories:
+Run the 16 `evals/skills/*.json` specs offline (`--mode dry-run`) or live against local `claude` / `codex` CLIs in isolated temporary repositories:
 
 ```bash
 # Offline boundary & rubric harness check (zero model calls)

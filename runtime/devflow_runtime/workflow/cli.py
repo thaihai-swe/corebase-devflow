@@ -9,8 +9,8 @@ import time
 from ..common import resolve_feature_workspace
 from ..context.sources import read_source
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
-from .helpers import archive_check, close_check, init_work, next_step, set_delta, set_omission, workspace_status
-from .living_specs import preview as delta_preview
+from .helpers import archive_check, archive_work, close_check, init_work, next_step, set_delta, set_omission, workspace_status
+from .living_specs import apply_delta, preview as delta_preview
 from .router import route
 
 
@@ -18,17 +18,21 @@ def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=(
-        'route', 'delta-preview', 'init-work', 'next', 'close-check', 'archive-check', 'set-omission', 'set-delta', 'status',
+        'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
     ))
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id')
-    parser.add_argument('--profile', choices=('quick', 'standard', 'high-risk', 'full'), default='standard')
+    parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full'), default='standard')
     parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production'),
                         action='append', default=[])
     parser.add_argument('--expected-target')
     parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
     parser.add_argument('--slug')
     parser.add_argument('--from-incident', help='Optional project-relative incident report to seed draft requirements.md')
+    parser.add_argument('--quick', action='store_true', help='Fast-track init-work: pre-seed requirements.md with technical-design.md omission')
+    parser.add_argument('--actor', help='Human actor identity for apply-delta or archive')
+    parser.add_argument('--note', default='', help='Optional audit note for apply-delta')
+    parser.add_argument('--apply', action='store_true', help='Apply eligible archive move')
     parser.add_argument('--stage')
     parser.add_argument('--reason')
     parser.add_argument('--source-ref', action='append', default=[])
@@ -45,7 +49,7 @@ def main(argv=None) -> int:
         elif op == 'init-work':
             if not args.work_type or not args.slug:
                 raise ValueError('workflow init-work requires --type FEAT|BUG|EN and --slug NAME')
-            result = init_work(args.project, args.work_type, args.slug, from_incident=args.from_incident)
+            result = init_work(args.project, args.work_type, args.slug, from_incident=args.from_incident, quick=args.quick)
         else:
             if not args.work_id:
                 raise ValueError('--work-id required')
@@ -54,12 +58,21 @@ def main(argv=None) -> int:
                 rel = (work / 'requirements.md').relative_to(Path(args.project).resolve()).as_posix()
                 text, _ = read_source(args.project, rel)
                 result = delta_preview(args.project, args.work_id, text, args.expected_target)
+                result.pop('_revised_text', None)
+            elif op == 'apply-delta':
+                if not args.actor:
+                    raise ValueError('workflow apply-delta requires --actor NAME')
+                result = apply_delta(args.project, args.work_id, args.actor, note=args.note, expected_target=args.expected_target)
             elif op == 'next':
                 result = next_step(args.project, args.work_id)
             elif op == 'close-check':
                 result = close_check(args.project, args.work_id)
             elif op == 'archive-check':
                 result = archive_check(args.project, args.work_id)
+            elif op == 'archive':
+                if not args.actor:
+                    raise ValueError('workflow archive requires --actor NAME')
+                result = archive_work(args.project, args.work_id, args.actor, apply=args.apply)
             elif op == 'set-omission':
                 if not args.stage or not args.reason or not args.source_ref:
                     raise ValueError('workflow set-omission requires --stage, --reason, and at least one --source-ref')

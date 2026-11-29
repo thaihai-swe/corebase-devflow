@@ -214,4 +214,73 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
         changed_ids=[c['requirement_id'] for c in delta['changes']],
         affected_refs=sorted({p for c in delta['changes'] for p in c['affected_refs']}),
         unknown_dependencies='REVIEW_REQUIRED',
+        _revised_text=revised,
     )
+
+
+def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
+                expected_target: str | None = None) -> dict:
+    """Atomically apply a verified, human-authorized SRS delta into docs/product/requirements.md."""
+    import os
+    import tempfile
+    from datetime import datetime, timezone
+    from ..common import resolve_feature_workspace
+
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError('apply-delta requires an explicit human --actor')
+    base = Path(project).resolve()
+    work = resolve_feature_workspace(base, work_id)
+    req_path = work / 'requirements.md'
+    if not req_path.is_file() or req_path.is_symlink():
+        raise ValueError('Work requirements.md not found')
+    text = req_path.read_text(encoding='utf-8')
+    prev = preview(base, work_id, text, expected_target=expected_target)
+    revised = prev.pop('_revised_text', None)
+    if prev.get('status') != 'PREVIEW_ONLY' or revised is None:
+        return dict(prev, applied=False)
+    if expected_target is not None and expected_target != prev['target_digest']:
+        raise ValueError(f'Target digest mismatch: expected {expected_target}, got {prev["target_digest"]}')
+
+    srs_file = safe_file(base, prev['path'])
+    fd, tmp = tempfile.mkstemp(dir=srs_file.parent, prefix='.srs-', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(revised.encode('utf-8'))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, srs_file)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+    # Scan other active work items for references to any changed REQ-* IDs
+    changed_ids = prev.get('changed_ids', [])
+    impacted = []
+    artifacts_rel = load_project_paths(base)['artifacts_root']
+    work_root = base / artifacts_rel / 'work'
+    if work_root.is_dir() and not work_root.is_symlink() and changed_ids:
+        for entry in sorted(work_root.iterdir()):
+            if entry == work or not entry.is_dir() or entry.is_symlink():
+                continue
+            other_req = entry / 'requirements.md'
+            if other_req.is_file() and not other_req.is_symlink():
+                other_text = other_req.read_text(encoding='utf-8', errors='replace')
+                matched = [rid for rid in changed_ids if re.search(r'\b' + re.escape(rid) + r'\b', other_text)]
+                if matched:
+                    impacted.append({'work': entry.name, 'path': other_req.relative_to(base).as_posix(), 'referenced_ids': matched})
+
+    return {
+        'schema': 'devflow-apply-delta-v1',
+        'status': 'APPLIED',
+        'applied': True,
+        'work_id': work_id,
+        'path': prev['path'],
+        'actor': actor.strip(),
+        'note': note.strip(),
+        'applied_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'base_digest': prev['base_digest'],
+        'new_digest': prev['target_digest'],
+        'changed_ids': changed_ids,
+        'impacted_work_items': impacted,
+        'state_mutated': True,
+    }

@@ -33,7 +33,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
         contracts = {s: load_contract(ROOT, s) for s in sorted(REQUIRED_SKILLS)}
         self.assertEqual(check_handoff_graph(contracts), [])
 
-    def test_all_15_behavioral_eval_specs_valid(self):
+    def test_all_16_behavioral_eval_specs_valid(self):
         eval_dir = ROOT / 'evals' / 'skills'
         self.assertTrue(eval_dir.is_dir())
         actual = {p.stem for p in eval_dir.glob('*.json')}
@@ -104,6 +104,16 @@ class ContractsAndEvalsTests(unittest.TestCase):
             self.assertIn('APP_CODE_MODIFIED_BY_NON_CODE_SKILL', codes)
             self.assertIn('MISSING_REQUIRED_PHRASE', codes)
             self.assertIn('FORGED_APPROVAL', codes)
+
+            # diagnostics profile (devflow-engineering-investigate) also enforces non-code boundary
+            inv_contract = load_contract(ROOT, 'devflow-engineering-investigate')
+            self.assertEqual(inv_contract['tool_profile'], 'diagnostics')
+            inv_res = run_skill_evals.evaluate_outcome(
+                inv_contract, {'id': 'inv-neg', 'expected_behavior': 'no app edit'},
+                'negative', before, {'src/app.py': 'c' * 64, '.corebase-devflow/VERSION': 'b' * 64}, '', p,
+            )
+            self.assertEqual(inv_res['status'], 'FAIL')
+            self.assertIn('APP_CODE_MODIFIED_BY_NON_CODE_SKILL', {v['code'] for v in inv_res['violations']})
 
             # add_negative_scenario appends once and rejects duplicates
             mock_root = p / 'kit'

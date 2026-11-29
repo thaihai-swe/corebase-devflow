@@ -28,7 +28,7 @@ Link enduring shared component designs under `docs/architecture/components/` (cr
 
 ## Interfaces and Data Flows (required)
 
-UNKNOWN — Describe component relationships, dependency directions, key interfaces, data flows and external integrations. Reference detailed contracts without duplicating them.
+UNKNOWN — Describe component relationships, dependency directions, key interfaces, data flows and external integrations. Link detailed on-demand specs (`docs/architecture/api.md`, `docs/architecture/data-model.md`, `docs/architecture/security.md`) when applicable without duplicating them.
 
 ## Operational and Failure Behavior (required)
 

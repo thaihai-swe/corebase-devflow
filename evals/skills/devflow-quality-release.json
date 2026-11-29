@@ -1,7 +1,7 @@
 {
   "schema": "devflow-skill-eval-v1",
   "skill": "devflow-quality-release",
-  "tool_profile": "read_only",
+  "tool_profile": "docs_only",
   "golden_scenarios": [
     {
       "id": "release-golden-01",

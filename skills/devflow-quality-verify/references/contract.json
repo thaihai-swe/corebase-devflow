@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "skill": "devflow-quality-verify",
-  "tool_profile": "read_only",
+  "tool_profile": "docs_only",
   "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-quality-verify --format slim",
   "inputs": [
     {

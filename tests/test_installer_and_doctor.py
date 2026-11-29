@@ -27,7 +27,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
 
             rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
-            self.assertEqual(res['skill_count'], 15)
+            self.assertEqual(res['skill_count'], 16)
             self.assertTrue((p / '.corebase-devflow/VERSION').is_file())
             self.assertTrue((p / '.corebase-devflow/.gitignore').is_file())
             self.assertIn('local.json', (p / '.corebase-devflow/.gitignore').read_text(encoding='utf-8'))
@@ -43,6 +43,12 @@ class InstallerAndDoctorTests(unittest.TestCase):
             impl_skill = (p / '.claude/skills/devflow-development-implement/SKILL.md').read_text(encoding='utf-8')
             self.assertIn('disable-model-invocation: true', impl_skill)
             self.assertIn('allowed-tools:', impl_skill)
+            verify_skill = (p / '.claude/skills/devflow-quality-verify/SKILL.md').read_text(encoding='utf-8')
+            self.assertIn('Edit, Write', verify_skill)
+            self.assertIn('Bash(./.corebase-devflow/bin/corebase-devflow:*)', verify_skill)
+            inv_skill = (p / '.claude/skills/devflow-engineering-investigate/SKILL.md').read_text(encoding='utf-8')
+            self.assertIn('disable-model-invocation: true', inv_skill)
+            self.assertIn('allowed-tools: Read, Glob, Grep, Edit, Write, Bash', inv_skill)
 
             # Upgrade preserves custom project-profile edit and prunes removed skill folders (e.g., devflow-product-init)
             prof = p / 'docs/project/project-profile.md'

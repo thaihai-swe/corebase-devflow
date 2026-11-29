@@ -201,6 +201,8 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                     record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} claims PASS without {", ".join(missing)}', 'UNSUPPORTED_PASS')
                 elif '://' not in ev_path and not (work / ev_path).is_file():
                     record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file missing: {ev_path}', 'MISSING_EVIDENCE')
+                elif '://' not in ev_path and (work / ev_path).stat().st_size == 0:
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file is empty: {ev_path}', 'EMPTY_EVIDENCE')
                 elif planned and test not in planned:
                     record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
     return findings

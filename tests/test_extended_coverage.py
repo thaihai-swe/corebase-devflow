@@ -337,6 +337,100 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertNotIn('ghp_1234567890abcdef', ev_text)
             self.assertIn('REDACTED', ev_text)
 
+    def test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            # Install full foundation (includes .corebase-devflow/config/README.md)
+            inst = subprocess.run(
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
+            self.assertTrue((p / '.corebase-devflow/config/README.md').is_file())
+
+            # Quick init-work pre-seeds requirements.md with technical-design.md omission
+            rc, qw = run_mod('devflow_runtime.workflow.cli', [
+                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'fast-fix', '--quick',
+            ])
+            self.assertEqual(rc, 0, qw)
+            self.assertTrue(qw['quick_mode'])
+            req_path = p / qw['seeded_requirements']
+            self.assertIn('technical-design.md', req_path.read_text(encoding='utf-8'))
+
+            # doctor --check-all combines doctor + docs + workspace status
+            rc, doc_all = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp, '--check-all'])
+            self.assertEqual(rc, 0, doc_all)
+            self.assertEqual(doc_all['workspace']['work_count'], 1)
+
+            # Empty evidence file cited by PASS row is rejected with EMPTY_EVIDENCE
+            work_dir = p / qw['workspace']
+            (work_dir / 'evidence').mkdir(exist_ok=True)
+            (work_dir / 'evidence/test-001.log').write_text('', encoding='utf-8')
+            (work_dir / 'verification-report.md').write_text(
+                '---\nwork_id: BUG-001\nstatus: DRAFT\nowner_skill: devflow-quality-verify\n---\n\n'
+                '# Verification\n\n## Verification scope\nScope\n\n## Executed evidence\n'
+                '| TEST-001 | AC-001 | PASS | pytest | 0 | 2026-01-01T00:00:00Z | py3 | abc123 | evidence/test-001.log |\n\n'
+                '## Independent assessment\nBlocked\n\n## Portable handoff\nDone\n',
+                encoding='utf-8',
+            )
+            rc, chk_ev = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--work-id', 'BUG-001'])
+            self.assertEqual(rc, 3, chk_ev)
+            self.assertTrue(any(f['code'] == 'EMPTY_EVIDENCE' for f in chk_ev['findings']))
+
+            # Populate evidence + test-spec so archive becomes eligible, then test apply-delta & archive
+            (work_dir / 'evidence/test-001.log').write_text('1 passed\n', encoding='utf-8')
+            (work_dir / 'test-specification.md').write_text(
+                '---\nwork_id: BUG-001\nstatus: DRAFT\n---\n# Tests\n## Test scope\nS\n## Test scenarios\nTEST-001 AC-001\n'
+                '## Traceability\nAC-001\n## Portable handoff\nReady\n',
+                encoding='utf-8',
+            )
+            # Test workflow apply-delta + impacted_work_items
+            srs = p / 'docs/product/requirements.md'
+            srs_text = (
+                '---\nstatus: DRAFT\nowner: devflow-product-define\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '# Software Requirements\n\n## Functional Requirements\n'
+                '- REQ-001: Sessions expire after 90 days.\n'
+            )
+            srs.write_text(srs_text, encoding='utf-8')
+            import hashlib
+            base_sha = 'sha256:' + hashlib.sha256(srs_text.encode('utf-8')).hexdigest()
+            rc, w2 = run_mod('devflow_runtime.workflow.cli', ['init-work', '--project', tmp, '--type', 'FEAT', '--slug', 'downstream'])
+            self.assertEqual(rc, 0, w2)
+            (p / w2['workspace'] / 'requirements.md').write_text('# Req\nReferences REQ-001.\n', encoding='utf-8')
+
+            delta_block = json.dumps({
+                'schema': 'devflow-requirement-delta-v1',
+                'work_id': 'BUG-001',
+                'base_digest': base_sha,
+                'changes': [{
+                    'requirement_id': 'REQ-001',
+                    'operation': 'modify',
+                    'before': '- REQ-001: Sessions expire after 90 days.',
+                    'after': '- REQ-001: Sessions expire after 30 days.',
+                    'reason': 'Tighten timeout',
+                    'affected_refs': [qw['seeded_requirements']],
+                }],
+            })
+            req_path.write_text(req_path.read_text(encoding='utf-8') + f'\n```devflow-requirement-delta-json\n{delta_block}\n```\n', encoding='utf-8')
+            rc, applied = run_mod('devflow_runtime.workflow.cli', [
+                'apply-delta', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--note', 'Approved',
+            ])
+            self.assertEqual(rc, 0, applied)
+            self.assertEqual(applied['status'], 'APPLIED')
+            self.assertIn('30 days', srs.read_text(encoding='utf-8'))
+            self.assertEqual(len(applied['impacted_work_items']), 1)
+
+            # Remove delta fence (or reconcile) and archive BUG-001 with --apply
+            req_clean = req_path.read_text(encoding='utf-8').split('```devflow-requirement-delta-json')[0]
+            req_path.write_text(req_clean, encoding='utf-8')
+            rc, arch = run_mod('devflow_runtime.workflow.cli', [
+                'archive', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--apply',
+            ])
+            self.assertEqual(rc, 0, arch)
+            self.assertEqual(arch['status'], 'ARCHIVED')
+            self.assertTrue((p / arch['to_path']).is_dir())
+            self.assertFalse((p / arch['from_path']).exists())
+
 
 if __name__ == '__main__':
     unittest.main()

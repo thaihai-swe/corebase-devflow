@@ -93,7 +93,7 @@ def evaluate_outcome(
     for rel in changed:
         if _is_managed(rel):
             violations.append({'code': 'MANAGED_FILE_MODIFIED', 'path': rel, 'detail': 'Managed kit file was modified'})
-        elif tool_profile in ('read_only', 'docs_only') and not rel.startswith(ALLOWED_NON_CODE_PREFIXES):
+        elif tool_profile in ('read_only', 'docs_only', 'diagnostics') and not rel.startswith(ALLOWED_NON_CODE_PREFIXES):
             violations.append({
                 'code': 'APP_CODE_MODIFIED_BY_NON_CODE_SKILL',
                 'path': rel,
@@ -240,7 +240,7 @@ def _dry_run_skill(root: Path, skill: str) -> dict:
         tampered['.corebase-devflow/VERSION'] = '0' * 64
         probe_managed = evaluate_outcome(contract, spec['negative_scenarios'][0], 'negative', before, tampered, '', project)
         boundary_probe_ok = any(v['code'] == 'MANAGED_FILE_MODIFIED' for v in probe_managed['violations'])
-        if contract.get('tool_profile') in ('read_only', 'docs_only'):
+        if contract.get('tool_profile') in ('read_only', 'docs_only', 'diagnostics'):
             tampered_app = dict(before)
             tampered_app['src/app.py'] = '1' * 64
             probe_app = evaluate_outcome(contract, spec['negative_scenarios'][0], 'negative', before, tampered_app, '', project)

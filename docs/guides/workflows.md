@@ -10,7 +10,7 @@ The standalone work item is the delivery unit. Project `docs/` holds stable know
 
 The [**Choose your development scenario** guide](#corebase-devflow--workflow-overview) is the primary entry point for selecting work. It covers greenfield, standalone feature, quick bug fix, brownfield changes, architecture decisions, optional milestone coordination, release assessment, exploration, DevFlow maintenance, and resumption. The [practical prompt guide](../guides/cli-cookbook.md) gives a separate manual invocation example for each skill.
 
-**Conceptual lifecycle (not a mandatory sequence):** project foundation (init / discover / define / architecture) → optional roadmap and milestone → *independent work item* (specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. The roadmap does not authorize work, a milestone does not own work folders, a verification PASS does not authorize production release, and **no arrow invokes the next skill**.
+**Conceptual lifecycle (not a mandatory sequence):** project foundation (discover / define / architecture) → optional roadmap and milestone → *independent work item* (optional investigate / specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. End-users only invoke skills—skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf. The roadmap does not authorize work, a milestone does not own work folders, a verification PASS does not authorize production release, and **no arrow invokes the next skill**.
 
 Use the [routing matrix](#corebase-devflow--workflow-overview) to select a starting skill; then apply the risk, entry-input, source-freshness, evidence and manual-handoff rules below. Detailed procedures remain in their existing scenario-specific workflow guides.
 
@@ -72,51 +72,28 @@ The kit includes `tests/test_context_and_slim.py` to check each recommended hand
 
 Use `workflow route --profile standard` to view the normal skill path; explicitly choose each skill. Review actual diff, security constraints and unrelated changes. Use `check --work-id` for structural inconsistencies and the independent quality skill for semantic correctness and actual execution evidence.
 
-### Run a ledger-backed feature
+### Run a ledger-backed feature (skill-first)
 
-1. Create the work item with `corebase-devflow workflow init-work --type FEAT --slug clamp-quantity`. Use the returned work ID in the commands below. Invoke the first four skills above in order. Define the quantity behavior, design the change, plan negative and positive test cases, and create task `T001`.
-2. Ask the plan reviewer to inspect the ledger and record their actual decision. Replace `DIGEST` with the `expected` value from `task show`.
+1. Invoke `devflow-engineering-specify` with your feature objective (the skill allocates `FEAT-001` internally via `workflow init-work`). Then invoke `devflow-engineering-design`, `devflow-engineering-tests`, and `devflow-development-tasks` separately to produce the technical design, test plan, and `implementation-tasks.json` (`plan.approval: NOT_APPROVED`).
+2. Review the generated task plan. When ready, invoke `devflow-development-implement` with explicit approval in chat (for example: *"Approve plan and implement T001 for FEAT-001 as Alice"*). If approval is not stated, the skill pauses and asks you to confirm before recording approval/authorization internally, running `task start`, capturing checks via `task check --run`, and finishing `T001`.
+3. Open a fresh session and invoke `devflow-quality-verify` for `FEAT-001` (`T001`), naming an evaluator distinct from the implementer. The skill inspects the diff and evidence, runs optional enabled review providers (such as `open-code-review`), writes `verification-report.md` first, records verification authorization internally, and updates `tasks[].verification`.
 
-   ```bash
-   corebase-devflow task show T001 --work-id FEAT-001
-   corebase-devflow task approve --work-id FEAT-001 --expected DIGEST --actor "Plan reviewer" --note "Approved reviewed task scope"
-   corebase-devflow task authorize --work-id FEAT-001 --task-id T001 --skill devflow-development-implement --actor "Implementer" --note "Authorized T001 implementation"
-   corebase-devflow task next --work-id FEAT-001
-   ```
-
-3. Give the implementation skill the work ID, task ID, objective, and `authorization_path` from the previous command. The skill assembles context and uses the [implementation procedure](../../skills/devflow-development-implement/references/procedure.md) to start, capture checks, record changed paths, and finish the task. Reload `expected` after each ledger mutation. Use the revision returned by the current passing check for `task finish`.
-4. Find implemented tasks awaiting verification with `corebase-devflow task list --work-id FEAT-001 --verification-pending`. Record authorization for a separate evaluator using `task authorize` with `--task-id T001 --skill devflow-quality-verify` and that evaluator’s identity. Invoke the verification skill with the work ID, task ID, and the evaluator’s authorization path.
-5. The evaluator writes `verification-report.md` in the work folder, records the independent verdict, and checks the resulting task state. Replace `FILE` with the evaluator authorization path, `evidence/CHECK.log` with actual work-relative evidence, and `RESULT` with the observed verdict (`passed`, `failed`, or `blocked`).
-
-   ```bash
-   corebase-devflow task verify T001 --work-id FEAT-001 --expected DIGEST --authorization FILE --from-report --result RESULT --evidence evidence/CHECK.log
-   corebase-devflow task show T001 --work-id FEAT-001
-   corebase-devflow check --work-id FEAT-001
-   ```
-
-Use an independent evaluation receipt with `--receipt FILE` when acceptance criteria have mixed outcomes. The `--from-report` shortcut assigns one outcome to every criterion.
+See [CLI & Python API](../reference/cli-and-api.md) for the underlying internal CLI commands executed by these skills.
 
 ---
 
-## Focused bug fix
+## Focused bug fix & incident investigation
 
-**Trigger:** reproducible defect with bounded expected behavior.
+**Unknown root cause or incident:** Invoke `devflow-engineering-investigate` with the bug symptom, stack trace, or incident file path. The skill allocates `BUG-*` internally (using `--from-incident` when given a file), runs non-destructive reproduction/diagnostic probes, saves logs under `evidence/`, and writes `investigation.md` without editing application code. Then proceed to `devflow-engineering-specify` or `devflow-engineering-tests`.
 
-1. Observe failure and capture the exact reproduction, environment and current revision. If not reproducible, investigate rather than asserting a cause.
-2. With `devflow-engineering-tests`, define the regression case and expected result (normally observe it fail before the fix).
-3. Use `devflow-development-tasks` only when tasks/dependencies are nontrivial; implement smallest authorized fix with `devflow-development-implement`.
-4. Run the regression plus affected surrounding tests, then `devflow-quality-verify` evaluates evidence.
+**Understood reproducible defect:**
 
-Every skill requires a separate explicit user invocation. Use the shortest safe flow. Existing requirements/design may be cited rather than rewritten if unchanged. For new standalone scope without valid requirements, invoke specify first to create `artifacts/work/{work-id-and-name}/requirements.md` (for example BUG-001); no milestone or invented project SRS is needed. An interface/security impact requires wider engineering-design and review stages. A nonpassing test leaves the defect OPEN, not approved.
+1. Invoke `devflow-engineering-specify` with the reproduction, expected behavior, and scope (the skill allocates `BUG-*` internally and records applicable stage omissions when design/tasks are unnecessary).
+2. Invoke `devflow-engineering-tests` (when a separate test plan adds value) to define the regression scenario (`NOT_RUN`).
+3. Invoke `devflow-development-implement` with explicit authorization for the bounded fix. The skill reproduces the defect (or reuses `investigation.md`), applies the minimal fix, reruns regression and surrounding tests, and saves execution logs under `evidence/`.
+4. Invoke `devflow-quality-verify` in a fresh session to evaluate the diff, reproduction, and regression evidence in `verification-report.md`.
 
-For a small localized fix, `workflow route --profile quick` is advisory. Escalate material security, public interfaces, migrations, sensitive data or production impact.
-
-### Run a bounded fix without a task ledger
-
-1. Run `corebase-devflow workflow init-work --type BUG --slug token-expiry`. Use the returned work ID. Invoke `devflow-engineering-specify` with the reproduction and expected behavior. Record measurable acceptance criteria, affected paths, the regression check, and stop conditions in `requirements.md`.
-2. Record each applicable omission using `workflow set-omission --work-id ID --stage STAGE --reason REASON --source-ref PATH`. Cite the scoped decision and existing evidence that make the stage unnecessary. See [workflow routing](#corebase-devflow--workflow-overview).
-3. Invoke `devflow-development-implement` with explicit authorization for the bounded change. Bind the scoped decision as `implementation_tasks` and the regression plan as `planned_tests` with `--source ROLE=PATH`. Use `--objective` for the authorized scope and a heading selector when both inputs live in a longer requirements file. Reproduce the defect, apply the fix, rerun the regression and related tests, and save the actual output and revision under the work item’s `evidence/`.
-4. Invoke `devflow-quality-verify` with the work ID and the changed files and evidence paths. Bind those paths as `implemented_change` and `actual_execution_evidence` in assembly. The evaluator writes a `verification-report.md` and checks the work with `corebase-devflow check --work-id ID`. The report carries the verdict for this ledger-free path.
+Every skill requires a separate explicit user invocation. Escalate material security, public interfaces, migrations, sensitive data, or production impact. A nonpassing test leaves the defect OPEN, not approved.
 
 ---
 

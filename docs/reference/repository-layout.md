@@ -16,8 +16,8 @@ corebase-devflow/
 │   ├── reference/        # Skills catalog, CLI & API, artifacts & adopter layout, repo layout
 │   ├── specs/            # Maintainer product/requirements, architecture, system design
 │   └── diagrams/         # 30 numbered PNG diagrams & infographics (`01-*.png`–`30-*.png`)
-├── evals/skills/         # 15 behavioral skill evaluation specs
-├── skills/               # 15 canonical SKILL.md bundles
+├── evals/skills/         # 16 behavioral skill evaluation specs
+├── skills/               # 16 canonical SKILL.md bundles
 ├── shared/               # Canonical multi-skill policies (`policies/`) and schemas (`schemas/`)
 ├── workspace-assets/     # Installed project-owned foundations and optional provider guides
 ├── runtime/              # Pure-stdlib devflow_runtime package and POSIX/Windows launchers

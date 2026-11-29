@@ -11,7 +11,7 @@ Run `corebase-devflow context get --file docs/product/requirements.md --outline 
 3. Define **deep-module** target components (one owner per responsibility, narrow interfaces hiding complexity, no shallow pass-through layers), interaction contracts, state/data flows, trust zones, and explicit **Testable Seams** (ports/adapters isolating external I/O, storage, and time).
 4. Critique the design through **3 lenses** (Architect / Simplifier / Adversary) covering startup, normal, failure, degradation, recovery, security, and compatibility behavior.
 5. Evaluate at least two options for consequential tradeoffs (or document one-option constraints); link existing ADRs or flag needed ADRs.
-6. Specify migration/rollout considerations and conformance checks; link any architecture diagrams cleanly by path.
+6. Specify migration/rollout considerations and conformance checks; place detailed threat models, persistent schemas, or public API contracts in on-demand `docs/architecture/{security,data-model,api}.md` when needed, and link any diagrams cleanly by path.
 
 ## Decision rules and boundaries
 

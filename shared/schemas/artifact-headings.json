@@ -1,4 +1,11 @@
 {
+  "investigation.md": [
+    "Symptom and reproduction",
+    "Hypotheses and evidence",
+    "Confirmed root cause and blast radius",
+    "Recommended next scope",
+    "Portable handoff"
+  ],
   "requirements.md": [
     "Work identity and scope",
     "Behavioral specification",

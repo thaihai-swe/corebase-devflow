@@ -36,11 +36,11 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
 | `task` | `show`, `list`, `next`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
 | `check` | Unified validator: `--work-id`, `--docs`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `status`, `route`, `delta-preview`, `init-work`, `next`, `close-check`, `archive-check`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `workflow` | `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `providers` | `list`, `check`, `run --provider ID --action NAME [--work-id ID] --trust-project-registry` (exit `3` on `FAIL\|BLOCKED\|TIMEOUT`) | `devflow_runtime.providers` |
-| `doctor` | Diagnostics (`doctor [--fix-safe]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
+| `doctor` | Diagnostics (`doctor [--fix-safe\|--check-all]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
 
 ### Context CLI (`context`)
 

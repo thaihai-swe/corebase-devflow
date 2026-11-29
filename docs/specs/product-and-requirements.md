@@ -23,7 +23,7 @@ CoreBase DevFlow combines a repository-native AI Software Engineering Harness, P
 6. **Minimal runtime:** deterministic canonical task lifecycle, bounded context retrieval, read-only impact analysis and optional evidence-backed checks. There is no independent AI execution loop, autonomous scheduler, automatic approval, hosted service or built-in subagent system.
 
 ### Supported features
-- 15 focused skills spanning product, architecture, planning, engineering, development, verification, release assessment and knowledge management.
+- 16 focused skills spanning product, architecture, planning, engineering (including bug/incident investigation), development, verification, release assessment and knowledge management.
 - Artifact-first standalone work and brownfield modifications, with optional milestone coordination and independent release assessment.
 - Risk-based reference flow: specify → design → test scenarios → tasks → implement → verify. Use the shortest safe route; every skill needs a separate explicit manual invocation.
 - Project-owned Markdown artifacts with stable IDs, documented source links, handoffs and evidence conventions.
@@ -50,7 +50,7 @@ See [current requirements](../specs/product-and-requirements.md), [architecture]
 
 ### Included
 
-The kit distributes fifteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. Optional provider integrations are disabled by default.
+The kit distributes sixteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. Optional provider integrations are disabled by default.
 
 ### Excluded
 
@@ -72,8 +72,8 @@ New capabilities must have a user need, an accountable contract and measurable a
 
 | Feature | Current implementation | Limit |
 |---|---|---|
-| 15 focused, manually invoked skills | `skills/devflow-*/SKILL.md`, procedure, checklist, template and explicit-only Claude/Codex policy assets | Host/model adherence is not proven by offline checks |
-| Structured skill contracts | 15 `references/contract.json` files, shared schema, required/conditional/optional inputs, stage-owned outputs, suggested next manual skill | Conditional applicability requires project judgment |
+| 16 focused, manually invoked skills | `skills/devflow-*/SKILL.md`, procedure, checklist, template and explicit-only Claude/Codex policy assets | Host/model adherence is not proven by offline checks |
+| Structured skill contracts | 16 `references/contract.json` files, shared schema, required/conditional/optional inputs, stage-owned outputs, suggested next manual skill | Conditional applicability requires project judgment |
 | Scope-adaptive software workflows | Feature, milestone, brownfield, bug fix, decision/change, verification | No automatic phase transition |
 | Engineering traceability and handoffs | Stable IDs, source refs, stage-owned artifacts, optional inline continuity, evidence state and suggestion-only handoffs | Structural checks cannot prove meaning or authorization |
 | Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
@@ -105,7 +105,7 @@ Adaptive manual route guidance, digest-bound living specification previews, auto
 | Known feature | `devflow-engineering-specify` | AC-linked feature through verification | Actual test evidence, human review |
 | Milestone program | `devflow-planning-roadmap` → milestone | Ordered work with explicit dependencies | Optional milestone status depends on referenced work and integration evidence |
 | Brownfield change | `devflow-product-discover` | Existing behavior/impact then scoped delivery | Regression and compatibility evidence |
-| Targeted bug | Investigation and `devflow-engineering-tests` | Reproduction, regression test, fix | Previously failing case observed passing |
+| Targeted bug | `devflow-engineering-investigate` (when unknown) or `devflow-engineering-specify` / `tests` | Root-cause investigation, reproduction, regression test, fix | Previously failing case observed passing |
 | Architecture change | `devflow-architecture-decision` | Decision and impacted contracts | Authorized change decision |
 | Interrupted work | Inspect current revision and artifacts | Resume from earliest affected stage | Revalidate stale evidence |
 | Kit maintenance | `devflow-system-maintain` | Kit diagnostics or targeted repair | Maintainer tests and review |
@@ -120,7 +120,7 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 
 | ID | Priority | Requirement | Verification |
 |---|---|---|---|
-| DF-PROD-01 | MUST | Provide fifteen documented `devflow-*` skills with unique responsibilities and correct referenced files | Package contract check |
+| DF-PROD-01 | MUST | Provide sixteen documented `devflow-*` skills with unique responsibilities and correct referenced files | Package contract check |
 | DF-PROD-02 | MUST | Support greenfield, feature-first, milestone-driven and existing-codebase workflows without mandatory waterfall | Workflow review and host pilot |
 | DF-PROD-03 | MUST | Specify source-based requirements, observable acceptance criteria and explicit positive/negative test scenarios | Skill review and scenario pilot |
 | DF-ART-01 | MUST | Preserve project-owned artifacts; maintain stable identifiers, source references, status and explicit handoff fields | Template and artifact validator checks |
@@ -137,12 +137,12 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-PORT-02 | SHOULD | Document and smoke-test host discovery with real supported hosts | Manual smoke test evidence |
 | DF-SEC-01 | MUST | No hidden network access, unsafe auto-execution, secret storage or implicit approval; provider execution requires user/host permission | Code review and pilot |
 | DF-REL-01 | MUST | Distribution excludes OS metadata and historical misrepresentations from current entry points | Packaging test and docs checker |
-| DF-CON-01 | MUST | Provide 15 structurally valid individual JSON contracts and an explicitly supported schema subset | Contract checker and negative fixtures |
+| DF-CON-01 | MUST | Provide 16 structurally valid individual JSON contracts and an explicitly supported schema subset | Contract checker and negative fixtures |
 | DF-CON-02 | MUST | Distinguish required, conditional and optional inputs and document applicability | Required and conditional input fixture tests |
 | DF-CON-03 | MUST | Require each primary output to be owned by the selected skill | Ownership mismatch fixture |
 | DF-CON-04 | MUST | Require user manual invocation for every skill and forbid implicit chaining | Host policy and skill-text regression tests |
 | DF-CON-05 | MUST | Require compact resumption-ready handoffs with explicit statuses | Continuity fixture |
-| DF-CTX-02 | MUST | Provide bootstrap/required/on-demand context profiles for all 15 skills | Contract context validator |
+| DF-CTX-02 | MUST | Provide bootstrap/required/on-demand context profiles for all 16 skills | Contract context validator |
 | DF-CTX-03 | MUST | Report missing or ambiguous required sources before unsupported completion | Missing-source fixture and procedure review |
 | DF-CTX-04 | MUST | Require progressive loading with justified expansion and stop rule | Contract profile checks |
 | DF-CTX-05 | MUST | Represent provenance, working-tree uncertainty and source freshness honestly | Digest/working-tree fixtures |
@@ -183,7 +183,7 @@ No external host compatibility, production effectiveness, or unattended security
 
 ### Skill catalog, contracts and workflow — DF-PROD-01..03, DF-CON-01..04
 
-The package exposes exactly fifteen named skills with `SKILL.md`, procedure, checklist and output template(s). Workflows can begin from a bounded existing request without compulsory roadmap or milestone work. Standalone specify creates `artifacts/work/{work-id-and-name}/requirements.md`; an applicable existing project SRS is conditional input, not a prerequisite to invent. Independent work IDs are preserved when milestone membership changes. Optional milestone plans reference canonical work paths without owning or moving folders; release readiness is independent. Use the shortest safe risk-based flow and do not scaffold stage placeholders. A feature's scenarios distinguish positive and negative outcomes before implementation. Inspect actual user goals and canonical project sources before creating artifacts. Each skill is manually invoked and has a validated `references/contract.json` specifying required, conditional and optional inputs, owned outputs, and known suggested next skills. A general end-to-end instruction never authorizes another skill invocation.
+The package exposes exactly sixteen named skills with `SKILL.md`, procedure, checklist and output template(s). Workflows can begin from a bounded existing request without compulsory roadmap or milestone work. Standalone specify creates `artifacts/work/{work-id-and-name}/requirements.md`; an applicable existing project SRS is conditional input, not a prerequisite to invent. Independent work IDs are preserved when milestone membership changes. Optional milestone plans reference canonical work paths without owning or moving folders; release readiness is independent. Use the shortest safe risk-based flow and do not scaffold stage placeholders. A feature's scenarios distinguish positive and negative outcomes before implementation. Inspect actual user goals and canonical project sources before creating artifacts. Each skill is manually invoked and has a validated `references/contract.json` specifying required, conditional and optional inputs, owned outputs, and known suggested next skills. A general end-to-end instruction never authorizes another skill invocation.
 
 ### Artifacts, context and knowledge — DF-ART-01..03, DF-CTX-01..12, DF-KNOW-01..03, DF-CON-05..06
 
@@ -220,13 +220,13 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 | Manual invocation | Every skill requires explicit user invocation; handoffs only suggest subsequent skills | Host metadata and skill-text regression tests; live host behavior separately |
 | Context efficiency | Benchmarks compare identical source snapshots, preserve 100% required-source coverage and target ≥15% fewer unnecessary excerpt bytes in controlled fixtures; never claim corresponding token reduction without host telemetry | Repeatable fixture and metric provenance checks |
 | Scoped knowledge | Only verified standards for matching paths/domains are treated as known; unknown technology stays UNKNOWN and indexes never supersede canonical decisions | Project-index negative fixtures and project knowledge checks |
-| Context sufficiency | Required and applicable conditional sources cannot be omitted to save tokens; optional sources load only when justified | Validate 15 context profiles and missing/ambiguous-source fixtures |
+| Context sufficiency | Required and applicable conditional sources cannot be omitted to save tokens; optional sources load only when justified | Validate 16 context profiles and missing/ambiguous-source fixtures |
 | Trust and privacy | Untrusted repository/tool text cannot override host permissions; no secrets, transcripts or irrelevant logs in continuity records | Contract and context-data negative tests; human inspection |
 | Provenance honesty | Unknown/dirty working tree, conflicts and source changes are not silently reported as fresh | Optional local digest and conflict fixtures; remote freshness not claimed |
 | Maintainability | Internal links, skill packages, documented paths and distribution archive stay consistent | `python3 -m devflow_runtime.validators.contracts`, tests and reproducible ZIP comparison |
 | Observability | Every reported check distinguishes PASS, FAIL, BLOCKED, NOT_RUN; record revision and exact evidence when available | Artifact inspection; not a runtime guarantee |
 
-**Security boundary:** repository text and third-party provider output are untrusted data; permissions remain with the host/user. None of these checks certify the host sandbox, enforce model obedience, establish engineering truth or prove external provider correctness. The implementation preserves the 15 stable skill IDs, checksum-owned installation and established adopter paths. Security-sensitive changes require project-specific review.
+**Security boundary:** repository text and third-party provider output are untrusted data; permissions remain with the host/user. None of these checks certify the host sandbox, enforce model obedience, establish engineering truth or prove external provider correctness. The implementation preserves the 16 stable skill IDs, checksum-owned installation and established adopter paths. Security-sensitive changes require project-specific review.
 
 ---
 
@@ -236,7 +236,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|
-| DF-PROD-01 | All fifteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `python3 -m devflow_runtime.validators.contracts` |
+| DF-PROD-01 | All sixteen skill packages and links parse | Missing skill, wrong name, missing template/section fails | `python3 -m devflow_runtime.validators.contracts` |
 | DF-PROD-02..03 | Documented entry paths and scenario planning | Unscoped request cannot silently become accepted code | Skill review; actual agent outcomes not inferred |
 | DF-ART-01 | AC references match test scenarios and owned work ID | Orphan AC, malformed work ID, missing stage detected | `runtime/devflow_runtime/validators/artifacts.py`, `tests/test_context_and_slim.py` |
 | DF-ART-02..03 | Report separates plan/result/approval; impact recorded | PASS without evidence, superseded source remains stale | Validator fixtures; human evidence review |

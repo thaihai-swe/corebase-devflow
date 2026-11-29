@@ -2,18 +2,18 @@
 
 ## Required context and entry
 
-Run `corebase-devflow workflow init-work --type FEAT|BUG|EN --slug NAME` for new work, or `corebase-devflow context assemble --work-id ID --skill devflow-engineering-specify --format slim` for existing work. No milestone or roadmap prerequisite applies.
+For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--from-incident PATH` if an incident file is given); for existing work, run `context assemble --work-id ID --skill devflow-engineering-specify --format slim`.
 
 ## Work method
 
-1. Inspect existing artifacts/IDs. Preserve existing IDs and paths; allocate an unused `FEAT-001`, `BUG-001`, or `EN-001` for new work.
-2. **Ambiguity Gate (`grill-with-docs`):** Audit 5 dimensions (`Scope`, `Edge/Failure Modes`, `Contracts/Data`, `Security/Permissions`, `Test Oracles`). For any ambiguous dimension, ask up to 3–5 targeted questions with proposed defaults before drafting; do not finalize until every dimension is Resolved or logged as an Assumption + Owner.
+1. Inspect existing artifacts/IDs (`investigation.md` if present). Preserve IDs/paths; allocate unused `FEAT-001`, `BUG-001`, or `EN-001`.
+2. **Ambiguity Gate (`grill-with-docs`):** Audit 5 dimensions (`Scope`, `Edge/Failure Modes`, `Contracts/Data`, `Security/Permissions`, `Test Oracles`). Ask up to 3–5 targeted questions with defaults for ambiguities; finalize only when each is Resolved or logged as Assumption + Owner.
 3. Record objective, scope/exclusions, dependencies, and governing requirements (or `NOT_APPLICABLE` + reason); link parent REQ IDs without duplicating SRS text.
 4. For brownfield work, inspect current behavior via bounded reads (`context get --file PATH --outline --format slim`) and separate observed facts from proposed deltas.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. If modifying a governing SRS, declare an inline delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
 7. For bounded work omitting design or task stages, record an explicit omission via `workflow set-omission`.
-8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `corebase-devflow check --work-id ID`.
+8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `check --work-id ID`.
 
 ## Decision rules and boundaries
 

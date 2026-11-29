@@ -1,17 +1,22 @@
 # CoreBase DevFlow quickstart
 
-Install the kit into an existing project with Python 3.9 or later.
+Install the kit once into your project with Python 3.9 or later:
 
 ```bash
 bash /path/to/corebase-devflow/install.sh --target /path/to/project --host codex
-cd /path/to/project
-export PATH="$(pwd)/.corebase-devflow/bin:$PATH"
-corebase-devflow doctor
-corebase-devflow workflow init-work --type BUG --slug token-expiry
 ```
 
-For Claude Code, install with `--host claude`. In Codex, open the adopter project and select `$devflow-engineering-specify`. In Claude Code, use `/devflow-engineering-specify`. If the skill is missing, reopen the host in the adopter project and check the [installation & setup guide](docs/guides/installation-and-setup.md).
+For Claude Code, pass `--host claude`.
 
-Give the skill the work ID returned by `workflow init-work`, the observed defect, and the expected behavior. Ask it to write measurable acceptance criteria in the work item's `requirements.md`. Invoke each subsequent skill separately.
+## Start using DevFlow (skills only — no manual CLI required)
+
+Open the project in Codex or Claude Code. End-users only invoke `devflow-*` skills (`$devflow-*` in Codex, `/devflow-*` in Claude Code); skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
+
+- **New or existing repository:** invoke `devflow-product-discover` to inspect the workspace and reconcile `docs/project/project-profile.md`.
+- **Unknown bug or incident:** invoke `devflow-engineering-investigate` with the symptom, stack trace, or incident file path to reproduce and isolate root cause into `investigation.md`.
+- **Known bug or feature:** invoke `devflow-engineering-specify` with the objective or defect details to allocate a work ID (`FEAT-001` / `BUG-001`) and write measurable acceptance criteria in `requirements.md`.
+- **Resume or check status:** ask in chat for work status or next step; the agent queries the internal runtime without you typing CLI commands.
+
+Invoke each subsequent skill separately (never auto-chained). If skills do not appear, reopen the host in the project folder and check the [installation & setup guide](docs/guides/installation-and-setup.md).
 
 Continue with the [onboarding guide](docs/guides/onboarding.md) or [workflow playbook](docs/guides/workflows.md). See the [documentation index](docs/README.md) for reference and maintainer specifications.

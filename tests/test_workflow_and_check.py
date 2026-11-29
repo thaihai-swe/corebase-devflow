@@ -28,6 +28,11 @@ def run_mod(mod: str, argv):
 
 class WorkflowAndCheckTests(unittest.TestCase):
     def test_workflow_route_cost_and_risk_escalation(self):
+        rc, debug = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'debug'])
+        self.assertEqual(rc, 0)
+        self.assertEqual(debug['recommended'], 'debug')
+        self.assertEqual(debug['skills'][0], 'devflow-engineering-investigate')
+
         rc, quick = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'quick'])
         self.assertEqual(rc, 0)
         self.assertEqual(quick['recommended'], 'quick')

@@ -41,8 +41,9 @@ FOLDERS = (
     'artifacts/work',
 )
 CLAUDE_TOOL_PROFILES = {
-    'read_only': 'Read, Glob, Grep, Bash(corebase-devflow:*)',
-    'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(corebase-devflow:*)',
+    'read_only': 'Read, Glob, Grep, Bash(./.corebase-devflow/bin/corebase-devflow:*), Bash(corebase-devflow:*)',
+    'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(./.corebase-devflow/bin/corebase-devflow:*), Bash(corebase-devflow:*)',
+    'diagnostics': 'Read, Glob, Grep, Edit, Write, Bash',
     'code_and_tests': 'Read, Glob, Grep, Edit, Write, Bash',
 }
 

@@ -41,7 +41,11 @@ The paths below are defaults, not evidence that the documents apply or are compl
 | Terminology | `docs/project/glossary.md` | NOT_STARTED |
 | Product | `docs/product/product-definition.md` | NOT_STARTED |
 | Project requirements | `docs/product/requirements.md` | NOT_STARTED |
+| Domain model & business rules | `docs/product/domain-model.md` | Created on demand |
 | Architecture & shared design | `docs/architecture/overview.md` | NOT_STARTED |
+| Security & threat model | `docs/architecture/security.md` | Created on demand |
+| Data model & schemas | `docs/architecture/data-model.md` | Created on demand |
+| Public API & integrations | `docs/architecture/api.md` | Created on demand |
 | Harness configuration | `.corebase-devflow/config/tool-providers.md` | NOT_STARTED |
 | Quality gates | `.corebase-devflow/config/quality-gates.json` | Created on demand |
 | Optional delivery roadmap | `docs/delivery/milestone-roadmap.md` | Created on demand |

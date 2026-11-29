@@ -50,7 +50,8 @@ def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str,
     )
 
 
-def init_work(project: Path | str, kind: str, slug: str, from_incident: str | None = None) -> dict:
+def init_work(project: Path | str, kind: str, slug: str, from_incident: str | None = None,
+              quick: bool = False) -> dict:
     """Allocate the next unused FEAT/BUG/EN ID and create its canonical workspace folder (5.3)."""
     prefix = _PREFIX_MAP.get(kind.upper())
     if not prefix:
@@ -88,6 +89,28 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
         'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',
         'next_skill_auto_invoked': False,
     }
+    if quick and incident_payload is None:
+        req_file = folder / 'requirements.md'
+        omission_json = json.dumps({
+            'technical-design.md': {
+                'reason': f'Quick {prefix} fast-track: localized change; record source_refs during devflow-engineering-specify',
+                'source_refs': ['docs/project/project-profile.md'],
+            },
+        }, indent=2)
+        req_file.write_text(
+            f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
+            f'source_refs: []\napproval: NOT_APPROVED\n---\n\n'
+            f'# Work Requirements — {work_id}\n\n'
+            '## Work identity and scope\n- Objective & scope: UNKNOWN\n\n'
+            '## Behavioral specification\n- AC-001: UNKNOWN\n\n'
+            '## Stage applicability\n```devflow-stage-applicability-json\n' + omission_json + '\n```\n\n'
+            '## Risks, assumptions and blockers\n- Fast-track omission of technical-design.md requires source_refs verification.\n\n'
+            '## Review and evidence status\n- Checks executed: NOT_RUN\n- Approval: NOT_APPROVED\n\n'
+            '## Portable handoff\n- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unfinished spec\n',
+            encoding='utf-8',
+        )
+        result['quick_mode'] = True
+        result['seeded_requirements'] = req_file.relative_to(base).as_posix()
     if incident_payload is not None:
         incident_rel, incident_sha, excerpt = incident_payload
         req_path = folder / 'requirements.md'
@@ -216,6 +239,38 @@ def archive_check(project: Path | str, work_id: str) -> dict:
         'work_id': work_id, 'current_path': work.relative_to(base).as_posix(),
         'target_archive_path': dest, 'blockers': res['blockers'],
         'state_mutated': False, 'approval': 'NOT_EVALUATED',
+    }
+
+
+def archive_work(project: Path | str, work_id: str, actor: str, apply: bool = False) -> dict:
+    """Verify archive eligibility and, with explicit --apply and --actor, move work to artifacts/archive/."""
+    import shutil
+    from datetime import datetime, timezone
+
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError('archive requires an explicit human --actor')
+    chk = archive_check(project, work_id)
+    if chk['status'] != 'ELIGIBLE_FOR_ARCHIVE':
+        return dict(chk, archived=False)
+    if not apply:
+        return dict(chk, archived=False, ready_to_apply=True)
+    base = Path(project).resolve()
+    src = base / chk['current_path']
+    dst = base / chk['target_archive_path']
+    if dst.exists():
+        raise ValueError('Archive destination already exists: ' + chk['target_archive_path'])
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(src), str(dst))
+    return {
+        'schema': 'devflow-archive-v1',
+        'status': 'ARCHIVED',
+        'archived': True,
+        'work_id': work_id,
+        'actor': actor.strip(),
+        'archived_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'from_path': chk['current_path'],
+        'to_path': chk['target_archive_path'],
+        'state_mutated': True,
     }
 
 

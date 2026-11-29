@@ -6,7 +6,8 @@ This is **documentation for the CoreBase DevFlow kit** (never copied into adopte
 
 | Audience | Entry point |
 |---|---|
-| New team member (end-to-end 15-skill walkthrough) | [Onboarding guide](guides/onboarding.md) |
+| New team member (skill-first 16-skill walkthrough) | [Onboarding guide](guides/onboarding.md) |
+| 1-page printable reference card (skills, CLI, states) | [Cheat sheet](guides/cheat-sheet.md) |
 | 5-minute install & first skill | [Quickstart](../QUICKSTART.md) |
 | Host setup, configuration, providers & troubleshooting | [Installation & setup](guides/installation-and-setup.md) |
 | Daily workflows (feature, bug fix, greenfield, brownfield, milestone, recovery) | [Workflow playbook](guides/workflows.md) |
@@ -16,7 +17,7 @@ This is **documentation for the CoreBase DevFlow kit** (never copied into adopte
 
 ## Reference
 
-- [Skills catalog](reference/skills.md) — all 15 `devflow-*` skills, inputs, outputs, and tool profiles.
+- [Skills catalog](reference/skills.md) — all 16 `devflow-*` skills, inputs, outputs, and tool profiles.
 - [CLI & Python API](reference/cli-and-api.md) — `corebase-devflow` command groups, flags, and exit codes.
 - [Artifacts & adopter layout](reference/artifacts.md) — artifact ownership, schemas, and target project structure.
 - [Kit repository layout & glossary](reference/repository-layout.md) — kit source map and shared terminology.
@@ -52,4 +53,4 @@ The hierarchy below defines *scope and responsibility*, not automatic approval p
 
 ## Diagrams
 
-Rendered architecture, workflow, context, and lifecycle diagrams live under `diagrams/01-*.png` through `diagrams/30-*.png`. These explanatory diagrams do not override contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.
+Rendered architecture, workflow, context, and lifecycle diagrams live under `diagrams/01-*.png` through `diagrams/30-*.png`. Their version-controlled SVG sources live in `diagrams/source/`; regenerate the PNG exports with `tools/render_diagrams.sh` on macOS. These explanatory diagrams do not override contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.

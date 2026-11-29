@@ -17,7 +17,7 @@
   "properties": {
     "schema_version": { "const": "1" },
     "skill": { "type": "string", "pattern": "^devflow-[a-z]+(?:-[a-z]+)+$" },
-    "tool_profile": { "enum": ["read_only", "docs_only", "code_and_tests"] },
+    "tool_profile": { "enum": ["read_only", "docs_only", "diagnostics", "code_and_tests"] },
     "entry_command": { "type": "string", "minLength": 10 },
     "invocation": {
       "type": "object",

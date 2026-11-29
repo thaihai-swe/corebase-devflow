@@ -8,7 +8,7 @@ Harness architecture overview, component breakdown, host integration boundaries,
 
 ### Components and trust boundaries
 1. **Host (external):** model, context budget, filesystem tools, shell permissions, chat state, optional MCP integration. It does not inherit permission from a skill.
-2. **Skill catalog:** 15 explicitly user-invoked `skills/devflow-*/SKILL.md` instructions and stage-specific `references/` and `templates/`. Each skill has `references/contract.json` (inputs, progressive context, stage-owned outputs and manual next-step suggestions), reads project sources selectively and writes only its owned work product.
+2. **Skill catalog:** 16 explicitly user-invoked `skills/devflow-*/SKILL.md` instructions and stage-specific `references/` and `templates/`. Skills are the sole user interface; each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf, reads project sources selectively, and writes only its owned work product.
 3. **Shared contracts:** `shared/` defines naming, source lineage, input/context rules, source authority vs instruction trust, review states, acceptance evidence and resumption-ready handoffs. Rules are advisory until verified through project tooling and authorized review.
 4. **Installer:** `install.sh` delegates to `tools/install_skills.py`; creates package-owned host files plus non-overwriting project scaffolds. The `.corebase-devflow/manifest.json` manifest tracks *installed kit assets only*.
 5. **Validation runtime:** `runtime/devflow_runtime/validators/contracts.py` checks distributed files; `runtime/devflow_runtime/validators/artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
@@ -154,6 +154,6 @@ Python/OS portability is tested locally and CI where run. Real-host discovery, t
 | AD-05 | Progressive context loading with mandatory source priority | No eager repository-wide ingestion; scoped standards and vocabulary only |
 | AD-06 | Continuity preserved in existing artifacts/handoffs | No shadow memory database; resumption records source snapshot and recheck state |
 | AD-07 | Validators prove only declared structural checks | No inferred tests, approvals or security certification |
-| AD-08 | Keep 15 skill IDs, installer ownership and Python 3.9 compatibility | Runtime sources live under `runtime/`; `tools/` retains maintainer and compatibility entry points |
+| AD-08 | Keep 16 skill IDs, installer ownership and Python 3.9 compatibility | Runtime sources live under `runtime/`; `tools/` retains maintainer and compatibility entry points |
 
 The context-aware harness remains user-controlled, not a self-directed agent framework. Host-specific invocation policies require separate behavior checks. No approval record is implied by this summary. Changes should use a project ADR when governance requires one.

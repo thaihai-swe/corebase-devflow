@@ -13,6 +13,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 | Architecture decision | `docs/architecture/decisions/{work_id}.md` | `devflow-architecture-decision` |
 | Milestone roadmap | `docs/delivery/milestone-roadmap.md` | `devflow-planning-roadmap` |
 | Milestone plan / allocation | `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` (+ optional `milestone-requirements.md`) | `devflow-planning-milestone` |
+| Bug / incident investigation | `artifacts/work/{work-id-and-name}/investigation.md` (optional) | `devflow-engineering-investigate` |
 | Work requirements | `artifacts/work/{work-id-and-name}/requirements.md` | `devflow-engineering-specify` |
 | Technical design | `artifacts/work/{work-id-and-name}/technical-design.md` | `devflow-engineering-design` |
 | Test specification | `artifacts/work/{work-id-and-name}/test-specification.md` | `devflow-engineering-tests` |
@@ -66,3 +67,13 @@ CoreBase DevFlow uses explicit `schema_version` fields across all machine-readab
 2. **Breaking changes (major):** Removing fields, narrowing types, or changing semantics increments `schema_version` cleanly.
 3. **Zero-dependency persistence:** Canonical task ledgers use `implementation-tasks.json` (schema `"2"`) using Python's standard library only.
 4. **Upgrade safety:** Run `install.sh --target PATH --host HOST --upgrade` to update managed files atomically while preserving project-owned `docs/`, `artifacts/`, `.corebase-devflow/config/`, and `.corebase-devflow/paths.json`.
+
+## Evidence naming convention
+
+Store raw execution receipts under `artifacts/work/{work-id-and-name}/evidence/` using predictable filenames so verification and `check --work-id` remain auditable:
+- `test-<TEST-ID>.log` — test execution logs cited by `verification-report.md`
+- `check-<TASK-ID>.log` — task check receipts captured via `task check --run`
+- `<provider>-<action>.log` — redacted optional provider receipts (e.g., `open-code-review-delegate-preview.log`)
+- `auth-<skill>-<tag>.json` — explicit authorization receipts created by `task authorize`
+
+Every local `evidence/` file cited by a `PASS` row in `verification-report.md` MUST exist and be non-empty.

@@ -158,6 +158,7 @@ def main(argv=None) -> int:
     d = sub.add_parser('doctor')
     d.add_argument('--project', default=None)
     d.add_argument('--fix-safe', action='store_true', help='Opt-in safe repairs for managed .gitignore and corrupt disposable caches')
+    d.add_argument('--check-all', action='store_true', help='Combine doctor, check --docs, and workflow status into one health report')
     lc = sub.add_parser('lifecycle')
     lc.add_argument('--project', default=None)
     lc.add_argument('--file')
@@ -171,6 +172,13 @@ def main(argv=None) -> int:
         if args.operation == 'doctor':
             findings, fixed = doctor(args.project, fix_safe=args.fix_safe)
             extras = {'fixed': fixed} if fixed else {}
+            if args.check_all:
+                from .validators.artifacts import check_docs
+                from .workflow.helpers import workspace_status
+                doc_findings = check_docs(args.project)
+                findings.extend(doc_findings)
+                extras['docs_findings_count'] = len(doc_findings)
+                extras['workspace'] = workspace_status(args.project)
         else:
             findings, proposals = lifecycle(args.project, args.file, args.propose, args.authority, apply=args.apply)
             extras = {'proposals': proposals}

@@ -2,6 +2,12 @@
 from __future__ import annotations
 
 PROFILES = {
+    'debug': {
+        'skills': ['devflow-engineering-investigate', 'devflow-engineering-specify',
+                   'devflow-development-implement', 'devflow-quality-verify'],
+        'estimated_artifact_count': 3,
+        'recommended_scope': 'Unknown bug, regression, or incident requiring reproduction and root-cause isolation before fixing',
+    },
     'quick': {
         'skills': ['devflow-engineering-specify', 'devflow-development-implement', 'devflow-quality-verify'],
         'estimated_artifact_count': 2,
