@@ -39,6 +39,7 @@
       "test_suite",
       "tools_and_permissions",
       "applicable_project_conventions",
+      "memory_index",
       "domain_glossary_for_selected_scope",
       "verified_code_patterns",
       "technology_evidence",

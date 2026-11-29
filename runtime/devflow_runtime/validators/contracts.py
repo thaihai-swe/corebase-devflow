@@ -19,7 +19,7 @@ from ..common import (
     shared_dir,
     validate_structure,
 )
-from ..limits import CORE_PROTOCOL_MAX_BYTES, PROCEDURE_MAX_BYTES, SKILL_ENTRY_MAX_BYTES
+from ..limits import AGENTS_MAX_BYTES, CORE_PROTOCOL_MAX_BYTES, PROCEDURE_MAX_BYTES, SKILL_ENTRY_MAX_BYTES
 
 REQUIRED_SKILLS = {
     'devflow-product-discover', 'devflow-product-define',
@@ -335,6 +335,13 @@ def check_package(root: Path | str | None = None) -> list[str]:
     actual = {p.parent.name for p in (root / 'skills').glob('*/SKILL.md')}
     if actual != REQUIRED_SKILLS:
         failures.append(f'Skill catalog mismatch. Missing: {sorted(REQUIRED_SKILLS - actual)} Extra: {sorted(actual - REQUIRED_SKILLS)}')
+    agents_file = root / 'AGENTS.md'
+    if not agents_file.is_file():
+        failures.append('Missing root AGENTS.md')
+    else:
+        agents_bytes = len(agents_file.read_bytes())
+        if agents_bytes > AGENTS_MAX_BYTES:
+            failures.append(f'AGENTS.md exceeds {AGENTS_MAX_BYTES}-byte always-on budget ({agents_bytes} B)')
     core_protocol = root / 'shared/policies/core-protocol.md'
     if not core_protocol.is_file():
         failures.append('Missing shared/policies/core-protocol.md')

@@ -11,10 +11,15 @@ approval: NOT_APPROVED
 ## Topic and bounded context
 - Domain & intended consumers: UNKNOWN
 - Classification (`OBSERVED | APPROVED | PROPOSED | SUPERSEDED`): OBSERVED
+- Edit scope (`domain | invariant`): domain
 
 ## Source-backed findings
 | Finding ID | Claim | Canonical source + revision | Freshness |
 |---|---|---|---|
+
+## Experience lessons (Cue / Lesson / Evidence)
+| Domain | Cue (when to apply) | Lesson (what to do / avoid) | Scope (`domain \| invariant`) | Evidence (path + revision) |
+|---|---|---|---|---|
 
 ## Standards and glossary pointers
 | ID / Term | Bounded context | Canonical link | Exemplar / Supersedes | Review trigger |

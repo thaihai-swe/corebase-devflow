@@ -20,7 +20,6 @@ sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import SCHEMA_VERSIONS, __version__
 from devflow_runtime.common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS
 
-HOST_ALIASES = {'codex': '.agents', 'claude': '.claude', 'claude-code': '.claude'}
 SHARED_HOME = '.corebase-devflow'
 MANIFEST = SHARED_HOME + '/manifest.json'
 
@@ -46,6 +45,28 @@ CLAUDE_TOOL_PROFILES = {
     'diagnostics': 'Read, Glob, Grep, Edit, Write, Bash',
     'code_and_tests': 'Read, Glob, Grep, Edit, Write, Bash',
 }
+# Data-driven host surface registry (paths, aliases, and frontmatter policy per host).
+HOST_SURFACES = {
+    '.agents': {
+        'aliases': ('codex',),
+        'skills_subdir': 'skills',
+        'inject_disable_model_invocation': False,
+        'tool_profiles': None,
+    },
+    '.claude': {
+        'aliases': ('claude', 'claude-code'),
+        'skills_subdir': 'skills',
+        'inject_disable_model_invocation': True,
+        'tool_profiles': CLAUDE_TOOL_PROFILES,
+    },
+    '.opencode': {
+        'aliases': ('opencode',),
+        'skills_subdir': 'skills',
+        'inject_disable_model_invocation': False,
+        'tool_profiles': None,
+    },
+}
+HOST_ALIASES = {alias: surface_dir for surface_dir, spec in HOST_SURFACES.items() for alias in spec['aliases']}
 
 
 def resolve_host(host: str) -> str:
@@ -161,8 +182,9 @@ def detect_stack(root: Path) -> dict:
 
 
 def adapt_skill_entry(host: str, content: bytes, contract_path: Path | None = None, host_policy: bool = True) -> bytes:
-    """Inject host-native Claude frontmatter (`disable-model-invocation` + `allowed-tools`) during install only."""
-    if not host_policy or host != '.claude':
+    """Apply declarative HOST_SURFACES frontmatter policy during install only."""
+    surface = HOST_SURFACES.get(host)
+    if not host_policy or not surface or (not surface['inject_disable_model_invocation'] and not surface['tool_profiles']):
         return content
     text = content.decode('utf-8')
     if not text.startswith('---\n'):
@@ -171,13 +193,14 @@ def adapt_skill_entry(host: str, content: bytes, contract_path: Path | None = No
     if len(parts) != 2:
         return content
     fm = parts[0]
-    if not re.search(r'^disable-model-invocation\s*:', fm, re.M):
+    if surface['inject_disable_model_invocation'] and not re.search(r'^disable-model-invocation\s*:', fm, re.M):
         fm += '\ndisable-model-invocation: true'
-    if contract_path and contract_path.is_file() and not re.search(r'^allowed-tools\s*:', fm, re.M):
+    tool_profiles = surface['tool_profiles']
+    if tool_profiles and contract_path and contract_path.is_file() and not re.search(r'^allowed-tools\s*:', fm, re.M):
         try:
             profile = json.loads(contract_path.read_text(encoding='utf-8')).get('tool_profile')
-            if profile in CLAUDE_TOOL_PROFILES:
-                fm += '\nallowed-tools: ' + CLAUDE_TOOL_PROFILES[profile]
+            if profile in tool_profiles:
+                fm += '\nallowed-tools: ' + tool_profiles[profile]
         except (ValueError, OSError):
             pass
     return (fm + '\n---\n' + parts[1]).encode('utf-8')
@@ -185,6 +208,7 @@ def adapt_skill_entry(host: str, content: bytes, contract_path: Path | None = No
 
 def desired_files(host: str, include_shared: bool = True, host_policy: bool = True) -> dict[str, bytes]:
     files = {}
+    skills_subdir = HOST_SURFACES.get(host, {}).get('skills_subdir', 'skills')
     for source in sorted((KIT / 'skills').rglob('*')):
         if source.is_symlink():
             raise ValueError('Symlink in packaged skills: ' + str(source))
@@ -192,7 +216,7 @@ def desired_files(host: str, include_shared: bool = True, host_policy: bool = Tr
             raw = source.read_bytes()
             if source.name == 'SKILL.md':
                 raw = adapt_skill_entry(host, raw, source.parent / 'references/contract.json', host_policy=host_policy)
-            files[host + '/skills/' + source.relative_to(KIT / 'skills').as_posix()] = raw
+            files[host + '/' + skills_subdir + '/' + source.relative_to(KIT / 'skills').as_posix()] = raw
     if include_shared:
         for source in sorted((KIT / 'shared').rglob('*')):
             if source.is_symlink():

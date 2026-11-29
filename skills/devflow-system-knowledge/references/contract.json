@@ -53,6 +53,13 @@
       "id": "knowledge_record",
       "owner": "devflow-system-knowledge",
       "default_path": "docs/project/memory/{work_id}.md"
+    },
+    {
+      "id": "memory_index",
+      "owner": "devflow-system-knowledge",
+      "default_path": "docs/project/memory/INDEX.md",
+      "necessity": "conditional",
+      "condition": "when adding, updating, or superseding cue-indexed experience lessons"
     }
   ],
   "handoff": {

@@ -17,8 +17,8 @@ approval: NOT_APPROVED
 |---|---|---|---|
 
 ## Ownership, contract and root-cause findings
-| Finding | Managed vs. project-owned | Confirmed vs. hypothesis | Proposed fix & risk |
-|---|---|---|---|
+| Finding | Managed vs. project-owned | Edit scope (`invariant \| domain`) | Confirmed vs. hypothesis | Proposed fix & risk |
+|---|---|---|---|---|
 
 ## Regression and compatibility checks
 | Check | Command | Exit code | Result |

@@ -25,6 +25,7 @@
   "context": {
     "on_demand": [
       "investigation_report",
+      "memory_index",
       "existing_interfaces",
       "affected_tests",
       "decisions",

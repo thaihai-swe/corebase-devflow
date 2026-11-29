@@ -130,6 +130,18 @@ class ContractsAndEvalsTests(unittest.TestCase):
                     mock_root, 'devflow-engineering-specify', 'spec-inc-01', 'dup', 'dup',
                 )
 
+    def test_agents_always_on_budget_enforced_and_experience_memory_present(self):
+        knowledge_tpl = (ROOT / 'skills/devflow-system-knowledge/templates/knowledge-record.md').read_text(encoding='utf-8')
+        self.assertIn('Experience lessons (Cue / Lesson / Evidence)', knowledge_tpl)
+        with tempfile.TemporaryDirectory() as tmp:
+            mock_root = Path(tmp) / 'kit'
+            mock_root.mkdir()
+            for sub in ('skills', 'shared', 'workspace-assets', 'runtime', 'tools', 'docs'):
+                shutil.copytree(ROOT / sub, mock_root / sub)
+            (mock_root / 'AGENTS.md').write_bytes(b'x' * 9000)
+            failures = check_package(mock_root)
+            self.assertTrue(any('AGENTS.md exceeds' in f for f in failures), failures)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -48,4 +48,4 @@ Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage 
 
 ## Durable project knowledge
 
-Store verified, source-backed findings under `docs/project/memory/` via `devflow-system-knowledge` with canonical paths, revisions, review triggers, and supersession pointers. Never store secrets, raw transcript dumps, or unverified assumptions as binding rules. Inline `devflow-context-json` blocks are validated by `corebase-devflow check --work-id ID`.
+Store verified, source-backed findings under `docs/project/memory/` via `devflow-system-knowledge` using structured `(Cue, Lesson, Evidence)` triples, explicit `domain` vs. `invariant` scope, canonical paths, revisions, review triggers, and supersession pointers. Maintain `docs/project/memory/INDEX.md` so downstream skills (`investigate`, `specify`, `implement`) can scan cues on demand and load only relevant memory records. Never store secrets, raw transcript dumps, or unverified assumptions as binding rules. Inline `devflow-context-json` blocks are validated by `corebase-devflow check --work-id ID`.

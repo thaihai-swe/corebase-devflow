@@ -11,7 +11,7 @@ Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-lib
 `--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--init`, and `--no-init`.
 
 - Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--init` enabled.
-- `--host claude` installs into `.claude` with `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`. Custom project-relative host directories remain supported.
+- Declarative host surfaces (`HOST_SURFACES`): `--host codex` (`.agents`), `--host claude` (`.claude`, injecting `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`), `--host opencode` (`.opencode`), or any custom project-relative host directory.
 - `--upgrade` preserves custom adopter files and skips re-scaffolding (`--no-init`), updating managed kit files atomically and recording the kit version in `.corebase-devflow/VERSION`.
 - `--template-diff` compares starter templates against adopter docs (`MISSING`, `UNCHANGED`, or `CUSTOMIZED`) without writing.
 - Modes (`--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`) are mutually exclusive.
@@ -51,6 +51,7 @@ Keep PR diffs focused on application code and work artifacts by marking generate
 .corebase-devflow/** linguist-generated=true
 .agents/skills/** linguist-generated=true
 .claude/skills/** linguist-generated=true
+.opencode/skills/** linguist-generated=true
 ```
 
 ### Team Git and onboarding checklist
@@ -77,7 +78,7 @@ Maintainer-only assessment, pilot evaluation, and test suites stay in the source
 
 ## Configuration and ownership
 
-**Install flags:** `--target` (default current directory); `--host codex|claude|custom-project-relative-path`; `--apply` (default), `--dry-run`, `--validate`, `--uninstall`; `--init` (default), `--no-init`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
+**Install flags:** `--target` (default current directory); `--host codex|claude|opencode|custom-project-relative-path`; `--apply` (default), `--dry-run`, `--validate`, `--uninstall`; `--init` (default), `--no-init`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
 
 There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; optional local providers in `.corebase-devflow/config/tool-providers.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [installation](installation-and-setup.md), [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
 

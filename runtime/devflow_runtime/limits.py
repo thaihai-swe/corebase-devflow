@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 # Entry & instruction budgets
+AGENTS_MAX_BYTES = 8192
 SKILL_ENTRY_MAX_BYTES = 2048
 CORE_PROTOCOL_MAX_BYTES = 3072
 PROCEDURE_MAX_BYTES = 3072

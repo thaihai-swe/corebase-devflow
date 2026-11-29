@@ -23,6 +23,7 @@
   ],
   "context": {
     "on_demand": [
+      "memory_index",
       "affected_symbols",
       "call_sites",
       "recent_git_history",

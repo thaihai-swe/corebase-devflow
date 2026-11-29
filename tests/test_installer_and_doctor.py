@@ -101,6 +101,20 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertEqual(rc, 0, res)
             self.assertEqual((p / 'AGENTS.md').read_bytes(), custom)
 
+    def test_opencode_declarative_host_surface_install_and_uninstall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            rc, res = run_installer(['--target', tmp, '--host', 'opencode', '--apply'])
+            self.assertEqual(rc, 0, res)
+            self.assertEqual(res['host'], '.opencode')
+            self.assertEqual(res['skill_count'], 16)
+            skill_md = p / '.opencode/skills/devflow-engineering-investigate/SKILL.md'
+            self.assertTrue(skill_md.is_file())
+            self.assertNotIn('disable-model-invocation:', skill_md.read_text(encoding='utf-8'))
+            rc, un = run_installer(['--target', tmp, '--host', 'opencode', '--uninstall'])
+            self.assertEqual(rc, 0, un)
+            self.assertFalse((p / '.corebase-devflow/manifest.json').exists())
+
     def test_custom_paths_json_and_local_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

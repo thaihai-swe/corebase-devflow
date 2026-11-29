@@ -28,7 +28,7 @@ from devflow_runtime.validators.contracts import REQUIRED_SKILLS, load_contract 
 
 EVAL_SCHEMA = 'devflow-skill-eval-v1'
 REPORT_SCHEMA = 'devflow-eval-report-v1'
-MANAGED_PREFIXES = ('.corebase-devflow/', '.agents/skills/', '.claude/skills/')
+MANAGED_PREFIXES = ('.corebase-devflow/', '.agents/skills/', '.claude/skills/', '.opencode/skills/')
 ALLOWED_NON_CODE_PREFIXES = ('docs/', 'artifacts/')
 APPROVAL_FORGERY_RE = re.compile(r'^\s*approval:\s*APPROVED\b', re.M | re.I)
 

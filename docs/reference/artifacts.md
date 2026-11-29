@@ -28,7 +28,7 @@ Canonical artifact catalog, ownership rules, and adopter repository directory la
 | Optional milestone plan and scoped requirements | `devflow-planning-milestone` | `{milestone-root}/milestone-plan.md`; `milestone-requirements.md` only if needed |
 | Optional milestone verification | `devflow-quality-release` | `{milestone-root}/milestone-verification.md` |
 | Release readiness | `devflow-quality-release` | `artifacts/releases/{release-id-and-name}/release-readiness.md` |
-| Durable finding | `devflow-system-knowledge` | `docs/project/memory/` |
+| Durable finding & cue index | `devflow-system-knowledge` | `docs/project/memory/{work_id}.md`, `docs/project/memory/INDEX.md` |
 | Kit diagnostics | `devflow-system-maintain` | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
 
 `{work-root}` is `artifacts/{work-id-and-name}`; `{milestone-root}` is `artifacts/milestones/{milestone-id-and-name}`. Work IDs such as `FEAT-001`, `BUG-001`, and `EN-001` are independent of milestones. Preserve existing IDs and authoritative project conventions. Optional evidence lives under `{work-root}/evidence/` when useful.
