@@ -6,6 +6,8 @@
 - **Merged `devflow-product-init` into `devflow-product-discover` (15 skills total):** `devflow-product-discover` (`docs_only` profile, entry `corebase-devflow doctor`) now handles both workspace profiling/reconciliation (`docs/project/project-profile.md`) and evidence-backed product/codebase discovery (`docs/product/discovery.md`).
 - **Generic `AGENTS.md` distribution:** `install.sh` now copies the kit's generic, project-agnostic root `AGENTS.md` verbatim into target projects (preserving any existing `AGENTS.md`). Removed `workspace-assets/agents-starter.md`; stack auto-detection writes into `docs/project/project-profile.md`, and DevFlow skill/CLI pointers live in `docs/README.md`.
 - **Clean upgrade pruning:** `--upgrade` now prunes empty managed skill directories left behind when removed skills (such as `devflow-product-init`) are uninstalled.
+- **Executable skill eval runner (`tools/run_skill_evals.py`):** Runs `evals/skills/*.json` in `--mode dry-run` (offline boundary/rubric validation) or `--mode live --runner claude|codex` (isolated temp-repo execution with deterministic managed-file, `tool_profile`, rubric, and approval-forgery checks), plus `--add-negative` to capture incident regressions directly into eval specs.
+- **Incident-to-work seeding (`workflow init-work --from-incident`):** Seeds a redacted, digest-linked `NOT_APPROVED` draft `requirements.md` from a saved incident report without introducing a background telemetry daemon.
 
 ## 2.0.0
 

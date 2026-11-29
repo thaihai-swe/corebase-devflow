@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import shutil
+import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
-from .common import kit_root
-from .errors import EXIT_ERROR, EXIT_OK, classify_error, log_telemetry
+from .common import kit_root, resolve_feature_workspace
+from .errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from .limits import MAX_SOURCE_BYTES
 
 
@@ -67,7 +71,7 @@ def inspect_providers(root: Path | str, provider_id: str | None = None) -> list[
 
 
 def run_provider(root: Path | str, provider_id: str, action: str, timeout: int = 60,
-                 extra_args=None, trusted: bool = False) -> dict:
+                 extra_args=None, trusted: bool = False, work_id: str | None = None) -> dict:
     import subprocess
     if not trusted:
         raise ValueError('Provider execution requires explicit --trust-project-registry')
@@ -90,11 +94,37 @@ def run_provider(root: Path | str, provider_id: str, action: str, timeout: int =
         proc = subprocess.run(command, cwd=base, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return {'status': 'TIMEOUT', 'command': command, 'timeout_seconds': timeout}
-    return {
+    from .context.sources import redact
+    stdout_clean = redact(proc.stdout[:MAX_SOURCE_BYTES])
+    stderr_clean = redact(proc.stderr[:MAX_SOURCE_BYTES])
+    res = {
         'status': 'PASS' if proc.returncode == 0 else 'FAIL',
         'command': command, 'exit_code': proc.returncode,
-        'stdout': proc.stdout[:MAX_SOURCE_BYTES], 'stderr': proc.stderr[:MAX_SOURCE_BYTES],
+        'stdout': stdout_clean, 'stderr': stderr_clean,
     }
+    if work_id:
+        work = resolve_feature_workspace(base, work_id)
+        ev_dir = work / 'evidence'
+        ev_dir.mkdir(parents=True, exist_ok=True)
+        safe_tag = re.sub(r'[^a-zA-Z0-9._-]+', '-', f'{provider_id}-{action}')
+        ev_path = ev_dir / f'{safe_tag}.log'
+        ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        log_text = (
+            f'# provider={provider_id} action={action} status={res["status"]} exit_code={proc.returncode} utc={ts}\n'
+            f'# command={" ".join(command)}\n\n'
+            f'## stdout\n{stdout_clean}\n\n## stderr\n{stderr_clean}\n'
+        ).encode('utf-8')
+        fd, tmp = tempfile.mkstemp(dir=ev_dir, prefix='.prov-', suffix='.tmp')
+        try:
+            with os.fdopen(fd, 'wb') as f:
+                f.write(log_text)
+            os.replace(tmp, ev_path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        res['evidence_path'] = ev_path.relative_to(base).as_posix()
+        res['sha256'] = 'sha256:' + hashlib.sha256(log_text).hexdigest()
+    return res
 
 
 def main(argv=None) -> int:
@@ -109,6 +139,7 @@ def main(argv=None) -> int:
         if name == 'run':
             p.add_argument('--action', required=True)
             p.add_argument('--timeout', type=int, default=60)
+            p.add_argument('--work-id', help='Save redacted provider evidence receipt under artifacts/work/<work>/evidence/')
             p.add_argument('--trust-project-registry', action='store_true')
             p.add_argument('extra', nargs='*')
     args = parser.parse_args(argv)
@@ -118,11 +149,13 @@ def main(argv=None) -> int:
         elif args.operation == 'check':
             result = {'status': 'OK', 'provider': inspect_providers(args.root, args.provider)[0]}
         else:
-            result = run_provider(args.root, args.provider, args.action, args.timeout, args.extra, args.trust_project_registry)
+            result = run_provider(args.root, args.provider, args.action, args.timeout,
+                                  args.extra, args.trust_project_registry, work_id=args.work_id)
         rendered = json.dumps(result, indent=2)
         print(rendered)
-        log_telemetry(args.root, 'providers ' + args.operation, EXIT_OK, started, len(rendered.encode('utf-8')))
-        return EXIT_OK
+        rc = EXIT_REVIEW if result.get('status') in ('FAIL', 'BLOCKED', 'TIMEOUT') else EXIT_OK
+        log_telemetry(args.project if hasattr(args, 'project') else args.root, 'providers ' + args.operation, rc, started, len(rendered.encode('utf-8')))
+        return rc
     except (ValueError, OSError) as exc:
         payload = classify_error(exc)
         rendered = json.dumps(payload, separators=(',', ':'))

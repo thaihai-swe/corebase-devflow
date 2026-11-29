@@ -35,12 +35,31 @@ Plain Python 3.9+, zero dependencies:
 ```bash
 PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
 python3 -m unittest discover -s tests -v
+python3 tools/run_skill_evals.py --mode dry-run
 python3 tools/assess_quality.py --benchmark-transport --repeats 5
 python3 tools/assess_quality.py --benchmark-feature --host codex
 python3 tools/assess_quality.py --benchmark-feature --host claude
 ```
 
 Offline fixtures verify deterministic CLI behavior, contract parity, transport byte reductions (`batch_default`, `batch_compact`, `batch_slim_short`), and negative security/staleness paths. They do **not** call an AI model, measure live host tokens, or prove semantic correctness.
+
+## Executable skill behavioral evals (`tools/run_skill_evals.py`)
+
+Run the 15 `evals/skills/*.json` specs offline (`--mode dry-run`) or live against local `claude` / `codex` CLIs in isolated temporary repositories:
+
+```bash
+# Offline boundary & rubric harness check (zero model calls)
+python3 tools/run_skill_evals.py --mode dry-run
+
+# Live single-skill run against installed host CLI
+python3 tools/run_skill_evals.py --mode live --runner claude --skill devflow-engineering-specify --output eval-report.json
+
+# Turn a real incident or regression into a permanent negative eval case
+python3 tools/run_skill_evals.py --add-negative --skill devflow-engineering-specify \
+  --id spec-inc-01 --prompt "..." --expected-behavior "..."
+```
+
+Live runs deterministically check managed-file integrity, `tool_profile` file boundaries (non-code skills cannot modify application code), rubric `must_contain` coverage, and no forged `approval: APPROVED`. `semantic_review` stays `NOT_EVALUATED` and requires independent human or external review.
 
 ## Optional paired-run observation comparison (maintainer utility)
 

@@ -40,7 +40,8 @@
       "source_revisions",
       "selected_context_metrics",
       "applicable_project_conventions",
-      "change_impact_findings"
+      "change_impact_findings",
+      "review_provider_evidence"
     ],
     "source_roles": [
       {

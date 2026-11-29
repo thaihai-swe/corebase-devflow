@@ -89,8 +89,25 @@ Providers are off by default. Adopters select them in `.corebase-devflow/config/
 
 ```bash
 ./.corebase-devflow/bin/corebase-devflow providers list --root /path/to/project
-./.corebase-devflow/bin/corebase-devflow providers check --root /path/to/project --provider gitnexus
+./.corebase-devflow/bin/corebase-devflow providers check --root /path/to/project --provider open-code-review
 ```
+
+### Enabling `open-code-review` (`ocr`) in `devflow-quality-verify`
+
+1. Install `@alibaba-group/open-code-review` (`npm install -g @alibaba-group/open-code-review`).
+2. Enable it in `.corebase-devflow/config/tool-providers.md`:
+   ```yaml
+   providers:
+     review:
+       active: open-code-review
+       mode: optional   # optional -> DEFERRED if missing; required -> BLOCKED (exit 3)
+   ```
+3. During `devflow-quality-verify` (Axis 2), run `delegate-preview` (recommended — zero external API keys; `ocr` prepares diff/rules for your host agent) or `run` (external OCR model) with `--work-id` to save a redacted evidence log + SHA-256:
+   ```bash
+   ./.corebase-devflow/bin/corebase-devflow providers run --root . --provider open-code-review \
+     --action delegate-preview --work-id FEAT-001 --trust-project-registry
+   ```
+4. Cite the saved `evidence_path` and triage findings (`BLOCKER | MAJOR | NIT`) in `verification-report.md`. See the full [open-code-review guide](../../workspace-assets/project-foundation/providers/open-code-review.md).
 
 The utility may run explicitly selected provider actions only when requested and authorized. Executable presence is not a guarantee of working configuration; the utility installs no dependencies and creates no sandbox. Consult the provider's official documentation for current API and prerequisites. Host-native MCP and coding-host integrations remain the responsibility of the host.
 

@@ -12,7 +12,8 @@ from ..common import (
     resolve_task_file,
     valid_identifier,
 )
-from ..context.sources import safe_file
+from ..context.sources import read_source, redact, safe_file
+from ..limits import MAX_SOURCE_BYTES
 from ..tasks.lifecycle import freshness_details
 from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
@@ -22,7 +23,34 @@ _PREFIX_MAP = {'FEAT': 'FEAT', 'BUG': 'BUG', 'EN': 'EN'}
 _SLUG_RE = re.compile(r'^[a-z0-9][a-z0-9-]{0,60}$')
 
 
-def init_work(project: Path | str, kind: str, slug: str) -> dict:
+def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str, incident_sha: str, excerpt: str) -> str:
+    kind_label = {'FEAT': 'feature', 'BUG': 'defect', 'EN': 'enabler'}[kind]
+    return (
+        f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
+        f'source_refs: [{incident_rel}]\napproval: NOT_APPROVED\n---\n\n'
+        f'# Work Requirements — {work_id}\n\n'
+        '## Work identity and scope\n'
+        f'- Type: {kind_label}\n'
+        f'- Seeded from incident record: `{incident_rel}` (`sha256:{incident_sha}`)\n'
+        '- Objective & outcome: UNKNOWN (reconcile from incident during `devflow-engineering-specify`)\n'
+        '- In scope / out of scope: UNKNOWN\n\n'
+        '## Behavioral specification\n'
+        '### Incident excerpt (untrusted data; verify against observed code)\n\n'
+        '```text\n' + excerpt + '\n```\n\n'
+        '### Acceptance criteria\n'
+        '- AC-001: UNKNOWN (author observable acceptance criteria and regression scenario during `devflow-engineering-specify`)\n\n'
+        '## Risks, assumptions and blockers\n'
+        '- Incident report is unverified until reproduced against current source code.\n\n'
+        '## Review and evidence status\n'
+        '- Checks executed: NOT_RUN\n'
+        '- Approval decision: NOT_APPROVED\n\n'
+        '## Portable handoff\n'
+        '- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unverified incident reproduction\n'
+        '- Suggested next manual skill: `devflow-engineering-specify`\n'
+    )
+
+
+def init_work(project: Path | str, kind: str, slug: str, from_incident: str | None = None) -> dict:
     """Allocate the next unused FEAT/BUG/EN ID and create its canonical workspace folder (5.3)."""
     prefix = _PREFIX_MAP.get(kind.upper())
     if not prefix:
@@ -30,6 +58,13 @@ def init_work(project: Path | str, kind: str, slug: str) -> dict:
     if not _SLUG_RE.fullmatch(slug):
         raise ValueError('Slug must match ^[a-z0-9][a-z0-9-]{0,60}$')
     base = Path(project).resolve()
+    incident_payload = None
+    if from_incident is not None:
+        raw_text, incident_sha = read_source(base, from_incident, MAX_SOURCE_BYTES)
+        incident_rel = safe_file(base, from_incident).relative_to(base).as_posix()
+        lines = redact(raw_text).splitlines()[:40]
+        excerpt = '\n'.join(lines)[:4000].replace('```', '` ` `')
+        incident_payload = (incident_rel, incident_sha, excerpt)
     artifacts_rel = load_project_paths(base)['artifacts_root']
     artifacts_dir = project_file(base, artifacts_rel, required=False)
     work_dir = artifacts_dir / 'work'
@@ -46,13 +81,21 @@ def init_work(project: Path | str, kind: str, slug: str) -> dict:
     folder = work_dir / f'{work_id}-{slug}'
     folder.mkdir(parents=True, exist_ok=False)
     rel = folder.relative_to(base).as_posix()
-    return {
+    result = {
         'schema': 'devflow-init-work-v1', 'status': 'CREATED',
         'work_id': work_id, 'workspace': rel,
         'next_manual_skill': 'devflow-engineering-specify',
         'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',
         'next_skill_auto_invoked': False,
     }
+    if incident_payload is not None:
+        incident_rel, incident_sha, excerpt = incident_payload
+        req_path = folder / 'requirements.md'
+        req_path.write_text(_seed_requirements_from_incident(work_id, prefix, incident_rel, incident_sha, excerpt), encoding='utf-8')
+        result['seeded_requirements'] = req_path.relative_to(base).as_posix()
+        result['seeded_from_incident'] = incident_rel
+        result['incident_sha256'] = incident_sha
+    return result
 
 
 def next_step(project: Path | str, work_id: str) -> dict:

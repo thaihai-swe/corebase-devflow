@@ -281,6 +281,62 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertIn('marker-two', third)
             self.assertNotIn('unchanged_since_last_assemble', third)
 
+    def test_open_code_review_provider_modes_and_evidence_capture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            work = p / 'artifacts/work/FEAT-009-ocr'
+            work.mkdir(parents=True)
+            cfg = p / '.corebase-devflow/config/tool-providers.md'
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            # 1. Disabled by default -> check reports active=False
+            cfg.write_text('---\nproviders:\n  review:\n    active: none\n    mode: optional\n---\n', encoding='utf-8')
+            rc, chk = run_mod('devflow_runtime.providers', ['check', '--root', tmp, '--provider', 'open-code-review'])
+            self.assertEqual(rc, 0, chk)
+            self.assertFalse(chk['provider']['active'])
+
+            # 2. Enabled as optional with missing binary -> DEFERRED (exit 0)
+            cfg.write_text('---\nproviders:\n  review:\n    active: open-code-review\n    mode: optional\n---\n', encoding='utf-8')
+            rc, def_res = run_mod('devflow_runtime.providers', [
+                'run', '--root', tmp, '--provider', 'open-code-review',
+                '--action', 'delegate-preview', '--work-id', 'FEAT-009', '--trust-project-registry',
+            ])
+            if not chk['provider']['available']:
+                self.assertEqual(rc, 0, def_res)
+                self.assertEqual(def_res['status'], 'DEFERRED')
+
+            # 3. Enabled as required with missing binary -> BLOCKED (exit 3)
+            cfg.write_text('---\nproviders:\n  review:\n    active: open-code-review\n    mode: required\n---\n', encoding='utf-8')
+            rc, blk_res = run_mod('devflow_runtime.providers', [
+                'run', '--root', tmp, '--provider', 'open-code-review',
+                '--action', 'delegate-preview', '--work-id', 'FEAT-009', '--trust-project-registry',
+            ])
+            if not chk['provider']['available']:
+                self.assertEqual(rc, 3, blk_res)
+                self.assertEqual(blk_res['status'], 'BLOCKED')
+
+            # 4. Mock executable in PATH -> saves redacted evidence receipt with SHA-256
+            bin_dir = p / 'fakebin'
+            bin_dir.mkdir()
+            ocr_bin = bin_dir / 'ocr'
+            ocr_bin.write_text('#!/bin/sh\necho "review ok token=ghp_1234567890abcdef1234567890abcdef1234"\n', encoding='utf-8')
+            ocr_bin.chmod(0o755)
+            run = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.providers', 'run',
+                 '--root', tmp, '--provider', 'open-code-review', '--action', 'delegate-preview',
+                 '--work-id', 'FEAT-009', '--trust-project-registry'],
+                env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': f'{bin_dir}:/usr/bin:/bin'},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
+            payload = json.loads(run.stdout)
+            self.assertEqual(payload['status'], 'PASS')
+            self.assertTrue(payload['sha256'].startswith('sha256:'))
+            ev_file = p / payload['evidence_path']
+            self.assertTrue(ev_file.is_file())
+            ev_text = ev_file.read_text(encoding='utf-8')
+            self.assertNotIn('ghp_1234567890abcdef', ev_text)
+            self.assertIn('REDACTED', ev_text)
+
 
 if __name__ == '__main__':
     unittest.main()

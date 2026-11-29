@@ -22,7 +22,7 @@ corebase-devflow/
 ├── workspace-assets/     # Installed project-owned foundations and optional provider guides
 ├── runtime/              # Pure-stdlib devflow_runtime package and POSIX/Windows launchers
 ├── tests/                # Zero-dependency unit, integration, and security fuzz suites
-└── tools/                # Maintainer installer, offline assessment, and pilot comparator
+└── tools/                # Maintainer installer, offline assessment, skill eval runner, and pilot comparator
 ```
 
 `docs/` here is **kit documentation** (never installed into adopter projects); each adopter project separately owns its own `docs/`. Historical release records, maturity scores and internal work backlogs are not bundled as active reference documents. Preserve history in version control, not duplicated active files. See [artifacts & adopter layout](artifacts.md).

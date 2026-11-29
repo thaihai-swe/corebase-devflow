@@ -5,7 +5,7 @@
       "category": "review",
       "executable": "ocr",
       "description": "Deterministic code review and rule resolution with optional LLM review modes",
-      "guide": "docs/project/providers/open-code-review.md",
+      "guide": ".corebase-devflow/config/tool-providers.md",
       "actions": {
         "run": ["ocr", "review", "--audience", "agent"],
         "delegate-preview": ["ocr", "delegate", "preview"],
@@ -17,7 +17,7 @@
       "category": "code-intelligence",
       "executable": "gitnexus",
       "description": "Git-backed code intelligence, symbol exploration, blast radius analysis, and execution flow tracing",
-      "guide": "docs/project/providers/gitnexus.md",
+      "guide": ".corebase-devflow/config/tool-providers.md",
       "actions": {
         "refresh": ["gitnexus", "analyze"],
         "setup": ["gitnexus", "setup"],
@@ -29,7 +29,7 @@
       "category": "mcp",
       "executable": "codebase-memory-mcp",
       "description": "Model Context Protocol server for indexing repository symbols, references, and semantic memory",
-      "guide": "docs/project/providers/codebase-memory-mcp.md",
+      "guide": ".corebase-devflow/config/tool-providers.md",
       "actions": {
         "index": ["codebase-memory-mcp", "index", "."]
       }

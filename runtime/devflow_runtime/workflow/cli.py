@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     parser.add_argument('--expected-target')
     parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
     parser.add_argument('--slug')
+    parser.add_argument('--from-incident', help='Optional project-relative incident report to seed draft requirements.md')
     parser.add_argument('--stage')
     parser.add_argument('--reason')
     parser.add_argument('--source-ref', action='append', default=[])
@@ -44,7 +45,7 @@ def main(argv=None) -> int:
         elif op == 'init-work':
             if not args.work_type or not args.slug:
                 raise ValueError('workflow init-work requires --type FEAT|BUG|EN and --slug NAME')
-            result = init_work(args.project, args.work_type, args.slug)
+            result = init_work(args.project, args.work_type, args.slug, from_incident=args.from_incident)
         else:
             if not args.work_id:
                 raise ValueError('--work-id required')

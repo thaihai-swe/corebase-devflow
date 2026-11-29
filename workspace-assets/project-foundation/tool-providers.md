@@ -30,7 +30,7 @@ CoreBase DevFlow routes specialized developer assistance through optional reposi
 
 ## 1. Why Providers are Opt-In by Default
 
-- **Provider independence**: Installation requires Python 3.9+ and standard Unix tools. Task-aware runtime operations use the explicitly prepared, pinned YAML dependency. No provider requires npm, node, an account or network API keys merely to install DevFlow.
+- **Provider independence**: Installation and runtime utilities use Python 3.9+ standard library only (zero third-party dependencies). No provider requires npm, node, an account, or network API keys merely to install DevFlow.
 - **Independent Verification**: The quality-verify skill reviews actual command and CI evidence; project CI and reviewers enforce required checks. External tool providers augment, but do not replace, reproducible verification.
 - **Adopter Governance**: Projects explicitly control when and how external analysis binaries or MCP servers interact with repository files.
 

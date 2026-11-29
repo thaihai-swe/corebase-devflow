@@ -80,7 +80,7 @@ A handoff states source revision and working-tree status, work ID, upstream arti
 Installer preflight identifies unowned paths, modified ownership entries, unsafe symlinks and manifests. Writes use atomic replacement; errors attempt compensating rollback. A system crash or power interruption cannot be claimed transactional: inspect managed-file hashes and rerun validate before further actions. Never automatically delete an unowned artifact. An interrupted engineering stage resumes from repository revision and artifact provenance, not assistant conversation memory.
 
 ### Design tradeoffs
-No daemon, task scheduler or central orchestration store is provided. This reduces portability cost, but skill compliance depends on host behavior and independent project checks. Optional structural validators cannot certify semantic correctness or human approval.
+No daemon, task scheduler, autonomous production telemetry/control-band loop, custom subagent engine, or central orchestration store is provided. Hosts own subagents and tool permissions; external code-review providers (such as Open Code Review / `ocr`) stay opt-in rather than duplicated in the runtime. This keeps the kit zero-dependency and auditable, while skill compliance remains dependent on host behavior and independent project checks. Optional structural validators cannot certify semantic correctness or human approval.
 
 
 Runtime implementations live under `runtime/` in the same layout used by installed projects. Task state, progressive context, read-only impact assessment and evidence-backed gates have separate owners. See [runtime responsibilities](../reference/cli-and-api.md). Maintainer entry points in `tools/` delegate to those modules.

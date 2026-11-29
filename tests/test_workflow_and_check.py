@@ -148,6 +148,43 @@ class WorkflowAndCheckTests(unittest.TestCase):
             rc, qval = run_mod('devflow_runtime.quality', ['validate', '--project', tmp])
             self.assertEqual(rc, 0, qval)
 
+    def test_init_work_from_incident_seeds_redacted_draft_and_blocks_unsafe_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            inc = p / 'incidents/inc-42.md'
+            inc.parent.mkdir(parents=True)
+            inc.write_text(
+                '# Incident 42\nToken timeout on refresh.\nAPI_KEY=ghp_1234567890abcdef1234567890abcdef1234\n',
+                encoding='utf-8',
+            )
+            (p / '.env').write_text('SECRET=topsecret\n', encoding='utf-8')
+
+            # Traversal and sensitive files rejected before creating workspace
+            rc_bad1, _ = run_mod('devflow_runtime.workflow.cli', [
+                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'bad-path', '--from-incident', '../outside.md',
+            ])
+            self.assertEqual(rc_bad1, 1)
+            rc_bad2, _ = run_mod('devflow_runtime.workflow.cli', [
+                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'bad-env', '--from-incident', '.env',
+            ])
+            self.assertEqual(rc_bad2, 1)
+            self.assertFalse((p / 'artifacts/work/BUG-001-bad-path').exists())
+            self.assertFalse((p / 'artifacts/work/BUG-001-bad-env').exists())
+
+            # Valid incident seeds BUG-001 draft requirements.md with redacted excerpt & NOT_APPROVED
+            rc, created = run_mod('devflow_runtime.workflow.cli', [
+                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'refresh-timeout',
+                '--from-incident', 'incidents/inc-42.md',
+            ])
+            self.assertEqual(rc, 0, created)
+            self.assertEqual(created['work_id'], 'BUG-001')
+            self.assertEqual(created['seeded_from_incident'], 'incidents/inc-42.md')
+            req_text = (p / created['seeded_requirements']).read_text(encoding='utf-8')
+            self.assertIn('approval: NOT_APPROVED', req_text)
+            self.assertIn('Token timeout on refresh.', req_text)
+            self.assertNotIn('ghp_1234567890abcdef1234567890abcdef1234', req_text)
+            self.assertIn(created['incident_sha256'], req_text)
+
 
 if __name__ == '__main__':
     unittest.main()

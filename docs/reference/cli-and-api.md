@@ -39,7 +39,7 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `workflow` | `status`, `route`, `delta-preview`, `init-work`, `next`, `close-check`, `archive-check`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
-| `providers` | `list`, `check`, `run` | `devflow_runtime.providers` |
+| `providers` | `list`, `check`, `run --provider ID --action NAME [--work-id ID] --trust-project-registry` (exit `3` on `FAIL\|BLOCKED\|TIMEOUT`) | `devflow_runtime.providers` |
 | `doctor` | Diagnostics (`doctor [--fix-safe]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
 
 ### Context CLI (`context`)
@@ -58,6 +58,7 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 
 ```bash
 corebase-devflow workflow init-work --type FEAT --slug oauth-refresh
+corebase-devflow workflow init-work --type BUG --slug refresh-timeout --from-incident incidents/inc-42.md
 corebase-devflow workflow route --profile standard --risk security
 corebase-devflow workflow next --work-id FEAT-001
 corebase-devflow check --work-id FEAT-001
@@ -70,7 +71,7 @@ corebase-devflow doctor --fix-safe
 
 ## Maintainer commands
 
-Maintainer tools stay in the source kit (`tools/install_skills.py`, `tools/assess_quality.py`, `tools/skill_evaluation.py`, `tools/evaluate_pilot.py`) and run on plain Python 3.9+:
+Maintainer tools stay in the source kit (`tools/install_skills.py`, `tools/assess_quality.py`, `tools/skill_evaluation.py`, `tools/run_skill_evals.py`, `tools/evaluate_pilot.py`) and run on plain Python 3.9+:
 
 ```bash
 PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
@@ -78,6 +79,7 @@ python3 tools/assess_quality.py
 python3 tools/assess_quality.py --prompt-layout
 python3 tools/assess_quality.py --benchmark-transport --repeats 5
 python3 tools/assess_quality.py --benchmark-feature --host codex
+python3 tools/run_skill_evals.py --mode dry-run
 python3 tools/evaluate_pilot.py --dry-run
 python3 -m unittest discover -s tests -v
 ```
