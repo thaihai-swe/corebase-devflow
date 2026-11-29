@@ -1,6 +1,7 @@
 """Installer v2 (--apply, --upgrade, --validate, --uninstall), VERSION, paths.json, local.json, and doctor --fix-safe tests."""
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -26,11 +27,15 @@ class InstallerAndDoctorTests(unittest.TestCase):
 
             rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
+            self.assertEqual(res['skill_count'], 15)
             self.assertTrue((p / '.corebase-devflow/VERSION').is_file())
             self.assertTrue((p / '.corebase-devflow/.gitignore').is_file())
             self.assertIn('local.json', (p / '.corebase-devflow/.gitignore').read_text(encoding='utf-8'))
             self.assertTrue((p / '.corebase-devflow/bin/corebase-devflow.cmd').is_file())
-            self.assertIn('Python', (p / 'AGENTS.md').read_text(encoding='utf-8'))
+            # Generic AGENTS.md copied verbatim; stack auto-detection lands in project-profile.md
+            self.assertEqual((p / 'AGENTS.md').read_bytes(), (ROOT / 'AGENTS.md').read_bytes())
+            self.assertIn('Python', (p / 'docs/project/project-profile.md').read_text(encoding='utf-8'))
+            self.assertIn('corebase-devflow', (p / 'docs/README.md').read_text(encoding='utf-8'))
 
             # Second host: claude with disable-model-invocation & allowed-tools (7.3)
             rc, cl = run_installer(['--target', tmp, '--host', 'claude', '--apply', '--no-init'])
@@ -39,12 +44,23 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertIn('disable-model-invocation: true', impl_skill)
             self.assertIn('allowed-tools:', impl_skill)
 
-            # Upgrade preserves custom project-profile edit (6.2)
+            # Upgrade preserves custom project-profile edit and prunes removed skill folders (e.g., devflow-product-init)
             prof = p / 'docs/project/project-profile.md'
             prof.write_text(prof.read_text(encoding='utf-8') + '\nCustom note\n', encoding='utf-8')
+            stale_rel = '.agents/skills/devflow-product-init/SKILL.md'
+            stale_path = p / stale_rel
+            stale_path.parent.mkdir(parents=True, exist_ok=True)
+            stale_bytes = b'# legacy devflow-product-init\n'
+            stale_path.write_bytes(stale_bytes)
+            manifest_path = p / '.corebase-devflow/manifest.json'
+            manifest_data = json.loads(manifest_path.read_text(encoding='utf-8'))
+            manifest_data['hosts']['.agents']['files'][stale_rel] = hashlib.sha256(stale_bytes).hexdigest()
+            manifest_path.write_text(json.dumps(manifest_data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
             rc, up = run_installer(['--target', tmp, '--host', 'codex', '--upgrade'])
             self.assertEqual(rc, 0, up)
             self.assertIn('Custom note', prof.read_text(encoding='utf-8'))
+            self.assertFalse(stale_path.exists())
+            self.assertFalse(stale_path.parent.exists())
 
             # Validate installed launcher + doctor --fix-safe (6.8)
             (p / '.corebase-devflow/.gitignore').unlink()
@@ -69,6 +85,15 @@ class InstallerAndDoctorTests(unittest.TestCase):
             rc, un2 = run_installer(['--target', tmp, '--host', 'claude', '--uninstall'])
             self.assertEqual(rc, 0, un2)
             self.assertFalse((p / '.corebase-devflow/manifest.json').exists())
+
+    def test_existing_agents_md_is_preserved_on_apply(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            custom = b'# Custom Project AGENTS\nDo not overwrite.\n'
+            (p / 'AGENTS.md').write_bytes(custom)
+            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
+            self.assertEqual(rc, 0, res)
+            self.assertEqual((p / 'AGENTS.md').read_bytes(), custom)
 
     def test_custom_paths_json_and_local_json(self):
         with tempfile.TemporaryDirectory() as tmp:

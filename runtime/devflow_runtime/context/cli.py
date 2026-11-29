@@ -72,6 +72,9 @@ def main(argv=None) -> int:
     for flag in ('not-applicable', 'source', 'heading', 'reference', 'symbol'):
         a.add_argument('--' + flag, action='append', default=[])
     a.add_argument('--host-context-asserted', action='store_true')
+    a.add_argument('--delta', action='store_true',
+                   help='Same host session continues: omit sources whose digest was already emitted by a prior --delta call')
+    a.add_argument('--check', action='store_true', help='Also run the structural work check and include its findings')
     a.add_argument('--objective', help='Explicit current user intent; not authorization')
 
     # 3. handoff
@@ -145,7 +148,13 @@ def main(argv=None) -> int:
                 args.not_applicable, args.source,
                 [(kind, item) for kind in ('heading', 'reference', 'symbol') for item in getattr(args, kind)],
                 options, True if args.host_context_asserted else None, args.objective, args.task_id,
+                delta=args.delta,
             )
+            if args.check:
+                findings = check_work_artifacts(args.project, args.work_id)
+                result['check'] = {'counts': {sev: sum(f['severity'] == sev for f in findings)
+                                              for sev in ('MUST_BLOCK', 'SHOULD_WARN', 'INFO')},
+                                   'findings': findings}
         elif args.command == 'handoff':
             if args.compact_summary:
                 if not args.work_id:

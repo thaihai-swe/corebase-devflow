@@ -1,6 +1,6 @@
 # Engineering integrity — normative contract
 
-This file owns cross-skill evidence integrity and state distinctions. Skill procedures and templates MUST NOT weaken it. [Artifact contracts](artifact-contracts.md) own locations, [identifier rules](artifact-contracts.md#identifier-and-linkage-rules) own identity, [manual handoffs](workflow-and-handoffs.md) own continuity fields, [approval rules](quality-gates.md#approvals-and-evidence-based-gates) own human decision authority, [task workflow](task-workflow.md) owns task transitions, and [context selection](context-selection.md) owns progressive retrieval.
+This file owns cross-skill evidence integrity and state distinctions. Skill procedures and templates MUST NOT weaken it. [Artifact contracts](artifact-contracts.md) own locations, [identifier rules](artifact-contracts.md#identifier-and-linkage-rules) own identity, [manual handoffs](workflow-and-handoffs.md) own continuity fields, [approval rules](approvals-and-done.md#approvals-and-evidence-based-gates) own human decision authority, [task workflow](task-workflow.md) owns task transitions, and [context selection](context-selection.md) owns progressive retrieval.
 
 ## Reference identity and scope
 

@@ -22,7 +22,7 @@ from ..common import (
 from ..limits import CORE_PROTOCOL_MAX_BYTES, PROCEDURE_MAX_BYTES, SKILL_ENTRY_MAX_BYTES
 
 REQUIRED_SKILLS = {
-    'devflow-product-init', 'devflow-product-discover', 'devflow-product-define',
+    'devflow-product-discover', 'devflow-product-define',
     'devflow-architecture-design', 'devflow-architecture-decision',
     'devflow-planning-roadmap', 'devflow-planning-milestone',
     'devflow-engineering-specify', 'devflow-engineering-design',
@@ -230,8 +230,8 @@ def shared_policy_paths(folder: Path) -> list[str]:
 def reference_target(root: Path, path: Path, ref: str) -> Path | None:
     import posixpath
     assets = root / 'workspace-assets/project-foundation'
-    if (path.parent == assets and path.name in PROJECT_DOCUMENTS) or path == root / 'workspace-assets/agents-starter.md':
-        installed = 'AGENTS.md' if path.name == 'agents-starter.md' else PROJECT_DOCUMENTS[path.name][0]
+    if path.parent == assets and path.name in PROJECT_DOCUMENTS:
+        installed = PROJECT_DOCUMENTS[path.name][0]
         target = posixpath.normpath(posixpath.join(posixpath.dirname(installed), ref))
         sources = {destination: name for name, (destination, _) in PROJECT_DOCUMENTS.items()}
         if target in sources:
@@ -365,7 +365,7 @@ def check_package(root: Path | str | None = None) -> list[str]:
             if not (root / relative).is_file():
                 failures.append(skill + ': missing referenced policy ' + relative)
         templates = sorted(p for p in (folder / 'templates').iterdir() if p.suffix in ('.md', '.json'))
-        expected_template_count = 2 if skill in ('devflow-planning-milestone', 'devflow-quality-release') else 1
+        expected_template_count = 2 if skill in ('devflow-product-discover', 'devflow-planning-milestone', 'devflow-quality-release') else 1
         if len(templates) != expected_template_count:
             failures.append(f'{skill}: expected {expected_template_count} template(s), found {len(templates)}')
         skill_file = folder / 'SKILL.md'

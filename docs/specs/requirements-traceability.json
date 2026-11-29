@@ -4,7 +4,7 @@
     {
       "requirement_id": "DF-PROD-01",
       "owner_skill": "devflow-product-define",
-      "verification": "python3 -m devflow_runtime.validators.contracts; 16 skill inventory",
+      "verification": "python3 -m devflow_runtime.validators.contracts; 15 skill inventory",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -59,21 +59,21 @@
     },
     {
       "requirement_id": "DF-INST-01",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "Source CI recipe: fresh install and validate both layouts; manual upgrade/uninstall checks required",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-02",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-03",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
@@ -94,14 +94,14 @@
     },
     {
       "requirement_id": "DF-PORT-01",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "Source CI recipe: Python 3.9 and 3.12; hosted execution not established",
       "verification_kind": "offline-proxy",
       "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PORT-02",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
       "verification_kind": "not-run",
       "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
@@ -143,7 +143,7 @@
     },
     {
       "requirement_id": "DF-CON-04",
-      "owner_skill": "devflow-product-init",
+      "owner_skill": "devflow-product-discover",
       "verification": "tests/test_context_and_slim.py: test_six_stage_manual_workflow_handoffs",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."

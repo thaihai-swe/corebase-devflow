@@ -28,7 +28,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
         contracts = {s: load_contract(ROOT, s) for s in sorted(REQUIRED_SKILLS)}
         self.assertEqual(check_handoff_graph(contracts), [])
 
-    def test_all_16_behavioral_eval_specs_valid(self):
+    def test_all_15_behavioral_eval_specs_valid(self):
         eval_dir = ROOT / 'evals' / 'skills'
         self.assertTrue(eval_dir.is_dir())
         actual = {p.stem for p in eval_dir.glob('*.json')}

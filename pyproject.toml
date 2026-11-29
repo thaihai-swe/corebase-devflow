@@ -1,6 +1,6 @@
 [project]
 name = "corebase-devflow"
-version = "2.0.0"
+version = "2.1.0"
 description = "Zero-dependency repository-native engineering harness for manually invoked AI coding skills"
 readme = "README.md"
 license = { file = "LICENSE" }

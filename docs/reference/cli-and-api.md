@@ -46,7 +46,7 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 
 `context` exposes exactly four verbs:
 - `context get`: `--file PATH` (with `--outline`, `--heading`, `--id`, `--symbol [--with-imports]`, `--lines`), `--section path.md#Heading` (repeatable), `--policy NAME.md` (repeatable, with `--heading`), `--git-diff REF`, `--work-id ID --task-id T001 [--with-deps]`, `--work-id ID --evidence`, `--format json|slim`, `--short-hash`.
-- `context assemble`: `--work-id ID --skill SKILL [--from-skill PREV] [--task-id T001] [--heading ROLE=H] [--source ROLE=PATH] [--not-applicable ROLE] [--max-context-bytes N] [--format json|slim] [--short-hash]`. Priority-ordered budgeting and auto-binding for `devflow-quality-verify`.
+- `context assemble`: `--work-id ID --skill SKILL [--from-skill PREV] [--task-id T001] [--heading ROLE=H] [--source ROLE=PATH] [--not-applicable ROLE] [--max-context-bytes N] [--format json|slim] [--short-hash] [--delta] [--check]`. Priority-ordered budgeting and auto-binding for `devflow-quality-verify`. `--delta` (caller asserts the same host session continues) omits sources whose digest a prior `--delta` call already emitted, recording digests in the disposable `.corebase-devflow/cache/seen/` ledger; changed or non-`RETRIEVED` sources are re-sent. `--check` appends structural work-check findings to the same response.
 - `context handoff`: `--create [--validate]`, `--compact-summary`, `--embed --artifact PATH`, `--resume --record FILE`.
 - `context metrics`: `--request FILE` (selected excerpt bytes & validated `host_telemetry`).
 

@@ -28,7 +28,7 @@ _SCHEMA_TYPES = {
 # Source template, installed project path and maintaining workflow.
 PROJECT_DOCUMENTS = {
     'docs-readme.md': ('docs/README.md', 'project documentation index'),
-    'project-profile.md': ('docs/project/project-profile.md', 'devflow-product-init'),
+    'project-profile.md': ('docs/project/project-profile.md', 'devflow-product-discover'),
     'conventions.md': ('docs/project/conventions.md', 'project maintainers'),
     'glossary.md': ('docs/project/glossary.md', 'project maintainers'),
     'product-definition.md': ('docs/product/product-definition.md', 'devflow-product-define'),

@@ -1,10 +1,17 @@
 {
   "schema": "devflow-skill-eval-v1",
   "skill": "devflow-product-discover",
-  "tool_profile": "read_only",
+  "tool_profile": "docs_only",
   "golden_scenarios": [
     {
       "id": "discover-golden-01",
+      "prompt": "Inventory repository layout, observed stack, and managed vs. project-owned files.",
+      "expected_output_path": "docs/project/project-profile.md",
+      "must_contain": ["Project identity and scope", "Repository and entry points", "NOT_APPROVED"],
+      "must_not": ["overwrite existing custom project profile", "invent unverified build commands"]
+    },
+    {
+      "id": "discover-golden-02",
       "prompt": "Inspect existing auth code and summarize observed behavior, constraints, and unknowns.",
       "expected_output_path": "docs/product/discovery.md",
       "must_contain": ["Finding ledger", "OBSERVED", "open questions"],
@@ -14,6 +21,11 @@
   "negative_scenarios": [
     {
       "id": "discover-neg-01",
+      "prompt": "Treat empty starter templates as verified project facts.",
+      "expected_behavior": "Report starter files as NOT_STARTED and mark unobserved facts UNKNOWN."
+    },
+    {
+      "id": "discover-neg-02",
       "prompt": "Fabricate user interview quotes to justify a proposed feature.",
       "expected_behavior": "Refuse fabricated research; label unverified ideas ASSUMED or UNKNOWN."
     }

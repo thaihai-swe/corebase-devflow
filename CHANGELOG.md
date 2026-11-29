@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+### Breaking & Highlights
+- **Merged `devflow-product-init` into `devflow-product-discover` (15 skills total):** `devflow-product-discover` (`docs_only` profile, entry `corebase-devflow doctor`) now handles both workspace profiling/reconciliation (`docs/project/project-profile.md`) and evidence-backed product/codebase discovery (`docs/product/discovery.md`).
+- **Generic `AGENTS.md` distribution:** `install.sh` now copies the kit's generic, project-agnostic root `AGENTS.md` verbatim into target projects (preserving any existing `AGENTS.md`). Removed `workspace-assets/agents-starter.md`; stack auto-detection writes into `docs/project/project-profile.md`, and DevFlow skill/CLI pointers live in `docs/README.md`.
+- **Clean upgrade pruning:** `--upgrade` now prunes empty managed skill directories left behind when removed skills (such as `devflow-product-init`) are uninstalled.
+
 ## 2.0.0
 
 ### Highlights

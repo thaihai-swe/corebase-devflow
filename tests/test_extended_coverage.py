@@ -197,7 +197,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             # Replace placeholders in project-profile.md, transition NOT_STARTED -> DRAFT -> IN_REVIEW -> ACCEPTED --apply
             prof = p / 'docs/project/project-profile.md'
             prof.write_text(
-                '---\nstatus: NOT_STARTED\nowner: devflow-product-init\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '---\nstatus: NOT_STARTED\nowner: devflow-product-discover\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
                 '# Project Profile\n\n## Project identity and scope\n- Project name: Demo\n',
                 encoding='utf-8',
             )
@@ -240,6 +240,46 @@ class ExtendedCoverageTests(unittest.TestCase):
             )
             self.assertEqual(wf_slim.returncode, 0, wf_slim.stderr)
             self.assertIn('# workflow-status | active=0', wf_slim.stdout)
+
+    def test_assemble_delta_omits_unchanged_sources_and_check_flag(self):
+        env = {'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'}
+
+        def assemble(project, *extra):
+            run = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.context.cli', 'assemble', '--project', project,
+                 '--work-id', 'FEAT-001', '--skill', 'devflow-engineering-design', '--format', 'slim', *extra],
+                env=env, capture_output=True, text=True, check=False,
+            )
+            return run.stdout
+
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / 'artifacts/work/FEAT-001-demo'
+            work.mkdir(parents=True)
+            req = work / 'requirements.md'
+            req.write_text(
+                '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
+                'source_refs: []\napproval: NOT_APPROVED\n---\n\n# Req\n\n## Work identity and scope\nScope\n\n'
+                '## Behavioral specification\nAC-001 marker-one\n\n## Risks, assumptions and blockers\nNone\n\n'
+                '## Review and evidence status\nNOT_RUN\n\n## Portable handoff\nReady\n',
+                encoding='utf-8',
+            )
+            plain = assemble(tmp)
+            self.assertIn('marker-one', plain)
+            self.assertNotIn('unchanged_since_last_assemble', plain)
+            self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())  # --delta is opt-in
+
+            first = assemble(tmp, '--delta', '--check')
+            self.assertIn('marker-one', first)
+            self.assertIn('# check blocks=0', first)
+            second = assemble(tmp, '--delta')
+            self.assertNotIn('marker-one', second)
+            self.assertEqual(second.count('unchanged_since_last_assemble='), 1)
+            self.assertEqual(second.count('requirements.md(sha256:'), 1)  # deduplicated across roles
+
+            req.write_text(req.read_text(encoding='utf-8').replace('marker-one', 'marker-two'), encoding='utf-8')
+            third = assemble(tmp, '--delta')
+            self.assertIn('marker-two', third)
+            self.assertNotIn('unchanged_since_last_assemble', third)
 
 
 if __name__ == '__main__':

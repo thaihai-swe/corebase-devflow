@@ -17,7 +17,7 @@ from devflow_runtime import api  # noqa: E402
 
 class ApiAndPilotTests(unittest.TestCase):
     def test_public_library_api_surface(self):
-        self.assertEqual(api.__version__, '2.0.0')
+        self.assertEqual(api.__version__, '2.1.0')
         routed = api.route_workflow('standard', ['security'])
         self.assertEqual(routed['recommended'], 'high-risk')
         self.assertEqual(api.check_package(ROOT), [])

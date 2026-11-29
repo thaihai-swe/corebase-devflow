@@ -20,7 +20,7 @@ PROFILES = {
         'recommended_scope': 'Security, auth, sensitive data, migrations, public contracts, or production operations',
     },
     'full': {
-        'skills': ['devflow-product-init', 'devflow-product-discover', 'devflow-product-define',
+        'skills': ['devflow-product-discover', 'devflow-product-define',
                    'devflow-architecture-design', 'devflow-planning-roadmap', 'devflow-engineering-specify',
                    'devflow-engineering-design', 'devflow-engineering-tests', 'devflow-development-tasks',
                    'devflow-development-implement', 'devflow-quality-verify', 'devflow-quality-release'],

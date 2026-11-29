@@ -1,6 +1,6 @@
 # Project quality gates
 
-The normative configuration shape is [quality-gates.schema.json](../schemas/quality-gates.schema.json). Gate outcomes use [engineering integrity](engineering-integrity.md); human decisions follow [approval rules](quality-gates.md#approvals-and-evidence-based-gates). Task state remains in [implementation-tasks.json](task-workflow.md).
+The normative configuration shape is [quality-gates.schema.json](../schemas/quality-gates.schema.json). Gate outcomes use [engineering integrity](engineering-integrity.md); human decisions follow [approval rules](approvals-and-done.md#approvals-and-evidence-based-gates). Task state remains in [implementation-tasks.json](task-workflow.md).
 
 A project may explicitly create `.corebase-devflow/config/quality-gates.json`. Installation does not create or enable gates. Only the conventional path governs automatic task-verification enforcement. `--config` can validate or evaluate an alternate proposal; place the authorized governing configuration at the conventional path before relying on task enforcement. A gate identifies a category, task, applicability, reason and execution-check IDs. Optional `work_ids` restricts a gate to named work items; without it, the gate applies to the selected work item. Task IDs are local to that work item. Nonmatching work gates are excluded before task resolution. Categories cover contracts, specifications, static analysis, types, unit tests, integration, security, verification and release. Categories describe checks; a scanner PASS does not certify security.
 
@@ -60,19 +60,3 @@ These placeholders are not evidence. The immutable HTTPS job reference must omit
 When this configuration exists, required task gates must be current PASS before `task verify` can record passed verification. A later gate-input change makes that verification stale during freshness checks; authorized `task refresh` can persist the stale state. Unrelated task gates do not invalidate the selected task. Use `quality evaluate --require-verification` for a separate check of independent verification. This never grants human release approval.
 
 A gate can reference a project-relative `disposition` receipt. It requires `work_id`, `gate_id`, `plan_revision`, `status` (WAIVED or DEFERRED), `authority`, `reason`, `revisit`, and nonempty decision `evidence`. Such records are host/reviewer assertions, not authenticated identities. WAIVED and DEFERRED stay distinct and cannot satisfy required PASS. Existing small fixes without a canonical task plan retain their bounded review/evidence workflow; these task-bound gates do not force a new plan.
-
-## Approvals and evidence-based gates
-
-Use the check outcomes and evidence requirements in [engineering integrity](engineering-integrity.md#states-and-evidence). An LLM assertion or a written test scenario is never test execution. `DEFERRED` and `WAIVED` require explicit authority, rationale, scope and expiry/revisit condition; neither counts as `PASS` by default. Human gate decisions use the approval states defined there; `CONDITIONAL` is valid only when project governance permits it. A step gate needs passed required ACs; milestone gate additionally checks integrated behavior and prerequisite milestone status; release gate checks compatibility, security, docs and provenance. If no authorized approver is identified, leave approval pending.
-
-Skills and Markdown checklists do not enforce host permissions or human decisions. Use the project's CI and review process for required checks and authorized approval. A skill must not infer approval from a document's existence or from its own recommendation. Recheck evidence when relevant sources or code change.
-
-## Definition of Ready / Definition of Done
-
-- **Ready for specification:** explicit work objective or selected existing work, applicable governing requirements identified, necessary sources accessible and open assumptions listed. A milestone or project SRS is not required when not applicable.
-- **Ready for implementation:** authorized scope, precise observable requirements/ACs, applicable data/interface and failure/security decisions, dependencies and test strategy resolved. Existing authoritative scoped task/design/regression decisions may satisfy these roles; no extra file is required merely for ceremony.
-- **Done for work:** code reviewed, required tests executed and passed, relevant docs updated, traceability reconciled, no unapproved deviations and actual evidence attached.
-- **Done for an optional milestone:** allocated work accepted, cross-work integration and applicable prerequisite/regression gates verified, waivers audited and authorized closure recorded.
-- **Release ready:** scoped compatibility, security, operational and provenance gates assessed separately from milestone closure. A completed document is not implemented functionality or approval.
-
-For work completion, apply the [acceptance and review controls](engineering-integrity.md#acceptance-and-review-controls): assess specification correctness, engineering correctness and the evidence supporting both.

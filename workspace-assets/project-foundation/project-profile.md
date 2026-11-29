@@ -1,6 +1,6 @@
 ---
 status: NOT_STARTED
-owner: devflow-product-init
+owner: devflow-product-discover
 source_refs: []
 approval: NOT_APPROVED
 ---
@@ -19,6 +19,9 @@ Keep a concise project identity and route readers to the current canonical sourc
 - Greenfield or brownfield basis: UNKNOWN
 
 ## Repository and entry points (required)
+
+- Stack & runtime: UNKNOWN (update during `devflow-product-discover`)
+- Build / lint / test commands: UNKNOWN
 
 Record observed paths and commands; do not impose a source layout. A recorded command is not permission to execute it or a configured quality gate.
 

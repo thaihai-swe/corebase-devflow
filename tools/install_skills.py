@@ -154,7 +154,7 @@ def detect_stack(root: Path) -> dict:
     if (root / 'Makefile').is_file():
         cmds.append('make test')
     return {
-        'stack': ', '.join(stacks) + ' (DETECTED_REQUIRES_REVIEW)' if stacks else 'UNKNOWN (update during `devflow-product-init`)',
+        'stack': ', '.join(stacks) + ' (DETECTED_REQUIRES_REVIEW)' if stacks else 'UNKNOWN (update during `devflow-product-discover`)',
         'commands': '; '.join(dict.fromkeys(cmds)) + ' (DETECTED_REQUIRES_REVIEW)' if cmds else 'UNKNOWN',
     }
 
@@ -211,20 +211,34 @@ def desired_files(host: str, include_shared: bool = True, host_policy: bool = Tr
 
 def starter_files(root: Path) -> dict[str, bytes]:
     assets = KIT / 'workspace-assets/project-foundation'
-    agents_starter = KIT / 'workspace-assets/agents-starter.md'
-    if agents_starter.is_symlink():
-        raise ValueError('Symlink in agents starter')
+    agents_source = KIT / 'AGENTS.md'
+    if agents_source.is_symlink() or not agents_source.is_file():
+        raise ValueError('Missing or unsafe root AGENTS.md')
     detected = detect_stack(root)
-    agents_text = (agents_starter if agents_starter.is_file() else KIT / 'AGENTS.md').read_text(encoding='utf-8')
-    agents_text = agents_text.replace('UNKNOWN (update during `devflow-product-init`)', detected['stack'], 1)
-    agents_text = agents_text.replace('- **Build / lint / test commands:** UNKNOWN', f'- **Build / lint / test commands:** {detected["commands"]}', 1)
-    scaffolds = {'AGENTS.md': agents_text.encode('utf-8')}
+    scaffolds = {'AGENTS.md': agents_source.read_bytes()}
     for name, (destination, _) in PROJECT_DOCUMENTS.items():
         source = assets / name
         if source.is_symlink():
             raise ValueError('Symlink in project foundation: ' + name)
-        scaffolds[destination] = source.read_bytes()
+        content = source.read_bytes()
+        if name == 'project-profile.md':
+            text = content.decode('utf-8')
+            text = text.replace('UNKNOWN (update during `devflow-product-discover`)', detected['stack'], 1)
+            text = text.replace('- Build / lint / test commands: UNKNOWN', f'- Build / lint / test commands: {detected["commands"]}', 1)
+            content = text.encode('utf-8')
+        scaffolds[destination] = content
     return scaffolds
+
+
+def _prune_empty_dirs(directory: Path, root: Path, stops: tuple[Path, ...]) -> None:
+    """Remove empty managed subdirectories left behind after removing stale files."""
+    cursor = directory
+    while cursor != root and cursor not in stops:
+        try:
+            cursor.rmdir()
+        except OSError:
+            break
+        cursor = cursor.parent
 
 
 def foundation_conflicts(root: Path) -> list[str]:
@@ -365,6 +379,7 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
                 path = within(root, item['path'])
                 if item['action'] == 'remove':
                     path.unlink()
+                    _prune_empty_dirs(path.parent, root, (root / host, root / SHARED_HOME))
                 elif item['action'] == 'write':
                     atomic_write(path, expected[item['path']], executable=item['path'] == SHARED_HOME + '/bin/corebase-devflow')
                 elif item['action'] == 'create':

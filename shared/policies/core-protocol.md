@@ -12,7 +12,7 @@ Run the selected skill's `entry_command` (`context assemble --format slim`) rath
 - **Scoped reads / diff / task / checks:** `corebase-devflow context get|assemble --format slim`, `task`, `check`, `workflow`, `context handoff`.
 
 ## 3. Progressive context & stop rule
-- **L1:** Work ID, objective, task projection (`context get --work-id ID --task-id TID --format slim`).
+- **L1:** Work ID, objective, task projection (`context get --work-id ID --task-id TID --format slim`). To resume, start from `context handoff --compact-summary --work-id ID`. Add `--delta` to `context assemble` only when the same host session continues; unchanged digests are then listed, not re-sent. `--check` adds structural findings to the same call.
 - **L2:** Resolve all `required` and applicable `conditional` inputs by ID, heading, or symbol; never drop mandatory inputs for budget—report `BLOCKED` if missing, `NOT_STARTED`, or stale.
 - **L3:** Inspect check summaries first; open raw logs only by check ID.
 - **Stop** once mandatory sources resolve, conflicts are recorded, and the deliverable is supportable.

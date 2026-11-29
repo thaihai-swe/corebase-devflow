@@ -8,7 +8,7 @@ Canonical artifact catalog, ownership rules, and adopter repository directory la
 
 | Document/output | Primary owner skill | Project location (default) |
 |---|---|---|
-| Project profile | `devflow-product-init` | `docs/project/project-profile.md` |
+| Project profile | `devflow-product-discover` | `docs/project/project-profile.md` |
 | Documentation navigation | Project maintainers | `docs/README.md` |
 | Engineering standards and code design | Project maintainers | `docs/project/conventions.md`, `docs/project/conventions.md` |
 | Shared terminology | Project maintainers; knowledge findings remain separate | `docs/project/glossary.md` |
@@ -71,7 +71,7 @@ target-project/
 │   │   └── corebase-devflow.cmd        # Windows launcher
 │   ├── devflow_runtime/                # Pure-stdlib Python 3.9+ package
 │   ├── shared/
-│   │   ├── policies/                   # 9 shared Markdown policies
+│   │   ├── policies/                   # 10 shared Markdown policies
 │   │   └── schemas/                    # 5 JSON schemas & registries
 │   ├── config/                         # Project-owned harness config (committed, not overwritten)
 │   │   ├── tool-providers.md           # All providers disabled by default

@@ -6,7 +6,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 
 | Artifact | Default path | Sole owner skill |
 |---|---|---|
-| Project profile | `docs/project/project-profile.md` | `devflow-product-init` |
+| Project profile | `docs/project/project-profile.md` | `devflow-product-discover` |
 | Discovery report | `docs/product/discovery.md` | `devflow-product-discover` |
 | Product definition / SRS | `docs/product/product-definition.md`, `docs/product/requirements.md` | `devflow-product-define` |
 | System architecture | `docs/architecture/overview.md` | `devflow-architecture-design` |

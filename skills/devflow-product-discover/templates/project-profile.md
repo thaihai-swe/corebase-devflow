@@ -1,6 +1,6 @@
 ---
 status: DRAFT
-owner: devflow-product-init
+owner: devflow-product-discover
 source_refs: []
 approval: NOT_APPROVED
 ---
@@ -35,4 +35,4 @@ approval: NOT_APPROVED
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-product-discover` or `devflow-product-define`
+- Suggested next manual skill: `devflow-product-define` or `devflow-engineering-specify`

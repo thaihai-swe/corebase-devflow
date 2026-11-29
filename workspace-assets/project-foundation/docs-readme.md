@@ -24,6 +24,11 @@ Navigate project-wide knowledge and current work without duplicating it. Project
 
 Machine-readable harness configuration lives under `../.corebase-devflow/config/` (`tool-providers.md`, optional `quality-gates.json`) and optional delivery roadmaps are created on demand at `docs/delivery/milestone-roadmap.md`.
 
+## DevFlow skills and CLI
+
+- **Skills:** Every `devflow-*` skill is manually invoked (`$devflow-*` in Codex or `/devflow-*` in Claude Code) and governed by `../.corebase-devflow/shared/policies/core-protocol.md`.
+- **CLI:** Use `./.corebase-devflow/bin/corebase-devflow` (`context`, `task`, `check --work-id|--docs`, `workflow`, `impact`, `quality`, `providers`, `doctor`, `lifecycle`).
+
 ## Development artifacts (`../artifacts/`)
 
 - Active standalone features, defects and enablers live under `../artifacts/work/{work-id-and-name}/requirements.md`. The explicitly invoked specify skill creates or reconciles work identity, scope, behavior and ACs from the user objective and applicable sources.

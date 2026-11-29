@@ -1,6 +1,6 @@
 # Current skill catalogue
 
-DevFlow provides 16 Markdown skills. Each skill contains its own instructions and may link to procedures, checklists, and templates. The runtime assembles bounded context, stores task state, and evaluates configured gates. The host supplies model access and tools for each explicit skill invocation.
+DevFlow provides 15 Markdown skills. Each skill contains its own instructions and may link to procedures, checklists, and templates. The runtime assembles bounded context, stores task state, and evaluates configured gates. The host supplies model access and tools for each explicit skill invocation.
 
 ## Delivery workflow
 
@@ -14,8 +14,7 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 
 | Skill | Use it to | Main output |
 |---|---|---|
-| [devflow-product-init](../../skills/devflow-product-init/SKILL.md) | Orient in a repository and identify missing project foundations | Project profile and onboarding findings |
-| [devflow-product-discover](../../skills/devflow-product-discover/SKILL.md) | Inspect existing code, tests, configuration, and documentation | Source-linked discovery report |
+| [devflow-product-discover](../../skills/devflow-product-discover/SKILL.md) | Orient in a repository, reconcile project foundations, and inspect code, tests, config, and docs | Project profile and/or source-linked discovery report |
 | [devflow-product-define](../../skills/devflow-product-define/SKILL.md) | Define product goals, scope, users, and requirements | Product definition with links to canonical requirements |
 | [devflow-architecture-design](../../skills/devflow-architecture-design/SKILL.md) | Describe system boundaries, components, and data flows | Architecture overview |
 | [devflow-architecture-decision](../../skills/devflow-architecture-decision/SKILL.md) | Compare options and record an architecture decision | Decision record |
@@ -33,7 +32,7 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 
 ## Project entry paths
 
-- **New project:** product-init → product-discover → product-define → architecture-design as needed. Add roadmap and milestone planning only when useful.
+- **New project:** product-discover → product-define → architecture-design as needed. Add roadmap and milestone planning only when useful.
 - **Existing project:** product-discover → specify → design → tests → tasks → implement → verify.
 - **Known feature:** specify → design → tests → tasks → implement → verify.
 - **Release assessment:** quality-verify → quality-release.
@@ -44,7 +43,7 @@ Use the full `devflow-` skill name in the host. Discovery and slash-command beha
 
 Each handoff should name the work item, source paths and revisions, output paths, decisions, assumptions, blockers, required approvals, and next skill. Use existing project paths where possible. Suggested default ownership is in [artifact-contracts.md](../../shared/policies/artifact-contracts.md).
 
-Record actual commands, environment, result, and evidence. A planned check is not a test result. A generated report is not an approval. The project CI and authorized reviewers control acceptance. See [approvals and evidence](../../shared/policies/quality-gates.md#approvals-and-evidence-based-gates).
+Record actual commands, environment, result, and evidence. A planned check is not a test result. A generated report is not an approval. The project CI and authorized reviewers control acceptance. See [approvals and evidence](../../shared/policies/approvals-and-done.md#approvals-and-evidence-based-gates).
 
 ## Change impact
 

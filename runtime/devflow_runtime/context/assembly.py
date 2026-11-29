@@ -1,9 +1,12 @@
 """Priority-ordered context assembly with compact REFRESH diff summaries."""
 from __future__ import annotations
 
+import json
 import os
+import tempfile
 from pathlib import Path
 
+from ..common import bounded_json, project_file
 from .handoff import auto_reuse
 from .retrieval import retrieve_sources
 from .sources import _source_reader, _source_snapshot, redact
@@ -33,11 +36,50 @@ def _git_refresh_diff(project: Path | str, locator: str, max_lines: int = 15) ->
     return None
 
 
+SEEN_MAX_ENTRIES = 256
+
+
+def _seen_path(project: Path | str, work_id: str) -> Path:
+    return project_file(project, f'.corebase-devflow/cache/seen/{work_id}.json', required=False)
+
+
+def _selector_key(req: dict) -> str:
+    return req['path'] + '|' + '|'.join(f'{k}={req[k]}' for k in ('heading', 'reference', 'symbol') if k in req)
+
+
+def _load_seen(project: Path | str, work_id: str) -> dict:
+    """Digests emitted to the host in earlier --delta calls (disposable cache, never authoritative)."""
+    try:
+        path = _seen_path(project, work_id)
+        if path.is_file():
+            data = bounded_json(path, 65_536).get('seen', {})
+            return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)}
+    except (ValueError, OSError, AttributeError):
+        pass
+    return {}
+
+
+def _save_seen(project: Path | str, work_id: str, seen: dict) -> None:
+    path = _seen_path(project, work_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    trimmed = dict(list(seen.items())[-SEEN_MAX_ENTRIES:])
+    payload = json.dumps({'schema': 'devflow-seen-v1', 'work_id': work_id, 'seen': trimmed},
+                         sort_keys=True, separators=(',', ':')).encode()
+    fd, temp = tempfile.mkstemp(dir=path.parent, prefix='.seen-', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'wb') as file:
+            file.write(payload)
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
 def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: str,
                      from_skill: str | None = None, not_applicable=(), source_bindings=(),
                      detail_selectors=(), preferences: dict | None = None,
                      host_context=None, objective: str | None = None,
-                     task_id: str | None = None) -> dict:
+                     task_id: str | None = None, delta: bool = False) -> dict:
     """Assemble selected skill inputs in priority order (mandatory ACs/tests first, then design/extras)."""
     snap = _source_snapshot(project)
     plan_result = auto_reuse(kit, project, work_id, skill, from_skill, not_applicable,
@@ -111,6 +153,18 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
 
     # Priority-ordered budgeting: mandatory ACs/tests/specs always precede optional/secondary sources (9.6).
     ordered_requests = priority_reqs + secondary_reqs
+    unchanged_sources, seen_ledger, all_requests = [], {}, ordered_requests
+    if delta:
+        # Caller asserts the same host session continues; unchanged digests are not re-sent.
+        seen_ledger = _load_seen(project, work_id)
+        ordered_requests, unchanged_keys = [], set()
+        for req in all_requests:
+            if seen_ledger.get(_selector_key(req)) == req['expected_digest']:
+                if _selector_key(req) not in unchanged_keys:
+                    unchanged_keys.add(_selector_key(req))
+                    unchanged_sources.append({'path': req['path'], 'role': req['role'], 'sha256': req['expected_digest']})
+            else:
+                ordered_requests.append(req)
     retrieval = retrieve_sources(project, ordered_requests, preferences, _read=_source_reader(project, snap))
     complete = plan_result['status'] == 'STRUCTURALLY_READY' and retrieval['status'] == 'RETRIEVED' and not assembly_blockers
     result = {
@@ -125,6 +179,15 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     }
     if refresh_diffs:
         result['refresh_diffs'] = refresh_diffs
+    if delta:
+        ok = {(s.get('path'), s.get('role')) for s in retrieval.get('sources', []) if s.get('status') == 'RETRIEVED'}
+        for req in ordered_requests:
+            if (req['path'], req['role']) in ok:
+                seen_ledger[_selector_key(req)] = req['expected_digest']
+        _save_seen(project, work_id, seen_ledger)
+        result['delta_mode'] = True
+        if unchanged_sources:
+            result['unchanged_sources'] = unchanged_sources
     if skipped_starters:
         result['skipped_starters'] = skipped_starters
     return result

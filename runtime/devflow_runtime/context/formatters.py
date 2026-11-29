@@ -47,6 +47,15 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     lines = [f'# devflow-slim-v1 | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
     if result.get('work_id'):
         lines.append(f'# work_id={result["work_id"]}' + (f' | skill={result["selected_skill"]}' if result.get('selected_skill') else ''))
+    if result.get('unchanged_sources'):
+        same = ', '.join(f'{u["path"]}({str(u["sha256"])[:19] if short_hash else u["sha256"]})' for u in result['unchanged_sources'])
+        lines.append(f'# unchanged_since_last_assemble={same}')
+    if result.get('check'):
+        c = result['check']
+        lines.append(f'# check blocks={c["counts"]["MUST_BLOCK"]} warns={c["counts"]["SHOULD_WARN"]}')
+        for fnd in c['findings']:
+            if fnd['severity'] != 'INFO':
+                lines.append(f'# {fnd["severity"]} {fnd["code"]} {fnd["path"]}: {fnd["message"]}')
     if result.get('skipped_starters'):
         skipped = ', '.join(f'{s["path"]}(NOT_STARTED)' for s in result['skipped_starters'])
         lines.append(f'# skipped_starters={skipped}')

@@ -8,7 +8,7 @@ Detailed design for skills, workflows, artifacts, context/knowledge, installatio
 
 ### Package contract
 
-Each of sixteen folders has exactly one manually invoked `SKILL.md` with matching frontmatter `name`, `references/procedure.md` (including `## Acceptance checklist`), stage-specific templates (`.md` or `.json`) and `references/contract.json` validated against [`shared/schemas/skill-contract.schema.json`](../../shared/schemas/skill-contract.schema.json). The entry file is intentionally concise: **when to use, not to use, responsibility, entry/context, execution, deliverable/review and manual handoff**. Stage-specific decisions and acceptance checklists live in `references/procedure.md` (≤3,072 bytes), not in repeated entry-file boilerplate. Each contract declares `tool_profile` (`read_only | docs_only | code_and_tests`) and `entry_command`. A manually invoked skill may call installed `.corebase-devflow/bin/corebase-devflow context <get|assemble|handoff|metrics>` and `.corebase-devflow/bin/corebase-devflow check --work-id ID` for structural validation. The task command validates field ownership and lifecycle updates against recorded authorization; it does not establish reviewer identity. No Python helper selects a skill, executes another skill, or grants an approval. The supported contract fields are `schema_version`, `skill`, `tool_profile`, `entry_command`, `invocation`, `inputs`, `context`, `outputs`, `handoff` and `checks`. The Python stdlib checker implements a documented subset of JSON Schema, not complete JSON Schema draft 2020-12 validation.
+Each of fifteen folders has exactly one manually invoked `SKILL.md` with matching frontmatter `name`, `references/procedure.md` (including `## Acceptance checklist`), stage-specific templates (`.md` or `.json`) and `references/contract.json` validated against [`shared/schemas/skill-contract.schema.json`](../../shared/schemas/skill-contract.schema.json). The entry file is intentionally concise: **when to use, not to use, responsibility, entry/context, execution, deliverable/review and manual handoff**. Stage-specific decisions and acceptance checklists live in `references/procedure.md` (≤3,072 bytes), not in repeated entry-file boilerplate. Each contract declares `tool_profile` (`read_only | docs_only | code_and_tests`) and `entry_command`. A manually invoked skill may call installed `.corebase-devflow/bin/corebase-devflow context <get|assemble|handoff|metrics>` and `.corebase-devflow/bin/corebase-devflow check --work-id ID` for structural validation. The task command validates field ownership and lifecycle updates against recorded authorization; it does not establish reviewer identity. No Python helper selects a skill, executes another skill, or grants an approval. The supported contract fields are `schema_version`, `skill`, `tool_profile`, `entry_command`, `invocation`, `inputs`, `context`, `outputs`, `handoff` and `checks`. The Python stdlib checker implements a documented subset of JSON Schema, not complete JSON Schema draft 2020-12 validation.
 
 Inputs are classified as `required`, `conditional` (human-readable applicability condition) or `optional`; an applicable conditional input must be resolved or blocked. The stage owns each declared output (`owner` equals the skill ID), while `default_path` is advisory when the adopter already has canonical locations. Each context profile declares `bootstrap`, `required`, `on_demand`, `expand_when` and `stop_when`, with required context aligned to contract inputs. `handoff.suggested_next` references known skills but may never auto-invoke one. Contract `checks` require provenance, explicit completion criteria and no invented approval. These are structural constraints; free-text applicability and actual model compliance cannot be inferred by the validator.
 
@@ -33,7 +33,7 @@ Skill contracts can list applicable conventions, bounded-domain vocabulary and c
 
 | Skills | Outputs |
 |---|---|
-| `product-init`, `product-discover`, `product-define` | Foundation, observed baseline and product requirements |
+| `product-discover`, `product-define` | Foundation/profile, observed baseline and product requirements |
 | `architecture-design`, `architecture-decision` | System architecture and scoped architecture decisions |
 | `planning-roadmap`, `planning-milestone` | Roadmap, milestone scope/dependencies |
 | `engineering-specify`, `engineering-design`, `engineering-tests` | Feature spec, design, positive/negative test scenarios |
@@ -78,12 +78,11 @@ Project Git revision + canonical artifact provenance provide continuity, not mod
 
 ### Cross-stage skill contract reconciliation
 
-The 16 individual `skills/*/references/contract.json` records define the machine-checkable input/output and handoff shape. This table is a navigation aid, not a second authority for those contracts. Where an existing project artifact already supplies the requisite accepted content, reuse it and cite the source rather than creating a duplicate placeholder. A conditional input is required when its stated condition holds; an optional input does not become authoritative through existence alone.
+The 15 individual `skills/*/references/contract.json` records define the machine-checkable input/output and handoff shape. This table is a navigation aid, not a second authority for those contracts. Where an existing project artifact already supplies the requisite accepted content, reuse it and cite the source rather than creating a duplicate placeholder. A conditional input is required when its stated condition holds; an optional input does not become authoritative through existence alone.
 
 | Skill | Upstream authority or entry source | Output authority | Suggested *manual* continuation |
 |---|---|---|---|
-| `devflow-product-init` | Repository snapshot and explicit objective | Project profile | Discover or define |
-| `devflow-product-discover` | Discovery scope and applicable repository evidence | Discovery observations | Define or specify |
+| `devflow-product-discover` | Discovery scope, repository snapshot and existing project docs | Project profile and/or discovery observations | Define or specify |
 | `devflow-product-define` | Intent and applicable discovery/requirements | Product definition, conditional project SRS | Architecture or roadmap |
 | `devflow-architecture-design` | Governing requirements and applicable constraints | System architecture | Decision, roadmap or scoped design |
 | `devflow-architecture-decision` | Decision question and governing constraints | Architecture decision | Architecture or scoped design |
@@ -398,7 +397,7 @@ Installation planning hashes each existing managed file once per pass and reuses
 
 | Tool | Input | Result | Explicit limitation |
 |---|---|---|---|
-| `python3 -m devflow_runtime.validators.contracts` | Kit Markdown, 16 JSON contracts, install parity, handoff graph, CLI doc parity | Broken links, malformed or mismatched contracts, output owner, budgets, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
+| `python3 -m devflow_runtime.validators.contracts` | Kit Markdown, 15 JSON contracts, install parity, handoff graph, CLI doc parity | Broken links, malformed or mismatched contracts, output owner, budgets, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
 | `tools/assess_quality.py` | Kit requirement mapping, baseline, skill sections and documented locations | JSON structural PASS/FAIL plus mapping counts; numeric score unset | Cannot infer quality score from structural completeness |
 | `corebase-devflow check --work-id ID` | Adopter repository and `--work-id` (or `--lifecycle FILE`); 3-tier severities | Local source and scope safety, required headings, traceability, freshness, context records | Never executes declared commands or validates semantic truth |
 

@@ -124,12 +124,11 @@ For a small localized fix, `workflow route --profile quick` is advisory. Escalat
 
 **Use when:** starting a new product without an authoritative project foundation.
 
-1. `devflow-product-init`: inspect the empty/existing repo, create missing foundation documents, record assumptions.
-2. `devflow-product-discover`: clarify users, problem, constraints, external dependencies, and open decisions.
-3. `devflow-product-define`: draft requirements with stable IDs and acceptance criteria.
-4. `devflow-architecture-design`: specify boundaries, component decisions and deferred choices.
-5. Optionally invoke `devflow-planning-roadmap` or `devflow-planning-milestone` to coordinate independent work paths. Neither is required for standalone work.
-6. For each ready slice, use the feature-level [six-stage cycle](#corebase-devflow--feature-development).
+1. `devflow-product-discover`: inspect the empty/existing repo, reconcile `docs/project/project-profile.md`, and clarify users, problem, constraints, external dependencies, and open decisions in `docs/product/discovery.md`.
+2. `devflow-product-define`: draft requirements with stable IDs and acceptance criteria.
+3. `devflow-architecture-design`: specify boundaries, component decisions and deferred choices.
+4. Optionally invoke `devflow-planning-roadmap` or `devflow-planning-milestone` to coordinate independent work paths. Neither is required for standalone work.
+5. For each ready slice, use the feature-level [six-stage cycle](#corebase-devflow--feature-development).
 
 Every skill requires a separate explicit manual invocation. Use the shortest safe risk-based flow; a bounded standalone request does not require a full product SRS or this entire sequence.
 

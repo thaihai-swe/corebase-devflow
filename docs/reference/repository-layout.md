@@ -16,8 +16,8 @@ corebase-devflow/
 │   ├── reference/        # Skills catalog, CLI & API, artifacts & adopter layout, repo layout
 │   ├── specs/            # Maintainer product/requirements, architecture, system design
 │   └── diagrams/         # 30 numbered PNG diagrams & infographics (`01-*.png`–`30-*.png`)
-├── evals/skills/         # 16 behavioral skill evaluation specs
-├── skills/               # 16 canonical SKILL.md bundles
+├── evals/skills/         # 15 behavioral skill evaluation specs
+├── skills/               # 15 canonical SKILL.md bundles
 ├── shared/               # Canonical multi-skill policies (`policies/`) and schemas (`schemas/`)
 ├── workspace-assets/     # Installed project-owned foundations and optional provider guides
 ├── runtime/              # Pure-stdlib devflow_runtime package and POSIX/Windows launchers
@@ -27,7 +27,7 @@ corebase-devflow/
 
 `docs/` here is **kit documentation** (never installed into adopter projects); each adopter project separately owns its own `docs/`. Historical release records, maturity scores and internal work backlogs are not bundled as active reference documents. Preserve history in version control, not duplicated active files. See [artifacts & adopter layout](artifacts.md).
 
-The authoritative starter contents are the 8 top-level Markdown files in `workspace-assets/project-foundation/`, mapped to installed paths and maintenance owners by `PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py`. Root `workspace-assets/agents-starter.md` supplies the instruction starter. Skill `templates/` supply deliverable structures for manually invoked work; they are not a second default documentation set. The three provider guides in the foundation's `providers/` subdirectory remain optional templates. Link validation checks foundation links in their installed layout.
+The authoritative starter contents are the 8 top-level Markdown files in `workspace-assets/project-foundation/`, mapped to installed paths and maintenance owners by `PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py`. Root `AGENTS.md` is copied verbatim as the project-owned engineering instruction file when absent. Skill `templates/` supply deliverable structures for manually invoked work; they are not a second default documentation set. The three provider guides in the foundation's `providers/` subdirectory remain optional templates. Link validation checks foundation links in their installed layout.
 
 ---
 
