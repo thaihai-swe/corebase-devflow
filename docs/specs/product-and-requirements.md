@@ -133,7 +133,7 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-INST-03 | MUST | Reject unsafe host paths, traversal and symlink escape | Host safety tests |
 | DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `python3 -m devflow_runtime.validators.contracts` |
 | DF-VAL-02 | SHOULD | Offer standalone opt-in inspection of generated artifact metadata and ID mappings with clear warnings vs failures | `corebase-devflow check` and tests |
-| DF-PORT-01 | MUST | Installer and utilities that do not parse task YAML use the Python 3.9+ standard library; canonical task operations use the pinned, explicitly installed YAML dependency | Static review + runtime CI matrix |
+| DF-PORT-01 | MUST | Installer and all runtime utilities (including canonical JSON task ledger operations) use Python 3.9+ standard library only with zero third-party dependencies | Static review + runtime unit test suite |
 | DF-PORT-02 | SHOULD | Document and smoke-test host discovery with real supported hosts | Manual smoke test evidence |
 | DF-SEC-01 | MUST | No hidden network access, unsafe auto-execution, secret storage or implicit approval; provider execution requires user/host permission | Code review and pilot |
 | DF-REL-01 | MUST | Distribution excludes OS metadata and historical misrepresentations from current entry points | Packaging test and docs checker |
@@ -246,7 +246,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 | DF-CTX-01, DF-KNOW-01 | Sources and durable finding provenance recorded | Missing/stale source declared, not invented | Skill and template checks; real use unverified |
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |
-| DF-PORT-01..02 | Named host paths, stdlib utilities and the explicitly prepared YAML runtime load on Python 3.9+ | Unsupported environment or missing dependency is reported, not assumed | Local path and installed-runtime tests; host discovery not assessed |
+| DF-PORT-01..02 | Named host paths and all pure-stdlib runtime utilities load on Python 3.9+ with zero third-party dependencies | Unsupported environment or missing interpreter is reported, not assumed | Local path and installed-runtime tests; host discovery not assessed |
 | DF-SEC-01 | No implicit external execution in install path | Unapproved provider run and unsafe paths rejected | Installer/provider tests and code review |
 | DF-REL-01 | Deterministic clean ZIP generated | Cache/OS metadata excluded; input mutation affects checksum | Packaging tests |
 | AC-CON-01 (`DF-CON-01`) | 16 `contract.json` files conform to supported schema subset | Malformed, duplicate or mismatched contracts fail | Contract checker and negative fixtures |

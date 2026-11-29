@@ -18,5 +18,5 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 
 - Standalone work lives under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
 - Structured task plans use `implementation-tasks.json` (schema v2) with deterministic updates, `task approve --actor --note`, `task authorize`, `task next`, `task graph`, `task check --run`, and `task verify --from-report`.
-- Kit `docs/` are never copied into adopter repos; `--init` scaffolds 8 `NOT_STARTED` project starters plus `AGENTS.md` and preserves all existing user files.
+- Kit `docs/` are never copied into adopter repos; `--init` scaffolds 9 `NOT_STARTED` project starters (7 under `docs/` + 2 under `.corebase-devflow/config/`) plus `AGENTS.md` and preserves all existing user files.
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
