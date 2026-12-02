@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/product/product-definition.md --outline --format slim` and read `references/contract.json`.
+Run `corebase-devflow context get --file docs/product/product-definition.md --outline --format slim`.
 
 ## Work method
 
@@ -16,6 +16,7 @@ Run `corebase-devflow context get --file docs/product/product-definition.md --ou
 ## Decision rules and boundaries
 
 - Reconcile existing `docs/delivery/milestone-roadmap.md` without overwriting project-owned content. A roadmap starter does not mandate milestone planning for standalone features; never claim milestone acceptance without evidence.
+- Anti-rationalization: never disguise waterfall phases ("Design", "Build", "Test") as outcome milestones or hide unverified dependencies inside an optimistic milestone; surface integration prerequisites early.
 
 ## Output and handoff
 

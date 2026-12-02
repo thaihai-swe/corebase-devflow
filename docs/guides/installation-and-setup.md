@@ -8,7 +8,7 @@ Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-lib
 
 ### Installer options
 
-`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--init`, and `--no-init`.
+`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--init`, `--no-init`, `--host-policy`, and `--no-host-policy`.
 
 - Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--init` enabled.
 - Declarative host surfaces (`HOST_SURFACES`): `--host codex` (`.agents`), `--host claude` (`.claude`, injecting `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`), `--host opencode` (`.opencode`), or any custom project-relative host directory.
@@ -21,10 +21,11 @@ Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-lib
 Skills install into `<host>/skills/`. Shared contracts, the stdlib runtime package (`runtime/devflow_runtime/`), schemas, and POSIX/Windows launchers (`corebase-devflow` and `corebase-devflow.cmd`) install once under `.corebase-devflow/`.
 
 - `.corebase-devflow/manifest.json` records SHA-256 hashes for each registered host and the shared runtime. Unowned or locally modified managed files block upgrades and uninstall instead of being overwritten.
-- `.corebase-devflow/VERSION` stores the installed kit version and commit metadata (`corebase-devflow doctor` displays it).
+- `.corebase-devflow/VERSION` stores the installed kit version and schema versions (`corebase-devflow doctor` displays it).
 - `.corebase-devflow/.gitignore` ignores machine-local overrides (`.corebase-devflow/local.json`) so developer preferences never leak into Git.
 - `.corebase-devflow/paths.json` (optional, committed) overrides default `docs/` and `artifacts/` directories for monorepos or custom layouts.
 - Uninstalling one host preserves `.corebase-devflow/` while another registered host remains installed.
+- Apply, upgrade, and uninstall share a per-project OS lock. The empty `.corebase-devflow/.devflow-install.lock` file stays after the last uninstall so waiting installers use the same lock. The OS releases the lock when the installer exits.
 
 From the adopter project root, invoke the local launcher directly:
 
@@ -41,7 +42,7 @@ Windows users can invoke `.\.corebase-devflow\bin\corebase-devflow.cmd`. For an 
 
 Default `--init` creates `AGENTS.md`, `docs/README.md`, project-foundation starters under `docs/project/` (including `project-profile.md` with auto-detected stack metadata when unambiguous), project-owned knowledge starters, and empty `artifacts/`. Every starter begins `NOT_STARTED` and unapproved.
 
-Initialization is conservative: existing custom documentation layouts suppress foundation writes and report `reconciliation_paths` in JSON output. Use `--no-init` to skip scaffolding or keep intentional deletions. On apply/upgrade, existing `docs/`, `artifacts/`, and application tests are never overwritten or moved.
+Initialization is conservative: symlinks under `docs/` suppress foundation writes and report `reconciliation_paths` in JSON output; existing regular files under `docs/` are preserved while only missing starters are created. Use `--no-init` to skip scaffolding or keep intentional deletions. On apply/upgrade, existing `docs/`, `artifacts/`, and application tests are never overwritten or moved.
 
 ### Recommended `.gitattributes`
 
@@ -57,8 +58,8 @@ Keep PR diffs focused on application code and work artifacts by marking generate
 ### Team Git and onboarding checklist
 
 1. Commit `.corebase-devflow/` (excluding `.corebase-devflow/local.json`, ignored via `.corebase-devflow/.gitignore`), `<host>/skills/`, `AGENTS.md`, and `docs/project/`.
-2. Decide per team whether `artifacts/<work-id>/` lives on feature branches until merge, stays in `artifacts/`, or moves to `artifacts/archive/` after `corebase-devflow workflow archive-check --work-id ID`.
-3. Configure stack checks once with `corebase-devflow quality init --stack python|node|go|rust` (or edit `.corebase-devflow/quality.json`).
+2. Decide per team whether `artifacts/work/<work-id>/` lives on feature branches until merge, stays in `artifacts/work/`, or moves to `artifacts/archive/` after `corebase-devflow workflow archive-check --work-id ID`.
+3. Configure stack checks once with `corebase-devflow quality init --stack python|node|go|rust` (or edit `.corebase-devflow/config/quality-gates.json`).
 4. Run `corebase-devflow doctor` after cloning or upgrading to confirm runtime integrity and kit version alignment across hosts.
 5. For upgrades across teams, one maintainer runs `install.sh --target . --upgrade` for each registered host and commits the resulting diff.
 
@@ -78,7 +79,7 @@ Maintainer-only assessment, pilot evaluation, and test suites stay in the source
 
 ## Configuration and ownership
 
-**Install flags:** `--target` (default current directory); `--host codex|claude|opencode|custom-project-relative-path`; `--apply` (default), `--dry-run`, `--validate`, `--uninstall`; `--init` (default), `--no-init`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
+**Install flags:** `--target` (default current directory); `--host codex|claude|opencode|custom-project-relative-path`; `--apply` (default), `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`; `--init` (default), `--no-init`; `--host-policy` (default), `--no-host-policy`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
 
 There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; optional local providers in `.corebase-devflow/config/tool-providers.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [installation](installation-and-setup.md), [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
 
@@ -111,6 +112,8 @@ Providers are off by default. Adopters select them in `.corebase-devflow/config/
 4. Cite the saved `evidence_path` and triage findings (`BLOCKER | MAJOR | NIT`) in `verification-report.md`. See the full [open-code-review guide](../../workspace-assets/project-foundation/providers/open-code-review.md).
 
 The utility may run explicitly selected provider actions only when requested and authorized. Executable presence is not a guarantee of working configuration; the utility installs no dependencies and creates no sandbox. Consult the provider's official documentation for current API and prerequisites. Host-native MCP and coding-host integrations remain the responsibility of the host.
+
+Provider commands run without interactive input and share a 512,000-byte capture limit across stdout and stderr. With `--work-id`, each run writes its own redacted evidence, including timeouts and output-limit interruptions. On POSIX the runtime terminates the command's process group on interruption. On Windows it terminates the direct child. The host controls permissions and any stronger process isolation.
 
 See [integration design](../specs/system-design.md) and [project template](../../workspace-assets/project-foundation/tool-providers.md).
 

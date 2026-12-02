@@ -40,15 +40,31 @@ def route(profile: str, risk_flags=()) -> dict:
     if profile not in PROFILES:
         raise ValueError('Unknown workflow profile')
     risks = sorted(set(risk_flags))
-    selected = 'high-risk' if risks and profile != 'full' else profile
+    selected = 'high-risk' if risks and profile in ('quick', 'standard') else profile
     meta = PROFILES[selected]
+    high_risk = bool(risks) or profile == 'high-risk'
+    skills = list(meta['skills'])
+    artifact_count = meta['estimated_artifact_count']
+    if high_risk and profile == 'debug':
+        skills = skills[:1] + PROFILES['high-risk']['skills']
+        artifact_count = PROFILES['high-risk']['estimated_artifact_count'] + 1
+    safeguards = []
+    if high_risk:
+        safeguards = [
+            {'skill': 'devflow-architecture-decision',
+             'when': 'An unresolved decision changes trust boundaries, data ownership, or public contracts'},
+        ]
+        if 'devflow-quality-release' not in skills:
+            safeguards.append({'skill': 'devflow-quality-release',
+                               'when': 'The work is part of an intended release or production rollout'})
     return {
         'schema': 'devflow-workflow-route-v2',
         'requested': profile,
         'recommended': selected,
-        'skills': list(meta['skills']),
-        'expected_manual_invocations': len(meta['skills']),
-        'estimated_artifact_count': meta['estimated_artifact_count'],
+        'skills': skills,
+        'expected_manual_invocations': len(skills),
+        'estimated_artifact_count': artifact_count,
+        'conditional_safeguards': safeguards,
         'recommended_scope': meta['recommended_scope'],
         'risk_flags': risks,
         'guardrails': [

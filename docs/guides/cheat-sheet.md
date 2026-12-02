@@ -4,10 +4,10 @@
 
 | Phase | Skill | Owns |
 |---|---|---|
-| **Product & Architecture** | `devflow-product-discover` | `docs/product/discovery.md` |
+| **Product & Architecture** | `devflow-product-discover` | `docs/project/project-profile.md`, `docs/product/discovery.md` |
 | | `devflow-product-define` | `docs/product/product-definition.md`, `docs/product/requirements.md` |
 | | `devflow-architecture-design` | `docs/architecture/overview.md` |
-| | `devflow-architecture-decision` | `docs/architecture/decisions/ADR-*.md` |
+| | `devflow-architecture-decision` | `docs/architecture/decisions/{work_id}.md` |
 | **Optional Planning** | `devflow-planning-roadmap` | `docs/delivery/milestone-roadmap.md` |
 | | `devflow-planning-milestone` | `artifacts/milestones/{M-id}/milestone-plan.md` |
 | **Standalone Engineering** | `devflow-engineering-investigate` | `artifacts/work/{id}/investigation.md` |
@@ -21,14 +21,25 @@
 | **System** | `devflow-system-knowledge` | `docs/project/memory/*.md` |
 | | `devflow-system-maintain` | `docs/project/maintenance/*/skill-diagnostics.md` |
 
+## Quick Scenario Routing (Manual Invocation)
+
+| Scenario | First Skill | Typical Route |
+|---|---|---|
+| New / existing repo onboarding | `devflow-product-discover` | `discover` → `define` / `specify` |
+| Unknown bug / incident | `devflow-engineering-investigate` | `investigate` → `specify` → `implement` → `verify` |
+| Small bounded fix (`--quick`) | `devflow-engineering-specify` | `specify` → `implement` → `verify` |
+| Standard feature | `devflow-engineering-specify` | `specify` → `design` → `tests` → `tasks` → `implement` → `verify` |
+| High-risk / architecture change | `devflow-architecture-decision` | `specify` → `design` (+ `architecture-decision`) → `tests` → `tasks` → `implement` → `verify` → `release` |
+| Resume / check status | Ask in chat (`workflow next`) | `workflow next` → `context assemble` |
+
 ## Daily CLI Commands
 
 ```bash
 # Start work (use --quick to fast-track localized fixes, or --from-incident FILE)
 corebase-devflow workflow init-work --type FEAT|BUG|EN --slug short-name [--quick]
 
-# Assemble bounded context (--delta omits unchanged digests in same session; --check adds findings)
-corebase-devflow context assemble --work-id ID --skill <skill> --format slim [--delta] [--check]
+# Assemble bounded context (delta mode omits unchanged excerpts delivered to the continuing session)
+corebase-devflow context assemble --work-id ID --skill <skill> --format slim [--delta --session-id ID] [--check]
 
 # Inspect & advance work
 corebase-devflow workflow status --format slim

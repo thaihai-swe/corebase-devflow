@@ -1,6 +1,6 @@
 @echo off
-REM CoreBase DevFlow v2 Windows launcher (Python 3.9+ stdlib only; never invokes an AI skill).
-setlocal
+REM CoreBase DevFlow Windows launcher (Python 3.9+ stdlib only; never invokes an AI skill).
+setlocal EnableExtensions DisableDelayedExpansion
 set "BIN_DIR=%~dp0"
 for %%I in ("%BIN_DIR%..") do set "RUNTIME_DIR=%%~fI"
 for %%I in ("%RUNTIME_DIR%\..") do set "PROJECT_DIR=%%~fI"
@@ -13,20 +13,30 @@ if "%CMD%"=="" goto :help
 if "%CMD%"=="--help" goto :help
 if "%CMD%"=="-h" goto :help
 if "%CMD%"=="help" goto :help
-shift
 
-if "%CMD%"=="context"   "%PYTHON%" -m devflow_runtime.context.cli %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="task"      "%PYTHON%" -m devflow_runtime.tasks.cli %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="check"     "%PYTHON%" -m devflow_runtime.validators.check_cli %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="workflow"  "%PYTHON%" -m devflow_runtime.workflow.cli %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="impact"    "%PYTHON%" -m devflow_runtime.workflow.impact %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="quality"   "%PYTHON%" -m devflow_runtime.quality %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="providers" "%PYTHON%" -m devflow_runtime.providers %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="doctor"    "%PYTHON%" -m devflow_runtime.doctor --project "%PROJECT_DIR%" doctor %* & exit /b %ERRORLEVEL%
-if "%CMD%"=="lifecycle" "%PYTHON%" -m devflow_runtime.doctor --project "%PROJECT_DIR%" lifecycle %* & exit /b %ERRORLEVEL%
+set "MODULE="
+if "%CMD%"=="context"   set "MODULE=context.cli"
+if "%CMD%"=="task"      set "MODULE=tasks.cli"
+if "%CMD%"=="check"     set "MODULE=validators.check_cli"
+if "%CMD%"=="workflow"  set "MODULE=workflow.cli"
+if "%CMD%"=="impact"    set "MODULE=workflow.impact"
+if "%CMD%"=="quality"   set "MODULE=quality"
+if "%CMD%"=="providers" set "MODULE=providers"
+if defined MODULE goto :run
+if "%CMD%"=="doctor" goto :run_project
+if "%CMD%"=="lifecycle" goto :run_project
 
 echo Unknown command. Run corebase-devflow --help. 1>&2
 exit /b 2
+
+:run
+REM Strip the subcommand in Python because SHIFT leaves %%* intact.
+"%PYTHON%" -c "import runpy, sys; m = sys.argv.pop(1); sys.argv.pop(1); runpy.run_module('devflow_runtime.' + m, run_name='__main__')" "%MODULE%" %*
+exit /b
+
+:run_project
+"%PYTHON%" -c "import runpy, sys; p = sys.argv.pop(1); sys.argv[1:1] = ['--project', p]; runpy.run_module('devflow_runtime.doctor', run_name='__main__')" "%PROJECT_DIR%" %*
+exit /b
 
 :help
 echo Usage: corebase-devflow {context^|task^|check^|workflow^|impact^|quality^|providers^|doctor^|lifecycle} [options]

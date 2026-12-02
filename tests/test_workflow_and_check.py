@@ -43,6 +43,22 @@ class WorkflowAndCheckTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(escalated['recommended'], 'high-risk')
         self.assertIn('security', escalated['risk_flags'])
+        for profile, risks, recommended in (
+            ('debug', ['security'], 'debug'), ('standard', ['migration'], 'high-risk'),
+            ('high-risk', [], 'high-risk'), ('full', ['production'], 'full'),
+        ):
+            with self.subTest(profile=profile):
+                args = ['route', '--profile', profile, *(arg for risk in risks for arg in ('--risk', risk))]
+                rc, result = run_mod('devflow_runtime.workflow.cli', args)
+                self.assertEqual(rc, 0)
+                self.assertEqual(result['recommended'], recommended)
+                self.assertFalse(result['next_skill_auto_invoked'])
+                self.assertEqual(result['conditional_safeguards'][0]['skill'], 'devflow-architecture-decision')
+                if profile == 'debug':
+                    self.assertEqual(result['skills'][0], 'devflow-engineering-investigate')
+                    self.assertIn('devflow-engineering-tests', result['skills'])
+                if profile != 'full':
+                    self.assertEqual(result['conditional_safeguards'][1]['skill'], 'devflow-quality-release')
 
     def test_init_work_set_omission_next_check_and_archive(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -189,6 +205,140 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertIn('Token timeout on refresh.', req_text)
             self.assertNotIn('ghp_1234567890abcdef1234567890abcdef1234', req_text)
             self.assertIn(created['incident_sha256'], req_text)
+
+    def test_verification_report_blocks_evidence_path_traversal_and_ci_receipt_resolves_under_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            work = p / 'artifacts/work/FEAT-009-sec'
+            (work / 'evidence').mkdir(parents=True)
+            (p / 'outside.log').write_text('not allowed\n', encoding='utf-8')
+            (work / 'requirements.md').write_text(
+                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '## Work identity and scope\n- Scope: sec\n## Behavioral specification\n- AC-001: safe\n'
+                '## Risks, assumptions and blockers\n- none\n## Review and evidence status\n- NOT_RUN\n## Portable handoff\n- PARTIAL\n',
+                encoding='utf-8',
+            )
+            (work / 'verification-report.md').write_text(
+                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '## Verification scope\n- FEAT-009\n## Executed evidence\n'
+                '| TEST-001 | AC-001 | PASS | pytest | 0 | 2026-01-01T00:00:00Z | macOS | rev1 | ../../../outside.log |\n'
+                '## Independent assessment\n- none\n## Portable handoff\n- PARTIAL\n',
+                encoding='utf-8',
+            )
+            rc, chk = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--work-id', 'FEAT-009'])
+            self.assertEqual(rc, 3, chk)
+            codes = {f['code'] for f in chk['findings']}
+            self.assertIn('UNSAFE_EVIDENCE', codes)
+
+            # Regression: quality.check_observed resolves CI receipt against project root base for artifacts/work/<id>
+            import hashlib
+            from devflow_runtime.quality import check_observed
+            ci_log = work / 'evidence/ci-unit.log'
+            ci_log.write_text('ok\n', encoding='utf-8')
+            ci_receipt = p / 'ci-receipt.json'
+            ci_receipt.write_text('{"job":"unit"}\n', encoding='utf-8')
+            header_path = work / 'evidence/ci-header.json'
+            header_path.write_text(json.dumps({
+                'ci': {'evidence': 'evidence/ci-unit.log', 'sha256': hashlib.sha256(ci_log.read_bytes()).hexdigest()},
+                'receipt': 'ci-receipt.json',
+                'receipt_sha256': hashlib.sha256(ci_receipt.read_bytes()).hexdigest(),
+            }), encoding='utf-8')
+            check_entry = {
+                'id': 'CI-UNIT',
+                'command': 'CI unit',
+                'result': 'PASS',
+                'exit_code': 0,
+                'revision': 'rev1',
+                'evidence': 'evidence/ci-header.json',
+                'sha256': hashlib.sha256(header_path.read_bytes()).hexdigest(),
+            }
+            self.assertEqual(check_observed(check_entry, work, 'rev1', base=p), 'PASS')
+
+    def test_phase3_verification_report_exit_code_duplicate_url_and_lightweight_closure(self):
+        from devflow_runtime.validators.artifacts import check_work_artifacts
+        from devflow_runtime.workflow.helpers import close_check
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            work = p / 'artifacts/work/FEAT-030-p3'
+            (work / 'evidence').mkdir(parents=True)
+            (work / 'evidence/t1.log').write_text('ok\n', encoding='utf-8')
+            (work / 'requirements.md').write_text(
+                '---\nwork_id: FEAT-030\nstatus: ACCEPTED\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: APPROVED\n---\n'
+                '## Work identity and scope\n- Scope\n## Behavioral specification\n- AC-001: Ok\n'
+                '## Risks, assumptions and blockers\n- None\n## Review and evidence status\n- NOT_RUN\n## Portable handoff\n- Done\n',
+                encoding='utf-8',
+            )
+            (work / 'verification-report.md').write_text(
+                '---\nwork_id: FEAT-030\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '## Verification scope\n- FEAT-030\n## Executed evidence\n'
+                '| TEST-001 | AC-001 | PASS | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t1.log |\n'
+                '| TEST-001 | AC-001 | FAIL | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t1.log |\n'
+                '| TEST-002 | AC-001 | PASS | pytest | 0 | 2026-12-01T00:00:00Z | macOS | rev1 | http://insecure.example/log |\n'
+                '## Independent assessment\n- none\n## Portable handoff\n- Done\n',
+                encoding='utf-8',
+            )
+            findings = check_work_artifacts(p, 'FEAT-030')
+            codes = {f['code'] for f in findings if f['severity'] == 'MUST_BLOCK'}
+            self.assertIn('INVALID_PASS_EXIT_CODE', codes)
+            self.assertIn('DUPLICATE_TEST_RESULT', codes)
+            self.assertIn('UNSAFE_EVIDENCE_URL', codes)
+
+            # Lightweight closure must block when verification-report.md contains FAIL rows
+            cc = close_check(p, 'FEAT-030')
+            self.assertEqual(cc['status'], 'REVIEW_REQUIRED')
+            self.assertTrue(any('FAIL' in b for b in cc['blockers']), cc['blockers'])
+
+    def test_phase4_quick_route_planned_tests_omission_next_step_and_backtick_close_check(self):
+        from devflow_runtime.context.reuse import auto_reuse
+        from devflow_runtime.workflow.helpers import close_check, init_work, next_step, set_omission
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / 'docs/project').mkdir(parents=True)
+            (p / 'docs/project/project-profile.md').write_text('# Profile\n', encoding='utf-8')
+            (p / 'src').mkdir()
+            (p / 'src/app.py').write_text('def ok(): return True\n', encoding='utf-8')
+            init_q = init_work(p, 'BUG', 'quick-typo', quick=True)
+            wid = init_q['work_id']
+            set_omission(p, wid, 'test-specification.md', 'Bounded quick fix', ['src/app.py'])
+
+            # 1. Quick-mode DRAFT requirements -> next_step recommends specify
+            nxt1 = next_step(p, wid)
+            self.assertEqual(nxt1['recommended_next_manual_skill'], 'devflow-engineering-specify')
+
+            # 2. auto_reuse for implement excludes planned_tests when omitted in requirements.md
+            reuse_q = auto_reuse(ROOT, p, wid, 'devflow-development-implement', from_skill=None)
+            pt_dec = next(d for d in reuse_q['decisions'] if d['role'] == 'planned_tests')
+            self.assertEqual(pt_dec['decision'], 'EXCLUDE')
+
+            # 3. ACCEPTED requirements without ledger or report -> next_step recommends implement
+            req = p / init_q['seeded_requirements']
+            req.write_text(
+                f'---\nwork_id: {wid}\nstatus: ACCEPTED\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: APPROVED\n---\n'
+                '## Work identity and scope\n- Fix typo\n## Behavioral specification\n- AC-001: Fixed\n'
+                '## Stage applicability\n```devflow-stage-applicability-json\n'
+                '{\n  "technical-design.md": {"reason": "Quick", "source_refs": ["src/app.py"]},\n'
+                '  "test-specification.md": {"reason": "Quick", "source_refs": ["src/app.py"]},\n'
+                '  "implementation-tasks.json": {"reason": "Quick", "source_refs": ["src/app.py"]}\n}\n```\n'
+                '## Risks, assumptions and blockers\n- None\n## Review and evidence status\n- NOT_RUN\n## Portable handoff\n- Ready\n',
+                encoding='utf-8',
+            )
+            nxt2 = next_step(p, wid)
+            self.assertEqual(nxt2['recommended_next_manual_skill'], 'devflow-development-implement')
+
+            # 4. Backtick-wrapped FAIL row & empty report both block lightweight close_check
+            ver = p / 'artifacts/work/BUG-001-quick-typo/verification-report.md'
+            ver.write_text(
+                f'---\nwork_id: {wid}\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '## Verification scope\n- Quick\n## Executed evidence\n'
+                '| `TEST-001` | `AC-001` | `FAIL` | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t.log |\n'
+                '## Independent assessment\n- Failed\n## Portable handoff\n- Blocked\n',
+                encoding='utf-8',
+            )
+            cc_bt = close_check(p, wid)
+            self.assertEqual(cc_bt['status'], 'REVIEW_REQUIRED')
+            self.assertEqual(next_step(p, wid)['recommended_next_manual_skill'], 'devflow-quality-verify')
 
 
 if __name__ == '__main__':

@@ -70,13 +70,13 @@ python3 tools/evaluate_pilot.py --input /path/to/observations.json --output /pat
 
 Observations MUST use schema `devflow-pilot-observations-v2`. Each trial row records:
 - Identity: `run_id`, `scenario`, `task_id`, `baseline_revision`, `rubric_digest`, `environment`, `host_model`, `cache_condition`, `approach` (`baseline | devflow`), `status` (`COMPLETE | INCOMPLETE`), `review_outcome` (`ACCEPTED | REJECTED | NOT_REVIEWED`), `attempt_count`.
-- Observations: `acceptance_total`, `acceptance_passed`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_tokens`, `cost_usd`, `elapsed_ms`, `tool_calls`, `turns`, `human_interventions`.
+- Observations: `acceptance_total`, `acceptance_passed`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_tokens`, `cost_usd`, `output_cost_usd`, `elapsed_ms`, `tool_calls`, `turns`, `human_interventions`.
 
 ### Multi-turn and cost metrics reported by `evaluate_pilot.py`
 
 In addition to acceptance coverage, cost per accepted task, and token medians, the comparator reports:
 - `turns_per_task_median`: median conversation turns per trial.
 - `cache_write_overhead_ratio_median`: median `cache_write_tokens / input_tokens` across trials with normalized cache telemetry.
-- `output_to_input_cost_share`: output token share of total tokens (`output_tokens / (input_tokens + output_tokens)`) to highlight high-leverage output token savings (lean templates, concise responses).
+- `output_to_input_cost_share`: output cost share of total cost (`output_cost_usd / cost_usd`) to highlight high-leverage output cost savings (lean templates, concise responses).
 
 Missing metrics stay `NOT_MEASURED`. Never infer billed cost or cache hit rates from local stdout bytes.

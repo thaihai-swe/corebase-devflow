@@ -1,4 +1,4 @@
-"""Compare externally observed v2 DevFlow pilot runs with multi-turn & cost breakdown (10.8, 10.10).
+"""Compare externally observed CoreBase DevFlow pilot runs with multi-turn & cost breakdown (10.8, 10.10).
 
 Legacy v1 schema removed. Never infers host activity or causal superiority.
 """

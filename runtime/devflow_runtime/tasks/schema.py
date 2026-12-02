@@ -58,10 +58,18 @@ def local(root: Path | str, ref: str, exists: bool = False) -> Path:
     return project_file(root, ref, required=exists)
 
 
+def validate_changed_file(project: Path | str, ref: str, spec: dict) -> None:
+    local(project, ref)
+    if not any(ref == path or ref.startswith(path.rstrip('/') + '/') for path in spec['targets']):
+        raise ValueError('Changed file outside authorized targets: ' + ref)
+    if any(ref == path or ref.startswith(path.rstrip('/') + '/') for path in spec['exclude']):
+        raise ValueError('Changed file is excluded: ' + ref)
+
+
 def validate(data: dict, work_root: Path | str, project_root: Path | str | None = None) -> dict:
     project_root = project_root or work_root
     formal_validate(data)
-    shape(data, ('schema_version', 'work_id', 'plan', 'tasks'))
+    shape(data, ('schema_version', 'work_id', 'plan', 'tasks'), ('migration',))
     if data['schema_version'] != '2':
         raise ValueError('Unsupported schema_version; expected string "2"')
     if not isinstance(data['work_id'], str) or not re.fullmatch(ID, data['work_id']):
@@ -114,12 +122,15 @@ def validate(data: dict, work_root: Path | str, project_root: Path | str | None 
         for key in ('changed_files', 'blockers'):
             strings(execution[key], key)
         for ref in execution['changed_files']:
-            local(project_root, ref)
+            validate_changed_file(project_root, ref, task['spec'])
         if not isinstance(execution['checks'], list):
             raise ValueError('checks must be an array')
         checks = set()
         for check in execution['checks']:
-            shape(check, ('id', 'result', 'command', 'exit_code', 'revision', 'environment', 'timestamp', 'evidence', 'sha256'))
+            shape(check, ('id', 'result', 'command', 'exit_code', 'revision', 'environment', 'timestamp', 'evidence', 'sha256'),
+                  ('scope_sha256',))
+            if 'scope_sha256' in check and not re.fullmatch(r'sha256:[a-f0-9]{64}', str(check['scope_sha256'])):
+                raise ValueError('Invalid check scope digest')
             for key in ('id', 'command', 'revision', 'environment', 'timestamp'):
                 text(check[key], 'check.' + key)
             if check['id'] in checks:

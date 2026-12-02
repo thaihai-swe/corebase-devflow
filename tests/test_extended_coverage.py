@@ -268,16 +268,21 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertNotIn('unchanged_since_last_assemble', plain)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())  # --delta is opt-in
 
-            first = assemble(tmp, '--delta', '--check')
+            limited = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check', '--max-response-bytes', '2048', '--format', 'compact')
+            self.assertNotIn('marker-one', limited)
+            self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())
+            first = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check')
             self.assertIn('marker-one', first)
             self.assertIn('# check blocks=0', first)
-            second = assemble(tmp, '--delta')
+            second = assemble(tmp, '--delta', '--session-id', 'codex-1')
             self.assertNotIn('marker-one', second)
             self.assertEqual(second.count('unchanged_since_last_assemble='), 1)
             self.assertEqual(second.count('requirements.md(sha256:'), 1)  # deduplicated across roles
+            self.assertIn('marker-one', assemble(tmp, '--delta'))
+            self.assertIn('marker-one', assemble(tmp, '--delta', '--session-id', 'claude-1'))
 
             req.write_text(req.read_text(encoding='utf-8').replace('marker-one', 'marker-two'), encoding='utf-8')
-            third = assemble(tmp, '--delta')
+            third = assemble(tmp, '--delta', '--session-id', 'claude-1')
             self.assertIn('marker-two', third)
             self.assertNotIn('unchanged_since_last_assemble', third)
 

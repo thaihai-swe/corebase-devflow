@@ -4,14 +4,14 @@
     {
       "requirement_id": "DF-PROD-01",
       "owner_skill": "devflow-product-define",
-      "verification": "python3 -m devflow_runtime.validators.contracts; 16 skill inventory",
+      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_contracts_and_evals.py: test_package_contracts_and_parity_pass",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PROD-02",
       "owner_skill": "devflow-product-define",
-      "verification": "tests/test_workflow_and_check.py: test_quick_route, test_high_risk_escalation; host pilot remains required",
+      "verification": "tests/test_workflow_and_check.py: test_workflow_route_cost_and_risk_escalation; host pilot remains required",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -25,28 +25,28 @@
     {
       "requirement_id": "DF-ART-01",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "tests/test_context_and_slim.py: test_workflow_missing_stage_is_not_inferred_complete, test_workflow_uncovered_ac_detected",
+      "verification": "tests/test_workflow_and_check.py: test_init_work_set_omission_next_check_and_archive",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-02",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "tests/test_context_and_slim.py: test_pass_without_evidence_is_error, test_pass_with_nonexistent_evidence_is_error",
+      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-03",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "tests/test_workflow_and_check.py: test_delta_preview_and_manual_reconciliation; tests/test_context_and_slim.py: test_change_impact_preserves_missing_plan_uncertainty",
+      "verification": "tests/test_workflow_and_check.py: test_resilient_multiline_srs_delta_preview, test_cross_work_impact_and_quality_init",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-01",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "tests/test_context_and_slim.py: test_missing_required_source_blocks, test_changed_digest_is_stale",
+      "verification": "tests/test_context_and_slim.py: test_handoff_create_validate_compact_summary_and_embed; tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -60,15 +60,15 @@
     {
       "requirement_id": "DF-INST-01",
       "owner_skill": "devflow-product-discover",
-      "verification": "Source CI recipe: fresh install and validate both layouts; manual upgrade/uninstall checks required",
+      "verification": "tests/test_installer_and_doctor.py: test_install_upgrade_claude_metadata_stack_detect_and_uninstall, test_opencode_declarative_host_surface_install_and_uninstall",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-INST-02",
       "owner_skill": "devflow-product-discover",
-      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
-      "verification_kind": "not-run",
+      "verification": "tests/test_installer_and_doctor.py: test_existing_agents_md_is_preserved_on_apply, test_custom_paths_json_and_local_json",
+      "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
@@ -81,21 +81,21 @@
     {
       "requirement_id": "DF-VAL-01",
       "owner_skill": "devflow-quality-verify",
-      "verification": "python3 -m devflow_runtime.validators.contracts",
+      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_contracts_and_evals.py: test_package_contracts_and_parity_pass",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-VAL-02",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_context_and_slim.py: test_workflow_uncovered_ac_detected",
+      "verification": "tests/test_workflow_and_check.py: test_init_work_set_omission_next_check_and_archive; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons",
       "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-PORT-01",
       "owner_skill": "devflow-product-discover",
-      "verification": "Source CI recipe: Python 3.9 and 3.12; hosted execution not established",
+      "verification": "tests/test_installer_and_doctor.py: test_install_upgrade_claude_metadata_stack_detect_and_uninstall; hosted execution not established",
       "verification_kind": "offline-proxy",
       "limitations": "Static/local checks do not prove every Python version or real host discovery; CI/host outcomes are independent. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -109,91 +109,91 @@
     {
       "requirement_id": "DF-SEC-01",
       "owner_skill": "devflow-quality-verify",
-      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
-      "verification_kind": "not-run",
+      "verification": "tests/test_security_fuzz.py: test_path_traversal_and_symlink_escapes_blocked, test_prompt_injection_treated_as_untrusted_data; tests/test_context_and_slim.py: test_precision_redaction",
+      "verification_kind": "offline-proxy",
       "limitations": "Does not prove AI behavior or host integration. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-REL-01",
       "owner_skill": "devflow-quality-release",
-      "verification": "python3 -m devflow_runtime.validators.contracts and source-level runtime tests: offline structural validation; external distribution acceptance not automated",
+      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_contracts_and_evals.py: test_assess_quality_cli_modes",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural validation does not establish distribution acceptance, live host behavior, or release approval. Independent packaging and release verification remain external responsibilities."
     },
     {
       "requirement_id": "DF-CON-01",
       "owner_skill": "devflow-system-maintain",
-      "verification": "python3 -m devflow_runtime.validators.contracts",
+      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_contracts_and_evals.py: test_package_contracts_and_parity_pass",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-02",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "tests/test_context_and_slim.py: test_unresolved_conditional_source_blocks",
+      "verification": "tests/test_contracts_and_evals.py: test_all_16_behavioral_eval_specs_valid; tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-03",
       "owner_skill": "devflow-engineering-design",
-      "verification": "tests/test_context_and_slim.py: test_cannot_bind_unowned_output",
+      "verification": "tests/test_contracts_and_evals.py: test_skill_eval_runner_dry_run_boundaries_and_add_negative",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-04",
       "owner_skill": "devflow-product-discover",
-      "verification": "tests/test_context_and_slim.py: test_six_stage_manual_workflow_handoffs",
+      "verification": "tests/test_context_and_slim.py: test_handoff_create_validate_compact_summary_and_embed; tests/test_extended_coverage.py: test_handoff_prompt_mode",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CON-05",
       "owner_skill": "devflow-development-tasks",
-      "verification": "tests/test_context_and_slim.py: test_prepare_without_handwritten_json",
+      "verification": "tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons, test_task_next_and_task_graph_dag",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-02",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_context_and_slim.py: test_required_and_declared_context_resolves",
+      "verification": "python3 -m devflow_runtime.validators.contracts; tests/test_context_and_slim.py: test_symbol_with_imports_multi_section_and_slim_short_hash",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-03",
       "owner_skill": "devflow-engineering-design",
-      "verification": "tests/test_context_and_slim.py: test_missing_required_source_blocks, test_heading_ambiguity_is_not_guessed",
+      "verification": "tests/test_context_and_slim.py: test_polyglot_outline_and_missing_heading_suggestions",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-04",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "tests/test_context_and_slim.py: test_context_budget_fails_closed; tests/test_workflow_and_check.py: test_assemble_incomplete_excerpt",
+      "verification": "tests/test_context_and_slim.py: test_symbol_with_imports_multi_section_and_slim_short_hash; tests/test_security_fuzz.py: test_invalid_utf8_and_duplicate_or_oversized_json_rejected",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-05",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "tests/test_context_and_slim.py: test_changed_digest_is_stale, test_source_excerpt_returns_provenance",
+      "verification": "tests/test_context_and_slim.py: test_handoff_create_validate_compact_summary_and_embed; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-06",
       "owner_skill": "devflow-architecture-decision",
-      "verification": "tests/test_context_and_slim.py: test_conflicted_prior_source_blocks",
+      "verification": "tests/test_extended_coverage.py: test_docs_frontmatter_lifecycle_apply_and_check_docs",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-07",
       "owner_skill": "devflow-development-implement",
-      "verification": "tests/test_context_and_slim.py: test_prepare_without_handwritten_json, test_host_claim_does_not_prove_memory",
+      "verification": "tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -214,35 +214,35 @@
     {
       "requirement_id": "DF-CON-06",
       "owner_skill": "devflow-development-implement",
-      "verification": "tests/test_workflow_and_check.py: test_implementation_assembly_projects_selected_task; partial projection proxy",
+      "verification": "tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; partial projection proxy",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-KNOW-03",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "NOT_RUN: no complete executable coverage established in current package; review/pilot required",
-      "verification_kind": "not-run",
+      "verification": "tests/test_contracts_and_evals.py: test_agents_always_on_budget_enforced_and_experience_memory_present",
+      "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-09",
       "owner_skill": "devflow-development-implement",
-      "verification": "tests/test_context_and_slim.py: test_changed_sources_are_never_reused; partial freshness proxy",
+      "verification": "tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag; partial freshness proxy",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-10",
       "owner_skill": "devflow-quality-verify",
-      "verification": "Existing context metrics and assurance utilities; host token telemetry remains NOT_MEASURED",
+      "verification": "tests/test_extended_coverage.py: test_providers_and_context_metrics_telemetry; host token telemetry remains NOT_MEASURED",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-11",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_workflow_and_check.py: test_assemble_deduplicates_shared_input, test_assemble_stale_even_if_host_claims_context",
+      "verification": "tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -256,51 +256,51 @@
     {
       "requirement_id": "DF-CTX-13",
       "owner_skill": "devflow-engineering-design",
-      "verification": "tests/test_context_and_slim.py: test_required_and_declared_context_resolves, test_missing_required_source_blocks",
+      "verification": "tests/test_context_and_slim.py: test_legacy_context_aliases_are_removed, test_symbol_with_imports_multi_section_and_slim_short_hash",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-14",
       "owner_skill": "devflow-development-implement",
-      "verification": "tests/test_context_and_slim.py: test_index_reuses_unchanged_digest_and_refreshes_changed_source; partial index proxy, symbol fallback not fully covered",
+      "verification": "tests/test_context_and_slim.py: test_polyglot_outline_and_missing_heading_suggestions, test_symbol_with_imports_multi_section_and_slim_short_hash",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-15",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_context_and_slim.py: test_changed_sources_are_never_reused, test_conflicted_prior_source_blocks; tests/test_workflow_and_check.py: test_assembly_starter_heading_never_ready",
+      "verification": "tests/test_extended_coverage.py: test_assemble_delta_omits_unchanged_sources_and_check_flag; tests/test_context_and_slim.py: test_handoff_create_validate_compact_summary_and_embed",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-16",
       "owner_skill": "devflow-development-implement",
-      "verification": "tests/test_context_and_slim.py: test_changed_sources_are_never_reused; partial reuse freshness proxy, full resumption unverified",
+      "verification": "tests/test_extended_coverage.py: test_handoff_prompt_mode, test_assemble_delta_omits_unchanged_sources_and_check_flag",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-ART-04",
       "owner_skill": "devflow-engineering-specify",
-      "verification": "tests/test_workflow_and_check.py: test_default_srs_table_add_modify, test_delta_preview_and_manual_reconciliation, test_validator_detects_invalid_delta",
+      "verification": "tests/test_workflow_and_check.py: test_resilient_multiline_srs_delta_preview; tests/test_extended_coverage.py: test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-VAL-03",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_context_and_slim.py: test_pass_without_evidence_is_error; tests/test_workflow_and_check.py: test_convergence_never_approves_incomplete_work; partial proxy, semantic two-axis review unverified",
+      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; partial proxy, semantic two-axis review unverified",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
     {
       "requirement_id": "DF-CTX-17",
       "owner_skill": "devflow-system-maintain",
-      "verification": "tests/test_workflow_and_check.py: test_context_comparison_from_actual_scoped_retrieval; tools/assess_quality.py --compare-context; actual host performance remains unmeasured",
+      "verification": "tests/test_contracts_and_evals.py: test_assess_quality_cli_modes; tools/assess_quality.py --benchmark-transport; actual host performance remains unmeasured",
       "verification_kind": "offline-proxy",
-      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven Verification describes available methods, not a guarantee of execution or complete coverage."
+      "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     }
   ]
 }

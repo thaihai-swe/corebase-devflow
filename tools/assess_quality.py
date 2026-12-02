@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
+import ast
 import json
 import os
 import re
@@ -45,11 +45,27 @@ def assess(root: Path | str) -> dict:
         for section in required_sections:
             if section not in content:
                 issues.append(str(procedure.relative_to(root)) + ': missing ' + section)
+    test_index: dict[str, set[str]] = {}
+    for test_file in sorted((root / 'tests').glob('test_*.py')) if (root / 'tests').is_dir() else []:
+        tree = ast.parse(test_file.read_text(encoding='utf-8'))
+        test_index[test_file.relative_to(root).as_posix()] = {
+            node.name
+            for cls in tree.body if isinstance(cls, ast.ClassDef)
+            for node in cls.body if isinstance(node, ast.FunctionDef) and node.name.startswith('test_')
+        }
     for r in mapping:
         if not (root / 'skills' / r['owner_skill'] / 'SKILL.md').is_file():
             issues.append('Unknown owning skill for ' + r['requirement_id'])
         if not r.get('verification') or not r.get('limitations'):
             issues.append('Missing verification specification for ' + r['requirement_id'])
+        else:
+            for rel_test, methods_str in re.findall(r'(tests/test_[A-Za-z0-9_]+\.py):\s*([A-Za-z0-9_,\s]+)', r['verification']):
+                if rel_test not in test_index:
+                    issues.append(f"{r['requirement_id']}: missing test file {rel_test}")
+                    continue
+                for method in re.findall(r'\btest_[A-Za-z0-9_]+\b', methods_str):
+                    if method not in test_index[rel_test]:
+                        issues.append(f"{r['requirement_id']}: missing test method {rel_test}::{method}")
     for name in ('specs/architecture.md', 'specs/system-design.md',
                  'specs/product-and-requirements.md', 'guides/workflows.md',
                  'guides/onboarding.md', 'reference/skills.md', 'reference/cli-and-api.md'):
@@ -57,7 +73,7 @@ def assess(root: Path | str) -> dict:
             issues.append('Missing documentation ' + name)
     required_domains = {'guides', 'reference', 'specs'}
     current_domains = {p.name for p in (root / 'docs').iterdir() if p.is_dir()} if (root / 'docs').is_dir() else set()
-    unsupported = current_domains - required_domains - {'diagrams'}
+    unsupported = current_domains - required_domains
     missing = required_domains - current_domains
     if unsupported or missing:
         issues.append('Unexpected/missing documentation domains: ' + repr(sorted(unsupported | missing)))
@@ -164,9 +180,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.host and not args.benchmark_feature:
         parser.error('--host requires --benchmark-feature')
-    from skill_evaluation import fixture, inventory
+    from skill_evaluation import fixture, inventory, prompt_layout
     if args.prompt_layout:
-        from devflow_runtime.context.handoff import prompt_layout
         result = prompt_layout(args.root, args.project, args.prompt_layout, args.work_id)
     elif args.skill_inventory:
         result = inventory(args.root)

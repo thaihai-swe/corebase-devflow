@@ -23,8 +23,9 @@
     },
     {
       "id": "planned_tests",
-      "necessity": "required",
-      "source": "project-canonical"
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "unless test-specification.md is explicitly omitted in requirements.md stage applicability"
     },
     {
       "id": "quality_gates",

@@ -3,18 +3,17 @@ from __future__ import annotations
 
 import copy
 import datetime
+import hashlib
 import json
 import os
 import re
-import signal
-import tempfile
-import time
 import uuid
 from pathlib import Path
 
-from ..common import bounded_json, resolve_task_file
-from ..limits import MAX_EVIDENCE_BYTES, MAX_RECEIPT_BYTES
-from .schema import local, shape, strings, text, validate
+from ..common import bounded_command, bounded_json, bounded_read, json_object, resolve_task_file, valid_identifier
+from ..limits import (MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES,
+                      MAX_SNAPSHOT_ENTRIES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_FILE_BYTES, MAX_SNAPSHOT_TOTAL_BYTES)
+from .schema import local, shape, strings, text, validate, validate_changed_file
 from .store import atomic, digest
 
 IMPLEMENT = 'devflow-development-implement'
@@ -74,20 +73,77 @@ def invalidate(task: dict) -> None:
 def snapshot(task: dict, project: Path | str) -> dict:
     refs = set(task['execution']['changed_files'])
     base = Path(project).resolve()
+    visited = 0
     for target in task['spec']['targets']:
         path = local(base, target)
-        if path.is_dir():
-            for child in path.rglob('*'):
-                if child.is_symlink():
-                    raise ValueError('Symlink in scoped target: ' + str(child))
-                if child.is_file():
-                    refs.add(child.relative_to(base).as_posix())
-                    if len(refs) > 10000:
-                        raise ValueError('Target scope exceeds 10000 files; narrow task targets')
-        else:
+        if not path.is_dir():
             refs.add(target)
-    return {ref: digest(local(base, ref).read_bytes()) if local(base, ref).is_file() else 'MISSING'
-            for ref in sorted(refs)}
+            continue
+        pending = [path]
+        while pending:
+            with os.scandir(pending.pop()) as children:
+                for child in children:
+                    visited += 1
+                    if visited > MAX_SNAPSHOT_ENTRIES:
+                        raise ValueError('Target traversal limit exceeded; narrow task targets')
+                    if child.is_symlink():
+                        raise ValueError('Symlink in scoped target: ' + child.path)
+                    if child.is_dir(follow_symlinks=False):
+                        pending.append(child.path)
+                    elif child.is_file(follow_symlinks=False):
+                        refs.add(Path(child.path).relative_to(base).as_posix())
+                        if len(refs) > MAX_SNAPSHOT_FILES:
+                            raise ValueError('Target scope exceeds file limit; narrow task targets')
+    if len(refs) > MAX_SNAPSHOT_FILES:
+        raise ValueError('Target scope exceeds file limit; narrow task targets')
+    result, remaining = {}, MAX_SNAPSHOT_TOTAL_BYTES
+    for ref in sorted(refs):
+        path = local(base, ref)
+        if not path.is_file():
+            result[ref] = 'MISSING'
+            continue
+        result[ref], consumed = file_digest(path, min(MAX_SNAPSHOT_FILE_BYTES, remaining))
+        remaining -= consumed
+    return result
+
+
+def file_digest(path: Path, maximum: int) -> tuple[str, int]:
+    def identity(st):
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+    sha, size = hashlib.sha256(), 0
+    with path.open('rb') as stream:
+        initial = os.fstat(stream.fileno())
+        if initial.st_size > maximum:
+            raise ValueError('File exceeds remaining digest byte limit: ' + path.name)
+        while chunk := stream.read(min(65536, maximum - size + 1)):
+            size += len(chunk)
+            if size > maximum:
+                raise ValueError('File exceeds remaining digest byte limit: ' + path.name)
+            sha.update(chunk)
+        if identity(initial) != identity(os.fstat(stream.fileno())) or identity(initial) != identity(path.stat()):
+            raise ValueError('File changed while hashing: ' + path.name)
+    return sha.hexdigest(), size
+
+
+def scope_digest(files: dict) -> str:
+    return 'sha256:' + digest(json.dumps(files, sort_keys=True).encode('utf-8'))
+
+
+def read_evidence(path: Path, maximum: int = MAX_EVIDENCE_BYTES) -> bytes:
+    raw = bounded_read(path, maximum + 1)
+    if not raw or len(raw) > maximum:
+        raise ValueError('Evidence is empty or exceeds byte limit: ' + path.name)
+    return raw
+
+
+def check_scope(check: dict, current_scope: str) -> None:
+    recorded = check.get('scope_sha256')
+    if (recorded is None and check['evidence'] == f'evidence/{check["id"]}.log'
+            and re.fullmatch(r'sha256:[a-f0-9]{64}', check['revision'])):
+        recorded = check['revision']
+    if recorded is not None and recorded != current_scope:
+        raise ValueError('Passing check is stale for the current task scope; rerun the check')
 
 
 def current_checks(execution: dict, revision: str) -> list[dict]:
@@ -98,12 +154,14 @@ def current_checks(execution: dict, revision: str) -> list[dict]:
     return list(latest.values())
 
 
-def evidence(work: Path | str, check: dict) -> None:
+def evidence(work: Path | str, check: dict, maximum: int = MAX_EVIDENCE_BYTES) -> int:
     if check['evidence'] is None:
         raise ValueError('Missing execution evidence')
     path = local(work, check['evidence'], True)
-    if not path.stat().st_size or digest(path.read_bytes()) != check['sha256']:
+    observed, size = file_digest(path, min(maximum, MAX_EVIDENCE_BYTES))
+    if not size or observed != check['sha256']:
         raise ValueError('Missing, empty or changed execution evidence: ' + check['evidence'])
+    return size
 
 
 def quality_ready(project: Path | str, work_id: str, identifier: str, *, _state=None) -> bool:
@@ -141,29 +199,41 @@ def freshness_details(task: dict, work: Path | str, project: Path | str, *, _sta
                 if expected_snap.get(path) != actual_snap.get(path):
                     reasons.append({'path': path, 'reason': 'Scoped file changed since verification',
                                     'expected': expected_snap.get(path, 'ABSENT'), 'actual': actual_snap.get(path, 'ABSENT')})
+        current_scope = scope_digest(actual_snap)
+        for check in current_checks(task['execution'], verification['revision']):
+            if check['result'] == 'PASS':
+                try:
+                    check_scope(check, current_scope)
+                except ValueError as exc:
+                    reasons.append({'path': check['evidence'], 'reason': str(exc)})
         report = local(work, verification['report'], True)
-        obs_report = digest(report.read_bytes())
+        obs_report, total = file_digest(report, MAX_EVIDENCE_BYTES)
         if obs_report != verification.get('report_sha256'):
             reasons.append({'path': verification['report'], 'reason': 'Verification report digest changed',
                             'expected': verification.get('report_sha256'), 'actual': obs_report})
         receipt_path = local(project, verification['receipt'], True)
-        obs_receipt = digest(receipt_path.read_bytes())
+        obs_receipt, size = file_digest(receipt_path, MAX_RECEIPT_BYTES)
+        total += size
         if obs_receipt != verification.get('receipt_sha256'):
             reasons.append({'path': verification['receipt'], 'reason': 'Evaluation receipt digest changed',
                             'expected': verification.get('receipt_sha256'), 'actual': obs_receipt})
         evaluation = receipt(project, verification['receipt'])
-        for entry in evaluation.get('evidence', []):
+        entries = evaluation.get('evidence', [])
+        executed = [check for check in task['execution']['checks'] if check['result'] in ('PASS', 'FAIL')]
+        if len(entries) + len(executed) > MAX_FRESHNESS_ENTRIES:
+            raise ValueError('Evidence freshness entry limit exceeded')
+        for entry in entries:
             independent = local(work, entry['path'], True)
-            obs = digest(independent.read_bytes())
+            obs, size = file_digest(independent, min(MAX_EVIDENCE_BYTES, MAX_FRESHNESS_TOTAL_BYTES - total))
+            total += size
             if obs != entry['sha256']:
                 reasons.append({'path': entry['path'], 'reason': 'Independent evidence digest changed',
                                 'expected': entry['sha256'], 'actual': obs})
-        for check in task['execution']['checks']:
-            if check['result'] in ('PASS', 'FAIL'):
-                try:
-                    evidence(work, check)
-                except (ValueError, OSError) as exc:
-                    reasons.append({'path': str(check.get('evidence')), 'reason': str(exc)})
+        for check in executed:
+            try:
+                total += evidence(work, check, MAX_FRESHNESS_TOTAL_BYTES - total)
+            except (ValueError, OSError) as exc:
+                reasons.append({'path': str(check.get('evidence')), 'reason': str(exc)})
     except (ValueError, OSError) as exc:
         reasons.append({'path': str(work), 'reason': str(exc)})
     return (not reasons), reasons
@@ -230,12 +300,7 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
         elif action == 'progress':
             changed = False
             for ref in values['changed_files']:
-                local(project, ref)
-                targets = task['spec']['targets']
-                if not any(ref == p or ref.startswith(p.rstrip('/') + '/') for p in targets):
-                    raise ValueError('Changed file outside authorized targets: ' + ref)
-                if any(ref == p or ref.startswith(p.rstrip('/') + '/') for p in task['spec']['exclude']):
-                    raise ValueError('Changed file is excluded: ' + ref)
+                validate_changed_file(project, ref, task['spec'])
                 if ref not in execution['changed_files']:
                     execution['changed_files'].append(ref)
                     changed = True
@@ -249,9 +314,12 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
             checks = current_checks(execution, values['revision'])
             if not checks or any(c['result'] != 'PASS' for c in checks):
                 raise ValueError('Finish requires actual passing checks at the implementation revision; otherwise block')
+            current_snapshot = snapshot(task, project)
+            current_scope = scope_digest(current_snapshot)
             for check in checks:
                 evidence(work, check)
-            execution.update(status='implemented', revision=values['revision'], snapshot=snapshot(task, project))
+                check_scope(check, current_scope)
+            execution.update(status='implemented', revision=values['revision'], snapshot=current_snapshot)
     else:
         raise ValueError('Unknown execution action')
 
@@ -261,55 +329,54 @@ def run_check_command(project: Path | str, work: Path, task: dict, command: list
     """Execute an authorized non-shell command, capture log, and build a check receipt."""
     import platform
     import shlex
-    import subprocess
-    from ..context.sources import redact
+    from ..context.sources import redact, redact_command
 
-    if not command or not isinstance(command, list):
+    if not isinstance(command, list) or not command or not all(isinstance(arg, str) for arg in command) or not command[0]:
         raise ValueError('Provide a command after -- for task check --run')
     if Path(command[0]).name.lower() in ('sh', 'bash', 'zsh', 'fish', 'cmd', 'cmd.exe', 'powershell', 'pwsh'):
         raise ValueError('Direct shell execution is unsupported; pass the test executable directly')
     if any(any(tok in arg for tok in ('\x00', '\n', '`', '$(', '&&', '||', ';', '>', '<')) for arg in command):
         raise ValueError('Shell metacharacters are unsupported in task check --run')
-    if not 1 <= timeout <= 600:
+    if type(timeout) is not int or not 1 <= timeout <= 600:
         raise ValueError('Timeout must be 1..600 seconds')
-    snap_digest = 'sha256:' + digest(json.dumps(snapshot(task, project), sort_keys=True).encode('utf-8'))
-    timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
-    start = time.monotonic()
-    outcome, exit_code = 'BLOCKED', None
-    with tempfile.TemporaryFile() as stream:
-        proc = subprocess.Popen(command, cwd=project, stdout=stream, stderr=subprocess.STDOUT,
-                                shell=False, start_new_session=os.name != 'nt')
-        try:
-            while proc.poll() is None:
-                if time.monotonic() - start >= timeout or os.fstat(stream.fileno()).st_size > MAX_EVIDENCE_BYTES:
-                    if os.name == 'nt':
-                        proc.kill()
-                    else:
-                        os.killpg(proc.pid, signal.SIGKILL)
-                    break
-                time.sleep(0.01)
-            proc.wait(timeout=5)
-            if time.monotonic() - start < timeout and os.fstat(stream.fileno()).st_size <= MAX_EVIDENCE_BYTES:
-                exit_code = proc.returncode
-                outcome = 'PASS' if exit_code == 0 else 'FAIL'
-            stream.seek(0)
-            output = stream.read(MAX_EVIDENCE_BYTES).decode('utf-8', errors='replace')
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=5)
     cid = run_id or ('RUN-' + uuid.uuid4().hex[:8].upper())
+    if not valid_identifier(cid):
+        raise ValueError('Invalid run ID')
+    snap_digest = scope_digest(snapshot(task, project))
+    timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
     log_rel = f'evidence/{cid}.log'
     log_path = local(work, log_rel)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    raw = redact(output or f'exit_code={exit_code}\n').encode('utf-8')
+    try:
+        with log_path.open('xb') as reserved:
+            reserved.write(b'Check reserved; execution evidence not finalized.\n')
+    except FileExistsError as exc:
+        raise ValueError('Check evidence already exists; use a new run ID') from exc
+    outcome, exit_code = 'BLOCKED', None
+    try:
+        capture = bounded_command(command, project, timeout=timeout, maximum=MAX_EVIDENCE_BYTES, merge=True)
+        exit_code, reason = capture.exit_code, capture.interruption
+        output = capture.stdout.decode('utf-8', errors='replace')
+        if reason is None:
+            try:
+                if scope_digest(snapshot(task, project)) != snap_digest:
+                    reason = 'TASK_SCOPE_CHANGED'
+            except (ValueError, OSError):
+                reason = 'TASK_SCOPE_UNAVAILABLE'
+        if reason is None:
+            outcome = 'PASS' if exit_code == 0 else 'FAIL'
+    except OSError:
+        reason, output = 'COMMAND_UNAVAILABLE', ''
+    message = (f'interruption={reason}\n' if reason else '') + (output or f'exit_code={exit_code}\n')
+    raw = redact(message).encode('utf-8')[:MAX_EVIDENCE_BYTES].decode('utf-8', errors='ignore').encode('utf-8')
     atomic(log_path, raw)
     return {
         'id': cid,
-        'command': shlex.join(command),
+        'command': shlex.join(redact_command(command)),
         'exit_code': exit_code,
         'result': outcome,
         'revision': snap_digest,
+        'scope_sha256': snap_digest,
         'environment': f'{platform.system()} Python {platform.python_version()}',
         'timestamp': timestamp,
         'evidence': log_rel,
@@ -324,7 +391,8 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
     execution = task['execution']
     if execution['status'] != 'implemented':
         raise ValueError('Only implemented tasks may be independently verified')
-    evaluation = receipt(project, evaluation_ref)
+    eval_bytes = read_evidence(local(project, evaluation_ref, True), MAX_RECEIPT_BYTES)
+    evaluation = json_object(eval_bytes)
     shape(evaluation, ('work_id', 'task_id', 'revision', 'actor', 'independent_from', 'result',
                        'report', 'report_sha256', 'evidence', 'ac', 'findings'))
     if (evaluation['work_id'] != data['work_id'] or evaluation['task_id'] != identifier
@@ -334,20 +402,26 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         raise ValueError('Verification must identify a separate authorized evaluator and implemented revision')
     if evaluation['result'] not in ('passed', 'failed', 'blocked'):
         raise ValueError('Invalid independent verification result')
-    if snapshot(task, project) != execution.get('snapshot'):
+    task_files = snapshot(task, project)
+    if task_files != execution.get('snapshot'):
         raise ValueError('Implementation changed since finish; authorized rework required')
     report = local(work, evaluation['report'], True)
-    if report.name != 'verification-report.md' or not report.stat().st_size:
+    if report.name != 'verification-report.md':
         raise ValueError('Expected nonempty verification-report.md')
-    if digest(report.read_bytes()) != evaluation['report_sha256']:
+    report_bytes = read_evidence(report)
+    report_digest = digest(report_bytes)
+    if report_digest != evaluation['report_sha256']:
         raise ValueError('Verification report digest mismatch')
-    if not isinstance(evaluation['evidence'], list) or not evaluation['evidence']:
+    if not isinstance(evaluation['evidence'], list) or not 1 <= len(evaluation['evidence']) <= MAX_FRESHNESS_ENTRIES:
         raise ValueError('Independent evaluation requires recorded evidence')
+    remaining = MAX_FRESHNESS_TOTAL_BYTES - len(report_bytes) - len(eval_bytes)
     for entry in evaluation['evidence']:
         shape(entry, ('path', 'sha256'))
         path = local(work, entry['path'], True)
-        if not path.stat().st_size or digest(path.read_bytes()) != entry['sha256']:
+        observed, size = file_digest(path, min(remaining, MAX_EVIDENCE_BYTES))
+        if not size or observed != entry['sha256']:
             raise ValueError('Invalid independent evaluation evidence')
+        remaining -= size
     if not isinstance(evaluation['ac'], dict) or set(evaluation['ac']) != set(task['spec']['ac']):
         raise ValueError('Independent evaluation must account for every applicable AC')
     if any(v not in ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN') for v in evaluation['ac'].values()):
@@ -361,22 +435,24 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         current = current_checks(execution, evaluation['revision'])
         if not current or any(c['result'] != 'PASS' for c in current):
             raise ValueError('Passed verification requires current execution evidence')
+        current_scope = scope_digest(task_files)
         for check in current:
-            evidence(work, check)
+            check_scope(check, current_scope)
+            remaining -= evidence(work, check, remaining)
     verification = task['verification']
-    eval_bytes = local(project, evaluation_ref, True).read_bytes()
-    if verification.get('receipt_sha256') == digest(eval_bytes) and verification['status'] == evaluation['result'] and freshness(task, work, project, _state=(data, work)):
+    eval_digest = digest(eval_bytes)
+    if verification.get('receipt_sha256') == eval_digest and verification['status'] == evaluation['result'] and freshness(task, work, project, _state=(data, work)):
         return
-    report_snapshot = 'evidence/verification-' + digest(report.read_bytes()) + '.md'
+    report_snapshot = 'evidence/verification-' + report_digest + '.md'
     archive_path = local(work, report_snapshot)
     archive_path.parent.mkdir(exist_ok=True)
-    if archive_path.exists() and archive_path.read_bytes() != report.read_bytes():
+    if archive_path.exists() and read_evidence(archive_path) != report_bytes:
         raise ValueError('Verification archive collision')
     if not archive_path.exists():
-        atomic(archive_path, report.read_bytes())
-    evaluation_snapshot = 'evidence/evaluation-' + digest(eval_bytes) + '.json'
+        atomic(archive_path, report_bytes)
+    evaluation_snapshot = 'evidence/evaluation-' + eval_digest + '.json'
     snapshot_path = local(work, evaluation_snapshot)
-    if snapshot_path.exists() and snapshot_path.read_bytes() != eval_bytes:
+    if snapshot_path.exists() and read_evidence(snapshot_path, MAX_RECEIPT_BYTES) != eval_bytes:
         raise ValueError('Evaluation receipt archive collision')
     if not snapshot_path.exists():
         atomic(snapshot_path, eval_bytes)
@@ -387,9 +463,9 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         report_sha256=evaluation['report_sha256'],
         revision=evaluation['revision'],
         receipt=snapshot_path.relative_to(Path(project).resolve()).as_posix(),
-        receipt_sha256=digest(eval_bytes),
+        receipt_sha256=eval_digest,
         actor=auth['actor'],
-        snapshot=snapshot(task, project),
+        snapshot=task_files,
     )
     if not freshness(task, work, project, _state=(data, work)):
         raise ValueError('Evidence or source changed during evaluation; reload and re-evaluate')

@@ -1,6 +1,6 @@
 ---
 status: DRAFT
-owner: devflow-architecture-design
+owner_skill: devflow-architecture-design
 source_refs: []
 approval: NOT_APPROVED
 ---

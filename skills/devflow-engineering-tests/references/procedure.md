@@ -2,14 +2,14 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim` and read `references/contract.json`.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim`.
 
 ## Work method
 
 1. Enumerate all in-scope `AC-*` IDs and applicable design decisions; separate externally observable behavior from internal invariants.
-2. Design positive, negative, boundary, authorization/security, and recovery scenarios (`TEST-001`, ...); document explicit reasons for any omitted category.
+2. Design positive, negative, boundary, authorization/security, recovery, and (when stateful/concurrent) idempotency/concurrency scenarios (`TEST-001`, ...); document explicit reasons for any omitted category.
 3. For each scenario specify setup/fixtures, exact input/action, deterministic expected oracle, cleanup, and environment dependencies.
-4. **Anti-mock & independent oracles:** Test through public seams with real fixtures; never mock the unit under test, assert private call counts, or copy current implementation output as expected results. For regressions, plan a focused test that fails before the fix when practical.
+4. **Anti-mock & independent oracles:** Test through public seams with real fixtures; never mock the unit under test, assert private call counts, or copy current implementation output as expected results. Ensure each oracle would fail if target behavior broke (no tautological or `not None`-only assertions); for regressions, plan a failing test before the fix when practical.
 5. Map every `TEST-*` ID to its `AC-*` IDs; flag uncovered ACs or untestable ambiguity as blockers.
 6. Classify unit, integration, contract, E2E, and NFR checks with exact commands when known (else `NOT_SPECIFIED`); mark all planned scenarios `NOT_RUN`.
 

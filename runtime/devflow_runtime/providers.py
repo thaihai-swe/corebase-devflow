@@ -4,50 +4,94 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
-import tempfile
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .common import kit_root, resolve_feature_workspace
+from .common import CommandCapture, atomic_write, bounded_command, bounded_json, bounded_read, kit_root, project_file, resolve_feature_workspace
+from .context.sources import redact, redact_command, scrub
 from .errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from .limits import MAX_SOURCE_BYTES
 
 
 def registry(root: Path) -> list[dict]:
     candidates = [
-        root / 'shared/schemas/tool-providers-registry.json',
-        root / '.corebase-devflow/shared/schemas/tool-providers-registry.json',
-        kit_root() / 'shared/schemas/tool-providers-registry.json',
+        (root, 'shared/schemas/tool-providers-registry.json'),
+        (root, '.corebase-devflow/shared/schemas/tool-providers-registry.json'),
+        (kit_root(), 'shared/schemas/tool-providers-registry.json'),
     ]
-    for path in candidates:
-        if path.is_file():
-            data = json.loads(path.read_text(encoding='utf-8'))
-            if not isinstance(data.get('providers'), list):
-                raise ValueError('Invalid provider registry: ' + str(path))
-            return data['providers']
+    for base, relative in candidates:
+        path = project_file(base, relative)
+        if path.exists():
+            items = bounded_json(path).get('providers')
+            if not isinstance(items, list) or len(items) > 64:
+                raise ValueError('Invalid provider registry')
+            seen = set()
+            for item in items:
+                if (not isinstance(item, dict) or not provider_name(item.get('id'))
+                        or not provider_name(item.get('category')) or item['id'] in seen
+                        or not valid_argument(item.get('executable')) or not isinstance(item.get('actions'), dict)):
+                    raise ValueError('Invalid or duplicate provider entry')
+                for name, command in item['actions'].items():
+                    if (not provider_name(name) or not isinstance(command, list) or not command
+                            or len(command) > 128 or not all(valid_argument(arg) for arg in command)
+                            or command[0] != item['executable']):
+                        raise ValueError('Invalid provider action')
+                seen.add(item['id'])
+            return items
     raise ValueError('Provider registry not found')
 
 
+def provider_name(value) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', value))
+
+
+def valid_argument(value) -> bool:
+    return isinstance(value, str) and 0 < len(value) <= 4096 and not any(c in value for c in ('\0', '\r', '\n'))
+
+
 def configuration(root: Path) -> dict:
-    path = root / '.corebase-devflow/config/tool-providers.md'
+    path = project_file(root, '.corebase-devflow/config/tool-providers.md')
+    if not path.exists():
+        return {}
     if not path.is_file():
+        raise ValueError('Provider configuration must be a regular file')
+    raw = bounded_read(path, MAX_SOURCE_BYTES + 1)
+    if len(raw) > MAX_SOURCE_BYTES:
+        raise ValueError('Provider configuration exceeds size limit')
+    lines = raw.decode('utf-8').splitlines()
+    if not lines or lines[0] != '---':
         return {}
-    text = path.read_text(encoding='utf-8')
-    if not text.startswith('---\n'):
-        return {}
-    result, category = {}, None
-    for line in text.split('---', 2)[1].splitlines():
-        m = re.fullmatch(r'  ([a-z-]+):\s*', line)
+    if '---' not in lines[1:]:
+        raise ValueError('Provider configuration has unclosed frontmatter')
+    result, category, in_providers, seen_providers = {}, None, False, False
+    for line in lines[1:lines.index('---', 1)]:
+        line = line.split('#', 1)[0].rstrip()
+        if not line:
+            continue
+        if not line.startswith((' ', '\t')):
+            if line == 'providers:' and seen_providers:
+                raise ValueError('Duplicate providers section')
+            in_providers, category = line == 'providers:', None
+            seen_providers = seen_providers or in_providers
+            continue
+        if not in_providers:
+            continue
+        m = re.fullmatch(r'  ([a-z0-9][a-z0-9-]{0,63}):', line)
         if m:
             category = m[1]
+            if category in result:
+                raise ValueError('Duplicate provider category')
             result[category] = {}
-        m = re.fullmatch(r'    (active|mode):\s*([a-z0-9-]+)\s*', line)
-        if m and category:
-            result[category][m[1]] = m[2]
+            continue
+        m = re.fullmatch(r'    (active|mode):\s*([a-z0-9-]+)', line)
+        if (not m or not category or m[1] in result[category] or not provider_name(m[2])
+                or (m[1] == 'mode' and m[2] not in ('optional', 'required'))):
+            raise ValueError('Invalid provider setting')
+        result[category][m[1]] = m[2]
     return result
 
 
@@ -72,9 +116,12 @@ def inspect_providers(root: Path | str, provider_id: str | None = None) -> list[
 
 def run_provider(root: Path | str, provider_id: str, action: str, timeout: int = 60,
                  extra_args=None, trusted: bool = False, work_id: str | None = None) -> dict:
-    import subprocess
     if not trusted:
         raise ValueError('Provider execution requires explicit --trust-project-registry')
+    if not provider_name(provider_id) or not provider_name(action):
+        raise ValueError('Invalid provider or action name')
+    if extra_args is not None and not isinstance(extra_args, (tuple, list)):
+        raise ValueError('Invalid provider arguments')
     base = Path(root).resolve()
     provider = inspect_providers(base, provider_id)[0]
     if not provider['active']:
@@ -84,44 +131,55 @@ def run_provider(root: Path | str, provider_id: str, action: str, timeout: int =
         raise ValueError('Unknown or invalid provider action: ' + action)
     if command[0] != provider['executable']:
         raise ValueError('Action executable does not match provider executable')
-    command = command + (list(extra_args) if extra_args is not None else [])
-    if not 1 <= timeout <= 600:
+    extra = list(extra_args) if extra_args is not None else []
+    if len(extra) > 128 or not all(valid_argument(arg) for arg in extra):
+        raise ValueError('Invalid provider arguments')
+    command = command + extra
+    if type(timeout) is not int or not 1 <= timeout <= 600:
         raise ValueError('Timeout must be between 1 and 600 seconds')
-    if not provider['available']:
-        return {'status': 'DEFERRED' if provider['mode'] == 'optional' else 'BLOCKED',
-                'reason': 'Provider executable is unavailable', 'command': command}
-    try:
-        proc = subprocess.run(command, cwd=base, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return {'status': 'TIMEOUT', 'command': command, 'timeout_seconds': timeout}
-    from .context.sources import redact
-    stdout_clean = redact(proc.stdout[:MAX_SOURCE_BYTES])
-    stderr_clean = redact(proc.stderr[:MAX_SOURCE_BYTES])
-    res = {
-        'status': 'PASS' if proc.returncode == 0 else 'FAIL',
-        'command': command, 'exit_code': proc.returncode,
-        'stdout': stdout_clean, 'stderr': stderr_clean,
-    }
+    display_command = redact_command(command)
+    ev_path = None
     if work_id:
         work = resolve_feature_workspace(base, work_id)
-        ev_dir = work / 'evidence'
-        ev_dir.mkdir(parents=True, exist_ok=True)
-        safe_tag = re.sub(r'[^a-zA-Z0-9._-]+', '-', f'{provider_id}-{action}')
-        ev_path = ev_dir / f'{safe_tag}.log'
+        ev_path = project_file(work, f'evidence/{provider_id}-{action}-{uuid.uuid4().hex}.log')
+    if not provider['available']:
+        return {'status': 'DEFERRED' if provider['mode'] == 'optional' else 'BLOCKED',
+                'reason': 'Provider executable is unavailable', 'command': display_command}
+    if ev_path:
+        ev_path.parent.mkdir(parents=True, exist_ok=True)
+        with ev_path.open('xb') as reserved:
+            reserved.write(b'Provider run reserved; evidence not finalized.\n')
+    try:
+        proc = bounded_command(command, base, timeout=timeout, maximum=MAX_SOURCE_BYTES)
+    except OSError:
+        proc = CommandCapture(b'', b'', None, 'COMMAND_UNAVAILABLE')
+    reason = proc.interruption
+    try:
+        stdout, stderr = proc.stdout.decode('utf-8'), proc.stderr.decode('utf-8')
+    except UnicodeDecodeError:
+        stdout, stderr = proc.stdout.decode('utf-8', 'replace'), proc.stderr.decode('utf-8', 'replace')
+        reason = reason or 'INVALID_UTF8'
+    stdout_clean, stderr_clean = redact(stdout), redact(stderr)
+    res = {
+        'status': 'BLOCKED' if reason else 'PASS' if proc.exit_code == 0 else 'FAIL',
+        'command': display_command, 'exit_code': proc.exit_code,
+        'stdout': stdout_clean, 'stderr': stderr_clean,
+    }
+    if reason:
+        res['reason'] = reason
+    if reason == 'TIMEOUT':
+        res['status'] = 'TIMEOUT'
+        res['timeout_seconds'] = timeout
+    if reason == 'COMMAND_UNAVAILABLE' and provider['mode'] == 'optional':
+        res['status'] = 'DEFERRED'
+    if ev_path:
         ts = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         log_text = (
-            f'# provider={provider_id} action={action} status={res["status"]} exit_code={proc.returncode} utc={ts}\n'
-            f'# command={" ".join(command)}\n\n'
+            f'# provider={provider_id} action={action} status={res["status"]} exit_code={proc.exit_code} utc={ts}\n'
+            f'# reason={reason} command={json.dumps(display_command)}\n\n'
             f'## stdout\n{stdout_clean}\n\n## stderr\n{stderr_clean}\n'
         ).encode('utf-8')
-        fd, tmp = tempfile.mkstemp(dir=ev_dir, prefix='.prov-', suffix='.tmp')
-        try:
-            with os.fdopen(fd, 'wb') as f:
-                f.write(log_text)
-            os.replace(tmp, ev_path)
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
+        atomic_write(ev_path, log_text, prefix='.prov-')
         res['evidence_path'] = ev_path.relative_to(base).as_posix()
         res['sha256'] = 'sha256:' + hashlib.sha256(log_text).hexdigest()
     return res
@@ -146,12 +204,17 @@ def main(argv=None) -> int:
     try:
         if args.operation == 'list':
             result = {'status': 'OK', 'providers': inspect_providers(args.root)}
+            listed = result['providers']
         elif args.operation == 'check':
             result = {'status': 'OK', 'provider': inspect_providers(args.root, args.provider)[0]}
+            listed = [result['provider']]
         else:
             result = run_provider(args.root, args.provider, args.action, args.timeout,
                                   args.extra, args.trust_project_registry, work_id=args.work_id)
-        rendered = json.dumps(result, indent=2)
+            listed = []
+        for provider in listed:
+            provider['actions'] = {action: redact_command(command) for action, command in provider['actions'].items()}
+        rendered = json.dumps(scrub(result), indent=2)
         print(rendered)
         rc = EXIT_REVIEW if result.get('status') in ('FAIL', 'BLOCKED', 'TIMEOUT') else EXIT_OK
         log_telemetry(args.project if hasattr(args, 'project') else args.root, 'providers ' + args.operation, rc, started, len(rendered.encode('utf-8')))

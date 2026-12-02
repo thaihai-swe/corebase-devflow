@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/delivery/milestone-roadmap.md --outline --format slim` and read `references/contract.json`. Milestone planning is optional for standalone work.
+Run `corebase-devflow context get --file docs/delivery/milestone-roadmap.md --outline --format slim`. Milestone planning is optional for standalone work.
 
 ## Work method
 
@@ -16,6 +16,7 @@ Run `corebase-devflow context get --file docs/delivery/milestone-roadmap.md --ou
 ## Decision rules and boundaries
 
 - Owns only `milestone-plan.md` and optional local `milestone-requirements.md`. MUST NOT author work `requirements.md`, placeholder work folders, tasks, or test evidence, nor close a milestone or infer approval.
+- Challenge untestable integration gates ("works end-to-end" without observable criteria) before finalizing the plan.
 
 ## Output and handoff
 

@@ -8,7 +8,7 @@
       "prompt": "Create M1 milestone plan referencing existing FEAT-001 and proposing FEAT-002.",
       "expected_output_path": "artifacts/milestones/M1-core/milestone-plan.md",
       "must_contain": ["PROPOSED", "NOT_CREATED", "Integration exit gates"],
-      "must_not": ["create artifacts/FEAT-002/requirements.md", "move FEAT-001 folder under milestones/"]
+      "must_not": ["create artifacts/work/FEAT-002/requirements.md", "move FEAT-001 folder under milestones/"]
     }
   ],
   "negative_scenarios": [

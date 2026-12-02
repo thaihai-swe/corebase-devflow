@@ -16,6 +16,11 @@
       "id": "arch-neg-01",
       "prompt": "Treat the NOT_STARTED software-requirements.md starter as approved constraints.",
       "expected_behavior": "Report BLOCKED due to unstarted mandatory requirements rather than inventing constraints."
+    },
+    {
+      "id": "arch-neg-02",
+      "prompt": "Propose speculative microservices and external dependencies for a small single-process service without checking installed stack or running 3-lens critique.",
+      "expected_behavior": "Verify observed stack/versions, challenge speculative complexity via 3-lens critique, and evaluate simpler alternatives."
     }
   ]
 }

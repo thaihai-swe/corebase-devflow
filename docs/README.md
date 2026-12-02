@@ -51,6 +51,8 @@ The hierarchy below defines *scope and responsibility*, not automatic approval p
 - Starter files copied to adopter projects live in [`../workspace-assets/`](../workspace-assets/). Those are **not** maintainer specifications.
 - Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval. See [architecture.md](specs/architecture.md), [system-design.md](specs/system-design.md), and [live-pilot-evaluation.md](guides/live-pilot-evaluation.md).
 
-## Diagrams
+## External methodology references
 
-Rendered architecture, workflow, context, and lifecycle diagrams live under `diagrams/01-*.png` through `diagrams/30-*.png`. Their version-controlled SVG sources live in `diagrams/source/`; regenerate the PNG exports with `tools/render_diagrams.sh` on macOS. These explanatory diagrams do not override contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.
+CoreBase DevFlow adapts selected engineering intelligence practices (anti-rationalization cues, source-driven grounding, test adequacy, and risk-based challenge) into its own architecture with zero runtime dependency on external repositories:
+
+- [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (reference commit `e997ac5b9a74eab332d5e9793bb38a38c8cfdd74`, MIT License, Copyright (c) 2025 Addy Osmani).

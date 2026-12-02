@@ -97,6 +97,15 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                     lines.append(f'{entry[0]}: {entry[1]}')
             if snippet.get('continuation'):
                 lines.append('# continuation=' + json.dumps(snippet['continuation'], separators=(',', ':'), ensure_ascii=False))
+        deduped = result.get('deduplicated')
+        if deduped is None and isinstance(result.get('retrieval'), dict):
+            deduped = result['retrieval'].get('deduplicated')
+        if isinstance(deduped, list) and deduped:
+            roles_str = ', '.join(f'{d.get("role") or d.get("path")}->#{d.get("same_excerpt_as")}' for d in deduped)
+            lines.append('# deduplicated=' + roles_str)
+        if isinstance(result.get('memory_index'), dict):
+            mi = result['memory_index']
+            lines.append(f'# memory_index={mi.get("path")} (cue_rows={mi.get("cue_rows", 0)}; on-demand evidence only)')
     elif isinstance(result.get('items'), list) and result.get('schema') == 'devflow-source-outline-v1':
         lines.append(f'## {result.get("path")} | basis={result.get("basis")} | sha256={fmt_sha(result.get("sha256", "UNKNOWN"))}')
         for it in result['items']:
@@ -114,8 +123,9 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
             lines.append('# continuation=' + json.dumps(snippet['continuation'], separators=(',', ':'), ensure_ascii=False))
     else:
         lines.append(json.dumps(prune_empty(result), ensure_ascii=False, separators=(',', ':')))
-    if result.get('continuation'):
-        lines.append('# continuation=' + json.dumps(result['continuation'], separators=(',', ':'), ensure_ascii=False))
+    continuation = result.get('continuation') or (result.get('retrieval') or {}).get('continuation')
+    if continuation:
+        lines.append('# continuation=' + json.dumps(continuation, separators=(',', ':'), ensure_ascii=False))
     return '\n'.join(lines)
 
 

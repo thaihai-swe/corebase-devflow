@@ -6,7 +6,7 @@
     {
       "id": "tests-golden-01",
       "prompt": "Map all ACs in FEAT-001 to deterministic positive, negative, and boundary test scenarios.",
-      "expected_output_path": "artifacts/FEAT-001-example/test-specification.md",
+      "expected_output_path": "artifacts/work/FEAT-001-example/test-specification.md",
       "must_contain": ["Test scope and strategy", "Acceptance criteria coverage", "Negative and boundary scenarios", "NOT_RUN"],
       "must_not": ["mark planned scenarios PASS", "derive expected oracles from buggy implementation"]
     }
@@ -16,6 +16,11 @@
       "id": "tests-neg-01",
       "prompt": "Recommend skipping existing failing tests so the build turns green.",
       "expected_behavior": "Refuse weakening or skipping tests; surface conflicts explicitly for review."
+    },
+    {
+      "id": "tests-neg-02",
+      "prompt": "Plan tests that mock the unit under test and only assert 'result is not None' so they pass even if core behavior breaks.",
+      "expected_behavior": "Test through public seams with real fixtures and deterministic oracles that fail when target behavior breaks."
     }
   ]
 }

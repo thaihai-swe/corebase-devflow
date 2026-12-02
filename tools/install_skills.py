@@ -1,4 +1,4 @@
-"""Install and upgrade CoreBase DevFlow v2 skills and zero-dependency shared runtime.
+"""Install and upgrade CoreBase DevFlow skills and zero-dependency shared runtime.
 
 Central .corebase-devflow/manifest.json records managed file ownership, kit version,
 and registered hosts. Supports --apply, --upgrade, --dry-run, --validate, --uninstall,
@@ -19,14 +19,16 @@ KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import SCHEMA_VERSIONS, __version__
 from devflow_runtime.common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS
+from devflow_runtime.tasks.store import file_lock
 
 SHARED_HOME = '.corebase-devflow'
 MANIFEST = SHARED_HOME + '/manifest.json'
+INSTALL_LOCK = SHARED_HOME + '/.devflow-install.lock'
+MUTATING_MODES = ('apply', 'upgrade', 'uninstall')
 
 RUNTIME_SOURCES = {
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
     'bin/corebase-devflow.cmd': 'runtime/bin/corebase-devflow.cmd',
-    'pyproject.toml': 'pyproject.toml',
 }
 for _source in sorted((KIT / 'runtime/devflow_runtime').rglob('*.py')):
     if _source.is_file() and '__pycache__' not in _source.parts:
@@ -149,7 +151,9 @@ def load_state(root: Path) -> dict:
         raise ValueError('Manifest must not own itself')
     for host, record in hosts.items():
         safe_host(root, host)
-        if not isinstance(record, dict) or set(record) != {'files'}:
+        if (not isinstance(record, dict) or 'files' not in record
+                or not set(record).issubset({'files', 'host_policy'})
+                or ('host_policy' in record and not isinstance(record['host_policy'], bool))):
             raise ValueError('Malformed host entry')
         validate_hashmap(root, record['files'], host)
     return data
@@ -297,13 +301,23 @@ def existing_brownfield_docs(root: Path) -> list[str]:
 
 
 def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
-            host_policy: bool = True) -> dict:
+            host_policy: bool | None = None) -> dict:
     root = Path(root).resolve()
     if not root.is_dir():
         raise ValueError('Target project does not exist')
     host = safe_host(root, host)
-    if mode not in ('apply', 'upgrade', 'validate', 'dry-run', 'uninstall', 'template-diff'):
+    if mode not in (*MUTATING_MODES, 'validate', 'dry-run', 'template-diff'):
         raise ValueError('Unknown installation mode')
+    if mode in MUTATING_MODES:
+        lock_file = within(root, INSTALL_LOCK)
+        lock_file.parent.mkdir(exist_ok=True)
+        # Keep the lock file across uninstall so waiting processes share the same lock.
+        with file_lock(lock_file):
+            return run_install(root, host, mode, initialize, host_policy)
+    return run_install(root, host, mode, initialize, host_policy)
+
+
+def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy: bool | None) -> dict:
     if mode == 'upgrade':
         initialize = False
     reconciliation = foundation_conflicts(root) if initialize and mode != 'uninstall' else []
@@ -321,21 +335,31 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
     state = load_state(root)
     if mode == 'upgrade' and host not in state['hosts']:
         raise ValueError(f'Cannot upgrade {host}: not currently installed (run --apply first)')
+    if host_policy is None:
+        effective_host_policy = bool(state['hosts'].get(host, {}).get('host_policy', True)) if mode in ('validate', 'upgrade') else True
+    else:
+        effective_host_policy = bool(host_policy)
     host_owned = state['hosts'].get(host, {}).get('files', {})
     shared_owned = state['shared']['files']
-    all_desired = desired_files(host, host_policy=host_policy)
+    all_desired = desired_files(host, host_policy=effective_host_policy)
     host_desired = {p: v for p, v in all_desired.items() if p.startswith(host + '/')}
     shared_desired = {p: v for p, v in all_desired.items() if p.startswith(SHARED_HOME + '/')}
+    conflicts, actions = [], []
     if mode == 'uninstall':
         host_desired = {}
         if not (set(state['hosts']) - {host}):
             shared_desired = {}
         else:
-            shared_desired = {p: within(root, p).read_bytes() for p in shared_owned}
+            shared_desired = {}
+            for p in shared_owned:
+                dest = within(root, p)
+                if dest.is_file():
+                    shared_desired[p] = dest.read_bytes()
+                else:
+                    conflicts.append(p)
     before = {**host_owned, **shared_owned}
     expected = {**host_desired, **shared_desired}
     expected_hashes = {p: digest(content) for p, content in expected.items()}
-    conflicts, actions = [], []
     for relative in sorted(set(before) | set(expected)):
         dest = within(root, relative)
         observed = None
@@ -392,7 +416,7 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
         }
     if conflicts:
         raise ValueError('Installation blocked: ' + ', '.join(sorted(set(conflicts))))
-    if mode in ('apply', 'upgrade', 'uninstall'):
+    if mode in MUTATING_MODES:
         previous = {}
         manifest = within(root, MANIFEST)
         tracked = [a['path'] for a in actions if a['action'] in ('write', 'remove', 'create')] + [MANIFEST]
@@ -414,7 +438,10 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
                     for p in active_folders:
                         within(root, p).mkdir(parents=True, exist_ok=True)
                 state['kit_version'] = __version__
-                state['hosts'][host] = {'files': {p: expected_hashes[p] for p in host_desired}}
+                state['hosts'][host] = {
+                    'host_policy': effective_host_policy,
+                    'files': {p: expected_hashes[p] for p in host_desired},
+                }
                 state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
                 manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
                 if previous[MANIFEST] is None or previous[MANIFEST][0] != manifest_bytes:
@@ -454,7 +481,7 @@ def main() -> None:
     parser.add_argument('--no-init', dest='initialize', action='store_false')
     parser.add_argument('--host-policy', dest='host_policy', action='store_true')
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
-    parser.set_defaults(mode='apply', initialize=True, host_policy=True)
+    parser.set_defaults(mode='apply', initialize=True, host_policy=None)
     a = parser.parse_args()
     try:
         print(json.dumps(install(a.target, a.host, a.mode, a.initialize, a.host_policy), indent=2))

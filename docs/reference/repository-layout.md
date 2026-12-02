@@ -8,14 +8,12 @@ CoreBase DevFlow kit source structure and shared terminology.
 corebase-devflow/
 ├── README.md                 # User entry point
 ├── AGENTS.md                 # Guidance for working on the kit
-├── CODEOWNERS                # Review ownership rules
 ├── install.sh                # Shell wrapper for installer
 ├── pyproject.toml            # Python 3.9+ stdlib-only metadata (zero dependencies)
 ├── docs/                     # Maintainer documents, grouped by plain category names
 │   ├── guides/           # Adopter onboarding, setup, workflows, CLI cookbook, context, pilot
 │   ├── reference/        # Skills catalog, CLI & API, artifacts & adopter layout, repo layout
-│   ├── specs/            # Maintainer product/requirements, architecture, system design
-│   └── diagrams/         # 30 numbered PNG diagrams & infographics (`01-*.png`–`30-*.png`)
+│   └── specs/            # Maintainer product/requirements, architecture, system design
 ├── evals/skills/         # 16 behavioral skill evaluation specs
 ├── skills/               # 16 canonical SKILL.md bundles
 ├── shared/               # Canonical multi-skill policies (`policies/`) and schemas (`schemas/`)

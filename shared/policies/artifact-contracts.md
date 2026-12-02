@@ -19,7 +19,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 | Test specification | `artifacts/work/{work-id-and-name}/test-specification.md` | `devflow-engineering-tests` |
 | Implementation task ledger | `artifacts/work/{work-id-and-name}/implementation-tasks.json` | Plan/specs: `devflow-development-tasks`; `tasks[].execution`: `devflow-development-implement`; `tasks[].verification`: `devflow-quality-verify` |
 | Verification report | `artifacts/work/{work-id-and-name}/verification-report.md` | `devflow-quality-verify` |
-| Release readiness / milestone verification | `artifacts/releases/{release-id-and-name}/release-readiness.md` (+ optional `milestone-verification.md`) | `devflow-quality-release` |
+| Release readiness / milestone verification | `artifacts/releases/{release-id-and-name}/release-readiness.md` (+ optional `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`) | `devflow-quality-release` |
 | Knowledge record & index | `docs/project/memory/{work_id}.md`, `docs/project/memory/INDEX.md` | `devflow-system-knowledge` |
 | Skill diagnostics | `docs/project/maintenance/{work_id}/skill-diagnostics.md` | `devflow-system-maintain` |
 
@@ -45,18 +45,18 @@ Starter files created by `install.sh` begin `NOT_STARTED` and `NOT_APPROVED`; pr
 
 ## Traceability rules
 
-Explicit user objective → work requirements in `artifacts/work/{work-id-and-name}/requirements.md` → acceptance criterion `AC-*` → planned `TEST-*` → implementation `TASK-*` → executed evidence → verification decision. Link governing `REQ-*` when applicable; document why parent links are not applicable for standalone work. Optional milestone allocations (`MR-*` when used) reference independent work IDs and canonical paths, not copied work requirements. Release readiness aggregates selected work and integration evidence; milestone closure is a separate conditional assessment.
+Explicit user objective → work requirements in `artifacts/work/{work-id-and-name}/requirements.md` → acceptance criterion `AC-*` → planned `TEST-*` → implementation `T*` → executed evidence → verification decision. Link governing `REQ-*` when applicable; document why parent links are not applicable for standalone work. Optional milestone allocations (`MR-*` when used) reference independent work IDs and canonical paths, not copied work requirements. Release readiness aggregates selected work and integration evidence; milestone closure is a separate conditional assessment.
 
 Preserve stable IDs, source paths and revisions. An identifier mention alone proves neither a validated link nor execution. Engineering-specify owns work requirements; the milestone planner owns only its plan and optional local allocations. All work types share this lifecycle. Existing accepted project records can satisfy scoped task/design/test roles without fabricated files.
 
 ## Identifier and linkage rules
 
-Use stable IDs, not slugs or filenames, as primary references. New work examples: `FEAT-001`, `BUG-001`, `EN-001`. Other examples: `M1`, `M1-MR-001`, `REQ-001`, `AC-001`, `TEST-001`, `TASK-001`, `ADR-004`, `NFR-005`, `GOAL-001`.
+Use stable IDs, not slugs or filenames, as primary references. New work examples: `FEAT-001`, `BUG-001`, `EN-001`. Other examples: `M1`, `M1-MR-001`, `REQ-001`, `AC-001`, `TEST-001`, `T001`, `ADR-004`, `NFR-005`, `GOAL-001`.
 
 - New work IDs are independent of milestones. Allocate unused IDs in each project-wide FEAT/BUG/EN namespace for features, defects and enablers. Each uses the same work-item structure at `artifacts/work/{work-id-and-name}/`; slug or allocation changes do not change the ID.
 - Preserve every existing canonical ID, including `M1-F01`, `M*-S*` and existing `FEAT-*`. Do not demote existing IDs to aliases, silently renumber approved references or reinterpret scope during migration. Record aliases/pointers only through explicit authorized reconciliation.
 - Project-wide `REQ-*` stays in its authoritative governing source when applicable. Optional local milestone `MR-*` records allocate scope by work ID/path; they do not author work requirements. Standalone work links to its explicit objective and explains inapplicable parent requirement links.
-- Work FR/NFR and `AC-*` are authored in `requirements.md` by engineering-specify. Link ACs to planned `TEST-*`, implementation `TASK-*` and actual evidence with revisions. AC/test/task IDs are unique within the work item; qualify cross-work references with the work ID and path.
+- Work FR/NFR and `AC-*` are authored in `requirements.md` by engineering-specify. Link ACs to planned `TEST-*`, implementation `T*` and actual evidence with revisions. AC/test/task IDs are unique within the work item; qualify cross-work references with the work ID and path.
 - Requirements, work items and milestones can have many-to-many links. Do not assume one-to-one cardinality or require milestone membership. Distinguish proposals, approval and measured facts.
 
 ## Schema versioning

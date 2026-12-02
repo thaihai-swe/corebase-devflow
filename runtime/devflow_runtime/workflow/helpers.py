@@ -6,11 +6,11 @@ import re
 from pathlib import Path
 
 from ..common import (
+    atomic_write,
     load_project_paths,
     project_file,
     resolve_feature_workspace,
     resolve_task_file,
-    valid_identifier,
 )
 from ..context.sources import read_source, redact, safe_file
 from ..limits import MAX_SOURCE_BYTES
@@ -91,30 +91,36 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
     }
     if quick and incident_payload is None:
         req_file = folder / 'requirements.md'
+        docs_root = load_project_paths(base)['docs_root']
         omission_json = json.dumps({
             'technical-design.md': {
                 'reason': f'Quick {prefix} fast-track: localized change; record source_refs during devflow-engineering-specify',
-                'source_refs': ['docs/project/project-profile.md'],
+                'source_refs': [f'{docs_root}/project/project-profile.md'],
             },
         }, indent=2)
-        req_file.write_text(
-            f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
-            f'source_refs: []\napproval: NOT_APPROVED\n---\n\n'
-            f'# Work Requirements — {work_id}\n\n'
-            '## Work identity and scope\n- Objective & scope: UNKNOWN\n\n'
-            '## Behavioral specification\n- AC-001: UNKNOWN\n\n'
-            '## Stage applicability\n```devflow-stage-applicability-json\n' + omission_json + '\n```\n\n'
-            '## Risks, assumptions and blockers\n- Fast-track omission of technical-design.md requires source_refs verification.\n\n'
-            '## Review and evidence status\n- Checks executed: NOT_RUN\n- Approval: NOT_APPROVED\n\n'
-            '## Portable handoff\n- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unfinished spec\n',
-            encoding='utf-8',
+        atomic_write(
+            req_file,
+            (
+                f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
+                f'source_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                f'# Work Requirements — {work_id}\n\n'
+                '## Work identity and scope\n- Objective & scope: UNKNOWN\n\n'
+                '## Behavioral specification\n- AC-001: UNKNOWN\n\n'
+                '## Stage applicability\n```devflow-stage-applicability-json\n' + omission_json + '\n```\n\n'
+                '## Risks, assumptions and blockers\n- Fast-track omission of technical-design.md requires source_refs verification.\n\n'
+                '## Review and evidence status\n- Checks executed: NOT_RUN\n- Approval: NOT_APPROVED\n\n'
+                '## Portable handoff\n- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unfinished spec\n'
+            ).encode('utf-8'),
         )
         result['quick_mode'] = True
         result['seeded_requirements'] = req_file.relative_to(base).as_posix()
     if incident_payload is not None:
         incident_rel, incident_sha, excerpt = incident_payload
         req_path = folder / 'requirements.md'
-        req_path.write_text(_seed_requirements_from_incident(work_id, prefix, incident_rel, incident_sha, excerpt), encoding='utf-8')
+        atomic_write(
+            req_path,
+            _seed_requirements_from_incident(work_id, prefix, incident_rel, incident_sha, excerpt).encode('utf-8'),
+        )
         result['seeded_requirements'] = req_path.relative_to(base).as_posix()
         result['seeded_from_incident'] = incident_rel
         result['incident_sha256'] = incident_sha
@@ -131,16 +137,19 @@ def next_step(project: Path | str, work_id: str) -> dict:
     task_file = resolve_task_file(work)
     verif = work / 'verification-report.md'
     omissions = {}
+    from ..common import document_placeholders, document_status
+    req_text = ''
     if req.is_file():
+        req_text = req.read_text(encoding='utf-8', errors='replace')
         try:
-            omissions = stage_omissions(base, req.read_text(encoding='utf-8'))
+            omissions = stage_omissions(base, req_text)
         except ValueError:
             omissions = {}
 
     blockers = []
-    if not req.is_file():
+    if not req.is_file() or document_status(req_text) == 'NOT_STARTED' or document_placeholders(req_text):
         skill = 'devflow-engineering-specify'
-        reason = 'Canonical requirements.md does not exist yet'
+        reason = 'Canonical requirements.md missing, NOT_STARTED, or contains unresolved placeholders'
     elif not design.is_file() and 'technical-design.md' not in omissions:
         skill = 'devflow-engineering-design'
         reason = 'requirements.md exists; technical-design.md missing and not omitted'
@@ -175,8 +184,25 @@ def next_step(project: Path | str, work_id: str) -> dict:
                     skill = 'devflow-quality-release'
                     reason = 'All tasks implemented with fresh passing verification'
         else:
-            skill = 'devflow-quality-verify' if not verif.is_file() else 'devflow-quality-release'
-            reason = 'Lightweight route without canonical task ledger'
+            if not verif.is_file():
+                skill = 'devflow-development-implement'
+                reason = 'Lightweight route without task ledger: implement bounded change, then verify'
+            else:
+                from ..validators.artifacts import TEST_ID
+                ver_text = verif.read_text(encoding='utf-8', errors='replace')
+                ver_states = [
+                    cols[2].strip().strip('`').upper()
+                    for ln in ver_text.splitlines()
+                    if ln.strip().startswith('|')
+                    for cols in [[c.strip().strip('`') for c in ln.strip().strip('|').split('|')]]
+                    if len(cols) >= 3 and TEST_ID.fullmatch(cols[0])
+                ]
+                if not ver_states or any(st != 'PASS' for st in ver_states):
+                    skill = 'devflow-quality-verify'
+                    reason = 'Lightweight route: verification-report.md has unresolved or failing test rows'
+                else:
+                    skill = 'devflow-quality-release'
+                    reason = 'Lightweight route: verification-report.md records passing evidence'
 
     cmd = (f'corebase-devflow context assemble --work-id {work_id} --skill {skill} --format slim'
            if skill.startswith('devflow-') else f'corebase-devflow task approve --work-id {work_id} --expected <DIGEST> --actor <NAME> --note "<DECISION>"')
@@ -210,6 +236,17 @@ def close_check(project: Path | str, work_id: str) -> dict:
                 blockers.append(f'{t["id"]}: verification not current passed ({detail})')
     elif not (work / 'verification-report.md').is_file():
         blockers.append('Missing verification-report.md')
+    else:
+        ver_text = (work / 'verification-report.md').read_text(encoding='utf-8', errors='replace')
+        from ..validators.artifacts import TEST_ID
+        ver_states = []
+        for ln in ver_text.splitlines():
+            if ln.strip().startswith('|'):
+                cols = [c.strip().strip('`') for c in ln.strip().strip('|').split('|')]
+                if len(cols) >= 3 and TEST_ID.fullmatch(cols[0]):
+                    ver_states.append(cols[2].upper())
+        if not ver_states or any(st != 'PASS' for st in ver_states):
+            blockers.append('verification-report.md must record executed PASS test rows without FAIL, BLOCKED, or NOT_RUN')
     req = work / 'requirements.md'
     if req.is_file():
         delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
@@ -278,9 +315,7 @@ def set_omission(project: Path | str, work_id: str, stage: str, reason: str, sou
     """CLI fence generator for ```devflow-stage-applicability-json``` inside requirements.md (2.3)."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
-    req = work / 'requirements.md'
-    if not req.is_file():
-        raise ValueError('requirements.md must exist before recording stage omissions')
+    req = project_file(work, 'requirements.md', required=True)
     text = req.read_text(encoding='utf-8')
     existing = stage_omissions(base, text) if APPLICABILITY_BLOCK.search(text) else {}
     candidate = dict(existing)
@@ -291,7 +326,7 @@ def set_omission(project: Path | str, work_id: str, stage: str, reason: str, sou
         updated = APPLICABILITY_BLOCK.sub(lambda _: fence, text, count=1)
     else:
         updated = text.rstrip('\n') + '\n\n' + fence + '\n'
-    req.write_text(updated, encoding='utf-8')
+    atomic_write(req, updated.encode('utf-8'))
     return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'omissions': candidate}
 
 
@@ -299,9 +334,7 @@ def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
     """CLI fence generator for ```devflow-requirement-delta-json``` inside requirements.md (2.3)."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
-    req = work / 'requirements.md'
-    if not req.is_file():
-        raise ValueError('requirements.md must exist before embedding requirement delta')
+    req = project_file(work, 'requirements.md', required=True)
     raw_path = safe_file(base, delta_file, must_exist=True)
     delta_obj = json.loads(raw_path.read_text(encoding='utf-8'))
     fence = '```devflow-requirement-delta-json\n' + json.dumps(delta_obj, indent=2, ensure_ascii=False) + '\n```'
@@ -311,7 +344,7 @@ def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
         updated = DELTA_BLOCK.sub(lambda _: fence, text, count=1)
     else:
         updated = text.rstrip('\n') + '\n\n' + fence + '\n'
-    req.write_text(updated, encoding='utf-8')
+    atomic_write(req, updated.encode('utf-8'))
     return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'work_id': work_id}
 
 

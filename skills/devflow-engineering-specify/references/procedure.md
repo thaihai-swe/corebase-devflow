@@ -7,8 +7,8 @@ For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--f
 ## Work method
 
 1. Inspect existing artifacts/IDs (`investigation.md` if present). Preserve IDs/paths; allocate unused `FEAT-001`, `BUG-001`, or `EN-001`.
-2. **Ambiguity Gate (`grill-with-docs`):** Audit 5 dimensions (`Scope`, `Edge/Failure Modes`, `Contracts/Data`, `Security/Permissions`, `Test Oracles`). Ask up to 3–5 targeted questions with defaults for ambiguities; finalize only when each is Resolved or logged as Assumption + Owner.
-3. Record objective, scope/exclusions, dependencies, and governing requirements (or `NOT_APPLICABLE` + reason); link parent REQ IDs without duplicating SRS text.
+2. **Ambiguity Gate (`grill-with-docs`):** Audit `Scope`, `Edge/Failure Modes`, `Contracts/Data`, `Security/Permissions`, and `Test Oracles`. Ask 3–5 targeted questions with defaults for ambiguities; finalize only when Resolved or logged as Assumption + Owner.
+3. Record objective, V1 scope vs. explicit exclusions/deferred items, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without duplicating SRS text.
 4. For brownfield work, inspect current behavior via bounded reads (`context get --file PATH --outline --format slim`) and separate observed facts from proposed deltas.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. If modifying a governing SRS, declare an inline delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
@@ -17,7 +17,7 @@ For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--f
 
 ## Decision rules and boundaries
 
-- Sole owner of `artifacts/work/{work-id-and-name}/requirements.md`. Never prescribe internal implementation details, edit milestone plans, infer approval, or scaffold downstream placeholders.
+- Sole owner of `artifacts/work/{work-id-and-name}/requirements.md`. Never prescribe internal implementation details, edit milestone plans, infer approval, scaffold downstream placeholders, or write vague ACs ("works properly") when a prompt is brief—resolve or mark `BLOCKED`.
 
 Example:
 - Good: `AC-001: POST /tokens with expired refresh token returns HTTP 401 and error code TOKEN_EXPIRED without minting a session.`
@@ -31,6 +31,6 @@ Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requi
 
 - [ ] Unused or preserved work ID (`FEAT|BUG|EN-NNN`); no milestone prerequisite imposed.
 - [ ] Required headings present (`Work identity and scope`, `Behavioral specification`, `Risks, assumptions and blockers`, `Review and evidence status`, `Portable handoff`).
-- [ ] Observable scenarios, negative/edge cases, contracts, and unique measurable `AC-*` IDs defined.
-- [ ] Parent requirement traceability explicit without duplicating SRS text; no downstream placeholders created.
+- [ ] Observable scenarios, negative/edge cases, contracts, and unique `AC-*` IDs defined.
+- [ ] Parent REQ links explicit without copying SRS text; no downstream placeholders created.
 - [ ] Approval/evidence state honest; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

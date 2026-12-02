@@ -190,21 +190,39 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
         implemented = {tid for task in task_data['tasks'] for tid in task['spec']['tests']}
         for test in sorted(planned - implemented):
             record(SHOULD_WARN, rel_base + '/implementation-tasks.json', 'Planned test not linked from any task: ' + test, 'TEST_TASK_GAP')
+    seen_tests: dict[str, str] = {}
+    utc_re = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$')
     for fields in rows('verification-report.md'):
         if len(fields) >= 9 and TEST_ID.fullmatch(fields[0]):
             test, _, state, cmd, exitcode, timestamp, environment, revision, ev_path = fields[:9]
-            if state.upper() == 'PASS':
+            norm_state = state.upper()
+            if test in seen_tests:
+                record(MUST_BLOCK, rel_base + '/verification-report.md', f'Duplicate test result row for {test}', 'DUPLICATE_TEST_RESULT')
+            seen_tests[test] = norm_state
+            if norm_state == 'PASS':
                 missing = [k for k, v in (('command', cmd), ('exit code', exitcode), ('UTC timestamp', timestamp),
                                           ('environment', environment), ('revision', revision), ('evidence', ev_path))
                            if not v or v.upper() in ('UNKNOWN', 'NOT_RUN', '—', '-', 'N/A')]
                 if missing:
                     record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} claims PASS without {", ".join(missing)}', 'UNSUPPORTED_PASS')
-                elif '://' not in ev_path and not (work / ev_path).is_file():
-                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file missing: {ev_path}', 'MISSING_EVIDENCE')
-                elif '://' not in ev_path and (work / ev_path).stat().st_size == 0:
-                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file is empty: {ev_path}', 'EMPTY_EVIDENCE')
-                elif planned and test not in planned:
-                    record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
+                elif exitcode.strip() != '0':
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} claims PASS with non-zero exit code: {exitcode}', 'INVALID_PASS_EXIT_CODE')
+                elif not utc_re.fullmatch(timestamp.strip()):
+                    record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} PASS row requires ISO-8601 UTC timestamp: {timestamp}', 'INVALID_TIMESTAMP')
+                elif '://' in ev_path:
+                    if not ev_path.startswith('https://'):
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} remote evidence URL must use https://: {ev_path}', 'UNSAFE_EVIDENCE_URL')
+                    elif planned and test not in planned:
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
+                else:
+                    if not safe_local_path(work, ev_path):
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence path escapes work workspace: {ev_path}', 'UNSAFE_EVIDENCE')
+                    elif not (work / ev_path).is_file():
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file missing: {ev_path}', 'MISSING_EVIDENCE')
+                    elif (work / ev_path).stat().st_size == 0:
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file is empty: {ev_path}', 'EMPTY_EVIDENCE')
+                    elif planned and test not in planned:
+                        record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
     return findings
 
 

@@ -1,0 +1,139 @@
+"""Installation and launcher smoke tests for an extracted source kit."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INSTALLER = ROOT / 'tools/install_skills.py'
+
+
+def install_command(project, *args):
+    launcher = [sys.executable, str(INSTALLER)] if os.name == 'nt' else ['bash', str(ROOT / 'install.sh')]
+    return [*launcher, '--target', str(project), *args]
+
+
+class DistributionTests(unittest.TestCase):
+    def run_command(self, command, *, cwd=None, expected=0):
+        env = dict(os.environ, PYTHON=sys.executable)
+        result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, expected, result.stderr or result.stdout)
+        return result.stdout
+
+    def install(self, project, mode, host='codex'):
+        return json.loads(self.run_command(install_command(project, '--host', host, '--' + mode)))
+
+    def test_extracted_kit_installation_lifecycle(self):
+        for brownfield in (False, True):
+            with self.subTest(brownfield=brownfield), tempfile.TemporaryDirectory(prefix='devflow project ') as folder:
+                project = Path(folder)
+                owner_file = project / 'AGENTS.md'
+                if brownfield:
+                    owner_file.write_bytes(b'Project-owned instructions\n')
+                before = sorted(project.iterdir())
+                self.assertEqual(self.install(project, 'dry-run')['status'], 'PASS')
+                self.assertEqual(sorted(project.iterdir()), before)
+                for host in ('codex', 'claude'):
+                    self.assertEqual(self.install(project, 'apply', host)['skill_count'], 16)
+                    self.assertEqual(self.install(project, 'upgrade', host)['summary']['write'], 0)
+                    self.assertEqual(self.install(project, 'validate', host)['status'], 'PASS')
+                manifest_path = project / '.corebase-devflow/manifest.json'
+                manifest = json.loads(manifest_path.read_bytes())
+                for record in [manifest['shared'], *manifest['hosts'].values()]:
+                    for path, expected in record['files'].items():
+                        self.assertEqual(hashlib.sha256((project / path).read_bytes()).hexdigest(), expected, path)
+                        self.assertNotIn(Path(path).parts[1], ('tools', 'tests', 'evals'))
+                owner_bytes = b'Project-owned instructions\n' if brownfield else (ROOT / 'AGENTS.md').read_bytes()
+                for host in ('codex', 'claude'):
+                    self.assertEqual(self.install(project, 'uninstall', host)['status'], 'PASS')
+                    self.assertEqual(owner_file.read_bytes(), owner_bytes)
+                self.assertFalse(manifest_path.exists())
+
+    def test_concurrent_installations_preserve_both_host_records(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            project = root / 'project'
+            project.mkdir()
+            owner_file = project / 'AGENTS.md'
+            owner_file.write_bytes(b'Project-owned instructions\n')
+            paused, release = root / 'paused', root / 'release'
+            worker = """\
+import sys
+import time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import install_skills
+load = install_skills.load_state
+def pause_after_read(root):
+    state = load(root)
+    Path(sys.argv[3]).touch()
+    deadline = time.monotonic() + 15
+    while not Path(sys.argv[4]).exists():
+        if time.monotonic() >= deadline:
+            raise TimeoutError('installer fixture was not released')
+        time.sleep(0.01)
+    return state
+install_skills.load_state = pause_after_read
+install_skills.install(sys.argv[2])
+"""
+            with subprocess.Popen(
+                [sys.executable, '-c', worker, str(INSTALLER.parent), str(project), str(paused), str(release)],
+                stderr=subprocess.PIPE, text=True,
+            ) as first:
+                try:
+                    deadline = time.monotonic() + 10
+                    while not paused.exists() and first.poll() is None and time.monotonic() < deadline:
+                        time.sleep(0.01)
+                    self.assertTrue(paused.exists(), 'first installer did not reach manifest read')
+                    with subprocess.Popen(install_command(project, '--host', 'claude', '--apply'),
+                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as second:
+                        try:
+                            with self.assertRaises(subprocess.TimeoutExpired):
+                                second.communicate(timeout=0.6)
+                        finally:
+                            release.touch()
+                        stdout, stderr = second.communicate(timeout=20)
+                        self.assertEqual(second.returncode, 0, stderr or stdout)
+                finally:
+                    release.touch()
+                _, stderr = first.communicate(timeout=20)
+                self.assertEqual(first.returncode, 0, stderr)
+            self.assertEqual(self.install(project, 'validate')['installed_hosts'], ['.agents', '.claude'])
+            self.assertEqual(self.install(project, 'validate', 'claude')['status'], 'PASS')
+            self.assertEqual(owner_file.read_bytes(), b'Project-owned instructions\n')
+
+    def test_installed_launcher_dispatch_and_exit_codes(self):
+        with tempfile.TemporaryDirectory(prefix='devflow project ') as folder, tempfile.TemporaryDirectory() as other:
+            project = Path(folder)
+            self.install(project, 'apply')
+            launcher = project / '.corebase-devflow/bin/corebase-devflow'
+            if os.name == 'nt':
+                launcher = launcher.with_suffix('.cmd')
+
+            def invoke(*args, expected=0, cwd=project):
+                command = [str(launcher), *args]
+                if os.name == 'nt':
+                    command = f'cmd.exe /d /s /v:off /c "{subprocess.list2cmdline(command)}"'
+                return self.run_command(command, cwd=cwd, expected=expected)
+
+            for subcommand in ('context', 'task', 'check', 'workflow', 'impact',
+                               'quality', 'providers', 'doctor', 'lifecycle'):
+                with self.subTest(subcommand=subcommand):
+                    self.assertIn('usage:', invoke(subcommand, '--help').lower())
+            self.assertEqual(json.loads(invoke('doctor', cwd=other))['operation'], 'doctor')
+            source = 'file with spaces and !.md'
+            (project / source).write_text('# Title\n\nText to retrieve.\n', encoding='utf-8')
+            result = json.loads(invoke('context', 'get', '--project', str(project), '--file', source, cwd=other))
+            self.assertEqual(result['status'], 'RETRIEVED')
+            self.assertIn('Text to retrieve.', json.dumps(result))
+            self.assertEqual(json.loads(invoke('check', expected=1))['status'], 'ERROR')
+            invoke('unknown', expected=2)
+            review = json.loads(invoke('context', 'get', '--file', source, '--heading', 'Missing heading', expected=3))
+            self.assertEqual(review['status'], 'REVIEW_REQUIRED')

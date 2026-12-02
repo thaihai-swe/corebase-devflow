@@ -9,6 +9,7 @@ from ..common import (
     bounded_json,
     bounded_read,
     document_status,
+    load_project_paths,
     markdown_has_content,
     resolve_feature_workspace,
     resolve_task_file,
@@ -27,6 +28,7 @@ ROLE_PATHS = {
     'acceptance_criteria': 'requirements.md',
     'work_design': 'technical-design.md',
     'technical_design': 'technical-design.md',
+    'relevant_design': 'technical-design.md',
     'test_specification': 'test-specification.md',
     'planned_tests': 'test-specification.md',
     'work_verification_reports': 'verification-report.md',
@@ -209,9 +211,16 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
         if role not in declared or declared[role]['necessity'] == 'required':
             raise ValueError('Cannot exclude required/undeclared role: ' + role)
         bindings[role] = {'applicable': False, 'reason': 'Explicit declaration by invoking host/user'}
-    canonical = {role: folder + '/' + filename for role, filename in ROLE_PATHS.items()
-                 if role in declared and declared[role]['necessity'] == 'required'}
     base = Path(project).resolve()
+    canonical = {}
+    for role, filename in ROLE_PATHS.items():
+        if role not in declared:
+            continue
+        candidate = folder + '/' + filename
+        if declared[role]['necessity'] == 'required':
+            canonical[role] = candidate
+        elif role not in bindings and safe_file(base, candidate, False).is_file():
+            canonical[role] = candidate
     work_dir = base / folder
     task_file = resolve_task_file(work_dir)
     task_rel = task_file.relative_to(base).as_posix()
@@ -223,14 +232,15 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
     if next_skill in QUALITY_GATE_SKILLS:
         file_conditions['quality_gates'] = '.corebase-devflow/config/quality-gates.json'
     if next_skill == 'devflow-engineering-specify' and 'governing_requirements' in declared and 'governing_requirements' not in bindings:
-        srs_rel = 'docs/product/requirements.md'
+        docs_root = load_project_paths(base)['docs_root']
+        srs_rel = f'{docs_root}/product/requirements.md'
         srs_path = safe_file(base, srs_rel, False)
         if srs_path.is_file():
             try:
-                srs_text = srs_path.read_text(encoding='utf-8')
+                srs_text = bounded_read(srs_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
                 if document_status(srs_text) != 'NOT_STARTED' and markdown_has_content(srs_text):
                     canonical['governing_requirements'] = srs_rel
-            except (OSError, UnicodeDecodeError):
+            except (OSError, ValueError, UnicodeDecodeError):
                 pass
     for role, path in file_conditions.items():
         if role in declared and safe_file(base, path, False).is_file():
@@ -268,6 +278,19 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
         choice = bindings.setdefault(role, {'paths': [], 'applicable': True})
         if path not in choice['paths']:
             choice['paths'].append(path)
+    if next_skill == 'devflow-development-implement' and 'planned_tests' in declared and 'planned_tests' not in bindings:
+        req_path = safe_file(base, folder + '/requirements.md', False)
+        if req_path.is_file():
+            try:
+                from ..validators.artifacts import APPLICABILITY_BLOCK, stage_omissions
+                req_text = bounded_read(req_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
+                if APPLICABILITY_BLOCK.search(req_text) and 'test-specification.md' in stage_omissions(base, req_text):
+                    bindings['planned_tests'] = {
+                        'applicable': False,
+                        'reason': 'test-specification.md explicitly omitted in requirements.md stage applicability',
+                    }
+            except (OSError, ValueError):
+                pass
     for role, path in canonical.items():
         bindings.setdefault(role, {'paths': [path], 'applicable': True})
     receipt = _read_receipt(base, work_id, from_skill) if from_skill is not None else {'artifact_refs': [], 'source_refs': []}

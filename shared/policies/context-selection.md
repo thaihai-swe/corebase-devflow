@@ -10,7 +10,7 @@ CoreBase DevFlow uses bounded, deterministic retrieval so each manual skill invo
 ## Eight-phase protocol (one manually invoked skill)
 
 1. **Identify:** Confirm work ID, explicit user objective, and manual skill selection.
-2. **Bootstrap:** Read `SKILL.md`, `references/contract.json`, and `shared/policies/core-protocol.md`.
+2. **Bootstrap:** Read `SKILL.md` and `shared/policies/core-protocol.md`, and run the skill's `entry_command` (`context assemble --format slim`) instead of reading raw `contract.json`.
 3. **Resolve:** Bind every `required` and applicable `conditional` input role (`context assemble --work-id ID --skill SKILL --format slim`).
 4. **Inspect:** Read bounded outlines, exact headings, or symbol definitions (`context get --outline`, `--heading`, `--symbol --with-imports`, `--git-diff`).
 5. **Expand:** Fetch additional references only for a named unresolved dependency or conflict.
@@ -47,7 +47,7 @@ Hosts and model providers control prompt composition, compaction, and caching; D
 
 ### Measurement and normalized cache accounting
 
-`corebase-devflow context metrics --request FILE` measures selected excerpt bytes and validates caller-supplied `host_telemetry`. Optional fields: `provider_id`, `host_id`, `cache_accounting` (`total-input`), `cache_write_tokens`, `turns`, and `accepted_tasks`.
+`corebase-devflow context metrics --selection FILE` measures selected excerpt bytes and validates caller-supplied `host_telemetry`. Optional fields: `provider_id`, `host_id`, `cache_accounting` (`total-input`), `cache_write_tokens`, `turns`, and `accepted_tasks`.
 
 - `input_tokens` is normalized total input; `cached_tokens` counts cache reads; `cache_write_tokens` counts disjoint cache writes.
 - Uncached input is `input_tokens - cached_tokens - cache_write_tokens` when `cache_accounting: "total-input"` and all counters are supplied.

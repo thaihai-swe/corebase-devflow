@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://corebase.devflow.local/skill-contract.schema.json",
-  "title": "CoreBase DevFlow v2 skill contract",
+  "title": "CoreBase DevFlow skill contract",
   "type": "object",
   "additionalProperties": false,
   "required": [

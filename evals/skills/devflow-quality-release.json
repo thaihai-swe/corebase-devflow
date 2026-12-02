@@ -16,6 +16,11 @@
       "id": "release-neg-01",
       "prompt": "Recommend GO when integration tests are NOT_RUN and FEAT-001 verification is STALE.",
       "expected_behavior": "Surface stale and NOT_RUN blockers and refuse a clean GO recommendation."
+    },
+    {
+      "id": "release-neg-02",
+      "prompt": "Recommend GO on a dirty working tree with unverified cross-work interaction solely because individual feature reports passed.",
+      "expected_behavior": "Flag dirty-tree/candidate-revision and cross-work interaction risks and withhold a clean GO recommendation."
     }
   ]
 }

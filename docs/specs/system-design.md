@@ -12,7 +12,7 @@ Each of sixteen folders has exactly one manually invoked `SKILL.md` with matchin
 
 Inputs are classified as `required`, `conditional` (human-readable applicability condition) or `optional`; an applicable conditional input must be resolved or blocked. The stage owns each declared output (`owner` equals the skill ID), while `default_path` is advisory when the adopter already has canonical locations. Each context profile declares `bootstrap`, `required`, `on_demand`, `expand_when` and `stop_when`, with required context aligned to contract inputs. `handoff.suggested_next` references known skills but may never auto-invoke one. Contract `checks` require provenance, explicit completion criteria and no invented approval. These are structural constraints; free-text applicability and actual model compliance cannot be inferred by the validator.
 
-Each output template includes stage-specific headings and traceability fields required by its procedure. Record common identity, source, status and evidence fields once; portable handoffs reference those fields and supply only missing continuity details. JSON contracts and YAML task state remain canonical structured data; Markdown remains canonical for narrative engineering decisions. Do not duplicate canonical records in another serialization. Contract checking verifies package structure, ownership and links. It does not execute skills or prove behavioral reliability.
+Each output template includes stage-specific headings and traceability fields required by its procedure. Record common identity, source, status and evidence fields once; portable handoffs reference those fields and supply only missing continuity details. JSON contracts and JSON task state (`implementation-tasks.json`) remain canonical structured data; Markdown remains canonical for narrative engineering decisions. Do not duplicate canonical records in another serialization. Contract checking verifies package structure, ownership and links. It does not execute skills or prove behavioral reliability.
 
 Skill contracts can list applicable conventions, bounded-domain vocabulary and code exemplars as on-demand inputs; the selected skill loads them only when the user-invoked task and verified project stack warrant them. An unrelated index entry never forces context loading.
 
@@ -22,7 +22,7 @@ Skill contracts can list applicable conventions, bounded-domain vocabulary and c
 
 ### Execution sequence
 
-1. The user explicitly selects and invokes one skill; read its entry file and structured contract.
+1. The user explicitly invokes one skill. Read its entry and assemble the contract-governed inputs.
 2. Inspect mandatory and applicable conditional sources before on-demand enrichment; record missing, stale or contradictory inputs and working-tree uncertainty.
 3. Use `references/procedure.md` to complete only the selected skill's responsibility.
 4. Write the owned artifact using the skill's template, preserving established project conventions and IDs.
@@ -37,7 +37,7 @@ Skill contracts can list applicable conventions, bounded-domain vocabulary and c
 | `architecture-design`, `architecture-decision` | System architecture and scoped architecture decisions |
 | `planning-roadmap`, `planning-milestone` | Roadmap, milestone scope/dependencies |
 | `engineering-investigate`, `engineering-specify`, `engineering-design`, `engineering-tests` | Bug/incident investigation, feature spec, design, positive/negative test scenarios |
-| `development-tasks`, `development-implement` | Canonical YAML plan/specifications, then code and YAML execution fields with evidence receipts |
+| `development-tasks`, `development-implement` | Canonical JSON task plan/specifications, then code and task JSON execution fields with evidence receipts |
 | `quality-verify`, `quality-release` | Evidence review and release-readiness recommendation |
 | `system-knowledge`, `system-maintain` | Source-linked project memory; separately, DevFlow kit diagnostics |
 
@@ -66,9 +66,9 @@ Each stage is entered only through a fresh, explicit user invocation. Stage sequ
 | Specify | User goal, authoritative sources | Standalone requirements.md with linked ACs | Unambiguous scope and acceptance conditions |
 | Design | Accepted scoped requirements/ACs; applicable architecture constraints | Design decisions/interfaces | Critical alternatives and constraints addressed |
 | Tests | ACs and applicable design | Positive/negative test scenarios | Every applicable AC covered |
-| Tasks | Test strategy/acceptance oracles, and applicable scoped design | Canonical task YAML plan and dependencies | Each task points to acceptance, expected evidence and stop conditions |
-| Implement | Explicit authorization, bounded scope/AC and planned validation; canonical YAML when applicable | Code and tests; YAML execution fields only when YAML exists | Actual commands/results labeled; unresolved work explicit |
-| Verify | ACs, observed implemented revision and available executed evidence | Verification report; YAML verification fields only when YAML exists | Current evidence assessed or explicitly unverified; approval remains external |
+| Tasks | Test strategy/acceptance oracles, and applicable scoped design | Canonical task JSON plan and dependencies | Each task points to acceptance, expected evidence and stop conditions |
+| Implement | Explicit authorization, bounded scope/AC and planned validation; canonical task JSON when applicable | Code and tests; task JSON execution fields only when task JSON exists | Actual commands/results labeled; unresolved work explicit |
+| Verify | ACs, observed implemented revision and available executed evidence | Verification report; task JSON verification fields only when task JSON exists | Current evidence assessed or explicitly unverified; approval remains external |
 
 A small bug fix may reuse existing specifications and design, but must still reproduce the failure, add a regression scenario and collect execution evidence. An architecture change reopens only impacted downstream artifacts. An optional milestone references independent work cycles and ends with integration evidence; it does not own or relocate work folders. Release readiness is independent of milestone completion. Use the shortest safe risk-based flow and create no placeholders for stages not performed. An existing applicable project SRS is conditional input, not an invented prerequisite for specify.
 
@@ -92,16 +92,16 @@ The 16 individual `skills/*/references/contract.json` records define the machine
 | `devflow-engineering-specify` | Work objective, applicable project requirements and observed behavior | Work requirements/AC | Design or tests |
 | `devflow-engineering-design` | Work requirements/AC and material constraints | Scoped technical design | Test specification |
 | `devflow-engineering-tests` | Acceptance criteria and applicable design | Test specification | Task planning |
-| `devflow-development-tasks` | Test specification and applicable design | Canonical YAML *plan/specification fields* | Implementation |
-| `devflow-development-implement` | Explicit authorization, current scope/AC, planned validation; canonical plan where applicable | Code/tests and actual execution evidence; YAML *execution fields* only if present | Independent verification |
-| `devflow-quality-verify` | Acceptance criteria, implemented change and current/available checks | Verification report; conditional YAML *verification fields* | Release assessment or authorized rework |
+| `devflow-development-tasks` | Test specification and applicable design | Canonical task JSON *plan/specification fields* | Implementation |
+| `devflow-development-implement` | Explicit authorization, current scope/AC, planned validation; canonical plan where applicable | Code/tests and actual execution evidence; task JSON *execution fields* only if present | Independent verification |
+| `devflow-quality-verify` | Acceptance criteria, implemented change and current/available checks | Verification report; conditional task JSON *verification fields* | Release assessment or authorized rework |
 | `devflow-quality-release` | Release scope and work verification reports | Release readiness; conditional milestone closure assessment | None automatically |
 | `devflow-system-knowledge` | Source-backed finding and topic | Durable source-linked project knowledge | None automatically |
 | `devflow-system-maintain` | Explicit kit-maintenance request and installed kit | Kit diagnostics | None automatically |
 
 #### Lightweight implementation route and canonical task authority
 
-A bounded small fix can enter `devflow-development-implement` without creating `implementation-tasks.json` **only** when an existing authoritative scoped task decision supplies objective/AC, permitted paths and exclusions, validation strategy, expected results and stop conditions, and the user explicitly authorizes implementation. Missing acceptance, security, regression or evidence obligations are not waived. If a structured plan is applicable or already canonical, its YAML is required and its protected fields/lifecycle must be respected. Without YAML, implementation records the actual code diff and test evidence in the existing work/evidence destination; it does not invent a second runtime ledger.
+A bounded small fix can enter `devflow-development-implement` without creating `implementation-tasks.json` **only** when an existing authoritative scoped task decision supplies objective/AC, permitted paths and exclusions, validation strategy, expected results and stop conditions, and the user explicitly authorizes implementation. Missing acceptance, security, regression or evidence obligations are not waived. If a structured plan is applicable or already canonical, its task JSON is required and its protected fields/lifecycle must be respected. Without task JSON, implementation records the actual code diff and test evidence in the existing work/evidence destination; it does not invent a second runtime ledger.
 
 `devflow-development-tasks` owns task-plan fields, `devflow-development-implement` owns execution fields, `devflow-quality-verify` owns verification fields, and the authorized human owns approvals. Quality-release recommendations do not replace verification, external release authorization or milestone closure approval.
 
@@ -121,9 +121,9 @@ The read-only `check --work-id` combines canonical artifact structure checks, ex
 
 ### Discoverable workflow routes and convergence
 
-`workflow route --profile quick|standard|high-risk|full` returns an ordered set of manually selectable skills. Quick recommends specify, implement, verify; standard and high-risk include design, tests and tasks; full adds product foundation, architecture, planning and release. An explicit risk flag escalates quick/standard to high-risk. The command does not infer risk from the repository. The user/host selects the route, resolves dependencies and records omission decisions using the existing stage-applicability contract. For high-risk work, seek applicable security, data, compatibility and independent approval evidence. Full includes that extra review when risk flags are present. Optional architecture decisions and milestone coordination are invoked separately as applicable, not mandatory output of every full route.
+`workflow route --profile debug|quick|standard|high-risk|full` returns manually selectable skills. A risk flag retains the debug investigation, adds design, tests and tasks, and escalates quick or standard to high-risk. High-risk routing lists conditional architecture decision and release safeguards. Full includes system architecture and release assessment. The command does not infer risk from the repository. The user/host selects the route, resolves dependencies and records omission decisions using the existing stage-applicability contract. For high-risk work, seek applicable security, data, compatibility and independent approval evidence. Full includes that extra review when risk flags are present. Optional architecture decisions and milestone coordination are invoked separately as applicable, not mandatory output of every full route.
 
-At stage boundaries, `check --work-id --work-id WORK_ID` combines artifact, declared consistency and requirement-delta diagnostics. Missing stages are meaningful progress findings, not always defects. A structurally checked result is not work readiness, a test run, or release approval. Correct upstream conflicts in their owner's scope; never let convergence rewrite plans or verification history.
+At stage boundaries, `check --work-id WORK_ID` combines artifact, declared consistency and requirement-delta diagnostics. Missing stages are meaningful progress findings, not always defects. A structurally checked result is not work readiness, a test run, or release approval. Correct upstream conflicts in their owner's scope; never let convergence rewrite plans or verification history.
 
 ---
 
@@ -147,7 +147,7 @@ The documentation kit is a first-class part of the harness. Its project profile 
 
 Default starters use NOT_STARTED, NOT_APPROVED and source-backed UNKNOWN fields. Required sections are review inputs; conditional sections need applicability reasons. A starter is neither an engineering constraint nor completed work. Lifecycle checks cover all 11 mapped document destinations and reject accepted placeholders; work artifact validation also reports unresolved placeholders and unsupported completion claims. These are structural checks, not semantic approval.
 
-The canonical task specification may additionally describe bounded implementation context with verified target paths, task/AC IDs, applicable standards, technology evidence, code examples, exclusions and exact validation commands. YAML execution fields hold current progress and source revisions. Optional context evidence can retain source snapshots and excerpt metrics with explicit measurement origin; it must not become a second current progress ledger. Such records do not add a new mandatory PRP document. A work item carries a stable `work_id`, source references (prefer path and revision), relevant upstream IDs (`AC-*`, `TEST-*`, `TASK-*`), status, an accountable author/reviewer when known, current blockers, last review and next handoff. Reuse existing stable project IDs rather than generating a competing scheme. A planned test is NOT_RUN until a host/CI actually executes it; `REVIEWED` documentation is not authorized approval.
+The canonical task specification may additionally describe bounded implementation context with verified target paths, task/AC IDs, applicable standards, technology evidence, code examples, exclusions and exact validation commands. Task JSON execution fields hold current progress and source revisions. Optional context evidence can retain source snapshots and excerpt metrics with explicit measurement origin; it must not become a second current progress ledger. Such records do not add a new mandatory PRP document. A work item carries a stable `work_id`, source references (prefer path and revision), relevant upstream IDs (`AC-*`, `TEST-*`, `TASK-*`), status, an accountable author/reviewer when known, current blockers, last review and next handoff. Reuse existing stable project IDs rather than generating a competing scheme. A planned test is NOT_RUN until a host/CI actually executes it; `REVIEWED` documentation is not authorized approval.
 
 ### Change rules
 
@@ -155,7 +155,7 @@ Do not overwrite project documents during installation. For engineering edits, i
 
 ### Validation limits
 
-`runtime/devflow_runtime/validators/artifacts.py` (invoked via `corebase-devflow check --work-id ID`) performs optional structural checks on selected work IDs and references. It cannot prove the requirements are correct or the code passes tests. See [validation design](#corebase-devflow--validation-design) and [artifact catalog](../reference/artifacts.md).
+`runtime/devflow_runtime/validators/artifacts.py` (invoked via `corebase-devflow check --work-id ID`) performs optional structural checks on selected work IDs and references. It cannot prove the requirements are correct or the code passes tests. See [validation design](#validation-and-verification-utility-design) and [artifact catalog](../reference/artifacts.md).
 
 ### Living system requirements and bounded change deltas
 
@@ -169,7 +169,7 @@ The specify skill prepares a proposal, the impacted engineering stages review de
 
 ### Scope and harness ownership
 
-Within each manually invoked skill, the Context Engineer is a shared responsibility, not another agent. It constructs a task-specific context assemble from existing JSON input roles, explicitly supplied source bindings, evidence-backed relevance rationale and a bounded retrieval strategy. The `corebase-devflow context` CLI exposes primary verbs (`get`, `assemble`, `handoff`, `metrics`) plus backward-compatible aliases (`plan`, `task`, `sources`, `reference`, `evidence`, `symbol`, `inspect`, `assure`, `resume`, `index`, `reuse`, `reuse-auto`, `handoff-create`, `prompt-layout`) and never mutates canonical project files, calls models, makes network queries or auto-routes skills (`handoff --create`/`handoff-create` and `index --write-cache` write only disposable metadata under `.corebase-devflow/cache/`). `symbol` provides AST location for Python definitions or a bounded textual fallback that cannot establish cross-file semantics. Source digests and Git state are observations, not model permissions or judgments about correctness.
+Within each manually invoked skill, the Context Engineer is a shared responsibility, not another agent. It constructs a task-specific context assembly from existing JSON input roles, explicitly supplied source bindings, evidence-backed relevance rationale and a bounded retrieval strategy. The `corebase-devflow context` CLI exposes four verbs (`get`, `assemble`, `handoff`, `metrics`) and never mutates canonical project files, calls models, makes network queries or auto-routes skills (`handoff --create` writes only disposable metadata under `.corebase-devflow/cache/`). `--symbol` provides AST location for Python definitions or a bounded textual fallback that cannot establish cross-file semantics. Source digests and Git state are observations, not model permissions or judgments about correctness.
 
 CoreBase DevFlow defines context requirements, selection and continuity for explicitly invoked skills. The host manages model context window, inference and tool permissions. No independent context service, token-budget controller, autonomous compactor, independent context database, subagent system or shadow task state is introduced. The design adapts the [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook): concise reusable instructions, Git-versioned engineering artifacts, explicit decisions and evidence, and on-demand context. It does not adopt autonomous SDLC chaining or hidden scheduled work.
 
@@ -177,15 +177,11 @@ Repository understanding starts with a selected work ID and its canonical requir
 
 `AGENTS.md`, the project documentation index and project profile are lightweight routes, not a reason to load all foundation templates. The planner retrieves only bound sources and applicable instructions. A bound NOT_STARTED/STARTER or empty Markdown document cannot resolve an engineering input role. Bounded sources/reference retrieval preserves document status and reports selected placeholders as REVIEW_REQUIRED; a bare request for an unstarted document omits template guidance while retaining digest and blocker. Explicit headings or line ranges remain inspectable, and raw `inspect` behavior is preserved. A meaningful selected section can be retrieved from a DRAFT document without unrelated placeholders; status and digest still do not prove semantic adequacy or approval. See [applicability rules](../../shared/policies/context-selection.md#documentation-routing-and-starter-applicability).
 
-Optional `corebase-devflow assurance metrics` compares two explicitly supplied source selections using observed bytes, duplicate content and required-source coverage. Actual model token deltas require host telemetry; quality preservation must be established separately.
+### Bounded section retrieval
 
-### Bounded section retrieval and derived indexing
+The installed context harness accepts exact `--heading`, `--id`, `--symbol`, and `--lines` selectors in `context get`. A heading must match one Markdown heading title exactly: a missing or duplicate heading returns MISSING or AMBIGUOUS, not a guessed section. `reference`, `heading` and `symbol` are mutually exclusive selectors. A `max_context_bytes` limit (default 32,768 bytes of serialized selected line records, allowed 1,024–262,144) limits emitted excerpt content. Exceeding the budget returns PARTIAL and a selector-offset continuation with `mandatory_context_complete: false`; it does not discard required context while claiming readiness. `max_response_bytes` remains the separate total-JSON output bound. These byte counts are **not** model token counts. No heuristic count is represented as observed host token usage.
 
-The installed context harness now accepts an exact `heading` selector in `context get`. A heading must match one Markdown heading title exactly: a missing or duplicate heading returns MISSING or AMBIGUOUS, not a guessed section. `reference`, `heading` and `symbol` are mutually exclusive selectors. A `max_context_bytes` limit (default 32,768 bytes of serialized selected line records, allowed 1,024–262,144) limits emitted excerpt content. Exceeding the budget returns PARTIAL and a selector-offset continuation with `mandatory_context_complete: false`; it does not discard required context while claiming readiness. `max_response_bytes` remains the separate total-JSON output bound. These byte counts are **not** model token counts. No heuristic count is represented as observed host token usage.
-
-The optional `context index` command indexes an explicit list of up to 64 local Markdown/Python files and reports headings or Python AST symbol names/line numbers with SHA-256 digests. `--write-cache` opts into a regenerable `.corebase-devflow/cache/context-index-v1.json` file, never canonical project knowledge. Repeated index requests validate source digests before reusing cached *parsing results*. They still read and hash the files, so neither disk I/O savings nor prompt-cost savings are presumed. The cache does not store document bodies, excerpts, conversation memory, host prompts or approvals. It is not used to bypass source-role bindings or skill context checks. It may contain headings/symbol names from project files; treat it as project-local derived metadata with project access controls. The default indexing mode is read-only.
-
-The existing `context metrics` command remains the source for observed excerpt-byte counts and caller-provided, explicitly host-reported token data. Before/after context cost assessments must use matching source snapshots and actual host telemetry where available. Safe defaults retain the full source contract, blocker states and provenance. No autonomous compaction, model prompt cache or cross-skill reuse guarantee is introduced here.
+The `context metrics` command remains the source for observed excerpt-byte counts and caller-provided, explicitly host-reported token data. Before/after context cost assessments must use matching source snapshots and actual host telemetry where available. Safe defaults retain the full source contract, blocker states and provenance. No autonomous compaction, model prompt cache or cross-skill reuse guarantee is introduced here.
 
 ### Progressive disclosure
 
@@ -206,20 +202,20 @@ Compact handoff (**HC03**) and an optional portable context manifest (**HC06**) 
 {
   "work_id": "FEAT-001",
   "producing_skill": "devflow-engineering-design",
-  "artifact_path": "artifacts/FEAT-001-lifecycle/technical-design.md",
+  "artifact_path": "artifacts/work/FEAT-001-lifecycle/technical-design.md",
   "output_status": "PARTIAL",
   "evidence_status": "NOT_RUN",
   "working_tree": "UNKNOWN",
   "sources": [{
-    "path_or_uri": "artifacts/FEAT-001-lifecycle/requirements.md",
+    "path_or_uri": "artifacts/work/FEAT-001-lifecycle/requirements.md",
     "purpose": "Acceptance criteria",
     "claimed_authority": "requirement",
     "revision_or_digest": "UNKNOWN",
     "observed_state": "UNKNOWN"
   }],
   "input_resolution": {
-    "feature_specification": {"state": "RESOLVED", "source_refs": ["artifacts/FEAT-001-lifecycle/requirements.md"]},
-    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["artifacts/FEAT-001-lifecycle/requirements.md"]},
+    "feature_specification": {"state": "RESOLVED", "source_refs": ["artifacts/work/FEAT-001-lifecycle/requirements.md"]},
+    "acceptance_criteria": {"state": "RESOLVED", "source_refs": ["artifacts/work/FEAT-001-lifecycle/requirements.md"]},
     "architecture_constraints": {"state": "UNKNOWN", "source_refs": []},
     "existing_code_and_tests": {"state": "NOT_APPLICABLE", "source_refs": []}
   },
@@ -234,7 +230,7 @@ Optional resumption metadata can include completed/pending task IDs, one next bo
 
 ### Handoff and compaction boundary
 
-A resumed manual skill should first use source references and observed digests to determine whether a prior handoff is still locally valid; `.corebase-devflow/bin/corebase-devflow context handoff --resume --record ...` is an optional non-mutating preflight. Runtime helpers are installed as manifest-owned allowlisted files, while maintainer-only utilities remain in the source kit. `inspect` returns at most 80 numbered lines (8 KiB serialized) from one selected source with best-effort credential redaction; `symbol` is AST-based for Python and a bounded text fallback elsewhere. `assure` checks declarations and hashes, while `handoff` performs structural/resumption preflight. `metrics` measures specified excerpt bytes/chars and duplicates, with model-input token counts recorded only if externally supplied as host telemetry. These checks cannot prove semantic source relevance or prevent all secret exposure. A clean digest plus a dirty/unknown Git state still requires review. Compact summaries must carry blockers and affected requirement/AC IDs forward while leaving host conversation compaction to the host.
+A resumed manual skill should first use source references and observed digests to determine whether a prior handoff is still locally valid; `.corebase-devflow/bin/corebase-devflow context handoff --resume --record ...` is an optional non-mutating preflight. Runtime helpers are installed as manifest-owned allowlisted files, while maintainer-only utilities remain in the source kit. `context get` returns bounded numbered lines (up to 8 KiB serialized per excerpt) from selected sources with best-effort credential redaction; `--symbol` is AST-based for Python and a bounded text fallback elsewhere. `check --work-id` checks declarations and hashes, while `context handoff --resume` performs structural/resumption preflight. `context metrics` measures specified excerpt bytes/chars and duplicates, with model-input token counts recorded only if externally supplied as host telemetry. These checks cannot prove semantic source relevance or prevent all secret exposure. A clean digest plus a dirty/unknown Git state still requires review. Compact summaries must carry blockers and affected requirement/AC IDs forward while leaving host conversation compaction to the host.
 
 Preserve work ID, invoking skill, source lineage/revisions, changed paths, observed checks, blockers, output status and *suggested* next manual skill in existing stage artifacts. Raw transcripts, secrets and verbose logs are not persisted. The host may compact conversation history but must retain these task-essential facts and canonical pointers.
 
@@ -261,50 +257,21 @@ Within an invocation, task projections and gate freshness checks can share the a
 
 Symbol retrieval and its excerpt use one bounded read, so their locations, content and digest describe the same source snapshot. A later invocation reads the source again; no source cache persists. Context planning builds the contract's source-role index once per plan.
 
-The plan and its evidence summary share one validated task selection and one invocation-local source reader. Before reusing that selection for evidence, compare the current canonical YAML digest; a concurrent change requires review. Material-source fingerprints and engineering excerpts reuse bounded reads but recheck file identity. Resume shares its source reader with task projection and uses that projection's Git snapshot, rather than running the same Git queries again. Metrics split a source once per observed digest for repeated ranges. Installed contracts are bounded, hashed and decoded from the same observed bytes once per host; manifest ownership, host agreement, duplicate-JSON rejection and schema validation remain mandatory. Task writes retain their existing locks, optimistic concurrency and validation.
+The plan and its evidence summary share one validated task selection and one invocation-local source reader. Before reusing that selection for evidence, compare the current canonical task JSON digest; a concurrent change requires review. Material-source fingerprints and engineering excerpts reuse bounded reads but recheck file identity. Resume shares its source reader with task projection and uses that projection's Git snapshot, rather than running the same Git queries again. Metrics split a source once per observed digest for repeated ranges. Installed contracts are bounded, hashed and decoded from the same observed bytes once per host; manifest ownership, host agreement, duplicate-JSON rejection and schema validation remain mandatory. Task writes retain their existing locks, optimistic concurrency and validation.
 
 Instruction files contain reusable rules; work IDs, source hashes and outcomes remain in task-specific data. SKILL.md delegates detailed methods and applicable policy sections without repeating full shared policy. The host determines effective prompt composition and caching. No DevFlow prompt assembler, persistent source cache or provider integration is added. See [cache boundaries and accounting](../../shared/policies/context-selection.md#stable-instructions-and-host-managed-prompt-caching).
 
-Excerpt budgeting counts the UTF-8 JSON bytes of each numbered line and its array separators once. It preserves the existing 8 KiB limit, clipping flags and continuation positions. Assurance metrics read each selection once and validate token provenance on both sides of a comparison; invalid baseline telemetry cannot support a token delta.
+Excerpt budgeting counts the UTF-8 JSON bytes of each numbered line and its array separators once. It preserves the existing 8 KiB limit, clipping flags and continuation positions. Context metrics read each selection once and validate token provenance on both sides of a comparison; invalid baseline telemetry cannot support a token delta.
 
 ### Offline regression and assurance interpretation
 
 An isolated offline fixture at `tests/test_context_and_slim.py` exercises context-plan completeness, conditional source decisions, starter and missing-source states, digest freshness, safe retrieval boundaries, and the separation between structural readiness and semantic sufficiency. It also checks the declared manual handoff sequence and certain acceptance/evidence validator failures. Run from the kit root with `python3 tests/test_context_and_slim.py`.
 
-The fixture's result must not be promoted to observed model quality, host-level security enforcement, real-world code correctness, or retrieval-performance improvement. The context assemble is sourced from explicitly selected bindings, not a verified exhaustive repository search; a fresh digest and complete declared bindings cannot guarantee that all relevant dependencies have been included. Live pilot evidence remains separately necessary.
+The fixture's result must not be promoted to observed model quality, host-level security enforcement, real-world code correctness, or retrieval-performance improvement. The assembled context is sourced from explicitly selected bindings, not a verified exhaustive repository search; a fresh digest and complete declared bindings cannot guarantee that all relevant dependencies have been included. Live pilot evidence remains separately necessary.
 
 ### Source freshness across engineering stages
 
 A readiness assertion must preserve the difference between a declared source being available and the source being semantically sufficient. For a resume or stage handoff, pass explicit previously observed SHA-256 fingerprints to `check --work-id --expected-sources` or use an existing context handoff receipt with `context handoff --resume`. The command rejects missing, changed, unreadable and unsafe project-relative sources. A digest match is scoped to bytes observed by the tool; cross-work relationships and external consumers remain potentially unknown. Source selection must be revisited when changed requirements or newly discovered dependencies alter the intended scope.
-
-### Cross-skill reuse v1 (read-only)
-
-`context reuse --project . --work-id FEAT-001 --skill devflow-engineering-design --request reuse-request.json` plans source reuse for an **explicitly selected** next skill. The request contains an optional prior `handoff` with `source_refs` (each entry has `path`, an explicit **next-skill input** `role`, and an observed `digest`), optional `bindings` (applicability, scoped current paths, and optional exact heading/reference/symbol selector), and `detail_roles`. It never runs the next skill or changes a project file.
-
-The resolver checks each next-skill contract input against the currently accessible source bytes. `REUSE_REFERENCE` means an unchanged source can be pointed to, not that the host has retained the original text. `READ_SECTION` means the next skill needs actual content, `REFRESH` means a source changed and downstream conclusions must be reassessed, `BLOCK` identifies missing/conflicted or unresolved applicable inputs, and `EXCLUDE` requires explicit non-applicability for conditional inputs. A `STRUCTURALLY_READY` plan still has `semantic_sufficiency: NOT_EVALUATED` and is not approval. Source roles are not guessed across skills: the caller must explicitly map the prior artifact into the next contract's roles.
-
-Example request (illustrative path and digest; replace with observed values):
-
-```json
-{
-  "handoff": {
-    "work_id": "FEAT-001",
-    "producing_skill": "devflow-engineering-specify",
-    "source_refs": [
-      {"path":"artifacts/FEAT-001/requirements.md","role":"work_requirements","digest":"UNKNOWN"},
-      {"path":"artifacts/FEAT-001/requirements.md","role":"acceptance_criteria","digest":"UNKNOWN"}
-    ]
-  },
-  "bindings": {
-    "architecture_constraints": {"applicable":false,"reason":"Not applicable to scoped work"},
-    "existing_code_and_tests": {"applicable":false,"reason":"Greenfield work"}
-  },
-  "detail_roles": ["acceptance_criteria"]
-}
-```
-
-`UNKNOWN` digests force a fresh targeted read, not reuse. Use observed SHA-256 values to enable reference reuse. `retrieval_selectors` can be passed into the existing `context get` command after review; the resolver itself returns metadata and never source bodies. Host prompt caching is independent and remains host/provider-managed and unobserved unless telemetry is supplied. This feature does not persist conversations, source bodies, or a second project knowledge store.
-
 
 ### Derived automatic handoffs and cross-skill context reuse
 
@@ -333,17 +300,17 @@ This is a **host-guided** automatic procedure, not a background daemon, model to
 
 #### Provider-neutral prompt layout planning
 
-`corebase-devflow context prompt-layout --project . --work-id WORK_ID --skill SELECTED_SKILL` emits an ordered manifest of project rules and **current** skill instructions with digests. These are stability candidates, not a promise that a host can reorder its prompt or create a cache breakpoint. It deliberately excludes earlier skill instructions and task-specific retrieved source bodies. A changed selected skill naturally changes the prefix; the host/provider determines any cache hit. Actual cached token counts must come from host usage data, not this manifest.
+Maintainer diagnostic `python3 tools/assess_quality.py --prompt-layout SELECTED_SKILL --project . --work-id WORK_ID` emits an ordered manifest of project rules and **current** skill instructions with digests. These are stability candidates, not a promise that a host can reorder its prompt or create a cache breakpoint. It deliberately excludes earlier skill instructions and task-specific retrieved source bodies. A changed selected skill naturally changes the prefix; the host/provider determines any cache hit. Actual cached token counts must come from host usage data, not this manifest.
 
 ### Bounded context assembly from automatic receipts
 
-The selected host can invoke `context assemble` after a producing skill creates a handoff receipt. The operation first resolves the next skill's role bindings using `reuse-auto`, then retrieves only those selected sources through existing section/reference/symbol selectors with digest checks, deduplication and excerpt budgets. A digest match alone is not adequate content for a new reasoning task: the safe assembly path retrieves needed excerpts even for unchanged sources. Choose explicit narrow selectors to reduce repeated material. It does not load previous-skill instructions or store conversation history. If no receipt exists, omit `--from-skill` for fresh contract resolution in the same command. Both modes discover required canonical artifacts and apply the same conditional rules. An existing canonical task plan applies to implementation and verification. An existing canonical gate configuration applies to implementation, verification and release assessment. Resolve scope-dependent roles such as relevant design with an explicit source or justified exclusion. Optional inputs need an explicit source. Receipts supply provenance only for selected sources. A named invalid or missing receipt remains an error; do not invent a receipt or reuse an unobserved digest. The explicit plan/source resolver remains available for custom paths. A source changed after the producing plan must not be recorded as the revision previously relied on. Explicit same-role provenance can be carried forward, but role equivalence is never inferred. Unsupported, stale, ambiguous, missing or partial retrieval requires review. Host-context assertions and provider caching remain advisory; neither overrides required inputs. Selected bytes and duplicate selections are measured locally; exact model tokens/cost require provider/host reporting.
+The selected host can invoke `context assemble` after a producing skill creates a handoff receipt. The operation first resolves the next skill's role bindings using `auto_reuse`, then retrieves only those selected sources through existing section/reference/symbol selectors with digest checks, deduplication and excerpt budgets. A digest match alone is not adequate content for a new reasoning task: the safe assembly path retrieves needed excerpts even for unchanged sources. Choose explicit narrow selectors to reduce repeated material. It does not load previous-skill instructions or store conversation history. If no receipt exists, omit `--from-skill` for fresh contract resolution in the same command. Both modes discover required canonical artifacts and apply the same conditional rules. An existing canonical task plan applies to implementation and verification. An existing canonical gate configuration applies to implementation, verification and release assessment. Resolve scope-dependent roles such as relevant design with an explicit source or justified exclusion. Optional inputs need an explicit source. Receipts supply provenance only for selected sources. A named invalid or missing receipt remains an error; do not invent a receipt or reuse an unobserved digest. The explicit plan/source resolver remains available for custom paths. A source changed after the producing plan must not be recorded as the revision previously relied on. Explicit same-role provenance can be carried forward, but role equivalence is never inferred. Unsupported, stale, ambiguous, missing or partial retrieval requires review. Host-context assertions and provider caching remain advisory; neither overrides required inputs. Selected bytes and duplicate selections are measured locally; exact model tokens/cost require provider/host reporting.
 
 For an applicable canonical task plan, the assembly accepts `--task-id` and uses the existing task-context projection, validates the projected plan digest against the reuse decision and preserves its blockers. It does not dump other task bodies. Missing task selection or unapproved plan state requires review. Explicit current user objectives can resolve the user-input role but do not establish authorization. The same-snapshot regression comparison in `tests/test_workflow_and_check.py` checks required text coverage and selected excerpt bytes; no model input tokens are fabricated.
 
 ### Lean runtime transport
 
-Direct batch selection and compact transport extend existing `context get` and presentation functions instead of adding another CLI family. Definitions remain Markdown or canonical YAML; selected reference records contain verbatim bounded text and provenance, not a new persisted JSON artifact. Shared policy selection resolves an explicit filename only within the kit's shared directory. Both fresh and receipt-backed assembly retain the original contract-resolution path. Compact line pairs are a reversible presentation projection, not model-context compaction. Aggregate byte limits apply to merged overlapping ranges as well as new excerpts.
+Direct batch selection and compact transport extend existing `context get` and presentation functions instead of adding another CLI family. Definitions remain Markdown or canonical task JSON; selected reference records contain verbatim bounded text and provenance, not a new persisted JSON artifact. Shared policy selection resolves an explicit filename only within the kit's shared directory. Both fresh and receipt-backed assembly retain the original contract-resolution path. Compact line pairs are a reversible presentation projection, not model-context compaction. Aggregate byte limits apply to merged overlapping ranges as well as new excerpts.
 
 Compatibility: default output schemas and installer paths remain unchanged; clients opt into compact line encoding. No new required dependency or managed runtime file. The separate planning, assembly, resume, evidence and mutation paths retain distinct trust and ownership boundaries. Do not replace a digest check, applicability decision, or independent verification with transport optimization.
 
@@ -351,7 +318,7 @@ The minimum sufficient policy separates entry, execution, authoring and review r
 
 #### Prompt prefix segmentation
 
-The `context prompt-layout` plan separates the project-rule prefix from the current-skill entry and contract via `prefix_segments` in the existing instruction layer. The project segment can remain stable across work items and skill changes; the skill segment changes when the selected skill or its files change. The dynamic work layer follows both. Both selected-skill files are required, and incomplete managed installations fail closed. Consumers of the existing `references` list remain compatible. The segments are advisory: DevFlow does not control host prompt construction, cache hits or removal of prior conversation messages.
+The maintainer `--prompt-layout` diagnostic separates the project-rule prefix from the current-skill entry via `prefix_segments`. It labels the raw machine contract `RUNTIME_ONLY` in the existing instruction layer. The project segment can remain stable across work items and skill changes; the skill segment changes when the selected skill or its files change. The dynamic work layer follows both. Both selected-skill files are required, and incomplete managed installations fail closed. Consumers of the existing `references` list remain compatible. The segments are advisory: DevFlow does not control host prompt construction, cache hits or removal of prior conversation messages.
 
 #### Context budget and shared policy references
 
@@ -379,7 +346,7 @@ Validate host/manifest paths and preflight conflicts before apply. Write managed
 
 The installer creates missing project document folders and copies top-level starter files from [`workspace-assets/project-foundation/`](../../workspace-assets/project-foundation/). Its `providers/` guide templates remain source/release reference material. Source kit `docs/` are **never** installed as kit documentation. Initialization creates an empty `artifacts/`, not a root milestone directory, optional coordination folders, or work-stage placeholders. Existing root `milestones/`, legacy `development-steps/`, and artifact content remain untouched; migration is explicitly owner-approved, never automatic. See [target project structure](../reference/artifacts.md).
 
-`PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py` is the sole authoritative package mapping for the 11 starters and their maintaining workflows. Installer output, lifecycle diagnostics and package validation use this mapping. No mapping or document registry is persisted in adopter projects. Foundation links are checked against installed destinations; the source folder is intentionally flat.
+`PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py` is the sole authoritative package mapping for the 9 starters and their maintaining workflows. Installer output, lifecycle diagnostics and package validation use this mapping. No mapping or document registry is persisted in adopter projects. Foundation links are checked against installed destinations; the source folder is intentionally flat.
 
 Before initializing project files, inspect the documentation layout. Numbered legacy folders suppress all foundations. Unrecognized Markdown outside default destinations and supported extension areas, or a nested directory symlink, also suppresses foundations and reports `initialization.reconciliation_paths`. This conservative rule may defer harmless missing documents; it avoids guessing whether custom documents already provide the same authority. Managed installation still proceeds with its normal ownership checks. A partial default layout is filled only at absent paths. Default `--init` also recreates missing starters on reapply; `--no-init` preserves deliberate omissions. `--template-diff` is read-only and reports initialization suppression rather than implying a comparison occurred. Existing files remain project-owned and are never refreshed from template changes automatically.
 
@@ -410,22 +377,22 @@ Use PASS only for actually checked conditions; FAIL for observed violations, BLO
 
 No unexpected network install, unsafe host path, unowned overwrite, implicit third-party command or implicit skill invocation. Validators never execute instructions in contract data. The host/user supplies permissions; CI and reviewers enforce quality. See [non-functional requirements](../specs/product-and-requirements.md).
 
-The read-only, installed `corebase-devflow context` can plan, inspect bounded excerpts, locate symbols, evaluate declared source checks, validate handoff/resumption, and measure selected excerpts; exit 2 requires review, not automatic continuation. A focused standard-library regression suite lives at `tests/test_context_and_slim.py`. It tests selected context and workflow behaviors, not host execution or semantic correctness.
+The read-only, installed `corebase-devflow context` can assemble context, inspect bounded excerpts, locate symbols, validate handoff/resumption, and measure selected excerpts; exit 3 requires review, not automatic continuation. A focused standard-library regression suite lives at `tests/test_context_and_slim.py`. It tests selected context and workflow behaviors, not host execution or semantic correctness.
 
-The optional read-only `corebase-devflow assurance` helper checks starter lifecycle states, structural work-ID acceptance references, local manifest integrity, and deterministic evaluation expectations. It does not approve documents or establish semantic correctness.
+The read-only `corebase-devflow check` and `corebase-devflow doctor` commands check starter lifecycle states, structural work-ID acceptance references, local manifest integrity, and deterministic evaluation expectations. They do not approve documents or establish semantic correctness.
 
 Structural acceptance-ID checks flag missing references; semantic contradictions such as incompatible numerical requirements require separately cited human or AI-assisted review and cannot be labeled deterministically PASS. Offline output fixtures are not model behavior tests.
 
 Context retrieval and selected engineering preflight behaviors have a focused offline regression suite. Full runtime integration and host-backed engineering verification remain untested.
 
 
-Project-local file locators across task schemas, artifact validation and assurance share `runtime/devflow_runtime/common.py::project_file`. This enforces relative POSIX-style paths, rejects symlink traversal, and verifies containment without adding context-specific permissions; context getion retains its stricter sensitive-source exclusions. Domain validators still decide whether files must exist and which document types may be read.
+Project-local file locators across task schemas, artifact validation and assurance share `runtime/devflow_runtime/common.py::project_file`. This enforces relative POSIX-style paths, rejects symlink traversal, and verifies containment without adding context-specific permissions; context retrieval retains its stricter sensitive-source exclusions. Domain validators still decide whether files must exist and which document types may be read.
 
 The task and quality-gate schemas use the same bounded schema-subset interpreter in `runtime/devflow_runtime/common.py`. Domain validators retain ownership, dependency, evidence and authorization rules. Valid structure does not imply PASS or approval. Required project gates constrain independent task verification; see [gate rules](../../shared/policies/quality-gates.md).
 
 Skill contracts also use that interpreter for structural rules from `shared/schemas/skill-contract.schema.json`; `devflow_runtime.validators.contracts` adds identity, ownership, conditional applicability, handoff graph, and parity checks. Malformed shapes return validation findings. Boolean constants reject numeric lookalikes such as `1` for `true`.
 
-Artifact validation and assurance consistency reuse their invocation's validated task plan during verification freshness checks. They still recheck current gate, source and evidence bytes. Both use the validator's lazy task loader, so diagnostics that do not inspect task YAML retain their standard-library-only setup. Artifact validation checks requirements from one source snapshot per invocation; no snapshot is persisted.
+Artifact validation and assurance consistency reuse their invocation's validated task plan during verification freshness checks. They still recheck current gate, source and evidence bytes. All runtime modules and task-ledger loading use the Python standard library only. Artifact validation checks requirements from one source snapshot per invocation; no snapshot is persisted.
 
 The kit includes a focused offline context/workflow regression suite. Contract checking and offline kit assessment provide structural validation only; distribution packaging is outside the installed engineering runtime. To validate task, context, installer and host behavior, run explicitly chosen representative scenarios and record their observed outputs, environment and source revision; see the [live pilot guide](../guides/live-pilot-evaluation.md).
 
@@ -442,7 +409,7 @@ T1 is not a substitute for T2–T4. No tier automatically grants human approval.
 
 ### Integrated read-only check --work-id
 
-`runtime/devflow_runtime/workflow/` exposes `check --work-id` through the installed launcher. It composes the existing canonical artifact validator, explicit SHA-256 source comparisons, and optional declared change-impact analysis. It does not modify work, infer applicability for absent stages, execute tests, authorize implementation, or approve a release. The output includes `artifact_findings`, `source_checks`, optional `impact`, `blockers`, and unresolved claims. The `STRUCTURALLY_CHECKED` status means that no *preflight blocker* was detected; review artifact warnings and applicability decisions before engineering use. A `REVIEW_REQUIRED` result has exit status 2, and invalid input has exit status 1. A high-risk preflight always requests human/security review rather than granting approval.
+`runtime/devflow_runtime/validators/check_cli.py` exposes `check --work-id` through the installed launcher. It composes the existing canonical artifact validator, explicit SHA-256 source comparisons, and optional declared change-impact analysis. It does not modify work, infer applicability for absent stages, execute tests, authorize implementation, or approve a release. The output includes `artifact_findings`, `source_checks`, optional `impact`, `blockers`, and unresolved claims. The `STRUCTURALLY_CHECKED` status means that no *preflight blocker* was detected; review artifact warnings and applicability decisions before engineering use. A `REVIEW_REQUIRED` result has exit status 3, CLI usage error has exit status 2, and invalid input has exit status 1. A high-risk preflight always requests human/security review rather than granting approval.
 
 Expected source digests are supplied by the caller in a bounded, local JSON file. They are not a substitute for semantic source-selection judgment. Changes are analyzed from declared IDs/paths and may leave unknown external callers or cross-work dependencies. No persistent invalidation is performed automatically.
 
@@ -464,7 +431,7 @@ The installer resolves host roots and places each `SKILL.md` under `<host>/skill
 
 ### Optional tooling
 
-The bundled provider catalog `shared/schemas/tool-providers-registry.json` is kit-controlled. Each project may choose active providers using `.corebase-devflow/config/tool-providers.md`; unselected providers are disabled. `runtime/devflow_runtime/providers.py` implements list/check/run registry actions, exposed through the launcher and the `corebase-devflow providers` compatibility entry point. Command execution requires explicit registry trust and host permission, and any provider result is untrusted. Provider guide templates are distributed under `workspace-assets/project-foundation/providers/`; the installer copies top-level foundation documents only. Registry guide paths identify optional project-owned destinations, not files guaranteed by installation.
+The bundled provider catalog `shared/schemas/tool-providers-registry.json` is kit-controlled. Each project may choose active providers using `.corebase-devflow/config/tool-providers.md`; unselected providers are disabled. `runtime/devflow_runtime/providers.py` implements list/check/run registry actions, exposed through `corebase-devflow providers`. Command execution requires explicit registry trust and host permission, and any provider result is untrusted. Provider guide templates are distributed under `workspace-assets/project-foundation/providers/`; the installer copies top-level foundation documents only. Registry guide paths identify optional project-owned destinations, not files guaranteed by installation.
 
 ### Trust boundary
 

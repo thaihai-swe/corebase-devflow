@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 
+from devflow_runtime.context.retrieval import retrieve_sources  # noqa: E402
+from devflow_runtime.context.formatters import render_slim  # noqa: E402
 from devflow_runtime.context.sources import outline_source, redact  # noqa: E402
 
 
@@ -26,6 +28,30 @@ def run_ctx(argv):
 
 
 class ContextAndSlimTests(unittest.TestCase):
+    def test_transport_and_excerpt_budgets_include_utf8(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for name in ('first.txt', 'second.txt'):
+                (p / name).write_text(('123456789é' * 20 + '\n') * 12, encoding='utf-8')
+            first = {'path': 'first.txt', 'reason': 'First source'}
+            second = {'path': 'second.txt', 'reason': 'Second source'}
+            full = retrieve_sources(p, [first, first, second])
+            cost = sum(len(json.dumps(s['lines'], ensure_ascii=False).encode('utf-8')) for s in full['sources'])
+            self.assertEqual(full['selected_excerpt_bytes'], cost)
+            self.assertEqual(len(full['deduplicated']), 1)
+            self.assertEqual(retrieve_sources(p, [first, first, second], {'max_context_bytes': cost})['status'], 'RETRIEVED')
+            partial = retrieve_sources(p, [first, first, second], {'max_context_bytes': cost - 1})
+            self.assertEqual(partial['continuation']['next_selector_index'], 2)
+            self.assertFalse(partial['mandatory_context_complete'])
+            self.assertIn('next_selector_index":2', render_slim({'status': 'REVIEW_REQUIRED', 'retrieval': partial}))
+            args = ['get', '--project', tmp, '--file', 'first.txt', '--format', 'slim']
+            _, response = run_ctx(args)
+            size = len(response['raw'].encode('utf-8'))
+            rc, partial = run_ctx([*args, '--max-response-bytes', str(size - 1)])
+            self.assertEqual(rc, 3)
+            self.assertLessEqual(len(partial['raw'].encode('utf-8')), size - 1)
+            self.assertIn('complete=false', partial['raw'])
+
     def test_legacy_context_aliases_are_removed(self):
         for legacy in ('plan', 'sources', 'symbol', 'inspect', 'resume', 'reuse-auto', 'handoff-create', 'prompt-layout'):
             rc, _ = run_ctx([legacy, '--project', str(ROOT)])
@@ -131,6 +157,160 @@ class ContextAndSlimTests(unittest.TestCase):
         self.assertNotIn('ghp_1234567890abcdef', redacted)
         self.assertNotIn('AKIAIOSFODNN7EXAMPLE', redacted)
         self.assertIn('REDACTED', redacted)
+
+    def test_phase2_selection_security_freshness_metrics_and_cli_coverage(self):
+        import hashlib
+        from devflow_runtime.tasks.schema import dump as dump_tasks
+        from devflow_runtime.validators.context_records import check_context_record
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / '.corebase-devflow').mkdir(parents=True)
+            (p / '.corebase-devflow/local.json').write_text(json.dumps({'default_format': 'slim'}), encoding='utf-8')
+            (p / '.corebase-devflow/paths.json').write_text(
+                json.dumps({'docs_root': 'custom-docs', 'artifacts_root': 'artifacts'}), encoding='utf-8',
+            )
+            (p / 'custom-docs/product').mkdir(parents=True)
+            (p / 'custom-docs/project/memory').mkdir(parents=True)
+            (p / 'custom-docs/product/requirements.md').write_text(
+                '---\nstatus: ACCEPTED\n---\n# SRS\n\n- REQ-001: Validate tokens in UTC.\n', encoding='utf-8',
+            )
+            (p / 'custom-docs/project/memory/INDEX.md').write_text(
+                '# Memory Index\n\n| Cue | Lesson | Evidence |\n|---|---|---|\n'
+                '| utc | Always use timezone.utc | custom-docs/project/memory/BUG-000.md |\n', encoding='utf-8',
+            )
+            work = p / 'artifacts/work/FEAT-010-p2'
+            (work / 'evidence').mkdir(parents=True)
+            (work / 'investigation.md').write_text(
+                '---\nwork_id: FEAT-010\nstatus: DRAFT\nowner_skill: devflow-engineering-investigate\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '## Symptom and reproduction\n- Failed\n## Root cause analysis\n- Naive dt\n## Impact and scope\n- auth.py\n## Portable handoff\n- Ready\n',
+                encoding='utf-8',
+            )
+            (work / 'requirements.md').write_text(
+                '---\nwork_id: FEAT-010\nstatus: ACCEPTED\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: APPROVED\n---\n'
+                '## Work identity and scope\n- Objective: UTC\n## Behavioral specification\n- AC-001: Reject expired\n'
+                '## Risks, assumptions and blockers\n- None\n## Review and evidence status\n- NOT_RUN\n## Portable handoff\n- Done\n',
+                encoding='utf-8',
+            )
+            (work / 'technical-design.md').write_text(
+                '---\nwork_id: FEAT-010\nstatus: ACCEPTED\nowner_skill: devflow-engineering-design\nsource_refs: []\napproval: APPROVED\n---\n'
+                '## Design scope and constraints\n- auth.py\n## Component and interface changes\n- verify_token\n'
+                '## Failure, security and compatibility\n- Fail closed\n## Portable handoff\n- Done\n',
+                encoding='utf-8',
+            )
+            (work / 'test-specification.md').write_text(
+                '---\nwork_id: FEAT-010\nstatus: ACCEPTED\nowner_skill: devflow-engineering-tests\nsource_refs: []\napproval: APPROVED\n---\n'
+                '## Test scope and strategy\n- Unit\n## Planned test scenarios\n- TEST-001 -> AC-001\n'
+                '## Negative and boundary cases\n- TEST-002\n## Portable handoff\n- Done\n',
+                encoding='utf-8',
+            )
+            ev_log = work / 'evidence/check-T001.log'
+            ev_log.write_text('PASS line 1\nPASS line 2\n', encoding='utf-8')
+            auth_note = work / 'evidence/approval.txt'
+            auth_note.write_text('approved\n', encoding='utf-8')
+            ledger = {
+                'schema_version': '2', 'work_id': 'FEAT-010',
+                'plan': {
+                    'revision': 1, 'approval': 'APPROVED',
+                    'approval_ref': 'artifacts/work/FEAT-010-p2/evidence/approval.txt',
+                    'sources': {'requirements': 'requirements.md', 'design': 'technical-design.md', 'tests': 'test-specification.md'},
+                },
+                'tasks': [{
+                    'id': 'T001', 'title': 'Enforce UTC',
+                    'spec': {
+                        'objective': 'UTC check', 'ac': ['AC-001'], 'tests': ['TEST-001'], 'depends_on': [],
+                        'targets': ['src/auth.py'], 'preserve': ['API'], 'exclude': [],
+                        'completion': ['TEST-001 PASS'], 'stop_conditions': ['Scope'],
+                    },
+                    'execution': {
+                        'status': 'implemented', 'actor': 'dev-1', 'changed_files': [],
+                        'checks': [{
+                            'id': 'CHK-001', 'command': 'pytest', 'result': 'PASS', 'exit_code': 0,
+                            'timestamp': '2026-12-01T00:00:00Z', 'environment': 'macOS', 'revision': 'rev1',
+                            'evidence': 'evidence/check-T001.log', 'sha256': hashlib.sha256(ev_log.read_bytes()).hexdigest(),
+                        }],
+                        'blockers': ['Leaked secret sk-secret1234567890abcdef123456'],
+                        'revision': 'rev1',
+                    },
+                    'verification': {'status': 'not_run', 'report': None, 'revision': None},
+                }],
+            }
+            (work / 'implementation-tasks.json').write_bytes(dump_tasks(ledger))
+
+            # 1. Custom docs_root + memory_index + runtime_metrics + trust on assemble
+            rc, spec_asm = run_ctx(['assemble', '--project', tmp, '--work-id', 'FEAT-010', '--skill', 'devflow-engineering-specify', '--format', 'json'])
+            self.assertIn(rc, (0, 3), spec_asm)
+            self.assertEqual(spec_asm['trust'], 'UNTRUSTED_SOURCE_DATA')
+            self.assertIn('runtime_metrics', spec_asm)
+            self.assertEqual(spec_asm['memory_index']['path'], 'custom-docs/project/memory/INDEX.md')
+            self.assertEqual(spec_asm['memory_index']['cue_rows'], 1)
+            gov_paths = [s['path'] for d in spec_asm['reuse_plan']['decisions'] if d['role'] == 'governing_requirements' for s in d['sources']]
+            self.assertEqual(gov_paths, ['custom-docs/product/requirements.md'])
+
+            # 2. Conditional ROLE_PATHS auto-bind (work_design, technical_design, relevant_design)
+            for sk, role in (('devflow-engineering-tests', 'work_design'),
+                             ('devflow-development-tasks', 'technical_design'),
+                             ('devflow-development-implement', 'relevant_design')):
+                _, asm = run_ctx(['assemble', '--project', tmp, '--work-id', 'FEAT-010', '--skill', sk, '--format', 'json'])
+                dec = next(d for d in asm['reuse_plan']['decisions'] if d['role'] == role)
+                self.assertEqual(dec['decision'], 'READ_SECTION', (sk, dec))
+
+            # 3. --delta is skill-scoped: emitting for design must NOT suppress requirements.md for tests
+            _, d1 = run_ctx(['assemble', '--project', tmp, '--work-id', 'FEAT-010', '--skill', 'devflow-engineering-design', '--delta', '--format', 'json'])
+            _, d2 = run_ctx(['assemble', '--project', tmp, '--work-id', 'FEAT-010', '--skill', 'devflow-engineering-tests', '--delta', '--format', 'json'])
+            self.assertFalse(d2.get('unchanged_sources'), d2)
+
+            # 4. local.json default_format=slim does NOT break handoff JSON, compact_summary includes investigation.md & redacts --prompt
+            rc_cs, cs = run_ctx(['handoff', '--project', tmp, '--compact-summary', '--work-id', 'FEAT-010'])
+            self.assertEqual(rc_cs, 0, cs)
+            self.assertIn('investigation.md=DRAFT', cs['summary'])
+            self.assertNotIn('sk-secret1234567890abcdef123456', cs['summary'])
+            rc_pr, pr_raw = run_ctx(['handoff', '--project', tmp, '--compact-summary', '--prompt', '--work-id', 'FEAT-010'])
+            self.assertEqual(rc_pr, 0, pr_raw)
+            prompt_text = pr_raw['raw'] if isinstance(pr_raw, dict) else pr_raw
+            self.assertNotIn('sk-secret1234567890abcdef123456', prompt_text)
+            self.assertIn('REDACTED', prompt_text)
+
+            # 5. resume_record preserves CONFLICTED and handles non-local URIs without crashing
+            rec_path = p / 'resume-record.json'
+            rec_path.write_text(json.dumps({
+                'work_id': 'FEAT-010', 'producing_skill': 'devflow-engineering-specify',
+                'sources': [
+                    {'path_or_uri': 'artifacts/work/FEAT-010-p2/requirements.md',
+                     'revision_or_digest': 'sha256:' + hashlib.sha256((work / 'requirements.md').read_bytes()).hexdigest(),
+                     'observed_state': 'CONFLICTED'},
+                    {'path_or_uri': 'https://example.invalid/spec', 'revision_or_digest': 'UNKNOWN'},
+                    {'path_or_uri': 'user-request', 'revision_or_digest': 'UNKNOWN'},
+                ],
+            }), encoding='utf-8')
+            rc_res, res_out = run_ctx(['handoff', '--project', tmp, '--resume', '--record', str(rec_path)])
+            self.assertEqual(rc_res, 3, res_out)
+            self.assertTrue(res_out['recheck_required'])
+            self.assertEqual(res_out['source_rechecks'][0]['observed_state'], 'CONFLICTED')
+
+            # 6. context_records.py rejects artifact_path != rel
+            mismatch = check_context_record({
+                'work_id': 'FEAT-010', 'producing_skill': 'devflow-engineering-specify',
+                'artifact_path': 'artifacts/work/FEAT-010-p2/technical-design.md',
+                'output_status': 'PARTIAL', 'evidence_status': 'NOT_RUN', 'sources': [], 'blockers': [],
+            }, p, 'FEAT-010', 'artifacts/work/FEAT-010-p2/requirements.md')
+            self.assertTrue(any('artifact_path mismatch' in msg for _, msg in mismatch), mismatch)
+
+            # 7. Level 1 task_context and Level 3 evidence_context CLI coverage + trust tag
+            rc_tk, tk = run_ctx(['get', '--project', tmp, '--work-id', 'FEAT-010', '--task-id', 'T001', '--format', 'json'])
+            self.assertEqual(rc_tk, 0, tk)
+            self.assertEqual(tk['trust'], 'UNTRUSTED_SOURCE_DATA')
+            rc_ev, ev = run_ctx(['get', '--project', tmp, '--work-id', 'FEAT-010', '--task-id', 'T001', '--evidence', '--format', 'json'])
+            self.assertEqual(rc_ev, 0, ev)
+            self.assertEqual(ev['trust'], 'UNTRUSTED_SOURCE_DATA')
+
+            # 8. Truncated outline returns PARTIAL
+            big_py = p / 'many.py'
+            big_py.write_text('\n'.join(f'def f_{i}(): pass' for i in range(210)) + '\n', encoding='utf-8')
+            rc_ol, ol = run_ctx(['get', '--project', tmp, '--file', 'many.py', '--outline', '--format', 'json'])
+            self.assertEqual(rc_ol, 3, ol)
+            self.assertEqual(ol['status'], 'PARTIAL')
+            self.assertTrue(ol['truncated'])
 
 
 if __name__ == '__main__':

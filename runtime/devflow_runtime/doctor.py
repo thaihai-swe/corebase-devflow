@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +11,7 @@ from pathlib import Path
 from .common import (
     MANAGED_GITIGNORE,
     PROJECT_DOCUMENTS,
+    atomic_write,
     document_placeholders,
     document_status,
     parse_frontmatter,
@@ -33,8 +33,11 @@ ALLOWED = {
 }
 
 
-def finding(severity: str, code: str, path: str, detail: str) -> dict:
-    return {'severity': severity, 'code': code, 'path': path, 'detail': detail}
+def finding(severity: str, code: str, path: str, detail: str, remediation: str | None = None) -> dict:
+    item = {'severity': severity, 'code': code, 'path': path, 'detail': detail}
+    if remediation:
+        item['remediation'] = remediation
+    return item
 
 
 def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[str]]:
@@ -42,9 +45,10 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
     findings, fixed = [], []
     if fix_safe:
         # Opt-in safe repairs: restore missing managed .gitignore and clear corrupt disposable cache files only.
-        gi = base / '.corebase-devflow' / '.gitignore'
-        if (base / '.corebase-devflow').is_dir() and not gi.exists():
-            gi.write_bytes(MANAGED_GITIGNORE)
+        devflow_dir = base / '.corebase-devflow'
+        gi = devflow_dir / '.gitignore'
+        if devflow_dir.is_dir() and not devflow_dir.is_symlink() and not gi.is_symlink() and not gi.exists():
+            atomic_write(gi, MANAGED_GITIGNORE)
             fixed.append('Restored .corebase-devflow/.gitignore')
         cache_dir = base / '.corebase-devflow' / 'cache'
         if cache_dir.is_dir() and not cache_dir.is_symlink():
@@ -58,33 +62,51 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
 
     manifest = project_file(base, '.corebase-devflow/manifest.json', False)
     if not manifest.is_file():
-        findings.append(finding(MUST_BLOCK, 'MISSING_RUNTIME', '.corebase-devflow', 'No central manifest'))
+        findings.append(finding(MUST_BLOCK, 'MISSING_RUNTIME', '.corebase-devflow', 'No central manifest',
+                                'Run `bash /path/to/corebase-devflow/install.sh --target . --host <host> --apply`'))
     else:
         try:
             data = json.loads(manifest.read_text(encoding='utf-8'))
+            if data.get('schema') != 2:
+                findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', 'Unsupported manifest schema version',
+                                        'Reinstall or upgrade via `install.sh --target . --host <host> --upgrade`'))
             owned = data['shared']['files']
             hosts = data['hosts']
             if not hosts:
-                findings.append(finding(SHOULD_WARN, 'NO_HOSTS', '.corebase-devflow/manifest.json', 'No registered skill hosts'))
+                findings.append(finding(SHOULD_WARN, 'NO_HOSTS', '.corebase-devflow/manifest.json', 'No registered skill hosts',
+                                        'Register a host via `install.sh --target . --host codex|claude --apply`'))
             for relative, expected in owned.items():
+                if not relative.startswith('.corebase-devflow/') or relative == '.corebase-devflow/manifest.json':
+                    findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST_SCOPE', relative, 'Shared manifest entry outside .corebase-devflow/',
+                                            'Restore clean manifest by reinstalling managed files'))
+                    continue
                 try:
                     p = project_file(base, relative, True)
                 except ValueError as exc:
-                    findings.append(finding(MUST_BLOCK, 'MISSING_MANAGED', relative, str(exc)))
+                    rem = 'Run `corebase-devflow doctor --fix-safe`' if relative == '.corebase-devflow/.gitignore' else 'Run `install.sh --target . --host <host> --upgrade` (or restore deleted file)'
+                    findings.append(finding(MUST_BLOCK, 'MISSING_MANAGED', relative, str(exc), rem))
                     continue
                 if hashlib.sha256(p.read_bytes()).hexdigest() != expected:
-                    findings.append(finding(MUST_BLOCK, 'MODIFIED_MANAGED', relative, 'Managed digest differs'))
-            for record in hosts.values():
+                    findings.append(finding(MUST_BLOCK, 'MODIFIED_MANAGED', relative, 'Managed digest differs',
+                                            'Inspect local diff or restore via `install.sh --target . --host <host> --upgrade`'))
+            for host_key, record in hosts.items():
                 for relative, expected in record['files'].items():
+                    if not relative.startswith(host_key + '/'):
+                        findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST_SCOPE', relative, f'Host manifest entry outside {host_key}/',
+                                                'Restore clean manifest by reinstalling managed files'))
+                        continue
                     try:
                         p = project_file(base, relative, True)
                     except ValueError as exc:
-                        findings.append(finding(MUST_BLOCK, 'MISSING_SKILL', relative, str(exc)))
+                        findings.append(finding(MUST_BLOCK, 'MISSING_SKILL', relative, str(exc),
+                                                f'Reinstall host skills via `install.sh --target . --host {host_key} --apply`'))
                         continue
                     if hashlib.sha256(p.read_bytes()).hexdigest() != expected:
-                        findings.append(finding(MUST_BLOCK, 'MODIFIED_SKILL', relative, 'Managed digest differs'))
+                        findings.append(finding(MUST_BLOCK, 'MODIFIED_SKILL', relative, 'Managed digest differs',
+                                                f'Inspect local diff or restore via `install.sh --target . --host {host_key} --upgrade`'))
         except (ValueError, KeyError, TypeError) as exc:
-            findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', str(exc)))
+            findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', str(exc),
+                                    'Repair or reinstall `.corebase-devflow/manifest.json` via `install.sh --apply`'))
 
     version_file = base / '.corebase-devflow' / 'VERSION'
     if version_file.is_file():
@@ -144,7 +166,7 @@ def lifecycle(root: Path | str, requested=None, proposed=None, authority=None, a
                     elif proposed in ('DRAFT', 'STALE'):
                         updates['approval'] = 'NOT_APPROVED'
                     updated_text = update_frontmatter(text, updates)
-                    path.write_text(updated_text, encoding='utf-8')
+                    atomic_write(path, updated_text.encode('utf-8'))
                     applied = True
                 changes.append({'path': name, 'from': current, 'proposed': proposed, 'applied': applied})
     return results, changes
@@ -156,18 +178,16 @@ def main(argv=None) -> int:
     parser.add_argument('--project', default='.')
     sub = parser.add_subparsers(dest='operation', required=True)
     d = sub.add_parser('doctor')
-    d.add_argument('--project', default=None)
+    d.add_argument('--project', default=argparse.SUPPRESS)
     d.add_argument('--fix-safe', action='store_true', help='Opt-in safe repairs for managed .gitignore and corrupt disposable caches')
     d.add_argument('--check-all', action='store_true', help='Combine doctor, check --docs, and workflow status into one health report')
     lc = sub.add_parser('lifecycle')
-    lc.add_argument('--project', default=None)
+    lc.add_argument('--project', default=argparse.SUPPRESS)
     lc.add_argument('--file')
     lc.add_argument('--propose')
     lc.add_argument('--authority')
     lc.add_argument('--apply', action='store_true', help='Apply valid lifecycle transition to document YAML frontmatter')
     args = parser.parse_args(argv)
-    if args.project is None:
-        args.project = '.'
     try:
         if args.operation == 'doctor':
             findings, fixed = doctor(args.project, fix_safe=args.fix_safe)

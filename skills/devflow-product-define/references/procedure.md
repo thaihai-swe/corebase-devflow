@@ -2,11 +2,11 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/product/discovery.md --outline --format slim` and read `references/contract.json`.
+Run `corebase-devflow context get --file docs/product/discovery.md --outline --format slim`.
 
 ## Work method
 
-1. **Ambiguity Gate:** Audit 5 dimensions (`Users/Problem`, `Scope/Non-Goals`, `Contracts/Journeys`, `Security/Compliance`, `NFR/Success Metrics`). Ask up to 3–5 probing questions with proposed defaults for any ambiguous dimension; do not finalize until each is Resolved or logged as an Assumption + Owner.
+1. **Ambiguity Gate:** Audit 5 dimensions (`Users/Problem`, `Scope/Non-Goals`, `Contracts/Journeys`, `Security/Compliance`, `NFR/Success Metrics`). Probe the underlying need behind proposed solutions ("what problem remains if the proposed solution changes?"). Ask up to 3–5 material questions with proposed defaults; do not finalize until each is Resolved or logged as an Assumption + Owner.
 2. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition, and measurable goals.
 3. Separate in-scope capabilities, non-goals, assumptions, and constraints; reconcile conflicts with existing approved product records.
 4. Define user journeys and capability boundaries without prescribing internal implementation or architecture.
@@ -18,6 +18,7 @@ Run `corebase-devflow context get --file docs/product/discovery.md --outline --f
 ## Decision rules and boundaries
 
 - Preserve user edits in starter files; an empty SRS starter is not an applicable baseline. Never decompose a single feature into coding tasks or approve scope on the user's behalf.
+- Challenge gold-plated or speculative scope (YAGNI): push back with concrete trade-offs and separate V1 must-haves from deferred non-goals rather than accepting every wish as a requirement.
 
 ## Output and handoff
 

@@ -142,6 +142,68 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertIn('# devflow-slim-v1', run.stdout)
             self.assertIn('Hello', run.stdout)
 
+    def test_doctor_project_flag_symlink_guard_manifest_scope_and_host_policy_persistence(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as other_cwd:
+            p = Path(tmp)
+            # Install claude with --no-host-policy, then validate and upgrade without repeating --no-host-policy
+            rc, _ = run_installer(['--target', tmp, '--host', 'claude', '--apply', '--no-host-policy'])
+            self.assertEqual(rc, 0)
+            rc, _ = run_installer(['--target', tmp, '--host', 'claude', '--validate'])
+            self.assertEqual(rc, 0)
+            rc, _ = run_installer(['--target', tmp, '--host', 'claude', '--upgrade'])
+            self.assertEqual(rc, 0)
+
+            # Running doctor from outside project root via launcher honors --project
+            launcher = p / '.corebase-devflow/bin/corebase-devflow'
+            run = subprocess.run([str(launcher), 'doctor'], cwd=other_cwd, capture_output=True, text=True, check=False)
+            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
+            doc_out = json.loads(run.stdout)
+            self.assertEqual(doc_out['status'], 'PASS', doc_out)
+
+            # Doctor emits actionable remediation when a managed file is missing
+            (p / '.corebase-devflow/VERSION').unlink()
+            run_rem = subprocess.run([str(launcher), 'doctor'], cwd=other_cwd, capture_output=True, text=True, check=False)
+            self.assertEqual(run_rem.returncode, 1)
+            rem_out = json.loads(run_rem.stdout)
+            missing_f = next(f for f in rem_out['findings'] if f['code'] == 'MISSING_MANAGED')
+            self.assertIn('remediation', missing_f)
+            rc_fix_ver, _ = run_installer(['--target', tmp, '--host', 'claude', '--upgrade'])
+            self.assertEqual(rc_fix_ver, 0)
+
+            # Dangling symlink at .corebase-devflow/.gitignore must not be written through by doctor --fix-safe
+            gi = p / '.corebase-devflow/.gitignore'
+            if gi.exists():
+                gi.unlink()
+            outside = Path(other_cwd) / 'escaped-gitignore'
+            gi.symlink_to(outside)
+            run_fix = subprocess.run([str(launcher), 'doctor', '--fix-safe'], cwd=other_cwd, capture_output=True, text=True, check=False)
+            self.assertEqual(run_fix.returncode, 1, run_fix.stderr or run_fix.stdout)
+            self.assertIn('Symlink path rejected: .corebase-devflow/.gitignore', run_fix.stdout)
+            self.assertFalse(outside.exists())
+            gi.unlink()
+            # Restore .gitignore via --fix-safe now that symlink is removed
+            run_restore = subprocess.run([str(launcher), 'doctor', '--fix-safe'], cwd=other_cwd, capture_output=True, text=True, check=False)
+            self.assertEqual(run_restore.returncode, 0, run_restore.stderr or run_restore.stdout)
+
+            # Multi-host uninstall reports clean conflict instead of FileNotFoundError when shared file is missing
+            rc, _ = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--no-init'])
+            self.assertEqual(rc, 0)
+            (p / '.corebase-devflow/VERSION').unlink()
+            rc_un, un_out = run_installer(['--target', tmp, '--host', 'codex', '--uninstall'])
+            self.assertNotEqual(rc_un, 0)
+            self.assertIn('Installation blocked:', str(un_out))
+
+            # Windows .cmd dispatch snippet strips leading subcommand cleanly
+            import os
+            env = dict(os.environ, PYTHONPATH=str(ROOT / 'runtime'), PYTHONDONTWRITEBYTECODE='1')
+            win_sim = subprocess.run(
+                [sys.executable, '-c',
+                 "import runpy, sys; p = sys.argv.pop(1); sys.argv[1:2] = ['--project', p, sys.argv[1]]; runpy.run_module('devflow_runtime.doctor', run_name='__main__')",
+                 tmp, 'doctor'],
+                cwd=other_cwd, capture_output=True, text=True, env=env, check=False,
+            )
+            self.assertIn('MISSING_MANAGED', win_sim.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

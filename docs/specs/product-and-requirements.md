@@ -7,7 +7,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-CoreBase DevFlow combines a repository-native AI Software Engineering Harness, Project Documentation and Template Kit, and Context Engineering Harness. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Eleven reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
+CoreBase DevFlow combines a repository-native AI Software Engineering Harness, Project Documentation and Template Kit, and Context Engineering Harness. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Nine reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
 
 ### Intended users
 - Engineers using Codex, Claude Code or a compatible coding host with file access.
@@ -68,7 +68,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 
 ## Features and capabilities
 
-**Authority:** Capability catalog. See [product scope](#corebase-devflow--product-scope) and [normative requirement IDs](../specs/product-and-requirements.md).
+**Authority:** Capability catalog. See [product scope](#product-scope-and-boundaries) and [normative requirement IDs](../specs/product-and-requirements.md).
 
 | Feature | Current implementation | Limit |
 |---|---|---|
@@ -158,7 +158,7 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-CTX-11 | MUST | Evaluate context selection with offline positive and adversarial fixtures while preserving required-source coverage | Current traceability map; partial proxy or NOT_RUN |
 | DF-CTX-12 | MUST | Only use technology-specific context and verified exemplar sources applicable to the selected task and proven stack | Current traceability map; partial proxy or NOT_RUN |
 
-| DF-CTX-13 | MUST | Make per-skill source-role context assembles explicit, with source selection rationale and a blocker for omitted required inputs | Current traceability map; scoped coverage only |
+| DF-CTX-13 | MUST | Make per-skill source-role context assembly explicit, with source selection rationale and a blocker for omitted required inputs | Current traceability map; scoped coverage only |
 | DF-CTX-14 | SHOULD | Prefer verified symbol-level source inspection with bounded AST/text fallback; avoid claiming text matches prove semantic references | Current traceability map; scoped coverage only |
 | DF-CTX-15 | MUST | Verify declared source roles, inclusion/exclusion rationale, digest freshness and blocked context before claiming completion | Current traceability map; scoped coverage only |
 | DF-CTX-16 | MUST | Support read-only resumption against source snapshots without invoking another skill or treating unknown Git state as clean | Current traceability map; scoped coverage only |
@@ -179,7 +179,7 @@ No external host compatibility, production effectiveness, or unattended security
 
 ## Functional behavior grouped by capability
 
-**Authority:** The requirement text and priority in [product-requirements.md](#corebase-devflow--requirements-baseline) are normative. This guide groups those IDs and defines observable behaviors; it does not introduce replacement identifiers.
+**Authority:** The requirement text and priority in [product-requirements.md](#corebase-devflow-requirements-baseline) are normative. This guide groups those IDs and defines observable behaviors; it does not introduce replacement identifiers.
 
 ### Skill catalog, contracts and workflow — DF-PROD-01..03, DF-CON-01..04
 
@@ -197,7 +197,7 @@ Apply, dry-run, validate, no-init and uninstall have distinct effects. Hash owne
 
 Maintainer tools use Python 3.9+ standard library. Host names map to dedicated project-relative destinations; independent discovery remains external. Distribution excludes caches and OS metadata.
 
-See [acceptance criteria](#corebase-devflow--acceptance-criteria) for testable normal, negative, and edge paths.
+See [acceptance criteria](#acceptance-criteria-and-verification-map) for testable normal, negative, and edge paths.
 
 
 Shared runtime impact assessment must remain read-only and distinguish explicit relationships from uncertainty. Optional project gates must use observed, current evidence, preserve failure/waiver distinctions and constrain unsupported task verification PASS. Neither capability grants approval or invokes a skill. Their operational contracts are [impact rules](../../shared/policies/change-impact-rules.md) and [quality gates](../../shared/policies/quality-gates.md).
@@ -206,11 +206,11 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 
 ## Non-functional requirements and constraints
 
-**Authority:** [Canonical requirement baseline](#corebase-devflow--requirements-baseline), especially DF-PORT-01, DF-INST-02/03, DF-SEC-01, DF-ART-02 and DF-REL-01. The criteria below explain how to verify these obligations.
+**Authority:** [Canonical requirement baseline](#corebase-devflow-requirements-baseline), especially DF-PORT-01, DF-INST-02/03, DF-SEC-01, DF-ART-02 and DF-REL-01. The criteria below explain how to verify these obligations.
 
 | Attribute | Constraint | Check |
 |---|---|---|
-| Portability | Python utilities support 3.9+; task ledger uses stdlib JSON with a built-in pure-stdlib closed YAML reader. The installer and utilities that do not parse task YAML use the standard library; Markdown skills alone need no Python | Test import and CLI execution under supported interpreters where available |
+| Portability | Python utilities support 3.9+ using the Python standard library only (zero third-party runtime dependencies); canonical task ledger uses stdlib JSON; Markdown skills alone need no Python | Test import and CLI execution under supported interpreters where available |
 | Integrity | Unowned/modified managed assets must never be overwritten or uninstalled | Positive and negative manifest regression tests |
 | Idempotency | Repeating apply on unchanged inputs must preserve managed hashes and project files | Double-apply fixture |
 | Path safety | Reject absolute/traversal/protected host roots and symlink escapes | Temporary-repository negative fixtures |
@@ -232,7 +232,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 
 ## Acceptance criteria and verification map
 
-**Authority:** [43 active requirement IDs](#corebase-devflow--requirements-baseline). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
+**Authority:** [43 active requirement IDs](#corebase-devflow-requirements-baseline). Use [machine-readable ownership mappings](requirements-traceability.json) for the current offline coverage map. Each row describes a concrete check or an explicitly unavailable type of evidence.
 
 | IDs | Positive case | Negative or boundary case | Evidence source |
 |---|---|---|---|

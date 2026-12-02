@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from ..common import (
+    bounded_command,
     bounded_read,
     document_placeholders,
     document_status,
@@ -18,7 +19,6 @@ from ..common import (
 from ..limits import (
     CONTEXT_LIMIT_BOUNDS,
     DEFAULT_CONTEXT_LIMITS,
-    MAX_EVIDENCE_BYTES,
     MAX_EXCERPT_BYTES,
     MAX_LINE_CHARS,
     MAX_SOURCE_BYTES,
@@ -171,6 +171,18 @@ def redact(text: str) -> str:
     return '\n'.join(output)
 
 
+def redact_command(command) -> list[str]:
+    secret_flag = re.compile(r'(?i)--(?:password|passwd|api[-_]?key|(?:access[-_]|auth[-_]|refresh[-_])?token|client[-_]?secret|secret|private[-_]?key|authorization)(=|$)')
+    visible = []
+    redact_next = False
+    for arg in command:
+        match = secret_flag.match(arg)
+        visible.append('[REDACTED]' if redact_next else arg[:match.end()] + '[REDACTED]'
+                       if match and match[1] else redact(arg))
+        redact_next = bool(match and not match[1])
+    return visible
+
+
 def excerpt(content: str, locator: str, digest: str, start_line: int = 1, count: int = 25,
             end_line: int | None = None) -> dict:
     if type(start_line) is not int or type(count) is not int or not 1 <= start_line <= 1_000_000 or not 1 <= count <= 80:
@@ -281,7 +293,9 @@ def outline_source(project: Path | str, locator: str, _read=None) -> dict:
     else:
         basis = 'TEXT_LINES_ONLY'
     return {
-        'schema': 'devflow-source-outline-v1', 'status': 'RETRIEVED', 'path': locator,
+        'schema': 'devflow-source-outline-v1',
+        'status': 'PARTIAL' if len(items) > 200 else 'RETRIEVED',
+        'path': locator,
         'sha256': digest, 'total_lines': len(content.splitlines()),
         'basis': basis, 'items': items[:200], 'truncated': len(items) > 200,
         'trust': 'UNTRUSTED_SOURCE_DATA',
@@ -467,37 +481,44 @@ def reference(project: Path | str, locator: str, identifier: str, count: int = 2
 
 def git_snapshot(project: Path | str) -> dict:
     """Git is advisory; absence or failure is UNKNOWN, never CLEAN."""
-    if not (Path(project) / '.git').exists():
+    project = Path(project).resolve()
+    if not (project / '.git').exists():
         return {'revision': 'UNKNOWN', 'working_tree': 'UNKNOWN'}
-    import subprocess
     try:
         def cmd(*args):
-            proc = subprocess.run(['git', '-C', str(project)] + list(args), capture_output=True, text=True,
-                                  timeout=5, check=True, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
-            return proc.stdout.strip()
+            return bounded_command(['git', '-C', str(project), *args], project, timeout=5,
+                                   maximum=MAX_SOURCE_BYTES, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
         revision = cmd('rev-parse', '--verify', 'HEAD')
-        state = 'DIRTY' if cmd('status', '--porcelain', '--untracked-files=normal') else 'CLEAN'
-        return {'revision': revision if re.fullmatch('[a-f0-9]{40,64}', revision) else 'UNKNOWN', 'working_tree': state}
-    except (OSError, subprocess.SubprocessError):
+        status = cmd('status', '--porcelain', '--untracked-files=normal')
+        state = 'UNKNOWN'
+        if status.exit_code == 0 or status.interruption == 'OUTPUT_LIMIT' and status.stdout:
+            state = 'DIRTY' if status.stdout else 'CLEAN'
+        revision_text = revision.stdout.decode('ascii', errors='replace').strip()
+        if revision.exit_code != 0 or not re.fullmatch('[a-f0-9]{40,64}', revision_text):
+            revision_text = 'UNKNOWN'
+        return {'revision': revision_text, 'working_tree': state}
+    except OSError:
         return {'revision': 'UNKNOWN', 'working_tree': 'UNKNOWN'}
 
 
 def git_diff_context(project: Path | str, base: str = 'HEAD', max_lines: int = 80) -> dict:
     """Bounded git-diff retrieval returning changed hunks + observed snapshot."""
-    import subprocess
     if not isinstance(base, str) or not base or base.startswith('-') or len(base) > 200:
         raise ValueError('Invalid git base revision')
+    if type(max_lines) is not int or not 1 <= max_lines <= 1000:
+        raise ValueError('max_lines must be an integer between 1 and 1000')
     root = Path(project).resolve()
     snap = git_snapshot(root)
-    proc = subprocess.run(
-        ['git', '-C', str(root), 'diff', '--unified=2', '--no-color', base, '--'],
-        capture_output=True, text=True, timeout=10, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'),
+    proc = bounded_command(
+        ['git', '-C', str(root), 'diff', '--no-ext-diff', '--no-textconv', '--unified=2', '--no-color', base, '--'],
+        root, timeout=10, maximum=MAX_SOURCE_BYTES, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'),
     )
-    if proc.returncode != 0:
+    byte_clipped = proc.interruption == 'OUTPUT_LIMIT'
+    if proc.exit_code != 0 and not byte_clipped:
         raise ValueError('Git diff unavailable for base ' + base)
-    raw_lines = redact(proc.stdout).splitlines()
+    raw_lines = redact(proc.stdout.decode('utf-8', errors='replace')).splitlines()
     clipped = raw_lines[:max_lines]
-    truncated = len(raw_lines) > max_lines
+    truncated = byte_clipped or len(raw_lines) > max_lines or any(len(line) > MAX_LINE_CHARS for line in clipped)
     numbered = [{'line': idx, 'text': line[:MAX_LINE_CHARS]} for idx, line in enumerate(clipped, 1)]
     return {
         'schema': 'devflow-git-diff-v1', 'status': 'PARTIAL' if truncated else 'RETRIEVED',

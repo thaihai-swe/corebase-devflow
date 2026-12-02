@@ -16,7 +16,7 @@ Keep these five state dimensions strictly separate:
 - **Task execution:** `pending`, `in_progress`, `implemented`, `blocked`.
 - **Check outcome:** `NOT_RUN`, `PASS`, `FAIL`, `BLOCKED`, `DEFERRED`, `WAIVED` (`WAIVED` requires named authority and justification).
 - **Independent verification:** `not_run`, `passed`, `failed`, `blocked`, `stale`.
-- **Human approval:** `APPROVED`, `REJECTED`, `BLOCKED`, `CONDITIONAL`, `PENDING`.
+- **Human approval:** `NOT_APPROVED`, `APPROVED`, `REJECTED`, `BLOCKED`, `CONDITIONAL`.
 
 Additional rules:
 - Every `PASS` test requires test ID, exact command or CI job ID, exit code, UTC timestamp, environment, source revision (and dirty state), and an existing local evidence path under `evidence/` or immutable CI URL.

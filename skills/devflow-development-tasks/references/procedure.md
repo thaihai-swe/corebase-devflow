@@ -2,12 +2,12 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context assemble --work-id ID --skill devflow-development-tasks --format slim` and read `references/contract.json`.
+Run `corebase-devflow context assemble --work-id ID --skill devflow-development-tasks --format slim`.
 
 ## Work method
 
 1. Resolve accepted requirements/ACs, applicable design decisions, and test strategy (existing authoritative scoped decisions suffice for small fixes without inventing extra files).
-2. Decompose into **vertical-slice "tracer bullet" tasks** (thin end-to-end testable slices crossing layers) rather than horizontal layer-only splits (`models` / `service` / `tests`), with stable IDs (`T001`, `T002`, ...) and bounded objectives.
+2. Decompose into **vertical-slice "tracer bullet" tasks** (thin end-to-end testable slices crossing layers) rather than horizontal layer-only splits (`models` / `service` / `tests`), with stable IDs (`T001`, `T002`, ...) and bounded objectives; split any task spanning multiple independent concerns.
 3. For each task in `implementation-tasks.json` (schema version `"2"`), specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion`, and `stop_conditions`. Use `null` for unavailable optional sources.
 4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
 5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.
@@ -16,7 +16,7 @@ Run `corebase-devflow context assemble --work-id ID --skill devflow-development-
 
 ## Decision rules and boundaries
 
-- Do not create a second roadmap, edit code while planning, reset unrelated task execution/verification fields, or infer approval.
+- Do not create a second roadmap, edit code while planning, bundle unrelated cleanup/refactors into task `targets`, reset unrelated execution/verification fields, or infer approval.
 
 ## Output and handoff
 

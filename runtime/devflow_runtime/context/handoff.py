@@ -9,39 +9,23 @@ import tempfile
 from pathlib import Path
 
 from ..common import (
-    bounded_json,
+    atomic_write,
     bounded_read,
     document_status,
-    markdown_has_content,
+    load_project_paths,
     resolve_feature_workspace,
-    resolve_task_file,
     valid_identifier,
 )
-from ..limits import COMPACT_SUMMARY_MAX_CHARS, DEFAULT_CONTEXT_LIMITS, MAX_SOURCE_BYTES
+from ..limits import COMPACT_SUMMARY_MAX_CHARS, MAX_SOURCE_BYTES
 from ..tasks.store import load_work
 from ..validators.contracts import load_contract
-from .sources import _source_reader, git_snapshot, safe_file
-from .tasks_proj import task_context
-
-DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
-SKILL = re.compile(r'^devflow-[a-z0-9-]+$')
-
-ROLE_PATHS = {
-    'work_requirements': 'requirements.md',
-    'acceptance_criteria': 'requirements.md',
-    'work_design': 'technical-design.md',
-    'technical_design': 'technical-design.md',
-    'test_specification': 'test-specification.md',
-    'planned_tests': 'test-specification.md',
-    'work_verification_reports': 'verification-report.md',
-}
-TASK_PLAN_SKILLS = {'devflow-development-implement', 'devflow-quality-verify'}
-QUALITY_GATE_SKILLS = TASK_PLAN_SKILLS | {'devflow-quality-release'}
-
-
-def _work_folder(project: Path | str, work_id: str) -> str:
-    root = Path(project).resolve()
-    return resolve_feature_workspace(root, work_id).relative_to(root).as_posix()
+from .reuse import (
+    DIGEST,
+    SKILL,
+    _receipt_path,
+    _work_folder,
+)
+from .sources import _source_reader, git_snapshot, redact, safe_file
 
 
 def _fingerprint(project: Path | str, path: str) -> str:
@@ -54,12 +38,6 @@ def _fingerprint(project: Path | str, path: str) -> str:
     return 'sha256:' + hashlib.sha256(raw).hexdigest()
 
 
-def _receipt_path(project: Path | str, work_id: str, skill: str) -> Path:
-    if not valid_identifier(work_id) or not SKILL.fullmatch(skill):
-        raise ValueError('Invalid work/skill identifier')
-    return Path(project).resolve() / '.corebase-devflow' / 'cache' / 'handoffs' / work_id / (skill + '.json')
-
-
 def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: str,
                    paths=None, source_plan: dict | None = None, persist: bool = True,
                    payload_stats: dict | None = None) -> dict:
@@ -68,6 +46,9 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
         raise ValueError('Invalid work/skill identifier')
     contract = load_contract(kit, skill)
     folder = _work_folder(project, work_id)
+    proj_paths = load_project_paths(project)
+    docs_root = proj_paths['docs_root']
+    artifacts_root = proj_paths['artifacts_root']
     allowed = []
     for out in contract['outputs']:
         default_path = out.get('default_path')
@@ -77,6 +58,10 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
             resolved = default_path.replace('artifacts/work/{work-id-and-name}', folder)
         else:
             resolved = default_path.replace('{work-id-and-name}', folder.split('/')[-1])
+            if resolved.startswith('docs/'):
+                resolved = docs_root + resolved[4:]
+            elif resolved.startswith('artifacts/'):
+                resolved = artifacts_root + resolved[9:]
         allowed.append(resolved)
     paths = list(paths) if paths else [p for p in allowed if safe_file(project, p, False).is_file()]
     if not paths or len(paths) > 16:
@@ -147,34 +132,27 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
     return result
 
 
-from .reuse import (  # noqa: E402,F401
-    QUALITY_GATE_SKILLS,
-    ROLE_PATHS,
-    TASK_PLAN_SKILLS,
-    _hash_source,
-    _read_receipt,
-    auto_reuse,
-    reuse_plan,
-)
-
-
 def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) -> dict:
     """Emit a <=300-token compaction-safe checkpoint and optional fresh-session continuation prompt."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
     snap = git_snapshot(base)
     stages = []
-    for name in ('requirements.md', 'technical-design.md', 'test-specification.md', 'verification-report.md'):
-        p = work / name
-        if p.is_file():
-            st = document_status(p.read_text(encoding='utf-8', errors='replace')) or 'PRESENT'
-            stages.append(f'{name}={st}')
+    for name in ('investigation.md', 'requirements.md', 'technical-design.md', 'test-specification.md', 'verification-report.md'):
+        try:
+            p = safe_file(work, name, False)
+            if p.is_file():
+                raw = bounded_read(p, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
+                st = document_status(raw) or 'PRESENT'
+                stages.append(f'{name}={st}')
+        except (ValueError, OSError):
+            continue
     data, _, _ = load_work(base, work_id)
     task_bits, blockers = [], []
     if data:
         for t in data['tasks']:
             task_bits.append(f'{t["id"]}:{t["execution"]["status"]}/{t["verification"]["status"]}')
-            blockers.extend(t['execution'].get('blockers', []))
+            blockers.extend(redact(str(b)) for b in t['execution'].get('blockers', []))
         if data['plan']['approval'] != 'APPROVED':
             blockers.append(f'plan={data["plan"]["approval"]}')
     git_short = snap['revision'][:12] if snap['revision'] != 'UNKNOWN' else 'UNKNOWN'
@@ -185,14 +163,15 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
         'TASKS=' + (', '.join(task_bits) if task_bits else 'NONE'),
         'BLOCKERS=' + ('; '.join(dict.fromkeys(blockers)) if blockers else 'NONE'),
     ]
-    text = '\n'.join(lines)[:COMPACT_SUMMARY_MAX_CHARS]
+    text = redact('\n'.join(lines))[:COMPACT_SUMMARY_MAX_CHARS]
     res = {
         'schema': 'devflow-compact-summary-v1', 'status': 'RETRIEVED',
+        'trust': 'UNTRUSTED_SOURCE_DATA',
         'work_id': work_id, 'summary': text, 'char_count': len(text),
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
     if as_prompt:
-        res['continuation_prompt'] = (
+        prompt = (
             f'Resume CoreBase DevFlow work `{work_id}` in `{rel_work}` (git `{git_short}`, tree `{snap["working_tree"]}`).\n'
             f'- Stages: {", ".join(stages) if stages else "NONE"}\n'
             f'- Tasks: {", ".join(task_bits) if task_bits else "NONE"}\n'
@@ -200,6 +179,7 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
             f'First run `corebase-devflow workflow next --work-id {work_id}` and `corebase-devflow context assemble --work-id {work_id} --skill <selected-skill> --format slim`. '
             f'Do not infer approval or chain skills automatically.'
         )
+        res['continuation_prompt'] = redact(prompt)[:COMPACT_SUMMARY_MAX_CHARS * 2]
     return res
 
 
@@ -217,15 +197,24 @@ def resume_record(project: Path | str, record: dict, kit: Path | str | None = No
     results, reused = [], []
     for item in entries:
         path, prev_digest = item.get('path'), item.get('digest', 'UNKNOWN')
+        prior_state = item.get('observed_state')
         if not isinstance(path, str):
             raise ValueError('Invalid resume source reference')
         state, actual = 'UNKNOWN', 'UNKNOWN'
-        try:
-            _, actual = read(path)
-            if isinstance(prev_digest, str) and DIGEST.fullmatch(prev_digest):
-                state = 'CURRENT_AS_CHECKED' if prev_digest == actual else 'CHANGED'
-        except (ValueError, OSError):
-            state = 'MISSING' if not safe_file(project, path, False).is_file() else 'UNKNOWN'
+        if '://' in path or path == 'user-request':
+            state = prior_state if prior_state in ('CONFLICTED', 'SUPERSEDED') else 'UNKNOWN'
+        else:
+            try:
+                _, actual = read(path)
+                if prior_state in ('CONFLICTED', 'SUPERSEDED'):
+                    state = prior_state
+                elif isinstance(prev_digest, str) and DIGEST.fullmatch(prev_digest):
+                    state = 'CURRENT_AS_CHECKED' if prev_digest == actual else 'CHANGED'
+            except (ValueError, OSError):
+                try:
+                    state = 'MISSING' if not safe_file(project, path, False).is_file() else 'UNKNOWN'
+                except ValueError:
+                    state = 'UNKNOWN'
         if state == 'CURRENT_AS_CHECKED':
             reused.append(path)
         results.append({'path': path, 'role': item.get('role'), 'observed_state': state,
@@ -233,7 +222,8 @@ def resume_record(project: Path | str, record: dict, kit: Path | str | None = No
     snap = git_snapshot(project)
     recheck = any(r['observed_state'] != 'CURRENT_AS_CHECKED' for r in results) or not results or snap['working_tree'] != 'CLEAN'
     return {
-        'schema': 'devflow-context-resume-v1', 'work_id': record.get('work_id', 'UNKNOWN'),
+        'schema': 'devflow-context-resume-v1', 'trust': 'UNTRUSTED_SOURCE_DATA',
+        'work_id': record.get('work_id', 'UNKNOWN'),
         'selected_skill': record.get('selected_skill', record.get('producing_skill', 'UNKNOWN')),
         'source_rechecks': results, 'reusable_source_refs': reused, 'source_snapshot': snap,
         'recheck_required': recheck,
@@ -253,81 +243,13 @@ def embed_context_record(project: Path | str, work_id: str, artifact_rel: str, r
     if errors:
         raise ValueError('Invalid context record: ' + '; '.join(errors))
     fence = '```devflow-context-json\n' + json.dumps(record, indent=2, ensure_ascii=False) + '\n```'
-    text = target.read_text(encoding='utf-8')
+    raw = bounded_read(target, MAX_SOURCE_BYTES + 1)
+    if len(raw) > MAX_SOURCE_BYTES:
+        raise ValueError('Artifact exceeds bounded size limit: ' + artifact_rel)
+    text = raw.decode('utf-8')
     if CONTEXT_BLOCK.search(text):
         updated = CONTEXT_BLOCK.sub(lambda _: fence, text, count=1)
     else:
         updated = text.rstrip('\n') + '\n\n' + fence + '\n'
-    target.write_text(updated, encoding='utf-8')
+    atomic_write(target, updated.encode('utf-8'))
     return {'status': 'UPDATED', 'path': artifact_rel, 'work_id': work_id}
-
-
-def prompt_layout(kit: Path | str, project: Path | str, skill: str, work_id: str) -> dict:
-    """Maintainer-only diagnostic prompt-layer manifest (moved out of adopter CLI per 10.5)."""
-    if not valid_identifier(work_id) or not SKILL.fullmatch(skill):
-        raise ValueError('Invalid work/skill identifier')
-    load_contract(kit, skill)
-    installed = (Path(kit) / 'manifest.json').is_file()
-    manifest = json.loads(safe_file(kit, 'manifest.json').read_text(encoding='utf-8')) if installed else None
-    policies = []
-    for name, load_hint in (('core-protocol.md', 'CORE_OPERATING_PROTOCOL'),
-                            ('workflow-and-handoffs.md', 'RELEVANT_SECTIONS_ONLY'),
-                            ('context-selection.md', 'RELEVANT_SECTIONS_ONLY')):
-        relative = 'shared/policies/' + name
-        file = safe_file(kit, relative)
-        raw = file.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        path = '.corebase-devflow/' + relative if installed else relative
-        if installed and manifest['shared']['files'].get(path) != digest:
-            raise ValueError('Managed shared policy changed: ' + path)
-        policies.append({'kind': 'shared_policy', 'path': path, 'digest': 'sha256:' + digest,
-                         'bytes': len(raw), 'load': load_hint})
-    stable = []
-    project_rules = Path(project).resolve() / 'AGENTS.md'
-    if project_rules.is_file() and not project_rules.is_symlink():
-        stable.append({'kind': 'project_rules', 'path': 'AGENTS.md',
-                       'digest': _fingerprint(project, 'AGENTS.md'), 'load': 'IF_APPLICABLE'})
-    locations = []
-    if installed:
-        for host, host_data in sorted(manifest.get('hosts', {}).items()):
-            host_locs = []
-            for suffix, kind in [('references/contract.json', 'selected_skill_contract'), ('SKILL.md', 'selected_skill_entry')]:
-                rel = host + '/skills/' + skill + '/' + suffix
-                cand = safe_file(project, rel, False)
-                if cand.is_file():
-                    fp = _fingerprint(project, rel)
-                    if host_data.get('files', {}).get(rel) != fp.split(':', 1)[1]:
-                        raise ValueError('Managed skill file changed: ' + rel)
-                    host_locs.append((kind, rel, fp))
-            if host_locs and len(host_locs) == 2:
-                locations = host_locs
-                break
-    else:
-        for suffix, kind in [('references/contract.json', 'selected_skill_contract'), ('SKILL.md', 'selected_skill_entry')]:
-            rel = 'skills/' + skill + '/' + suffix
-            f = Path(kit).resolve() / rel
-            if f.is_file():
-                locations.append((kind, rel, 'sha256:' + hashlib.sha256(f.read_bytes()).hexdigest()))
-    if len(locations) != 2:
-        raise ValueError('Complete validated selected-skill instructions required')
-    stable.extend({'kind': k, 'path': p, 'digest': d, 'load': 'CURRENT_SKILL_ONLY'} for k, p, d in locations)
-    return {
-        'schema': 'devflow-prompt-layout-v1', 'work_id': work_id, 'selected_skill': skill,
-        'provider': 'HOST_MANAGED',
-        'ordered_layers': [
-            {'layer': 'host_and_tool_instructions', 'ownership': 'HOST', 'stability': 'HOST_DEFINED'},
-            {'layer': 'project_rules_and_current_skill', 'ownership': 'DEVFLOW_HOST_INTEGRATION',
-             'stability': 'UNTIL_FILE_OR_SKILL_CHANGE', 'references': stable,
-             'shared_policy_references': policies,
-             'prefix_segments': [
-                 {'scope': 'PROJECT', 'references': [r for r in stable if r['kind'] == 'project_rules']},
-                 {'scope': 'CURRENT_SKILL', 'references': [r for r in stable if r['kind'] != 'project_rules']},
-             ]},
-            {'layer': 'current_work_and_selected_sources', 'ownership': 'TASK',
-             'stability': 'DYNAMIC', 'references': [{'work_id': work_id, 'skill': skill}]},
-        ],
-        'context_budget': {'unit': 'bytes', 'retrieval_defaults': dict(DEFAULT_CONTEXT_LIMITS),
-                           'skill_entry_target': 2048, 'mandatory_context_may_be_dropped': False,
-                           'host_tokens': 'NOT_MEASURED'},
-        'reuse_previous_skill_instructions': False, 'cache_hit': 'NOT_OBSERVABLE',
-    }

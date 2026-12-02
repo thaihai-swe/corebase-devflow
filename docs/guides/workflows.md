@@ -8,11 +8,11 @@ The standalone work item is the delivery unit. Project `docs/` holds stable know
 
 ### Where to start: scenario-first navigation
 
-The [**Choose your development scenario** guide](#corebase-devflow--workflow-overview) is the primary entry point for selecting work. It covers greenfield, standalone feature, quick bug fix, brownfield changes, architecture decisions, optional milestone coordination, release assessment, exploration, DevFlow maintenance, and resumption. The [practical prompt guide](../guides/cli-cookbook.md) gives a separate manual invocation example for each skill.
+The [**Choose your development scenario** guide](#where-to-start-scenario-first-navigation) is the primary entry point for selecting work. It covers greenfield, standalone feature, quick bug fix, brownfield changes, architecture decisions, optional milestone coordination, release assessment, exploration, DevFlow maintenance, and resumption. The [practical prompt guide](../guides/cli-cookbook.md) gives a separate manual invocation example for each skill.
 
 **Conceptual lifecycle (not a mandatory sequence):** project foundation (discover / define / architecture) → optional roadmap and milestone → *independent work item* (optional investigate / specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. End-users only invoke skills—skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf. The roadmap does not authorize work, a milestone does not own work folders, a verification PASS does not authorize production release, and **no arrow invokes the next skill**.
 
-Use the [routing matrix](#corebase-devflow--workflow-overview) to select a starting skill; then apply the risk, entry-input, source-freshness, evidence and manual-handoff rules below. Detailed procedures remain in their existing scenario-specific workflow guides.
+Use the [routing matrix](#where-to-start-scenario-first-navigation) to select a starting skill; then apply the risk, entry-input, source-freshness, evidence and manual-handoff rules below. Detailed procedures remain in their existing scenario-specific workflow guides.
 
 ### Choose a risk-based mode
 
@@ -62,7 +62,7 @@ Reference sequence, with **a separate explicit user invocation for every skill**
 
 Use the shortest safe risk-based flow. Reuse valid existing inputs and explain inapplicable stages. Create applicable records alongside requirements as work occurs; do not scaffold placeholder stages. Code and tests stay in their established repository locations. Never present NOT_RUN checks as PASS or infer approval from stage completion.
 
-A milestone is optional coordination that references this work path. It does not own or move the folder. Release assessment is separate and optional. See [milestone workflow](#corebase-devflow--milestone-development) and [workflow overview](#corebase-devflow--workflow-overview).
+A milestone is optional coordination that references this work path. It does not own or move the folder. Release assessment is separate and optional. See [milestone workflow](#optional-milestone-coordination) and [workflow overview](#where-to-start-scenario-first-navigation).
 
 #### Offline contract regression boundary
 
@@ -102,10 +102,10 @@ Every skill requires a separate explicit user invocation. Escalate material secu
 **Use when:** starting a new product without an authoritative project foundation.
 
 1. `devflow-product-discover`: inspect the empty/existing repo, reconcile `docs/project/project-profile.md`, and clarify users, problem, constraints, external dependencies, and open decisions in `docs/product/discovery.md`.
-2. `devflow-product-define`: draft requirements with stable IDs and acceptance criteria.
-3. `devflow-architecture-design`: specify boundaries, component decisions and deferred choices.
+2. `devflow-product-define`: apply progressive product definition with stable IDs and measurable acceptance criteria (keep V1 scope lean).
+3. `devflow-architecture-design`: specify boundaries, component decisions, and early quality expectations (`quality init --stack <stack>` when authorized).
 4. Optionally invoke `devflow-planning-roadmap` or `devflow-planning-milestone` to coordinate independent work paths. Neither is required for standalone work.
-5. For each ready slice, use the feature-level [six-stage cycle](#corebase-devflow--feature-development).
+5. For each ready slice, use risk-based [six-stage cycle](#standalone-feature-development) and record durable project conventions/lessons via `devflow-system-knowledge` as they stabilize.
 
 Every skill requires a separate explicit manual invocation. Use the shortest safe risk-based flow; a bounded standalone request does not require a full product SRS or this entire sequence.
 
@@ -117,9 +117,11 @@ Every skill requires a separate explicit manual invocation. Use the shortest saf
 
 **Trigger:** change to an existing codebase, public contract, integration or behavior.
 
-1. Inspect project source, tests, historical design, Git change scope and known behavior with `devflow-product-discover` or `devflow-system-knowledge`.
+**Bounded initial adoption:** Do not recreate existing engineering documentation solely to adopt CoreBase DevFlow. Reuse existing docs and quality gates, start with one bounded work item (`FEAT-*` or `BUG-*`) using verification-first checks, and expand only where justified.
+
+1. Inspect project source, tests, existing conventions, quality gates, Git change scope, and known behavior with `devflow-product-discover` or `devflow-system-knowledge`.
 2. Locate technology evidence and match project engineering standards by affected path and glossary by domain; do not import irrelevant rules. Compare requested change with current interfaces and regression constraints. Explicitly record what must remain unchanged.
-3. Choose [feature](#corebase-devflow--feature-development), [bug fix](#corebase-devflow--bug-fix), or [architecture change](#corebase-devflow--architecture-change) route according to the actual impact.
+3. Choose [feature](#standalone-feature-development), [bug fix](#focused-bug-fix-incident-investigation), or [architecture change](#architecture-change) route according to the actual impact.
 4. Perform focused tests plus required integration/security regression, document source revisions and executed results.
 5. Keep existing project docs canonical; only modify the impacted artifacts. Preserve backward compatibility unless an authorized change says otherwise.
 
@@ -137,7 +139,7 @@ A milestone groups standalone work by outcome and dependencies. It is not a prer
 
 1. Manually invoke `devflow-planning-roadmap` only if a project roadmap is useful.
 2. Manually invoke `devflow-planning-milestone` for the selected milestone. Create `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`; create `milestone-requirements.md` only when distinct scoped requirements are needed. Reference canonical `artifacts/work/{work-id-and-name}/` paths and dependencies without duplicating their requirements or creating engineering placeholders.
-3. Select each work item and separately invoke the applicable skills in the [standalone workflow](#corebase-devflow--feature-development). Work IDs remain stable and independent of milestone membership. Do not move work folders into milestones.
+3. Select each work item and separately invoke the applicable skills in the [standalone workflow](#standalone-feature-development). Work IDs remain stable and independent of milestone membership. Do not move work folders into milestones.
 4. To assess milestone completion, manually invoke `devflow-quality-release` to reconcile required work reports and cross-work integration evidence into `milestone-verification.md` in the milestone folder.
 5. Assess a release separately, when requested, in `artifacts/releases/{release-id-and-name}/release-readiness.md`. A release can span milestones or have none.
 
@@ -170,9 +172,9 @@ A proposed ADR is not approved merely because a skill created it. If the decidin
 
 Every skill above requires its own explicit user invocation.
 
-**Evidence:** command, exit code, timestamp when known, environment, Git revision, log or stable CI link, mapping to test IDs. Lack of evidence must remain NOT_RUN. On a failure, return to the earliest impacted [stage](#corebase-devflow--feature-development) and revalidate affected work.
+**Evidence:** command, exit code, timestamp when known, environment, Git revision, log or stable CI link, mapping to test IDs. Lack of evidence must remain NOT_RUN. On a failure, return to the earliest impacted [stage](#standalone-feature-development) and revalidate affected work.
 
-For structured work, resolve selected task state and revision from canonical YAML, independently evaluate code and ACs, write the report, then update only verification fields. See [task lifecycle and recovery](../../shared/policies/task-workflow.md).
+For structured work, resolve selected task state and revision from canonical task JSON, independently evaluate code and ACs, write the report, then update only verification fields. See [task lifecycle and recovery](../../shared/policies/task-workflow.md).
 
 
 When a project enables `.corebase-devflow/config/quality-gates.json`, inspect `quality evaluate --work-id ID` before recommending PASS. Required task gates constrain `task verify`; `--require-verification` separately checks independent verification for release review. Impact findings suggest revalidation, but neither impact nor gate commands authorize skill invocation or release approval.
@@ -197,4 +199,4 @@ Use `check --work-id` to inspect declared artifact and delta consistency; the re
 ### Human review checklist
 Check scope and idempotent ownership, source references, negative/error cases, source revision, test-to-AC mapping, change-impact links, evidence provenance, and rollback/recovery consequences. Condensing steps does not waive mandatory security or verification checks.
 
-Structured task recovery preserves YAML execution checks, blockers and prior verification snapshots. Use the task runtime with a fresh expected digest; rework needs current explicit authorization. See [task recovery protocol](../../shared/policies/task-workflow.md).
+Structured task recovery preserves task JSON execution checks, blockers and prior verification snapshots. Use the task runtime with a fresh expected digest; rework needs current explicit authorization. See [task recovery protocol](../../shared/policies/task-workflow.md).

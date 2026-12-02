@@ -12,11 +12,11 @@ Harness architecture overview, component breakdown, host integration boundaries,
 3. **Shared contracts:** `shared/` defines naming, source lineage, input/context rules, source authority vs instruction trust, review states, acceptance evidence and resumption-ready handoffs. Rules are advisory until verified through project tooling and authorized review.
 4. **Installer:** `install.sh` delegates to `tools/install_skills.py`; creates package-owned host files plus non-overwriting project scaffolds. The `.corebase-devflow/manifest.json` manifest tracks *installed kit assets only*.
 5. **Validation runtime:** `runtime/devflow_runtime/validators/contracts.py` checks distributed files; `runtime/devflow_runtime/validators/artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
-6. **Optional providers:** `runtime/devflow_runtime/providers.py` works from an explicit local registry; `corebase-devflow providers` is a compatibility entry point. Provider availability and permission are separate from correctness and trust.
-7. **Adopter repository:** canonical `docs/`, `artifacts/`, source tree, test suite, Git and CI are project-owned. Canonical work records and task YAML reside in the project. The runtime resolves work-item identity consistently across context handoff, task state and artifact validation.
-8. **Deterministic utilities:** `runtime/devflow_runtime/tasks/` owns canonical YAML task state. `runtime/devflow_runtime/context/` assembles bounded current-skill context and checks source freshness. Derived receipts contribute provenance after input selection. The external host controls prompt composition and model execution. Separate impact, quality and assurance modules inspect declared relationships and observed evidence. The [runtime reference](../reference/cli-and-api.md) defines module ownership and public interfaces; these utilities never invoke skills or grant human approval.
+6. **Optional providers:** `runtime/devflow_runtime/providers.py` works from an explicit local registry and is exposed via `corebase-devflow providers`. Provider availability and permission are separate from correctness and trust.
+7. **Adopter repository:** canonical `docs/`, `artifacts/`, source tree, test suite, Git and CI are project-owned. Canonical work records and `implementation-tasks.json` reside in the project. The runtime resolves work-item identity consistently across context handoff, task state and artifact validation.
+8. **Deterministic utilities:** `runtime/devflow_runtime/tasks/` owns canonical JSON task state (`implementation-tasks.json`). `runtime/devflow_runtime/context/` assembles bounded current-skill context and checks source freshness. Derived receipts contribute provenance after input selection. The external host controls prompt composition and model execution. Separate impact, quality and validator modules inspect declared relationships and observed evidence. The [runtime reference](../reference/cli-and-api.md) defines module ownership and public interfaces; these utilities never invoke skills or grant human approval.
 
-The project documentation/template kit connects these components. Eleven source templates under `workspace-assets/project-foundation/` provide stable project foundations. The fixed mapping in `runtime/devflow_runtime/common.py` aligns installer output, template validation and lifecycle diagnostics. Project-owned indexes route applicable knowledge to the Context Harness without making every document mandatory. No document database, extra task ledger or persistent context store is introduced.
+The project documentation/template kit connects these components. Nine source templates under `workspace-assets/project-foundation/` provide stable project foundations. The fixed mapping in `runtime/devflow_runtime/common.py` aligns installer output, template validation and lifecycle diagnostics. Project-owned indexes route applicable knowledge to the Context Harness without making every document mandatory. No document database, extra task ledger or persistent context store is introduced.
 
 ### Ownership model
 | Asset | Owner | On install | On uninstall |
@@ -27,7 +27,7 @@ The project documentation/template kit connects these components. Eleven source 
 | Source code/tests and CI | Project | Not touched | Not touched |
 
 ### Data and sequence
-User explicitly invokes one selected skill → host reads that skill's contract and required project sources, expanding on demand → skill produces or updates its owned project artifact within authorized scope → host runs permitted checks → reviewer evaluates actual evidence → user separately invokes any subsequent skill. Skills never invoke or chain other skills automatically. Separately, explicitly authorized task and quality commands *do* persist bounded lifecycle/evidence updates in canonical project-owned YAML; this is not autonomous stage orchestration.
+User explicitly invokes one selected skill → host reads that skill's contract and required project sources, expanding on demand → skill produces or updates its owned project artifact within authorized scope → host runs permitted checks → reviewer evaluates actual evidence → user separately invokes any subsequent skill. Skills never invoke or chain other skills automatically. Separately, explicitly authorized task and quality commands *do* persist bounded lifecycle/evidence updates in canonical project-owned `implementation-tasks.json`; this is not autonomous stage orchestration.
 
 ### Failure cases and recovery
 - Missing, stale or conflicting required/conditional source: record authority and revision uncertainty; mark UNKNOWN or BLOCKED, never fabricate completion.
@@ -35,9 +35,6 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 - Upstream change: follow [`change-impact-rules`](../../shared/policies/change-impact-rules.md); evidence remains historical but is not current until revalidated.
 - Installer conflicts: abort before writes; preserve modified or unowned files; reject symlink escape and unsafe host path components.
 - Host unavailable: documentation can be prepared, but execution/verification must remain NOT_RUN.
-
-### Diagrams
-See the rendered architecture diagrams under `docs/diagrams/` (`02-product-architecture.png`, `16-host-integration-and-trust-boundaries.png`, `18-skills-first-system-architecture.png`, `CoreBase DevFlow Architecture.png`) and [technical design](../specs/system-design.md).
 
 ### Enforcement and execution boundaries
 
@@ -48,15 +45,15 @@ See the rendered architecture diagrams under `docs/diagrams/` (`02-product-archi
 | Managed installer files | Installer | Safe-path checks, manifest digests, conflict handling | Cannot govern arbitrary project-owned code |
 | Task state and evidence freshness | `runtime/devflow_runtime/tasks/` | Schema, transition, revision and evidence constraints on utility writes | Does not prove observed behavior or reviewer identity |
 | Context selection | `runtime/devflow_runtime/context/` | Bounded read-only inspection and declared freshness | Relevance and semantic sufficiency require judgment |
-| Impact analysis | `runtime/impact.py` | Read-only declared graph traversal | Undeclared dependencies may be missed |
-| Quality and provider commands | `runtime/quality.py`, `runtime/devflow_runtime/providers.py` | Explicit opt-in/trust, supported schema and evidence checks | Host execution approval and external tool correctness |
+| Impact analysis | `runtime/devflow_runtime/workflow/impact.py` | Read-only declared graph traversal | Undeclared dependencies may be missed |
+| Quality and provider commands | `runtime/devflow_runtime/quality.py`, `runtime/devflow_runtime/providers.py` | Explicit opt-in/trust, supported schema and evidence checks | Host execution approval and external tool correctness |
 | Architecture acceptance and release | Humans and project CI | Reports findings and can reject unsupported state claims | No human approval or release authorization |
 
 **State distinction:** project document review labels, canonical task execution states, check outcomes, independent verification and human approval are distinct. No one dimension implies another. The operative contracts remain [engineering integrity](../../shared/policies/engineering-integrity.md), [task workflow](../../shared/policies/task-workflow.md), and [quality gates](../../shared/policies/quality-gates.md).
 
 ### Evolution of the four logical capabilities
 
-Engineering workflow guidance recommends adaptive manual routes; the context harness composes selected reuse and scoped retrieval; the knowledge system supports proposal-to-current-baseline reconciliation in existing documents; the assurance runtime checks declared artifacts, impact and evidence without granting approval. These are logical responsibilities within the same package, not independently deployed services. Host adapters remain installation mappings, not provider prompt APIs. See [component architecture](#corebase-devflow--component-architecture) and [workflow design](../specs/system-design.md).
+Engineering workflow guidance recommends adaptive manual routes; the context harness composes selected reuse and scoped retrieval; the knowledge system supports proposal-to-current-baseline reconciliation in existing documents; the assurance runtime checks declared artifacts, impact and evidence without granting approval. These are logical responsibilities within the same package, not independently deployed services. Host adapters remain installation mappings, not provider prompt APIs. See [component architecture](#components-and-trust-boundaries) and [workflow design](../specs/system-design.md).
 
 ---
 
@@ -64,7 +61,7 @@ Engineering workflow guidance recommends adaptive manual routes; the context har
 
 ### Authority and boundaries
 
-The shared Context Engineer is a capability within the explicitly selected skill, not a new actor or autonomous service. Read-only context assemblening, scoped symbol fallback and freshness checks live in `runtime/devflow_runtime/context/`; structural evidence validation lives in `runtime/devflow_runtime/validators/`. The contract and project repository remain authoritative; selected context and receipts are derived observations.
+The shared Context Engineer is a capability within the explicitly selected skill, not a new actor or autonomous service. Read-only context assembly, scoped symbol fallback and freshness checks live in `runtime/devflow_runtime/context/`; structural evidence validation lives in `runtime/devflow_runtime/validators/`. The contract and project repository remain authoritative; selected context and receipts are derived observations.
 The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls inference, context-window allocation and tool execution; a skills package cannot assert that permissions were granted. Each manually invoked `SKILL.md` follows its `references/contract.json`, and cross-skill context and provenance rules are defined in `shared/`. Project standards and domain indexes point to canonical rules by scope and bounded context; examples and knowledge notes never become instruction authority. The project retains canonical requirements, decisions, tests and knowledge. Deterministic Python utilities can inspect sources, validate structure, update authorized canonical task state, execute explicitly trusted configured quality/provider commands, and evaluate recorded evidence; they do not prove semantic correctness, grant host permissions, or approve engineering outcomes. Instruction trust and engineering-source authority are distinct (see [context design](../specs/system-design.md)).
 
 ### Configuration precedence
@@ -87,11 +84,11 @@ Runtime implementations live under `runtime/` in the same layout used by install
 
 #### Workflow, living specification and context assembly interfaces
 
-`runtime/devflow_runtime/workflow/router.py` is a thin read-only adapter over the existing artifact/assurance checks and route definitions. `runtime/devflow_runtime/workflow/living_specs.py` validates optional inline deltas and generates digest-bound previews for the existing project SRS; ownership and authorization stay with the project. `runtime/devflow_runtime/context/cli.py` composes the existing auto-handoff resolver and bounded retrieval into `context assemble`. These functions are installed as part of the deterministic runtime, not new services. The dependency direction remains host → selected skill → utility → project sources. The project SRS, task YAML and evidence remain authoritative; derived handoff receipts remain disposable.
+`runtime/devflow_runtime/workflow/router.py` is a thin read-only adapter over the existing artifact/assurance checks and route definitions. `runtime/devflow_runtime/workflow/living_specs.py` validates optional inline deltas and generates digest-bound previews for the existing project SRS; ownership and authorization stay with the project. `runtime/devflow_runtime/context/cli.py` composes the existing auto-handoff resolver and bounded retrieval into `context assemble`. These functions are installed as part of the deterministic runtime, not new services. The dependency direction remains host → selected skill → utility → project sources. The project SRS, canonical task JSON and evidence remain authoritative; derived handoff receipts remain disposable.
 
 #### Shared path-safety boundary
 
-`runtime/devflow_runtime/common.py::project_file` is the one portable project-path resolver for task source paths, artifact validation and assurance. It rejects traversal, absolute paths, malformed components, and symlink components. This is a filesystem containment boundary, not authorization to read arbitrary content. Context retrieval applies additional sensitive-path and file-type restrictions. Public compatibility functions remain in their respective modules and delegate to the shared resolver.
+`runtime/devflow_runtime/common.py::project_file` is the one portable project-path resolver for task source paths, artifact validation and assurance. It rejects traversal, absolute paths, malformed components, and symlink components. This is a filesystem containment boundary, not authorization to read arbitrary content. Context retrieval applies additional sensitive-path and file-type restrictions on top of the shared resolver.
 
 ### Dependency rules for maintenance
 
@@ -101,22 +98,18 @@ Do not add new orchestration, plugin registries, or release-packaging executable
 
 #### Context source boundary reuse
 
-`context_harness/context_sources.py::safe_file` delegates lexical containment and symlink checks to `common.py::project_file`. It then applies context-specific denylisted directories and sensitive filename/extension restrictions. This separation prevents inconsistent containment logic without allowing the artifact/task readers to bypass their own domain contracts or relaxing the context read policy.
+`runtime/devflow_runtime/context/sources.py::safe_file` delegates lexical containment and symlink checks to `common.py::project_file`. It then applies context-specific denylisted directories and sensitive filename/extension restrictions. This separation prevents inconsistent containment logic without allowing the artifact/task readers to bypass their own domain contracts or relaxing the context read policy.
 
 
 #### Shared workspace location ownership
 
-`runtime/devflow_runtime/common.py::resolve_feature_workspace` is the canonical work workspace
-locator used by task storage, workflow, roadmap, and assurance. Artifact validation
-retains a compatibility wrapper for the prior import path. Locating a workspace
-does not validate or authorize its contents. Domain-specific checks remain in
-their owning modules.
+`runtime/devflow_runtime/common.py::resolve_feature_workspace` is the canonical work workspace locator used across task storage, workflow, context, and validation modules. Locating a workspace does not validate or authorize its contents. Domain-specific checks remain in their owning modules.
 
 ---
 
 ## External integration architecture
 
-**Authority:** external trust boundaries. Internal host and artifact structure is in [architecture overview](#corebase-devflow--architecture-overview) and [component contracts](#corebase-devflow--component-architecture).
+**Authority:** external trust boundaries. Internal host and artifact structure is in [architecture overview](#corebase-devflow-current-architecture) and [component contracts](#components-and-trust-boundaries).
 
 ### Host boundary
 
@@ -124,7 +117,7 @@ their owning modules.
 
 ### Provider boundary
 
-The optional registry at `shared/schemas/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `.corebase-devflow/config/tool-providers.md`. `runtime/devflow_runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust; the launcher exposes `providers list|check|run`, and `corebase-devflow providers` preserves the maintainer entry point. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
+The optional registry at `shared/schemas/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `.corebase-devflow/config/tool-providers.md`. `runtime/devflow_runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust via `corebase-devflow providers list|check|run`. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
 
 ### Repository boundary
 
@@ -146,7 +139,7 @@ Python/OS portability is tested locally and CI where run. Real-host discovery, t
 | DD-004 Scenario planning before implementation | Prevent untested acceptance claims | Test plans remain NOT_RUN until executed |
 | DD-005 Explicit evidence and approvals | Prevent hallucinated completion | CI/reviewer gates outside skill execution |
 | DD-006 Optional provider integrations | Avoid mandatory dependencies | Host/user must approve and verify providers |
-| DD-007 Pure-stdlib Python 3.9+ (zero third-party dependencies) | Zero-dependency Python 3.9+ stdlib JSON task ledger with pure-stdlib closed YAML reader | Explicit locked uv setup; installer and utilities that do not parse task YAML use the standard library |
+| DD-007 Pure-stdlib Python 3.9+ (zero third-party dependencies) | Zero-dependency Python 3.9+ stdlib JSON task ledger and runtime | No external packages, `uv`, or `pip install` required for installer, runtime, or tests |
 | AD-01 | One skill runs per explicit user invocation, including end-to-end requests | No automatic skill selection or chaining |
 | AD-02 | Host owns model, context window, tools, permissions | No DevFlow agent runtime |
 | AD-03 | Adopter repository owns project records and evidence | Contracts are kit-owned, deliverables project-owned |

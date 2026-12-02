@@ -65,8 +65,11 @@ def check_context_record(context: dict, root: Path | str, work_id: str, rel: str
         findings.append((MUST_BLOCK, 'Invalid evidence_status'))
     if context.get('working_tree') and context['working_tree'] not in TREE_STATES:
         findings.append((MUST_BLOCK, 'Invalid working_tree state'))
-    if context.get('artifact_path') and not safe_local_path(root, context['artifact_path']):
-        findings.append((MUST_BLOCK, 'Unsafe artifact_path'))
+    if context.get('artifact_path'):
+        if not safe_local_path(root, context['artifact_path']):
+            findings.append((MUST_BLOCK, 'Unsafe artifact_path'))
+        elif rel and Path(context['artifact_path']).as_posix() != Path(rel).as_posix():
+            findings.append((MUST_BLOCK, 'Context artifact_path mismatch'))
     skill = context.get('producing_skill')
     contract = None
     if isinstance(skill, str):
@@ -98,7 +101,15 @@ def check_context_record(context: dict, root: Path | str, work_id: str, rel: str
                     if not target.is_file():
                         findings.append((MUST_BLOCK, 'Digested local source missing: ' + loc))
                     else:
-                        actual = 'sha256:' + hashlib.sha256(target.read_bytes()).hexdigest()
+                        try:
+                            raw = bounded_read(target, MAX_SOURCE_BYTES + 1)
+                        except (OSError, ValueError):
+                            findings.append((MUST_BLOCK, 'Unable to read local source: ' + loc))
+                            continue
+                        if len(raw) > MAX_SOURCE_BYTES:
+                            findings.append((MUST_BLOCK, 'Local source exceeds size limit: ' + loc))
+                            continue
+                        actual = 'sha256:' + hashlib.sha256(raw).hexdigest()
                         if actual != rev:
                             findings.append((MUST_BLOCK, 'Local source digest mismatch: ' + loc))
             if src.get('observed_state') and src['observed_state'] not in CONTEXT_STATES:

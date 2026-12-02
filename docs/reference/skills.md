@@ -35,8 +35,10 @@ Every skill requires a separate explicit user invocation. The order is a risk-ba
 
 - **New project:** product-discover → product-define → architecture-design as needed. Add roadmap and milestone planning only when useful.
 - **Existing project:** product-discover → specify → design → tests → tasks → implement → verify.
-- **Unknown bug / incident:** engineering-investigate → specify (or tests) → implement → verify.
-- **Known feature:** specify → design → tests → tasks → implement → verify.
+- **Quick bounded fix (`quick`):** specify (with stage omissions) → implement → verify.
+- **Unknown bug / incident (`debug`):** engineering-investigate → specify → implement → verify.
+- **Known feature (`standard`):** specify → design → tests → tasks → implement → verify.
+- **High-risk change (`high-risk`):** specify → design (+ architecture-decision as needed) → tests → tasks → implement → verify → quality-release.
 - **Release assessment:** quality-verify → quality-release.
 
 Use the full `devflow-` skill name in the host. Discovery and slash-command behavior depend on the host. Supporting skills—architecture-decision, system-knowledge, and system-maintain—can be used when needed.
@@ -49,4 +51,4 @@ Record actual commands, environment, result, and evidence. A planned check is no
 
 ## Change impact
 
-When a source changes, inspect the diff, compare affected artifacts with their sources, identify downstream requirements, designs, tasks, and checks, and mark affected work as stale or needing review. Rerun relevant checks through the host or CI. Record who reviewed the updated evidence. These are manual workflow steps; the package does not detect or propagate staleness.
+When a source changes, inspect the diff, compare affected artifacts with their sources (`impact analyze` and `task refresh`), identify downstream requirements, designs, tasks, and checks, and mark affected work as stale or needing review. Rerun relevant checks through the host or CI and record who reviewed the updated evidence. Staleness detection runs deterministically on demand when invoked; there is no background invalidation daemon.

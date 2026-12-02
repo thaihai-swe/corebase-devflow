@@ -403,6 +403,23 @@ def check_package(root: Path | str | None = None) -> list[str]:
     failures.extend(check_handoff_graph(contracts))
     failures.extend(check_install_parity(root))
     failures.extend(check_cli_doc_parity(root))
+    # Detect known broken/obsolete CLI flags in active policies, procedures, and CLI reference
+    forbidden_cli_patterns = (
+        'context metrics --request',
+        'context handoff --embed --artifact',
+        'check --lifecycle',
+    )
+    cli_check_files = (
+        sorted((root / 'shared/policies').glob('*.md'))
+        + sorted((root / 'skills').glob('*/references/procedure.md'))
+        + [root / 'docs/reference/cli-and-api.md', root / 'docs/guides/context-and-memory.md']
+    )
+    for path in cli_check_files:
+        if path.is_file():
+            text = path.read_text(encoding='utf-8')
+            for pattern in forbidden_cli_patterns:
+                if pattern in text:
+                    failures.append(f'{path.relative_to(root)}: obsolete/invalid CLI invocation `{pattern}`')
     # Verify docs/ starters share core H2 headings with their owning skill templates
     starter_template_pairs = (
         ('workspace-assets/project-foundation/product-definition.md', 'skills/devflow-product-define/templates/product-requirements.md'),
@@ -426,8 +443,18 @@ def check_package(root: Path | str | None = None) -> list[str]:
     for path in active_files(root):
         content = path.read_text(encoding='utf-8')
         refs = re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', content)
+        local_slugs = {
+            re.sub(r'\s+', '-', re.sub(r'[^a-z0-9\s-]', '', h.strip().lower()))
+            for h in re.findall(r'^#{1,6}\s+(.+)$', content, re.M)
+        }
         for raw in refs:
-            ref = unquote(raw.strip('<>').split('#')[0].strip())
+            cleaned = raw.strip('<>').strip()
+            if cleaned.startswith('#') and path.suffix.lower() == '.md':
+                anc = unquote(cleaned[1:])
+                if anc and anc not in local_slugs:
+                    failures.append(f'{path.relative_to(root)}: broken intra-file anchor #{anc}')
+                continue
+            ref = unquote(cleaned.split('#')[0].strip())
             if not ref or '://' in ref or ref.startswith(('mailto:', '{{')):
                 continue
             target = reference_target(root, path, ref)

@@ -2,16 +2,16 @@
 
 ## Required context and entry
 
-Run `corebase-devflow doctor` and read `references/contract.json`. If `docs/project/project-profile.md` exists, inspect it with `corebase-devflow context get --file docs/project/project-profile.md --outline --format slim`.
+Run `corebase-devflow doctor`. If `docs/project/project-profile.md` exists, inspect it with `corebase-devflow context get --file docs/project/project-profile.md --outline --format slim`.
 
 ## Work method
 
 ### Phase A — Workspace baseline (`project-profile.md`)
 
 1. Classify project root as greenfield, brownfield, or partly initialized strictly from observable files.
-2. Inventory docs, code, test entry points, host skills, and `.corebase-devflow/`; separate managed files from project-owned files.
+2. Inventory docs, code, test entry points, host skills, and `.corebase-devflow/`; separate managed vs. project-owned files.
 3. Compare observed paths against the expected layout (and `.corebase-devflow/paths.json` if present); separate missing from intentionally absent items.
-4. Record only evidenced languages, build/test commands, dependencies, and conventions; mark gaps `UNKNOWN` and link each observation to its source path.
+4. Record only evidenced languages, installed versions, build/test commands, dependencies, and conventions from manifests/code; mark gaps `UNKNOWN` with source path.
 5. Reconcile `docs/project/project-profile.md` (or equivalent) without overwriting it. On explicit user request, run `quality init --stack <stack>` or `lifecycle --propose ACCEPTED --authority <user> --apply`.
 
 ### Phase B — Product & codebase discovery (`discovery.md`)
@@ -24,7 +24,7 @@ Run `corebase-devflow doctor` and read `references/contract.json`. If `docs/proj
 
 ## Decision rules and boundaries
 
-- Docs-only skill: do not replace `install.sh`, overwrite custom starters, invent a stack, modify application code, approve product strategy, manufacture research, or promote hypotheses into requirements. Starters supply structure, not verified facts. Keep any exploratory **throwaway spike** isolated in uncommitted scratch paths; never merge it directly.
+- Docs-only skill: do not replace `install.sh`, overwrite custom starters, invent a stack, modify app code, approve strategy, manufacture research, or promote hypotheses into requirements. Never guess stack/conventions from filenames alone or agree uncritically with unverified stakeholder claims. Isolate any **throwaway spike** in uncommitted scratch paths; never merge it directly.
 
 ## Output and handoff
 

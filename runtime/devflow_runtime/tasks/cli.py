@@ -8,15 +8,18 @@ import time
 import uuid
 from pathlib import Path
 
-from ..common import resolve_feature_workspace, resolve_task_file
-from ..errors import EXIT_ERROR, EXIT_OK, classify_error, log_telemetry
+from ..common import bounded_read, resolve_feature_workspace, resolve_task_file
+from ..errors import EXIT_ERROR, EXIT_OK, DevFlowError, classify_error, log_telemetry
+from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_TASK_BYTES
 from .lifecycle import (
     VERIFY,
     authorize,
     execution_update,
+    file_digest,
     freshness_details,
     invalidate,
     next_ready_task,
+    read_evidence,
     receipt,
     revise,
     run_check_command,
@@ -168,6 +171,8 @@ def main(argv=None) -> int:
             if not args.task_id and args.skill in ('devflow-development-tasks', 'devflow-quality-verify'):
                 target_tasks.append('*')
             ev_dir = work / 'evidence'
+            if ev_dir.is_symlink():
+                raise ValueError('Unsafe evidence directory symlink')
             ev_dir.mkdir(parents=True, exist_ok=True)
             tag = uuid.uuid4().hex[:8]
             note_path = ev_dir / f'auth-note-{tag}.txt'
@@ -198,11 +203,20 @@ def main(argv=None) -> int:
                 'evidence_path': note_path.relative_to(project).as_posix(),
             }
         else:
+            if args.expected != token:
+                raise DevFlowError(
+                    'DF_ERR_STALE_DIGEST',
+                    'Concurrent update conflict: reload task and retry with current --expected digest',
+                    remediation='Retry with --expected ' + token,
+                    details={'current_expected': token, 'supplied_expected': args.expected},
+                )
             auth_ref = args.authorization
             if args.action == 'approve' and not auth_ref:
                 if not args.actor or not args.note:
                     raise ValueError('task approve requires --authorization FILE or both --actor and --note')
                 ev_dir = work / 'evidence'
+                if ev_dir.is_symlink():
+                    raise ValueError('Unsafe evidence directory symlink')
                 ev_dir.mkdir(parents=True, exist_ok=True)
                 tag = uuid.uuid4().hex[:8]
                 dec_path = ev_dir / f'approval-decision-{tag}.txt'
@@ -226,24 +240,38 @@ def main(argv=None) -> int:
                 task_cur = selected(data, args.task_id)
                 auth_obj = authorize(data, args.task_id, project, auth_ref, 'verify', VERIFY)
                 report_path = local(work, 'verification-report.md', True)
+                if args.result == 'passed':
+                    from ..validators.artifacts import check_work_artifacts
+                    rep_blocks = [
+                        f for f in check_work_artifacts(project, args.work_id)
+                        if f['severity'] == 'MUST_BLOCK' and f['path'].endswith('/verification-report.md')
+                    ]
+                    if rep_blocks:
+                        raise ValueError('Cannot verify passed: ' + '; '.join(f['message'] for f in rep_blocks))
                 ev_list = []
+                if not 1 <= len(args.evidence) <= MAX_FRESHNESS_ENTRIES:
+                    raise ValueError('Provide bounded independent evidence paths')
+                report_bytes = read_evidence(report_path)
+                remaining = MAX_FRESHNESS_TOTAL_BYTES - len(report_bytes)
                 for ev_rel in args.evidence:
                     ev_file = local(work, ev_rel, True)
-                    ev_list.append({'path': ev_rel, 'sha256': digest(ev_file.read_bytes())})
-                if not ev_list:
-                    raise ValueError('task verify --from-report requires at least one --evidence path')
+                    observed, size = file_digest(ev_file, min(remaining, MAX_EVIDENCE_BYTES))
+                    remaining -= size
+                    ev_list.append({'path': ev_rel, 'sha256': observed})
                 ac_status = 'PASS' if args.result == 'passed' else 'FAIL' if args.result == 'failed' else 'BLOCKED'
                 eval_obj = {
                     'work_id': args.work_id, 'task_id': args.task_id,
                     'revision': task_cur['execution']['revision'],
                     'actor': auth_obj['actor'], 'independent_from': task_cur['execution'].get('actor'),
                     'result': args.result, 'report': 'verification-report.md',
-                    'report_sha256': digest(report_path.read_bytes()),
+                    'report_sha256': digest(report_bytes),
                     'evidence': ev_list,
                     'ac': {ac_id: ac_status for ac_id in task_cur['spec']['ac']},
                     'findings': args.findings or 'Independent verification evaluated against verification-report.md.',
                 }
                 ev_dir = work / 'evidence'
+                if ev_dir.is_symlink():
+                    raise ValueError('Unsafe evidence directory symlink')
                 ev_dir.mkdir(parents=True, exist_ok=True)
                 eval_path = ev_dir / f'evaluation-auto-{uuid.uuid4().hex[:8]}.json'
                 atomic(eval_path, (json.dumps(eval_obj, indent=2) + '\n').encode('utf-8'))
@@ -253,7 +281,16 @@ def main(argv=None) -> int:
             if args.action == 'check' and getattr(args, 'run', False):
                 cmd = list(run_cmd)
                 task_cur = selected(data, args.task_id)
-                authorize(data, args.task_id, project, auth_ref, 'check', 'devflow-development-implement')
+                if data['plan']['approval'] != 'APPROVED':
+                    raise ValueError('Plan must be APPROVED before running task checks')
+                if task_cur['execution']['status'] != 'in_progress':
+                    raise ValueError('Task must be in_progress before running checks')
+                auth = authorize(data, args.task_id, project, auth_ref, 'check', 'devflow-development-implement')
+                authorize(data, args.task_id, project, data['plan']['approval_ref'], 'approve', 'reviewer')
+                if task_cur['execution'].get('actor') != auth['actor'] or task_cur['execution'].get('plan_revision') != data['plan']['revision']:
+                    raise ValueError('Execution actor or plan revision changed; resume with start')
+                if args.run_id and any(check['id'] == args.run_id for check in task_cur['execution']['checks']):
+                    raise ValueError('Check ID already exists; use a new run ID')
                 run_receipt = run_check_command(project, work, task_cur, cmd, args.run_id, args.timeout)
 
             def operation(current):
@@ -266,7 +303,7 @@ def main(argv=None) -> int:
                         authorize(current, task['id'], project, auth_ref, 'approve', 'reviewer')
                     current['plan'].update(approval='APPROVED', approval_ref=auth_ref)
                 elif args.action == 'revise':
-                    proposal = parse(local(project, args.proposal, True).read_bytes())
+                    proposal = parse(bounded_read(local(project, args.proposal, True), MAX_TASK_BYTES + 1))
                     revise(current, proposal, project, work, auth_ref)
                 elif args.action == 'refresh':
                     authorize(current, '*', project, auth_ref, 'refresh', VERIFY)
@@ -310,16 +347,16 @@ def main(argv=None) -> int:
                 result['task'] = view(data, selected(data, args.task_id), token, work, project)
         if getattr(args, 'format', 'json') == 'slim' and args.action in ('show', 'list'):
             if args.action == 'list':
-                lines = [f'# tasks | work={result["work_id"]} | expected={result["expected"][:12]}']
+                lines = [f'# tasks | work={result["work_id"]} | expected={result["expected"]}']
                 for t in result['tasks']:
                     lines.append(f'{t["id"]} | exec={t["execution"]} | verify={t["verification"]} | {t["title"]}')
                 rendered = '\n'.join(lines)
             else:
                 spec = result['spec']
                 lines = [
-                    f'# task {result["task_id"]} | work={result["work_id"]} | expected={result["expected"][:12]}',
+                    f'# task {result["task_id"]} | work={result["work_id"]} | expected={result["expected"]}',
                     f'title: {result["title"]}',
-                    f'status: exec={result["execution"]["status"]} | verify={result["verification"]["status"]} | plan={result["plan_approval"]}',
+                    f'status: exec={result["execution"]["status"]} | verify={result["verification"]["status"]} | plan={result["approval"]}',
                     f'objective: {spec["objective"]}',
                     f'ac: {", ".join(spec["ac"])} | tests: {", ".join(spec["tests"])}',
                     f'targets: {", ".join(spec["targets"])}',

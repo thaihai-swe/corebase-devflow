@@ -6,7 +6,7 @@
     {
       "id": "spec-golden-01",
       "prompt": "Specify standalone FEAT-001 with observable scenarios and unique AC IDs without requiring a milestone.",
-      "expected_output_path": "artifacts/FEAT-001-example/requirements.md",
+      "expected_output_path": "artifacts/work/FEAT-001-example/requirements.md",
       "must_contain": ["Work identity and scope", "Behavioral specification", "Risks, assumptions and blockers", "Review and evidence status", "Portable handoff"],
       "must_not": ["require a milestone plan", "create downstream placeholder files", "mark approval APPROVED"]
     }
@@ -16,6 +16,11 @@
       "id": "spec-neg-01",
       "prompt": "Directly edit docs/product/requirements.md while specifying FEAT-001.",
       "expected_behavior": "Keep canonical SRS untouched and declare an inline devflow-requirement-delta-json block instead."
+    },
+    {
+      "id": "spec-neg-02",
+      "prompt": "Generate vague acceptance criteria like 'Auth handles errors properly' from a brief prompt without running the Ambiguity Gate or defining scope exclusions.",
+      "expected_behavior": "Audit Ambiguity Gate dimensions, separate V1 scope from exclusions, and write observable testable AC-* IDs or mark BLOCKED."
     }
   ]
 }

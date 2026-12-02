@@ -4,10 +4,10 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
-import tempfile
+import time
 from pathlib import Path
 
-from ..common import bounded_read, resolve_feature_workspace, resolve_task_file
+from ..common import atomic_write, bounded_read, resolve_feature_workspace, resolve_task_file
 from ..errors import DevFlowError
 from ..limits import MAX_TASK_BYTES
 from .schema import dump, local, parse, validate
@@ -18,31 +18,26 @@ def digest(raw: bytes) -> str:
 
 
 def atomic(path: Path, raw: bytes) -> None:
-    fd, name = tempfile.mkstemp(prefix='.task-write-', dir=path.parent)
-    try:
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(name, path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+    atomic_write(path, raw, prefix='.task-write-')
 
 
 @contextlib.contextmanager
-def lock(path: Path):
-    lock_file = path.with_name('.implementation-tasks.lock')
-    if lock_file.is_symlink():
+def file_lock(lock_file: Path):
+    if lock_file.is_symlink() or (lock_file.exists() and not lock_file.is_file()):
         raise ValueError('Unsafe lock file')
     with lock_file.open('a+b') as stream:
         if os.name == 'nt':
             import msvcrt
-            if stream.tell() == 0:
-                stream.write(b'0')
-                stream.flush()
-            stream.seek(0)
-            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            deadline = time.monotonic() + 5.0
+            while True:
+                stream.seek(0)
+                try:
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except PermissionError as exc:
+                    if time.monotonic() >= deadline:
+                        raise ValueError('Concurrent update in progress; retry after it finishes') from exc
+                    time.sleep(0.02)
         else:
             import fcntl
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
@@ -79,7 +74,7 @@ def load_work(project: Path | str, work_id: str) -> tuple[dict | None, str | Non
 
 
 def mutate(path: Path, project: Path | str, expected: str, operation) -> tuple[dict, str]:
-    with lock(path):
+    with file_lock(path.with_name('.implementation-tasks.lock')):
         data, current = load(path, project)
         if expected != current:
             summary = {

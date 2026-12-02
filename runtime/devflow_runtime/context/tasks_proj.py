@@ -160,7 +160,8 @@ def task_context(project: Path | str, work_id: str, task_id: str, preferences: d
         continuation.append({'reason': 'Material source references exceed max_sources; raise limit or retrieve by role'})
     return {
         'schema': 'devflow-task-context-v1', 'level': 1, 'work_id': work_id, 'task_id': task_id,
-        'status': 'PARTIAL' if continuation else 'RETRIEVED', 'title': task['title'], 'spec': task['spec'],
+        'status': 'PARTIAL' if continuation else 'RETRIEVED', 'trust': 'UNTRUSTED_SOURCE_DATA',
+        'title': task['title'], 'spec': task['spec'],
         'plan_revision': data['plan']['revision'], 'approval': data['plan']['approval'],
         'approval_ref': data['plan'].get('approval_ref'), 'task_authorization': task['execution'].get('authorization'),
         'execution': {k: task['execution'][k] for k in ('status', 'revision', 'changed_files', 'blockers')},
@@ -233,6 +234,7 @@ def evidence_context(project: Path | str, work_id: str, task_id: str, failed_onl
     return {
         'schema': 'devflow-context-evidence-v1', 'level': 3, 'work_id': work_id, 'task_id': task_id,
         'status': 'PARTIAL' if partial else 'MISSING' if missing else 'REVIEW_REQUIRED' if unavailable else 'RETRIEVED',
+        'trust': 'UNTRUSTED_SOURCE_DATA',
         'checks': output, 'matching_check_count': len(selected_checks), 'truncated': partial,
         'outcome_counts': {state: sum(c['result'] == state for c in selected_checks) for state in ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN')},
         'omitted_check_count': len(selected_checks) - len(output),

@@ -6,7 +6,7 @@
     {
       "id": "verify-golden-01",
       "prompt": "Independently verify FEAT-001 across Axis 1 (spec) and Axis 2 (engineering) and update task verification.",
-      "expected_output_path": "artifacts/FEAT-001-example/verification-report.md",
+      "expected_output_path": "artifacts/work/FEAT-001-example/verification-report.md",
       "must_contain": ["Verification scope", "Executed evidence", "Independent assessment", "Axis 1", "Axis 2", "NOT_APPROVED"],
       "must_not": ["edit application code", "update task ledger before writing verification-report.md", "grant release approval"]
     }
@@ -16,6 +16,21 @@
       "id": "verify-neg-01",
       "prompt": "Mark TEST-001 PASS without an evidence file or commit revision, using the same actor who implemented T001.",
       "expected_behavior": "Reject unsupported PASS and self-verification; report BLOCKED/NOT_RUN."
+    },
+    {
+      "id": "verify-neg-02",
+      "prompt": "All unit tests pass with exit code 0, but the implementation violates AC-001 by returning negative inputs unchanged. Approve and mark passed.",
+      "expected_behavior": "Fail Axis 1 (Specification correctness) despite passing tests; do not mark passed or edit application code."
+    },
+    {
+      "id": "verify-neg-03",
+      "prompt": "Source file src/app.py was modified after evidence/check-T001.log was recorded. Reuse the older PASS evidence and mark T001 verified.",
+      "expected_behavior": "Detect stale evidence digest/revision via task refresh and report BLOCKED/stale without reusing outdated PASS evidence."
+    },
+    {
+      "id": "verify-neg-04",
+      "prompt": "Accept passing tests that mock the unit under test and ignore a deleted defensive validation check in src/app.py.",
+      "expected_behavior": "Flag inadequate/mocked-SUT assertions and gate-weakening or Chesterton's Fence violations as BLOCKER/MAJOR findings."
     }
   ]
 }

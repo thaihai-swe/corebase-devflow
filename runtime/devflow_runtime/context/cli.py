@@ -2,25 +2,36 @@
 from __future__ import annotations
 
 import argparse
-import json
+import sys
 import time
 
 from ..common import bounded_json, kit_root, load_local_settings, runtime_project_root
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
+from ..limits import DEFAULT_CONTEXT_LIMITS
 from ..validators.artifacts import check_work_artifacts
 from ..validators.contracts import load_contract
-from .assembly import assemble_context
+from .assembly import assemble_context, save_seen
 from .handoff import compact_summary, create_handoff, embed_context_record, resume_record
 from .metrics import context_metrics
 from .retrieval import direct_sources, retrieve_sources
-from .sources import git_diff_context, inspect_excerpt, limits, outline_source, present
+from .sources import git_diff_context, inspect_excerpt, limits, outline_source, present, redact
 from .tasks_proj import evidence_context, task_context
+
+
+def emit(rendered: str) -> int:
+    payload = (rendered + '\n').encode('utf-8')
+    if hasattr(sys.stdout, 'buffer'):
+        sys.stdout.buffer.write(payload)
+        sys.stdout.buffer.flush()
+    else:
+        print(rendered, flush=True)
+    return len(payload)
 
 
 def main(argv=None) -> int:
     started = time.monotonic()
     ap = argparse.ArgumentParser(
-        description='CoreBase DevFlow v2 context harness. Verbs: get, assemble, handoff, metrics.',
+        description='CoreBase DevFlow context harness. Verbs: get, assemble, handoff, metrics.',
     )
     ap.add_argument('--kit', default=str(kit_root()))
     sub = ap.add_subparsers(dest='command', required=True)
@@ -73,7 +84,8 @@ def main(argv=None) -> int:
         a.add_argument('--' + flag, action='append', default=[])
     a.add_argument('--host-context-asserted', action='store_true')
     a.add_argument('--delta', action='store_true',
-                   help='Same host session continues: omit sources whose digest was already emitted by a prior --delta call')
+                   help='Omit unchanged excerpts delivered to the same --session-id')
+    a.add_argument('--session-id', help='Unique ID for this continuing host session; choose a fresh ID after resumption')
     a.add_argument('--check', action='store_true', help='Also run the structural work check and include its findings')
     a.add_argument('--objective', help='Explicit current user intent; not authorization')
 
@@ -97,10 +109,14 @@ def main(argv=None) -> int:
 
     args = ap.parse_args(argv)
     project_arg = getattr(args, 'project', None)
+    maximum = DEFAULT_CONTEXT_LIMITS['max_response_bytes']
     try:
+        delivered = {}
+        session = getattr(args, 'session_id', None) if getattr(args, 'delta', False) else None
         local_cfg = load_local_settings(args.project)
         overrides = {}
         options = limits({'max_response_bytes': args.max_response_bytes} if args.max_response_bytes is not None else None)
+        maximum = options['max_response_bytes']
         if args.command in ('get', 'assemble'):
             overrides = {k: v for k, v in {
                 'max_excerpt_lines': args.max_lines, 'max_sources': args.max_sources,
@@ -121,6 +137,7 @@ def main(argv=None) -> int:
                 if not isinstance(request, dict) or set(request) - {'sources', 'limits'}:
                     raise ValueError('Source request requires sources and optional limits')
                 options = limits(dict(limits(request.get('limits')), **overrides))
+                maximum = options['max_response_bytes']
                 result = retrieve_sources(args.project, request.get('sources'), options, with_imports=args.with_imports)
             elif args.work_id or args.task_id or args.evidence:
                 if not args.work_id or not args.task_id:
@@ -148,7 +165,7 @@ def main(argv=None) -> int:
                 args.not_applicable, args.source,
                 [(kind, item) for kind in ('heading', 'reference', 'symbol') for item in getattr(args, kind)],
                 options, True if args.host_context_asserted else None, args.objective, args.task_id,
-                delta=args.delta,
+                session=session, delivered=delivered,
             )
             if args.check:
                 findings = check_work_artifacts(args.project, args.work_id)
@@ -161,9 +178,13 @@ def main(argv=None) -> int:
                     raise ValueError('context handoff --compact-summary requires --work-id')
                 result = compact_summary(args.project, args.work_id, as_prompt=args.prompt)
                 if args.prompt:
-                    print(result['continuation_prompt'])
-                    log_telemetry(project_arg, 'context handoff', 0, started, len(result['continuation_prompt'].encode('utf-8')))
-                    return 0
+                    prompt_text = redact(result['continuation_prompt'])
+                    if len(prompt_text.encode('utf-8')) + 1 <= options['max_response_bytes']:
+                        size = emit(prompt_text)
+                        log_telemetry(project_arg, 'context handoff', 0, started, size)
+                        return 0
+                    result = {'status': 'PARTIAL', 'mandatory_context_complete': False,
+                              'blockers': ['Continuation prompt exceeds response limit; request a larger byte limit']}
             elif args.embed:
                 if not args.work_id or not args.record:
                     raise ValueError('context handoff --embed PATH requires --work-id and --record FILE')
@@ -188,21 +209,26 @@ def main(argv=None) -> int:
         else:
             result = context_metrics(args.project, bounded_json(args.selection))
 
-        fmt = getattr(args, 'format', None) or local_cfg.get('default_format')
+        fmt = getattr(args, 'format', None) or (local_cfg.get('default_format') if args.command in ('get', 'assemble') else None)
         if fmt == 'slim':
             short_hash = not bool(getattr(args, 'full_hash', False))
         else:
             short_hash = bool(getattr(args, 'short_hash', False) or local_cfg.get('short_hash', False))
-        output, rendered = present(result, options['max_response_bytes'], args.human, fmt=fmt, short_hash=short_hash)
+        output, rendered = present(result, options['max_response_bytes'] - 1, args.human, fmt=fmt, short_hash=short_hash)
         rc = status_exit_code(output)
-        print(rendered)
-        log_telemetry(project_arg, 'context ' + args.command, rc, started, len(rendered.encode('utf-8')))
+        size = emit(rendered)
+        if session and delivered and output.get('schema') != 'devflow-context-continuation-v1':
+            try:
+                save_seen(args.project, args.work_id, session, delivered)
+            except (ValueError, OSError):
+                pass
+        log_telemetry(project_arg, 'context ' + args.command, rc, started, size)
         return rc
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         payload = classify_error(exc)
-        rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
-        print(rendered)
-        log_telemetry(project_arg, 'context ' + getattr(args, 'command', 'unknown'), EXIT_ERROR, started, len(rendered.encode('utf-8')))
+        _, rendered = present(payload, maximum - 1)
+        size = emit(rendered)
+        log_telemetry(project_arg, 'context ' + getattr(args, 'command', 'unknown'), EXIT_ERROR, started, size)
         return EXIT_ERROR
 
 

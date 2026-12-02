@@ -122,6 +122,14 @@ class TasksTests(unittest.TestCase):
             expected = checked['expected']
             ev_path = checked['check']['evidence']
             check_rev = checked['check']['revision']
+            original_log = (work / ev_path).read_bytes()
+            rc, duplicate = run_task([
+                'check', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
+                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--run', '--run-id', 'RUN-001', '--', sys.executable, '-c', 'print("replacement")',
+            ])
+            self.assertEqual(rc, 1, duplicate)
+            self.assertEqual((work / ev_path).read_bytes(), original_log)
 
             rc, prog = run_task([
                 'progress', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
@@ -131,11 +139,19 @@ class TasksTests(unittest.TestCase):
             self.assertEqual(rc, 0, prog)
             expected = prog['expected']
 
-            rc, finished = run_task([
+            finish_args = [
                 'finish', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
                 '--revision', check_rev,
                 '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
-            ])
+            ]
+            target = project / 'src/app.py'
+            original_source = target.read_bytes()
+            target.write_bytes(original_source + b'# scoped edit\n')
+            rc, stale = run_task(finish_args)
+            self.assertEqual(rc, 1, stale)
+            self.assertIn('stale', stale['message'])
+            target.write_bytes(original_source)
+            rc, finished = run_task(finish_args)
             self.assertEqual(rc, 0, finished)
             expected = finished['expected']
 
@@ -243,6 +259,25 @@ class TasksTests(unittest.TestCase):
             self.assertEqual(len(gr['edges']), 2)
             self.assertIn('[x] T001', gr['ascii'])
             self.assertIn('T001 --> T002', gr['mermaid'])
+
+            # Regression: task show --format slim works without KeyError and schema allows optional migration
+            import os
+            import subprocess
+            env = dict(os.environ, PYTHONPATH=str(ROOT / 'runtime'), PYTHONDONTWRITEBYTECODE='1')
+            slim = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.tasks.cli', 'show', 'T001', '--project', tmp, '--work-id', 'FEAT-002', '--format', 'slim'],
+                capture_output=True, text=True, env=env, check=False,
+            )
+            self.assertEqual(slim.returncode, 0, slim.stderr or slim.stdout)
+            self.assertIn('plan=NOT_APPROVED', slim.stdout)
+
+            ledger['migration'] = {
+                'sources': [{'path': 'requirements.md', 'sha256': '0' * 64}],
+                'unresolved': [],
+            }
+            (work / 'implementation-tasks.json').write_bytes(dump(ledger))
+            rc_val, val_out = run_task(['validate', '--project', tmp, '--work-id', 'FEAT-002'])
+            self.assertEqual(rc_val, 0, val_out)
 
 
 if __name__ == '__main__':

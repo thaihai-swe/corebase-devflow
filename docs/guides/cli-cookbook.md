@@ -45,7 +45,7 @@ corebase-devflow workflow archive-check --work-id FEAT-001 --human
 # Outlines, headings, symbols with local imports, multi-file sections, policies, git diffs
 corebase-devflow context get --file src/session.py --outline --format slim
 corebase-devflow context get --file src/session.py --symbol validate_token --with-imports --format slim
-corebase-devflow context get --section artifacts/FEAT-001-session-timeout/requirements.md#Behavioral\ specification --format slim
+corebase-devflow context get --section artifacts/work/FEAT-001-session-timeout/requirements.md#Behavioral\ specification --format slim
 corebase-devflow context get --policy core-protocol.md --heading "4. Progressive context & stop rule" --format slim
 corebase-devflow context get --git-diff HEAD --format slim
 
@@ -60,7 +60,7 @@ corebase-devflow context assemble --work-id FEAT-001 --skill devflow-engineering
 corebase-devflow context handoff --create --validate --work-id FEAT-001 --skill devflow-engineering-specify
 corebase-devflow context handoff --compact-summary --work-id FEAT-001 --prompt
 corebase-devflow context handoff --resume --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
-corebase-devflow context handoff --embed artifacts/FEAT-001-session-timeout/requirements.md --work-id FEAT-001 --record /tmp/context.json
+corebase-devflow context handoff --embed artifacts/work/FEAT-001-session-timeout/requirements.md --work-id FEAT-001 --record /tmp/context.json
 
 # Excerpt & host telemetry metrics
 corebase-devflow context metrics --selection /tmp/selection.json
@@ -82,15 +82,15 @@ corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Revi
 corebase-devflow task authorize --work-id FEAT-001 --skill devflow-development-implement --actor "Jane Doe" --note "Authorized T001"
 
 # Authorized implementation execution
-corebase-devflow task start T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json
-corebase-devflow task check T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json --run -- python3 -m unittest
-corebase-devflow task progress T001 --work-id FEAT-001 --changed-file src/session.py --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json
-corebase-devflow task finish T001 --work-id FEAT-001 --revision REV --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json
-corebase-devflow task block T001 --work-id FEAT-001 --reason "Blocked on upstream schema decision" --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/impl-auth.json
+corebase-devflow task start T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
+corebase-devflow task check T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json --run -- python3 -m unittest
+corebase-devflow task progress T001 --work-id FEAT-001 --changed-file src/session.py --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
+corebase-devflow task finish T001 --work-id FEAT-001 --revision REV --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
+corebase-devflow task block T001 --work-id FEAT-001 --reason "Blocked on upstream schema decision" --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
 
 # Independent verification (write verification-report.md first)
-corebase-devflow task verify T001 --work-id FEAT-001 --from-report --evidence evidence/RUN-001.log --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/verify-auth.json
-corebase-devflow task refresh --work-id FEAT-001 --expected DIGEST --authorization artifacts/FEAT-001-session-timeout/evidence/verify-auth.json
+corebase-devflow task verify T001 --work-id FEAT-001 --from-report --evidence evidence/RUN-001.log --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
+corebase-devflow task refresh --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
 ```
 
 ### 5. Unified check, impact, quality gates & providers
@@ -125,7 +125,7 @@ These are illustrations, not evidence of completed project work. Use existing pr
 
 ### Standalone feature
 
-**Specify:** “Use `devflow-engineering-specify` for FEAT-001 session timeout. Read existing code, tests, and applicable requirements. Create `artifacts/FEAT-001-session-timeout/requirements.md` with measurable ACs and edge cases. If no applicable project SRS exists, do not invent one or a milestone as a prerequisite. Do not create later-stage placeholders.”
+**Specify:** “Use `devflow-engineering-specify` for FEAT-001 session timeout. Read existing code, tests, and applicable requirements. Create `artifacts/work/FEAT-001-session-timeout/requirements.md` with measurable ACs and edge cases. If no applicable project SRS exists, do not invent one or a milestone as a prerequisite. Do not create later-stage placeholders.”
 
 **Design:** “Use `devflow-engineering-design` for FEAT-001. Use its requirements and applicable architecture/current code to create technical-design.md in its work folder.”
 
@@ -172,7 +172,7 @@ Under all three variations, milestones can reference the canonical work item, an
 
 ### Handoff sample
 
-`Work ID: FEAT-001; milestone: none; source revision: UNKNOWN; produced: artifacts/FEAT-001-session-timeout/test-specification.md; evidence: NOT_RUN; blockers: recorded; suggested next manually invoked skill: devflow-development-tasks.`
+`Work ID: FEAT-001; milestone: none; source revision: UNKNOWN; produced: artifacts/work/FEAT-001-session-timeout/test-specification.md; evidence: NOT_RUN; blockers: recorded; suggested next manually invoked skill: devflow-development-tasks.`
 
 ### Scenario-first prompt index (all 16 skills)
 
@@ -208,7 +208,7 @@ Choose the scenario in [skill selection](workflows.md) before invoking a skill. 
 
 **Check — `devflow-quality-verify`:** “Use `devflow-quality-verify` for BUG-001. Evaluate the current bug reproduction, code diff, regression results and relevant risk checks; report missing/stale evidence separately from PASS.”
 
-If the cause, expected behavior or impacts are uncertain, manually invoke investigation (`devflow-system-knowledge` or `devflow-product-discover`) and/or `devflow-engineering-specify` and `devflow-engineering-design` before applying the fix. A quick-fix mode is not a security or approval waiver.
+If the cause, expected behavior or impacts are uncertain, manually invoke `devflow-engineering-investigate` (and `devflow-system-knowledge` or `devflow-product-discover` when needed) before `devflow-engineering-specify` and `devflow-engineering-design`. A quick-fix mode is not a security or approval waiver.
 
 #### Cross-cutting architectural decision
 
@@ -280,7 +280,7 @@ Each step below is a separate manual invocation; CLI commands run from the adopt
    ```bash
    corebase-devflow workflow route --profile standard --risk security --risk public-interface
    ```
-   Escalates automatically to `high-risk`, requiring `devflow-architecture-decision` and `devflow-quality-release`.
+   This standard route escalates to `high-risk` and lists conditional architecture decision and release assessments. A risky debug route still starts with investigation.
 2. **Specify & Design:** `devflow-engineering-specify` defines negative privilege-escalation ACs (`AC-001..AC-004`). `devflow-engineering-design` sets `promote_to_adr: true` because a trust boundary changes, recommending `devflow-architecture-decision` before tests.
 3. **ADR (`devflow-architecture-decision`):** Writes `docs/architecture/decisions/FEAT-030.md` comparing RBAC enforcement options; awaits explicit human sign-off.
 4. **Tests, Tasks, Implement & Verify:** Adds negative authorization tests (`TEST-003`, `TEST-004`), runs `quality evaluate`, executes `impact analyze --work-id FEAT-030 --base-revision main`, and produces independent `verification-report.md`.

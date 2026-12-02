@@ -1,4 +1,4 @@
-"""Maintainer-only skill inventory and v2 installed E2E feature fixture (zero dependencies)."""
+"""Maintainer-only skill inventory and installed E2E feature fixture (zero dependencies)."""
 from __future__ import annotations
 
 import copy
@@ -280,3 +280,89 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
             'elapsed_ms': round((time.perf_counter() - started) * 1000, 2),
             'host_tokens': 'NOT_MEASURED', 'model_cost': 'NOT_MEASURED', 'independent_review': 'NOT_EVALUATED',
         }
+
+
+def prompt_layout(kit: Path | str, project: Path | str, skill: str, work_id: str) -> dict:
+    """Maintainer-only diagnostic prompt-layer manifest (lives in tools/, not adopter runtime)."""
+    from devflow_runtime.common import bounded_read, valid_identifier
+    from devflow_runtime.context.reuse import SKILL
+    from devflow_runtime.context.sources import safe_file
+    from devflow_runtime.limits import DEFAULT_CONTEXT_LIMITS, MAX_SOURCE_BYTES
+
+    def _fp(root: Path | str, path: str) -> str:
+        src = safe_file(root, path)
+        if src.stat().st_size > MAX_SOURCE_BYTES:
+            raise ValueError('Prompt-layout source exceeds bounded size: ' + path)
+        raw = bounded_read(src, MAX_SOURCE_BYTES + 1)
+        if len(raw) > MAX_SOURCE_BYTES:
+            raise ValueError('Prompt-layout source grew beyond bounded size: ' + path)
+        return 'sha256:' + hashlib.sha256(raw).hexdigest()
+
+    if not valid_identifier(work_id) or not SKILL.fullmatch(skill):
+        raise ValueError('Invalid work/skill identifier')
+    load_contract(kit, skill)
+    installed = (Path(kit) / 'manifest.json').is_file()
+    manifest = json.loads(safe_file(kit, 'manifest.json').read_text(encoding='utf-8')) if installed else None
+    policies = []
+    for name, load_hint in (('core-protocol.md', 'CORE_OPERATING_PROTOCOL'),
+                            ('workflow-and-handoffs.md', 'RELEVANT_SECTIONS_ONLY'),
+                            ('context-selection.md', 'RELEVANT_SECTIONS_ONLY')):
+        relative = 'shared/policies/' + name
+        file = safe_file(kit, relative)
+        raw = file.read_bytes()
+        file_digest = hashlib.sha256(raw).hexdigest()
+        path = '.corebase-devflow/' + relative if installed else relative
+        if installed and manifest['shared']['files'].get(path) != file_digest:
+            raise ValueError('Managed shared policy changed: ' + path)
+        policies.append({'kind': 'shared_policy', 'path': path, 'digest': 'sha256:' + file_digest,
+                         'bytes': len(raw), 'load': load_hint})
+    stable = []
+    project_rules = Path(project).resolve() / 'AGENTS.md'
+    if project_rules.is_file() and not project_rules.is_symlink():
+        stable.append({'kind': 'project_rules', 'path': 'AGENTS.md',
+                       'digest': _fp(project, 'AGENTS.md'), 'load': 'IF_APPLICABLE'})
+    locations = []
+    if installed:
+        for host, host_data in sorted(manifest.get('hosts', {}).items()):
+            host_locs = []
+            for suffix, kind in [('references/contract.json', 'selected_skill_contract'), ('SKILL.md', 'selected_skill_entry')]:
+                rel = host + '/skills/' + skill + '/' + suffix
+                cand = safe_file(project, rel, False)
+                if cand.is_file():
+                    fp = _fp(project, rel)
+                    if host_data.get('files', {}).get(rel) != fp.split(':', 1)[1]:
+                        raise ValueError('Managed skill file changed: ' + rel)
+                    host_locs.append((kind, rel, fp))
+            if host_locs and len(host_locs) == 2:
+                locations = host_locs
+                break
+    else:
+        for suffix, kind in [('references/contract.json', 'selected_skill_contract'), ('SKILL.md', 'selected_skill_entry')]:
+            rel = 'skills/' + skill + '/' + suffix
+            f = Path(kit).resolve() / rel
+            if f.is_file():
+                locations.append((kind, rel, 'sha256:' + hashlib.sha256(f.read_bytes()).hexdigest()))
+    if len(locations) != 2:
+        raise ValueError('Complete validated selected-skill instructions required')
+    stable.extend({'kind': k, 'path': p, 'digest': d, 'load': 'RUNTIME_ONLY' if k == 'selected_skill_contract'
+                   else 'CURRENT_SKILL_ONLY'} for k, p, d in locations)
+    return {
+        'schema': 'devflow-prompt-layout-v1', 'work_id': work_id, 'selected_skill': skill,
+        'provider': 'HOST_MANAGED',
+        'ordered_layers': [
+            {'layer': 'host_and_tool_instructions', 'ownership': 'HOST', 'stability': 'HOST_DEFINED'},
+            {'layer': 'project_rules_and_current_skill', 'ownership': 'DEVFLOW_HOST_INTEGRATION',
+             'stability': 'UNTIL_FILE_OR_SKILL_CHANGE', 'references': stable,
+             'shared_policy_references': policies,
+             'prefix_segments': [
+                 {'scope': 'PROJECT', 'references': [r for r in stable if r['kind'] == 'project_rules']},
+                 {'scope': 'CURRENT_SKILL', 'references': [r for r in stable if r['load'] == 'CURRENT_SKILL_ONLY']},
+             ]},
+            {'layer': 'current_work_and_selected_sources', 'ownership': 'TASK',
+             'stability': 'DYNAMIC', 'references': [{'work_id': work_id, 'skill': skill}]},
+        ],
+        'context_budget': {'unit': 'bytes', 'retrieval_defaults': dict(DEFAULT_CONTEXT_LIMITS),
+                           'skill_entry_target': 2048, 'mandatory_context_may_be_dropped': False,
+                           'host_tokens': 'NOT_MEASURED'},
+        'reuse_previous_skill_instructions': False, 'cache_hit': 'NOT_OBSERVABLE',
+    }

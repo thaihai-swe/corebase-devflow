@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/architecture/overview.md --outline --format slim` and read `references/contract.json`.
+Run `corebase-devflow context get --file docs/architecture/overview.md --outline --format slim`.
 
 ## Work method
 
@@ -16,7 +16,7 @@ Run `corebase-devflow context get --file docs/architecture/overview.md --outline
 ## Decision rules and boundaries
 
 - Reference canonical architecture and designs by path/ID; do not copy system architecture or overwrite accepted ADR history.
-- Never treat an advisory recommendation as authorized approval.
+- Skip an ADR for trivial, locally reversible choices. Never treat an advisory recommendation as authorized approval or write an ADR as post-hoc justification for a predetermined choice without fairly evaluating the status quo.
 
 ## Output and handoff
 

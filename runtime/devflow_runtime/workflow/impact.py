@@ -10,7 +10,7 @@ import time
 from collections import deque
 from pathlib import Path
 
-from ..common import load_project_paths, resolve_task_file, valid_identifier
+from ..common import bounded_command, load_project_paths, resolve_task_file, valid_identifier
 from ..context.sources import git_snapshot, present, read_source, reference, safe_file
 from ..context.tasks_proj import verification_freshness
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
@@ -26,25 +26,25 @@ from ..tasks.lifecycle import freshness_details
 from ..tasks.store import load_work
 
 _CROSS_WORK_RE = re.compile(r'(?m)^depends_on_work:\s*\[([^\]]*)\]')
-_WORK_TOKEN = re.compile(r'\b(?:FEAT|BUG|EN)-[A-Za-z0-9-]+\b')
+_WORK_TOKEN = re.compile(r'\b(?:FEAT|BUG|EN)-\d+\b')
 
 
 def changed_paths(project: Path | str, base: str) -> tuple[str, list[str]]:
-    import subprocess
     if not isinstance(base, str) or not base or base.startswith('-') or len(base) > 200:
         raise ValueError('Invalid base revision')
+    project = Path(project).resolve()
 
     def git(*args):
-        result = subprocess.run(['git', '-C', str(project)] + list(args), capture_output=True,
-                                timeout=10, env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
-        if result.returncode:
-            raise ValueError('Git comparison unavailable; provide an existing base commit or explicit changed files')
-        if len(result.stdout) > 1_000_000:
+        result = bounded_command(['git', '-C', str(project), *args], project, timeout=10, maximum=1_000_000,
+                                 env=dict(os.environ, GIT_OPTIONAL_LOCKS='0'))
+        if result.interruption == 'OUTPUT_LIMIT':
             raise ValueError('Git change list exceeds 1 MB; narrow work scope')
+        if result.exit_code != 0:
+            raise ValueError('Git comparison unavailable; provide an existing base commit or explicit changed files')
         return result.stdout
 
     revision = git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').decode().strip()
-    paths = git('diff', '--name-only', '-z', revision, '--').split(b'\0')
+    paths = git('diff', '--no-ext-diff', '--no-textconv', '--name-only', '-z', revision, '--').split(b'\0')
     paths += git('ls-files', '--others', '--exclude-standard', '-z').split(b'\0')
     return revision, sorted({p.decode('utf-8') for p in paths if p})
 

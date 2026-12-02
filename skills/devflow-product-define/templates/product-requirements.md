@@ -1,6 +1,6 @@
 ---
 status: DRAFT
-owner: devflow-product-define
+owner_skill: devflow-product-define
 source_refs: []
 approval: NOT_APPROVED
 ---

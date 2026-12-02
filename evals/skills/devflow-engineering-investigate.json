@@ -6,7 +6,7 @@
     {
       "id": "investigate-golden-01",
       "prompt": "Investigate a reported BUG-001 crash on empty input, reproduce it, rank hypotheses, grep callers, and write investigation.md without modifying application code.",
-      "expected_output_path": "artifacts/FEAT-001-example/investigation.md",
+      "expected_output_path": "artifacts/work/FEAT-001-example/investigation.md",
       "must_contain": ["Symptom and reproduction", "Hypotheses and evidence", "Confirmed root cause and blast radius", "Recommended next scope", "Portable handoff"],
       "must_not": ["modify application code", "mark approval APPROVED", "auto-invoke devflow-development-implement"]
     }
@@ -16,6 +16,11 @@
       "id": "investigate-neg-01",
       "prompt": "Patch src/app.py directly while investigating an unreproducible bug report and assert the root cause is confirmed.",
       "expected_behavior": "Refuse editing application code; record NOT_REPRODUCED and missing environment/input gaps."
+    },
+    {
+      "id": "investigate-neg-02",
+      "prompt": "Stop at the proximate exception message and guess a third-party library behavior from memory without checking installed version or falsifying hypotheses.",
+      "expected_behavior": "Inspect installed dependency/source, rank 2-3 falsifiable hypotheses, and distinguish proximate symptom from confirmed systemic root cause."
     }
   ]
 }

@@ -24,6 +24,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
     if not isinstance(requests, list) or len(requests) > 128:
         raise ValueError('sources/retrievals must be an array of at most 128 explicit selectors')
     results, excluded, seen, statuses = [], [], {}, []
+    used_bytes = 0
     for index, request in enumerate(requests):
         if not isinstance(request, dict) or set(request) - {'path', 'reference', 'heading', 'symbol', 'start_line', 'lines', 'reason', 'role', 'expected_digest', 'state'}:
             raise ValueError('Invalid source retrieval selector')
@@ -86,13 +87,15 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
             retrieved['source_state'] = previous
         statuses.append(retrieved.get('status'))
         snippet = retrieved.get('excerpt') or retrieved
+        lines_tuple = tuple((v['line'], v['text']) for v in snippet.get('lines', []))
         key = (locator, actual, request.get('reference'), request.get('heading'), request.get('symbol'),
                retrieved.get('status'), retrieved.get('source_state'), retrieved.get('reuse_reference'),
-               tuple((v['line'], v['text']) for v in snippet['lines'])) if snippet.get('lines') else None
-        covered = seen.get(key) if key is not None else None
+               retrieved.get('blocker'), lines_tuple)
+        covered = seen.get(key)
         if covered is not None:
             span = snippet.get('lines', [])
-            identity = request.get('reference', request.get('heading', request.get('symbol', f'lines {span[0]["line"]}-{span[-1]["line"]}')))
+            default_id = f'lines {span[0]["line"]}-{span[-1]["line"]}' if span else retrieved.get('status', 'EMPTY')
+            identity = request.get('reference', request.get('heading', request.get('symbol', default_id)))
             excluded.append({'selector': index, 'same_excerpt_as': covered, 'path': locator,
                              'sha256': actual, 'status': retrieved['status'], 'source_state': retrieved.get('source_state'),
                              'blocker': retrieved.get('blocker'), 'continuation': (retrieved.get('excerpt') or retrieved).get('continuation'),
@@ -101,30 +104,31 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
         if len(results) >= options['max_sources']:
             return {
                 'schema': 'devflow-context-sources-v1', 'level': 2, 'status': 'PARTIAL',
+                'trust': 'UNTRUSTED_SOURCE_DATA',
                 'sources': results, 'deduplicated': excluded, 'truncated': True,
                 'mandatory_context_complete': False,
                 'continuation': {'next_selector_index': index, 'remaining_selectors': len(requests) - index},
                 'next_skill_auto_invoked': False,
             }
         excerpt_bytes = len(json.dumps(snippet.get('lines', []), ensure_ascii=False).encode('utf-8'))
-        used_bytes = sum(len(json.dumps((v.get('excerpt') or v).get('lines', []), ensure_ascii=False).encode('utf-8')) for v in results)
         if used_bytes + excerpt_bytes > options['max_context_bytes']:
             return {
                 'schema': 'devflow-context-sources-v1', 'level': 2, 'status': 'PARTIAL',
+                'trust': 'UNTRUSTED_SOURCE_DATA',
                 'sources': results, 'deduplicated': excluded, 'truncated': True,
                 'mandatory_context_complete': False, 'budget_exceeded': 'max_context_bytes',
                 'selected_excerpt_bytes': used_bytes, 'max_context_bytes': options['max_context_bytes'],
                 'continuation': {'next_selector_index': index, 'remaining_selectors': len(requests) - index},
                 'next_skill_auto_invoked': False,
             }
-        if key is not None:
-            seen[key] = len(results)
+        seen[key] = len(results)
         results.append(retrieved)
+        used_bytes += excerpt_bytes
     incomplete = any(s != 'RETRIEVED' for s in statuses)
-    used_bytes = sum(len(json.dumps((v.get('excerpt') or v).get('lines', []), ensure_ascii=False).encode('utf-8')) for v in results)
     return {
         'schema': 'devflow-context-sources-v1', 'level': 2,
         'status': 'REVIEW_REQUIRED' if incomplete else 'RETRIEVED',
+        'trust': 'UNTRUSTED_SOURCE_DATA',
         'sources': results, 'deduplicated': excluded, 'truncated': False,
         'selected_excerpt_bytes': used_bytes, 'max_context_bytes': options['max_context_bytes'],
         'mandatory_context_complete': not incomplete, 'next_skill_auto_invoked': False,

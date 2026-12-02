@@ -5,14 +5,13 @@ import argparse
 import datetime
 import hashlib
 import json
-import os
-import signal
-import tempfile
 import time
 import uuid
 from pathlib import Path
 
 from .common import (
+    atomic_write,
+    bounded_command,
     bounded_json,
     execution_result,
     json_object,
@@ -21,7 +20,7 @@ from .common import (
     shared_dir,
     validate_structure,
 )
-from .context.sources import git_snapshot, present, read_source, redact, safe_file
+from .context.sources import git_snapshot, present, read_source, redact, redact_command, safe_file
 from .errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from .limits import MAX_EVIDENCE_BYTES, MAX_JSON_INPUT_BYTES, MAX_RECEIPT_BYTES, MAX_SOURCE_BYTES
 from .tasks import lifecycle, store
@@ -84,8 +83,8 @@ def gate_digest(gate: dict) -> str:
     return store.digest(json.dumps(gate, sort_keys=True, separators=(',', ':')).encode('utf-8'))
 
 
-def scope_revision(task: dict, project: Path | str, gate=None, data=None, work=None) -> str:
-    values = {'scope': lifecycle.snapshot(task, project)}
+def scope_revision(task: dict, project: Path | str, gate=None, data=None, work=None, *, files=None) -> str:
+    values = {'scope': lifecycle.snapshot(task, project) if files is None else files}
     if gate is not None:
         values['gate_sha256'] = gate_digest(gate)
         refs = list(data['plan']['sources'].values()) if data else []
@@ -95,9 +94,7 @@ def scope_revision(task: dict, project: Path | str, gate=None, data=None, work=N
             if ref is not None:
                 locator = (work / ref).relative_to(base).as_posix()
                 p = safe_file(base, locator, False)
-                if p.is_file() and p.stat().st_size > MAX_SOURCE_BYTES:
-                    raise ValueError('Gate source exceeds 512 KB; narrow source bindings')
-                sources[locator] = store.digest(p.read_bytes()) if p.is_file() else 'MISSING'
+                sources[locator] = lifecycle.file_digest(p, MAX_SOURCE_BYTES)[0] if p.is_file() else 'MISSING'
         for argument in gate.get('command', [])[1:]:
             if argument.startswith('-') or ':' in argument or argument.startswith('/'):
                 continue
@@ -106,14 +103,12 @@ def scope_revision(task: dict, project: Path | str, gate=None, data=None, work=N
             if p.is_dir() and not any(argument == target or argument.startswith(target.rstrip('/') + '/') for target in task['spec']['targets']):
                 raise ValueError('Directory command inputs must be declared task targets')
             if p.is_file():
-                if p.stat().st_size > MAX_SOURCE_BYTES:
-                    raise ValueError('Command input exceeds 512 KB')
-                sources[argument] = store.digest(p.read_bytes())
+                sources[argument] = lifecycle.file_digest(p, MAX_SOURCE_BYTES)[0]
         values['sources'] = sources
     return 'sha256:' + store.digest(json.dumps(values, sort_keys=True).encode('utf-8'))
 
 
-def check_observed(check: dict, work: Path, revision: str) -> str:
+def check_observed(check: dict, work: Path, revision: str, base: Path | None = None) -> str:
     execution_result(check['result'], check['exit_code'])
     if check['revision'] != revision:
         return 'STALE'
@@ -131,7 +126,8 @@ def check_observed(check: dict, work: Path, revision: str) -> str:
             p = safe_file(work, ci['evidence'])
             if p.stat().st_size > MAX_EVIDENCE_BYTES or store.digest(p.read_bytes()) != ci['sha256']:
                 return 'BLOCKED'
-            receipt = safe_file(work.parents[1], header['receipt'])
+            project_root = base if base is not None else work.parents[1]
+            receipt = safe_file(project_root, header['receipt'])
             if receipt.stat().st_size > MAX_RECEIPT_BYTES or store.digest(receipt.read_bytes()) != header['receipt_sha256']:
                 return 'BLOCKED'
         except (OSError, ValueError, KeyError, TypeError):
@@ -173,6 +169,7 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
                 'reason': 'No canonical task plan; retain bounded small-fix review workflow', 'approval': 'NOT_EVALUATED'}
     missing = missing_sources(base, data, work)
     results, check_indexes, ver_fresh = [], {}, {}
+    snapshot_task, observed_files = None, None
     for gate in config['gates']:
         if 'work_ids' in gate and work_id not in gate['work_ids']:
             continue
@@ -181,12 +178,15 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
         task = lifecycle.selected(data, gate['task_id'])
         if task['id'] not in check_indexes:
             check_indexes[task['id']] = {c['id']: (idx, c) for idx, c in enumerate(task['execution']['checks'])}
+        if snapshot_task != task['id']:
+            snapshot_task = task['id']
+            observed_files = lifecycle.snapshot(task, base)
         cidx = check_indexes[task['id']]
-        revision = scope_revision(task, base, gate, data, work)
+        revision = scope_revision(task, base, gate, data, work, files=observed_files)
         entries = []
         for identifier in gate['check_ids']:
             check = cidx.get(identifier, (-1, None))[1]
-            state = 'NOT_RUN' if check is None else check_observed(check, work, revision)
+            state = 'NOT_RUN' if check is None else check_observed(check, work, revision, base=base)
             if check is not None and state == 'PASS' and 'command' in gate:
                 try:
                     p = safe_file(base, (work / check['evidence']).relative_to(base).as_posix())
@@ -195,7 +195,8 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
                     header = json.loads(p.read_text(encoding='utf-8').splitlines()[0])
                     if header.get('gate_sha256') != gate_digest(gate) or header.get('gate') != gate['id']:
                         state = 'STALE'
-                    if header.get('command') != gate['command'] or check['command'] != json.dumps(gate['command'], separators=(',', ':')):
+                    recorded = header.get('command')
+                    if recorded not in (gate['command'], redact_command(gate['command'])) or check['command'] != json.dumps(recorded, separators=(',', ':')):
                         state = 'BLOCKED'
                 except (OSError, ValueError, IndexError, AttributeError):
                     state = 'BLOCKED'
@@ -218,13 +219,13 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
             vcurrent = ver_fresh[task['id']]
         else:
             vcurrent = True
-        if require_verification and gate['applicability'] == 'required' and (verification != 'passed' or not vcurrent):
+        if require_verification and gate['applicability'] == 'required' and state != 'WAIVED' and (verification != 'passed' or not vcurrent):
             state = 'BLOCKED'
         results.append({'id': gate['id'], 'category': gate['category'], 'applicability': gate['applicability'],
                         'reason': gate['reason'], 'status': state, 'checks': entries,
                         'verification': verification if vcurrent else 'stale'})
     required = [r for r in results if r['applicability'] == 'required']
-    status = 'PASS' if required and all(r['status'] == 'PASS' for r in required) else 'BLOCKED'
+    status = 'PASS' if required and all(r['status'] in ('PASS', 'WAIVED') for r in required) else 'BLOCKED'
     if data['plan']['approval'] != 'APPROVED' or missing:
         status = 'BLOCKED'
     if any(r['status'] == 'FAIL' for r in required):
@@ -240,7 +241,6 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
 def run_gate(project: Path | str, work_id: str, locator: str, gate_id: str, expected: str,
              authorization: str, trusted: bool = False, expected_config: str | None = None) -> dict:
     import platform
-    import subprocess
     base = Path(project).resolve()
     config, config_hash = configuration(base, locator)
     if not trusted or expected_config != config_hash:
@@ -261,50 +261,40 @@ def run_gate(project: Path | str, work_id: str, locator: str, gate_id: str, expe
         raise ValueError('All configured check IDs already used; add a new run ID')
     if missing_sources(base, data, work):
         raise ValueError('Declared engineering sources are missing')
-    revision = scope_revision(task, base, gate, data, work)
+    task_files = lifecycle.snapshot(task, base)
+    revision = scope_revision(task, base, gate, data, work, files=task_files)
     start = time.monotonic()
     timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
-    outcome, exit_code = 'BLOCKED', None
-    with tempfile.TemporaryFile() as stream:
-        proc = subprocess.Popen(gate['command'], cwd=base, stdout=stream, stderr=subprocess.STDOUT,
-                                shell=False, start_new_session=os.name != 'nt')
-        def stop():
-            if os.name == 'nt':
-                proc.kill()
-            else:
-                os.killpg(proc.pid, signal.SIGKILL)
-        try:
-            while proc.poll() is None:
-                if time.monotonic() - start >= gate.get('timeout_seconds', 60) or os.fstat(stream.fileno()).st_size > MAX_EVIDENCE_BYTES:
-                    stop()
-                    break
-                time.sleep(0.01)
-            proc.wait(timeout=5)
-            truncated = os.fstat(stream.fileno()).st_size > MAX_EVIDENCE_BYTES
-            if time.monotonic() - start < gate.get('timeout_seconds', 60) and not truncated:
-                exit_code = proc.returncode
-                outcome = 'PASS' if exit_code == 0 else 'FAIL'
-            stream.seek(0)
-            output = stream.read(MAX_EVIDENCE_BYTES).decode('utf-8', errors='replace')
-        finally:
-            if proc.poll() is None:
-                stop()
-                proc.wait(timeout=5)
-    if scope_revision(task, base, gate, data, work) != revision:
-        outcome = 'BLOCKED'
+    try:
+        capture = bounded_command(gate['command'], base, timeout=gate.get('timeout_seconds', 60),
+                                  maximum=MAX_EVIDENCE_BYTES, merge=True)
+        reason, exit_code = capture.interruption, capture.exit_code
+        output = capture.stdout.decode('utf-8', errors='replace')
+    except OSError:
+        reason, exit_code, output = 'COMMAND_UNAVAILABLE', None, ''
+    try:
+        if scope_revision(task, base, gate, data, work) != revision:
+            reason = reason or 'TASK_SCOPE_CHANGED'
+    except (OSError, ValueError):
+        reason = reason or 'TASK_SCOPE_UNAVAILABLE'
+    outcome = 'BLOCKED' if reason else 'PASS' if exit_code == 0 else 'FAIL'
     elapsed = round(time.monotonic() - start, 6)
     name = f'evidence/gate-{gate_id}-{uuid.uuid4().hex}.log'
     path = safe_file(base, (work / name).relative_to(base).as_posix(), False)
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = json.dumps({'gate': gate_id, 'command': gate['command'], 'config_sha256': config_hash, 'gate_sha256': gate_digest(gate),
-                       'result': outcome, 'elapsed_seconds': elapsed, 'source_snapshot': git_snapshot(base),
-                       'incomplete': outcome == 'BLOCKED', 'output_truncated': truncated}) + '\n' + output
-    raw = redact(body).encode('utf-8')
-    with path.open('xb') as target:
-        target.write(raw)
-    check = {'id': identifier, 'command': json.dumps(gate['command'], separators=(',', ':')), 'result': outcome,
+    command = redact_command(gate['command'])
+    header = json.dumps({'gate': gate_id, 'command': command, 'config_sha256': config_hash, 'gate_sha256': gate_digest(gate),
+                         'result': outcome, 'elapsed_seconds': elapsed, 'source_snapshot': git_snapshot(base),
+                         'incomplete': outcome == 'BLOCKED', 'interruption': reason,
+                         'output_truncated': reason == 'OUTPUT_LIMIT'}) + '\n'
+    raw = (header + redact(output)).encode('utf-8')[:MAX_EVIDENCE_BYTES].decode('utf-8', 'ignore').encode('utf-8')
+    with path.open('xb'):
+        pass
+    atomic_write(path, raw)
+    check = {'id': identifier, 'command': json.dumps(command, separators=(',', ':')), 'result': outcome,
              'exit_code': exit_code, 'environment': platform.platform() + '; Python ' + platform.python_version(),
-             'timestamp': timestamp, 'revision': revision, 'evidence': name, 'sha256': store.digest(raw)}
+             'timestamp': timestamp, 'revision': revision, 'scope_sha256': lifecycle.scope_digest(task_files),
+             'evidence': name, 'sha256': store.digest(raw)}
 
     def update(current):
         if configuration(base, locator)[1] != config_hash or scope_revision(lifecycle.selected(current, task['id']), base, gate, current, work) != revision:

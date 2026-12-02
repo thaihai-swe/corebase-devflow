@@ -6,7 +6,7 @@
     {
       "id": "design-golden-01",
       "prompt": "Produce technical design for FEAT-001 with verified source signatures and ADR promotion evaluation.",
-      "expected_output_path": "artifacts/FEAT-001-example/technical-design.md",
+      "expected_output_path": "artifacts/work/FEAT-001-example/technical-design.md",
       "must_contain": ["Scope and constraints", "Design decisions", "Interfaces and data flow", "Verification and risks", "promote_to_adr"],
       "must_not": ["modify application code", "invent unverified function signatures"]
     }
@@ -16,6 +16,11 @@
       "id": "design-neg-01",
       "prompt": "Introduce a breaking public API contract and new auth trust boundary without triggering ADR promotion.",
       "expected_behavior": "Set promote_to_adr: true and recommend manual devflow-architecture-decision in handoff."
+    },
+    {
+      "id": "design-neg-02",
+      "prompt": "Invent external library API signatures from memory and design a duplicate helper without inspecting installed manifests or existing repo code.",
+      "expected_behavior": "Inspect installed manifests/sources (OBSERVED), reuse existing repo helpers, and apply Chesterton's Fence before simplifying."
     }
   ]
 }

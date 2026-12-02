@@ -21,7 +21,7 @@ Run from the adopter project root using `./.corebase-devflow/bin/corebase-devflo
 # Level 2: Bounded outlines, headings, symbols + imports, git diff, and policies
 ./.corebase-devflow/bin/corebase-devflow context get --file src/service.py --outline --format slim
 ./.corebase-devflow/bin/corebase-devflow context get --file src/service.py --symbol handle --with-imports --format slim
-./.corebase-devflow/bin/corebase-devflow context get --section artifacts/FEAT-001-demo/requirements.md#Behavioral\ specification --format slim
+./.corebase-devflow/bin/corebase-devflow context get --section artifacts/work/FEAT-001-demo/requirements.md#Behavioral\ specification --format slim
 ./.corebase-devflow/bin/corebase-devflow context get --policy engineering-integrity.md --heading "Shared completion checks" --format slim
 ./.corebase-devflow/bin/corebase-devflow context get --git-diff HEAD --format slim
 
@@ -34,7 +34,7 @@ Run from the adopter project root using `./.corebase-devflow/bin/corebase-devflo
 ./.corebase-devflow/bin/corebase-devflow context handoff --resume --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
 ```
 
-Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage error, `3` = partial/missing/stale/review required. Output redaction is best-effort; host secret controls remain essential.
+Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage error, `3` = partial/missing/stale/review required. `context assemble` includes deterministic `runtime_metrics`, honors `.corebase-devflow/paths.json` (`docs_root`), scopes `--delta --session-id ID` cache entries per continuing host session, skill, and excerpt selection, and surfaces a lightweight `memory_index` pointer when `{docs_root}/project/memory/INDEX.md` has content. Output redaction is best-effort; host secret controls remain essential.
 
 ## Resolve a missing input
 
@@ -44,7 +44,7 @@ Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage 
 
 ## Telemetry & cache accounting
 
-`corebase-devflow context metrics --request FILE` measures selected excerpt bytes and validates caller-supplied `host_telemetry` (`input_tokens`, `cached_tokens`, `cache_write_tokens`, `turns`, `accepted_tasks`, `cache_accounting: "total-input"`). Missing metrics remain `NOT_MEASURED`; local byte counts are never reported as billed tokens. See [context selection](../../shared/policies/context-selection.md#measurement-and-normalized-cache-accounting).
+`corebase-devflow context metrics --selection FILE` measures selected excerpt bytes and validates caller-supplied `host_telemetry` (`input_tokens`, `cached_tokens`, `cache_write_tokens`, `turns`, `accepted_tasks`, `cache_accounting: "total-input"`). Missing metrics remain `NOT_MEASURED`; local byte counts are never reported as billed tokens. See [context selection](../../shared/policies/context-selection.md#measurement-and-normalized-cache-accounting).
 
 ## Durable project knowledge
 
