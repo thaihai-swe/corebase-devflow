@@ -51,6 +51,10 @@ The hierarchy below defines *scope and responsibility*, not automatic approval p
 - Starter files copied to adopter projects live in [`../workspace-assets/`](../workspace-assets/). Those are **not** maintainer specifications.
 - Claims use **implemented**, **documented**, or **not verified** precisely. Package checks do not prove AI behavior, host invocation, or human approval. See [architecture.md](specs/architecture.md), [system-design.md](specs/system-design.md), and [live-pilot-evaluation.md](guides/live-pilot-evaluation.md).
 
+## Visualizations
+
+Structured architecture, workflow, context, and governance diagrams live under [`visualizations/`](visualizations/README.md) (`01-product` through `07-quality-and-governance`). These explanatory diagrams do not override contracts in `skills/` and `shared/`, or constitute evidence that a workflow was executed.
+
 ## External methodology references
 
 CoreBase DevFlow adapts selected engineering intelligence practices (anti-rationalization cues, source-driven grounding, test adequacy, and risk-based challenge) into its own architecture with zero runtime dependency on external repositories:

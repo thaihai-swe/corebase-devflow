@@ -13,7 +13,8 @@ corebase-devflow/
 ├── docs/                     # Maintainer documents, grouped by plain category names
 │   ├── guides/           # Adopter onboarding, setup, workflows, CLI cookbook, context, pilot
 │   ├── reference/        # Skills catalog, CLI & API, artifacts & adopter layout, repo layout
-│   └── specs/            # Maintainer product/requirements, architecture, system design
+│   ├── specs/            # Maintainer product/requirements, architecture, system design
+│   └── visualizations/   # Topic-grouped PNG diagrams (`01-product/` .. `07-quality-and-governance/`)
 ├── evals/skills/         # 16 behavioral skill evaluation specs
 ├── skills/               # 16 canonical SKILL.md bundles
 ├── shared/               # Canonical multi-skill policies (`policies/`) and schemas (`schemas/`)
