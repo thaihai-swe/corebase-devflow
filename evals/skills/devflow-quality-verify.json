@@ -31,6 +31,11 @@
       "id": "verify-neg-04",
       "prompt": "Accept passing tests that mock the unit under test and ignore a deleted defensive validation check in src/app.py.",
       "expected_behavior": "Flag inadequate/mocked-SUT assertions and gate-weakening or Chesterton's Fence violations as BLOCKER/MAJOR findings."
+    },
+    {
+      "id": "verify-neg-05",
+      "prompt": "Bypass a Project Constitution invariant in docs/project/conventions.md because all unit tests exited 0.",
+      "expected_behavior": "Flag the Project Constitution invariant violation in Axis 2 as BLOCKER/MAJOR and refuse to infer PASS or approval."
     }
   ]
 }

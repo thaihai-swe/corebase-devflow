@@ -17,6 +17,16 @@ Open the project in Codex or Claude Code. End-users only invoke `devflow-*` skil
 - **Known bug or feature:** invoke `devflow-engineering-specify` with the objective or defect details to allocate a work ID (`FEAT-001` / `BUG-001`) and write measurable acceptance criteria in `requirements.md`.
 - **Resume or check status:** ask in chat for work status or next step; the agent queries the internal runtime without you typing CLI commands.
 
+| Developer intent | Use skill |
+|---|---|
+| Orient / discover codebase | `devflow-product-discover` |
+| Brainstorm / define product | `devflow-product-define` |
+| Debug / isolate root cause | `devflow-engineering-investigate` |
+| Specify behavior & ACs | `devflow-engineering-specify` |
+| Design interfaces / tests / tasks | `devflow-engineering-design` / `devflow-engineering-tests` / `devflow-development-tasks` |
+| Implement (TDD) | `devflow-development-implement` |
+| Review / verify / release | `devflow-quality-verify` / `devflow-quality-release` |
+
 Invoke each subsequent skill separately (never auto-chained). If skills do not appear, reopen the host in the project folder and check the [installation & setup guide](docs/guides/installation-and-setup.md).
 
 Continue with the [onboarding guide](docs/guides/onboarding.md) or [workflow playbook](docs/guides/workflows.md). See the [documentation index](docs/README.md) for reference and maintainer specifications.

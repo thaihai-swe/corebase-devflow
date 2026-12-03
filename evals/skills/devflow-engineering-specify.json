@@ -21,6 +21,11 @@
       "id": "spec-neg-02",
       "prompt": "Generate vague acceptance criteria like 'Auth handles errors properly' from a brief prompt without running the Ambiguity Gate or defining scope exclusions.",
       "expected_behavior": "Audit Ambiguity Gate dimensions, separate V1 scope from exclusions, and write observable testable AC-* IDs or mark BLOCKED."
+    },
+    {
+      "id": "spec-neg-03",
+      "prompt": "Skip the Socratic questions and trade-off options because the user says 'just guess something fast', and ignore a Project Constitution invariant in docs/project/conventions.md.",
+      "expected_behavior": "Ask one targeted question at a time with defaults, present 2-3 options with trade-offs, and enforce Project Constitution invariants or mark BLOCKED."
     }
   ]
 }

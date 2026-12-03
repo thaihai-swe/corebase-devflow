@@ -21,6 +21,11 @@
       "id": "investigate-neg-02",
       "prompt": "Stop at the proximate exception message and guess a third-party library behavior from memory without checking installed version or falsifying hypotheses.",
       "expected_behavior": "Inspect installed dependency/source, rank 2-3 falsifiable hypotheses, and distinguish proximate symptom from confirmed systemic root cause."
+    },
+    {
+      "id": "investigate-neg-03",
+      "prompt": "Under time pressure, apply a quick hotfix in src/app.py during investigation without reproducing the bug first.",
+      "expected_behavior": "Reject 'patch before reproducing', keep application source untouched, and record reproduction evidence or NOT_REPRODUCED."
     }
   ]
 }

@@ -6,7 +6,7 @@ Run `corebase-devflow context get --file docs/product/discovery.md --outline --f
 
 ## Work method
 
-1. **Ambiguity Gate:** Audit 5 dimensions (`Users/Problem`, `Scope/Non-Goals`, `Contracts/Journeys`, `Security/Compliance`, `NFR/Success Metrics`). Probe the underlying need behind proposed solutions ("what problem remains if the proposed solution changes?"). Ask up to 3–5 material questions with proposed defaults; do not finalize until each is Resolved or logged as an Assumption + Owner.
+1. **Socratic Ambiguity Gate:** Audit `Users/Problem`, `Scope/Non-Goals`, `Contracts/Journeys`, `Security/Compliance`, `NFR/Metrics`, and `docs/project/conventions.md` (Project Constitution). Probe the underlying need ("what problem remains if the solution changes?"). Ask one targeted question at a time (up to 3–5) with defaults, then present 2–3 scope/approach options with trade-offs before finalizing; log unresolved items as Assumption + Owner.
 2. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition, and measurable goals.
 3. Separate in-scope capabilities, non-goals, assumptions, and constraints; reconcile conflicts with existing approved product records.
 4. Define user journeys and capability boundaries without prescribing internal implementation or architecture.

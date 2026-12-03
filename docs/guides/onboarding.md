@@ -1,6 +1,6 @@
 # Team onboarding
 
-Follow the [quickstart](../../QUICKSTART.md) to run `install.sh` once and confirm skill discovery. After installation, **end-users only invoke skills** (`$devflow-*` in Codex or `/devflow-*` in Claude Code)—skills call `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
+Follow the [quickstart](../../QUICKSTART.md) to run `install.sh` once and confirm skill discovery. After installation, **end-users only invoke skills**. Codex uses `$devflow-*` and Claude Code uses `/devflow-*`. OpenCode loads the same skills from `.opencode/skills/`; use that host's own skill invocation. Skills call `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
 
 ## 1. Mental Model & Repository Layout
 
@@ -10,15 +10,15 @@ Every CoreBase DevFlow repository separates four areas cleanly:
 |---|---|---|
 | `docs/` | Your team | Stable project knowledge: profile, conventions, glossary, product definition, optional SRS, system architecture, ADRs, optional roadmap, durable memory. |
 | `artifacts/` | Your team (per work item) | Scoped work records under `artifacts/work/FEAT-001-slug/` (or `BUG-*`, `EN-*`), plus optional `milestones/`, `releases/`, and `archive/`. |
-| `<host>/skills/` | Installer-managed | The 16 `devflow-*` skill bundles (`.agents/skills/` for Codex, `.claude/skills/` for Claude Code). **Never hand-edit.** |
+| `<host>/skills/` | Installer-managed | The 16 `devflow-*` skill bundles (`.agents/skills/` for Codex, `.claude/skills/` for Claude Code, `.opencode/skills/` for OpenCode). **Never hand-edit.** |
 | `.corebase-devflow/` | Installer-managed | Internal zero-dependency Python 3.9+ runtime invoked by skills (`bin/corebase-devflow`), shared protocol, SHA-256 `manifest.json`, `VERSION`, `.gitignore`, optional `paths.json` / `local.json`. |
 
 ### Five Golden Rules
 1. **Skills only, one per invocation:** Invoke skills manually (`$devflow-*` or `/devflow-*`). Skills suggest the next step—they never auto-chain, and you never need to type raw CLI commands.
 2. **Find a skill by responsibility:** The [skill catalog](../reference/skills.md) lists each skill and its main output.
 3. **Never treat `NOT_STARTED` starters as approved truth:** Starters provide structure until your team populates and explicitly accepts them in chat.
-4. **Never conflate the five orthogonal states:** Document (`NOT_STARTED|DRAFT|IN_REVIEW|ACCEPTED|BLOCKED|STALE|SUPERSEDED`), Task (`pending|in_progress|implemented|blocked`), Check (`NOT_RUN|PASS|FAIL|BLOCKED|DEFERRED|WAIVED`), Verification (`not_run|passed|failed|blocked|stale`), and Human Approval (`PENDING|APPROVED|REJECTED|BLOCKED|CONDITIONAL`).
-5. **No unrun `PASS` & no silent approval:** Every `PASS` requires a real command, exit code, revision, and saved evidence log. Skills record plan approvals or authorizations only after your explicit confirmation in chat.
+4. **Never conflate the five orthogonal states:** Document (`NOT_STARTED|DRAFT|IN_REVIEW|ACCEPTED|BLOCKED|STALE|SUPERSEDED`), Task (`pending|in_progress|implemented|blocked`), Check (`NOT_RUN|PASS|FAIL|BLOCKED|DEFERRED|WAIVED`), Verification (`not_run|passed|failed|blocked|stale`), and Human Approval (`NOT_APPROVED|APPROVED|REJECTED|BLOCKED|CONDITIONAL`).
+5. **No unrun `PASS` and no silent approval:** Every `PASS` requires a real command, exit code, revision, and saved evidence log. A chat confirmation can supply the name stored by `task approve --actor`. That ledger annotation does not prove reviewer identity and does not set human approval to `APPROVED`.
 
 ---
 
@@ -81,6 +81,6 @@ Run these when onboarding a repository, starting a major initiative, or updating
 
 ## 4. First-week Onboarding Checklist
 
-- [ ] Run `install.sh` once and confirm all 16 `devflow-*` skills appear in Codex or Claude Code.
+- [ ] Run `install.sh` once and confirm all 16 `devflow-*` skills appear in Codex, Claude Code, or OpenCode.
 - [ ] Invoke `devflow-product-discover` to verify installation health and populate `docs/project/project-profile.md`.
 - [ ] Ship one bug fix (`BUG-*`) or standard feature (`FEAT-*`) end to end by invoking each skill separately, finishing with an independent `devflow-quality-verify` review.

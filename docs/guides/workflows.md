@@ -2,17 +2,9 @@
 
 End-to-end delivery workflows: standalone features, bug fixes, greenfield, brownfield, milestones, architecture changes, verification, and recovery.
 
-## CoreBase DevFlow — artifact-first development workflows
-
 The standalone work item is the delivery unit. Project `docs/` holds stable knowledge; `artifacts/work/{work-id-and-name}/` holds work requirements, engineering records, and evidence. Application code and actual tests stay in their established directories. **Every skill requires a separate explicit user invocation.** No arrow or handoff authorizes the next skill.
 
-### Where to start: scenario-first navigation
-
-The [**Choose your development scenario** guide](#where-to-start-scenario-first-navigation) is the primary entry point for selecting work. It covers greenfield, standalone feature, quick bug fix, brownfield changes, architecture decisions, optional milestone coordination, release assessment, exploration, DevFlow maintenance, and resumption. The [practical prompt guide](../guides/cli-cookbook.md) gives a separate manual invocation example for each skill.
-
-**Conceptual lifecycle (not a mandatory sequence):** project foundation (discover / define / architecture) → optional roadmap and milestone → *independent work item* (optional investigate / specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. End-users only invoke skills—skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf. The roadmap does not authorize work, a milestone does not own work folders, a verification PASS does not authorize production release, and **no arrow invokes the next skill**.
-
-Use the [routing matrix](#where-to-start-scenario-first-navigation) to select a starting skill; then apply the risk, entry-input, source-freshness, evidence and manual-handoff rules below. Detailed procedures remain in their existing scenario-specific workflow guides.
+**Conceptual lifecycle (not a mandatory sequence):** project foundation (discover / define / architecture) → optional roadmap and milestone → *independent work item* (optional investigate / specify / design / tests / tasks / implement / verify, selected by scope and risk) → optional milestone or release assessment. Architecture-decision and system-knowledge are cross-cutting; system-maintain is for DevFlow itself. Skills run `./.corebase-devflow/bin/corebase-devflow` internally. The roadmap does not authorize work, a milestone does not own work folders, and a verification PASS does not authorize production release.
 
 ### Choose a risk-based mode
 
@@ -26,29 +18,28 @@ Select a mode from actual scope and risk, not from the number of documents desir
 
 Use existing authoritative scoped records where adequate. Capture decisions and evidence in existing artifacts; do not create files solely to satisfy the mode. If a required action is unavailable or not run, report the limitation and do not claim completion. Review [live pilot evaluation](../guides/live-pilot-evaluation.md) for assessing outcomes; it is not evidence that pilots have run.
 
-### 1. Standalone feature, bug, or enhancement
+### Where each scenario is specified
 
-Start with existing repository conventions and sources. For new work, manually invoke `devflow-engineering-specify` to create `requirements.md` with bounded behavior and measurable ACs. Use independent IDs such as `FEAT-001`, `BUG-001`, or `EN-001`, or preserve the project's existing IDs. No roadmap or milestone is required. Read a project-wide SRS when one exists and applies; do not invent one as an entry gate.
+Each scenario is written once, in the procedure below. Create a record only when that stage runs.
 
-The reference flow is specify → design → tests → tasks → implement → verify. Select the shortest safe flow based on risk and available approved inputs. Existing valid requirements or design can be reused. Explain omitted stages, retain required approvals, reproduce defects, and obtain regression and security evidence as applicable. Create records only when their stage is performed; do not pre-create placeholders.
+| Scenario | Procedure |
+|---|---|
+| Standalone feature, bug, or enhancement | [Standalone feature development](#standalone-feature-development) |
+| Unknown or known bug | [Focused bug fix and incident investigation](#focused-bug-fix-incident-investigation) |
+| New product | [Greenfield development](#greenfield-development) |
+| Existing codebase | [Brownfield development](#brownfield-development) |
+| Milestone coordination | [Optional milestone coordination](#optional-milestone-coordination) |
+| Architecture change | [Architecture change](#architecture-change) |
+| Verification and release | [Verification and release-readiness workflow](#verification-and-release-readiness-workflow) |
+| Recovery and exceptions | [Workflow decisions and exceptional paths](#workflow-decisions-and-exceptional-paths) |
 
-### 2. Optional milestone coordination
+Prompt examples for each skill are in the [CLI cookbook](../guides/cli-cookbook.md).
 
-Use `devflow-planning-roadmap` only when a roadmap adds value. Manually invoke `devflow-planning-milestone` to create `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md`, plus `milestone-requirements.md` only when needed. The plan references existing or planned standalone work paths and dependencies; it does not create engineering-stage placeholders, own work folders, or impose milestone-derived work IDs.
+### Resumption
 
-Execute each work item through its risk-based manual flow. Adding it to a milestone does not rename or move it. When assessing milestone completion, manually invoke `devflow-quality-release` for `milestone-verification.md`, with work reports and cross-work integration evidence. A work PASS is not milestone completion or release approval.
+Use the selected skill contract for exact input and output paths. Do not load the entire skill catalog during an invocation. Existing authoritative inputs may satisfy a stage without creating duplicate documents.
 
-### 3. Existing-codebase changes and releases
-
-Inspect current code, tests, approved requirements, and evidence before changing behavior. Use `devflow-product-discover` where useful, not as a mandatory ceremony. Specify a bounded behavior delta and regression criteria in the selected standalone work record. Preserve historical sources and IDs until explicit owner-approved reconciliation.
-
-For a release, manually invoke `devflow-quality-release` to assess selected work, integration, compatibility, operational risks, and applicable milestone evidence. Write `artifacts/releases/{release-id-and-name}/release-readiness.md`. Releases can span milestones or have none. A readiness recommendation is not authorized approval.
-
-### Output routing and resumption
-
-Use the [skill responsibility and routing matrix](../specs/system-design.md) and selected skill contract for exact input/output paths. Do not load the entire skill catalog during an invocation. Existing authoritative inputs may satisfy a stage without creating duplicate documents.
-
-For a resumed or next manually invoked engineering stage, choose reference-only reuse when references suffice, or bounded assembly (`context assemble --format slim`) when details are needed. Omit `--from-skill` for fresh contract resolution when no receipt exists. Run `corebase-devflow check --work-id ID` for unified artifact, context, and freshness validation; consult the [shared workflow contract](../../shared/policies/workflow-and-handoffs.md) and [target structure](../reference/artifacts.md).
+For a resumed engineering stage, choose reference-only reuse when references suffice, or bounded assembly (`context assemble --format slim`) when details are needed. Omit `--from-skill` when no receipt exists. Run `corebase-devflow check --work-id ID` for structural artifact and freshness validation. Normative handoff fields are in the [shared workflow contract](../../shared/policies/workflow-and-handoffs.md). Target paths are in [artifacts](../reference/artifacts.md).
 
 ---
 
@@ -75,8 +66,8 @@ Use `workflow route --profile standard` to view the normal skill path; explicitl
 ### Run a ledger-backed feature (skill-first)
 
 1. Invoke `devflow-engineering-specify` with your feature objective (the skill allocates `FEAT-001` internally via `workflow init-work`). Then invoke `devflow-engineering-design`, `devflow-engineering-tests`, and `devflow-development-tasks` separately to produce the technical design, test plan, and `implementation-tasks.json` (`plan.approval: NOT_APPROVED`).
-2. Review the generated task plan. When ready, invoke `devflow-development-implement` with explicit approval in chat (for example: *"Approve plan and implement T001 for FEAT-001 as Alice"*). If approval is not stated, the skill pauses and asks you to confirm before recording approval/authorization internally, running `task start`, capturing checks via `task check --run`, and finishing `T001`.
-3. Open a fresh session and invoke `devflow-quality-verify` for `FEAT-001` (`T001`), naming an evaluator distinct from the implementer. The skill inspects the diff and evidence, runs optional enabled review providers (such as `open-code-review`), writes `verification-report.md` first, records verification authorization internally, and updates `tasks[].verification`.
+2. Review the generated task plan. When ready, invoke `devflow-development-implement` and name the actor and the task (for example: *"Record plan authorization for T001 of FEAT-001 as Alice, then implement it"*). If that statement is missing, the skill pauses. The name is written with `task approve --actor`. That write stores the named actor on the task ledger. It does not prove reviewer identity, and it does not set human approval to `APPROVED`. After the ledger annotation, the skill runs `task start`, captures checks via `task check --run`, and finishes `T001`.
+3. Open a fresh session and invoke `devflow-quality-verify` for `FEAT-001` (`T001`), naming an evaluator distinct from the implementer. The skill inspects the diff and evidence, runs optional enabled review providers (such as `open-code-review`), writes `verification-report.md` first, and updates `tasks[].verification`. Leave human approval `NOT_APPROVED` until an authorized reviewer accepts the work.
 
 See [CLI & Python API](../reference/cli-and-api.md) for the underlying internal CLI commands executed by these skills.
 
@@ -194,7 +185,7 @@ Use `check --work-id` to inspect declared artifact and delta consistency; the re
 | Architecture change | Architecture decision → requirement impact → affected stages → verification | Record superseded decision and blocked dependent artifacts |
 | Interrupted task | Compare completed/pending task IDs, source snapshot, dirty/unknown tree and recheck state; resume incomplete owned step only after required source reinspection | Mark stale evidence and rebuild only affected links |
 | Stale source evidence | Identify source revision change → impact assessment → revalidate dependent artifacts | Block claims depending on superseded source |
-| Approval required | Provide evidence and request authorized reviewer; do not infer approval | Mark status AWAITING_REVIEW |
+| Approval required | Provide evidence and request an authorized reviewer; do not infer approval | Leave human approval `NOT_APPROVED` |
 
 ### Human review checklist
 Check scope and idempotent ownership, source references, negative/error cases, source revision, test-to-AC mapping, change-impact links, evidence provenance, and rollback/recovery consequences. Condensing steps does not waive mandatory security or verification checks.

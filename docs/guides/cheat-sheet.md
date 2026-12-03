@@ -32,7 +32,9 @@
 | High-risk / architecture change | `devflow-architecture-decision` | `specify` → `design` (+ `architecture-decision`) → `tests` → `tasks` → `implement` → `verify` → `release` |
 | Resume / check status | Ask in chat (`workflow next`) | `workflow next` → `context assemble` |
 
-## Daily CLI Commands
+## Internal runtime commands
+
+Skills call these on your behalf. Maintainers can run them directly. A user does not need to type them to do the work. `task approve --actor` stores the named actor on the task ledger. It does not prove reviewer identity, and it does not set human approval to `APPROVED`.
 
 ```bash
 # Start work (use --quick to fast-track localized fixes, or --from-incident FILE)
@@ -65,4 +67,4 @@ corebase-devflow doctor --check-all
 - **Task:** `pending | in_progress | implemented | blocked`
 - **Check:** `NOT_RUN | PASS | FAIL | BLOCKED | DEFERRED | WAIVED`
 - **Verify:** `not_run | passed | failed | blocked | stale`
-- **Approval:** `APPROVED | REJECTED | BLOCKED | CONDITIONAL | PENDING`
+- **Approval:** `NOT_APPROVED | APPROVED | REJECTED | BLOCKED | CONDITIONAL`

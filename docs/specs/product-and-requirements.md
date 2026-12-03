@@ -10,7 +10,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 CoreBase DevFlow combines a repository-native AI Software Engineering Harness, Project Documentation and Template Kit, and Context Engineering Harness. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Nine reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
 
 ### Intended users
-- Engineers using Codex, Claude Code or a compatible coding host with file access.
+- Engineers using a supported coding host: Codex (`.agents`), Claude Code (`.claude`), or OpenCode (`.opencode`). A custom host root must be a safe project-relative path.
 - Technical leads and reviewers requiring traceable, reviewable artifacts.
 - Teams building greenfield products, modifying existing applications, or delivering milestone-driven plans.
 
@@ -79,7 +79,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 | Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
-| Host aliases | Codex `.agents/`, Claude `.claude/`, custom relative root | Real host discovery is not independently established |
+| Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root | Real host discovery is not independently established |
 | Provider integration | Registry and opt-in command utility | No automatic provider install, authentication or sandbox |
 | Package and artifact checks | Local-link/skill checks and opt-in generated artifact validator | PASS does not imply tests or approval |
 | Reproducible distribution | Stable ZIP metadata and filtered caches | Reproducibility depends on unchanged input files |

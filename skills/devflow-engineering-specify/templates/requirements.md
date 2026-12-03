@@ -24,6 +24,10 @@ approval: NOT_APPROVED
 ### Interfaces, constraints and brownfield delta
 - Affected interfaces/data/security constraints: UNKNOWN
 - Observed existing behavior vs. proposed change: UNKNOWN
+- Brownfield spec delta (when modifying existing behavior; declare `workflow set-delta` if updating governing SRS):
+  - `ADDED`: UNKNOWN
+  - `MODIFIED`: UNKNOWN
+  - `REMOVED`: UNKNOWN
 
 ### Acceptance criteria
 | AC ID | Scenario (Given / When / Then) | Negative / boundary rule | Verification method |

@@ -17,6 +17,7 @@ If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `-
 ## Decision rules and boundaries
 
 - Diagnostics-only skill: may run read-only probes, `git log`/`git bisect`, and existing tests, and write only `investigation.md` + `evidence/` logs. Never edit application source code, modify existing tests, commit changes, infer approval, or auto-invoke the next skill. Keep any temporary probe script outside tracked app paths and delete it before finishing.
+- **Red Flags (Reject):** "Patch before reproducing", "Guess library behavior from memory", "Stop at the proximate exception without tracing callers".
 
 ## Output and handoff
 

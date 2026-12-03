@@ -9,7 +9,11 @@ approval: NOT_APPROVED
 
 ## Purpose and maintenance
 
-Record project-wide engineering standards and shared code-level design conventions with their applicable paths and evidence. System topology belongs in `docs/architecture/overview.md`; feature contracts belong in `artifacts/work/{work-id-and-name}/technical-design.md`. This is an adaptable template, not an adopted rulebook.
+Record project-wide engineering standards, non-negotiable invariants (project constitution), and shared code-level design conventions with their applicable paths and evidence. System topology belongs in `docs/architecture/overview.md`; feature contracts belong in `artifacts/work/{work-id-and-name}/technical-design.md`. This is an adaptable template, not an adopted rulebook.
+
+## Project Constitution (non-negotiable invariants)
+
+UNKNOWN — Record 3–7 hard invariants that every feature, design, and verification pass must uphold (for example: trust boundaries, data-integrity guarantees, zero-downtime migration rules, or banned patterns). Leave `UNKNOWN` until confirmed by maintainers.
 
 ## Naming and code organization (required)
 

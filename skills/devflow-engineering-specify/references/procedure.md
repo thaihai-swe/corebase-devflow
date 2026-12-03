@@ -7,9 +7,9 @@ For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--f
 ## Work method
 
 1. Inspect existing artifacts/IDs (`investigation.md` if present). Preserve IDs/paths; allocate unused `FEAT-001`, `BUG-001`, or `EN-001`.
-2. **Ambiguity Gate (`grill-with-docs`):** Audit `Scope`, `Edge/Failure Modes`, `Contracts/Data`, `Security/Permissions`, and `Test Oracles`. Ask 3–5 targeted questions with defaults for ambiguities; finalize only when Resolved or logged as Assumption + Owner.
-3. Record objective, V1 scope vs. explicit exclusions/deferred items, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without duplicating SRS text.
-4. For brownfield work, inspect current behavior via bounded reads (`context get --file PATH --outline --format slim`) and separate observed facts from proposed deltas.
+2. **Socratic Gate (`grill-with-docs`):** Audit `Scope`, `Edge/Failure`, `Contracts`, `Security`, `Oracles`, and `docs/project/conventions.md` (Constitution). Ask 1 question at a time (up to 3–5) with defaults, then give 2–3 options with trade-offs; finalize when Resolved or Assumption + Owner.
+3. Record objective, V1 scope vs. exclusions, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without copying SRS text.
+4. For brownfield work, inspect current behavior (`context get --file PATH --outline --format slim`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. If modifying a governing SRS, declare an inline delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
 7. For bounded work omitting design or task stages, record an explicit omission via `workflow set-omission`.
