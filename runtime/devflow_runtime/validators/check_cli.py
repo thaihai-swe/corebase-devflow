@@ -23,9 +23,9 @@ from ..workflow.living_specs import preview as delta_preview
 from .artifacts import check_docs, check_work_artifacts
 
 
-def run_check_docs(project: Path | str, *, strict: bool = False) -> dict:
+def run_check_docs(project: Path | str, *, strict: bool = False, check_okf: bool = False) -> dict:
     base = Path(project).resolve()
-    findings = check_docs(base)
+    findings = check_docs(base, check_okf=check_okf)
     must_blocks = [f for f in findings if f['severity'] == MUST_BLOCK]
     warns = [f for f in findings if f['severity'] == SHOULD_WARN]
     blocked = bool(must_blocks) or (strict and bool(warns))
@@ -113,6 +113,7 @@ def main(argv=None) -> int:
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id')
     parser.add_argument('--docs', action='store_true', help='Check adopter docs/ frontmatter, acceptance hygiene, and internal links')
+    parser.add_argument('--okf', action='store_true', help='Include Open Knowledge Format (OKF v0.3) conformance checks with --docs')
     parser.add_argument('--milestone-id')
     parser.add_argument('--strict', action='store_true', help='Fail on SHOULD_WARN findings too')
     parser.add_argument('--impact', action='store_true', help='Include declared dependency impact analysis')
@@ -126,7 +127,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.docs and not args.work_id:
-            result = run_check_docs(args.project, strict=args.strict)
+            result = run_check_docs(args.project, strict=args.strict, check_okf=args.okf)
         elif args.work_id:
             expected = bounded_json(safe_file(args.project, args.expected_sources, True), 65_536) if args.expected_sources else None
             result = run_check(
@@ -135,7 +136,7 @@ def main(argv=None) -> int:
                 changed_files=args.changed_file, changed_ids=args.changed_id, base_revision=args.base_revision,
             )
             if args.docs:
-                doc_findings = check_docs(args.project)
+                doc_findings = check_docs(args.project, check_okf=args.okf)
                 result['findings'].extend(doc_findings)
                 must_blocks = [f for f in result['findings'] if f['severity'] == MUST_BLOCK]
                 warns = [f for f in result['findings'] if f['severity'] == SHOULD_WARN]

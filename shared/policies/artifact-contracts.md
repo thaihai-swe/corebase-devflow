@@ -6,6 +6,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 
 | Artifact | Default path | Sole owner skill |
 |---|---|---|
+| OKF bundle index & changelog | `docs/index.md`, `docs/log.md` | project documentation index / maintainers |
 | Project profile | `docs/project/project-profile.md` | `devflow-product-discover` |
 | Discovery report | `docs/product/discovery.md` | `devflow-product-discover` |
 | Product definition / SRS | `docs/product/product-definition.md`, `docs/product/requirements.md` | `devflow-product-define` |
@@ -20,7 +21,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 | Implementation task ledger | `artifacts/work/{work-id-and-name}/implementation-tasks.json` | Plan/specs: `devflow-development-tasks`; `tasks[].execution`: `devflow-development-implement`; `tasks[].verification`: `devflow-quality-verify` |
 | Verification report | `artifacts/work/{work-id-and-name}/verification-report.md` | `devflow-quality-verify` |
 | Release readiness / milestone verification | `artifacts/releases/{release-id-and-name}/release-readiness.md` (+ optional `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`) | `devflow-quality-release` |
-| Knowledge record & index | `docs/project/memory/{work_id}.md`, `docs/project/memory/INDEX.md` | `devflow-system-knowledge` |
+| Knowledge record & index | `docs/project/memory/{work_id}.md`, `docs/project/memory/index.md` (legacy `INDEX.md` accepted) | `devflow-system-knowledge` |
 | Skill diagnostics | `docs/project/maintenance/{work_id}/skill-diagnostics.md` | `devflow-system-maintain` |
 
 ## Stable identifiers and archival

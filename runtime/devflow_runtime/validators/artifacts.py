@@ -26,17 +26,12 @@ APPLICABILITY_BLOCK = re.compile(r'^```devflow-stage-applicability-json[ \t]*\n(
 
 
 def frontmatter(text: str) -> dict | None:
-    if not text.startswith('---\n'):
+    from ..okf import parse_yaml_frontmatter
+
+    meta, _, err = parse_yaml_frontmatter(text)
+    if err or meta is None:
         return None
-    parts = text.split('---\n', 2)
-    if len(parts) != 3:
-        return None
-    values = {}
-    for line in parts[1].splitlines():
-        if ':' in line and not line.startswith((' ', '\t')):
-            key, val = line.split(':', 1)
-            values[key.strip()] = val.strip().strip('"\'')
-    return values
+    return meta
 
 
 def load_artifact_headings() -> dict:
@@ -226,10 +221,10 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
     return findings
 
 
-def check_docs(root: Path | str) -> list[dict]:
-    """Validate adopter docs/ frontmatter, acceptance hygiene, and relative Markdown links."""
-    from urllib.parse import unquote
-    from ..common import document_placeholders, document_status, load_project_paths, parse_frontmatter, project_file
+def check_docs(root: Path | str, *, check_okf: bool = False) -> list[dict]:
+    """Validate adopter docs/ frontmatter, acceptance hygiene, relative Markdown links, and optional OKF v0.3 rules."""
+    from ..common import document_placeholders, document_status, load_project_paths, project_file
+    from ..okf import find_broken_links, parse_yaml_frontmatter, trust_findings, validate_okf_document
 
     base = Path(root).resolve()
     docs_rel = load_project_paths(base)['docs_root']
@@ -238,27 +233,30 @@ def check_docs(root: Path | str) -> list[dict]:
     if not docs_dir.is_dir() or docs_dir.is_symlink():
         return [{'severity': MUST_BLOCK, 'code': 'MISSING_DOCS_ROOT', 'path': docs_rel,
                  'message': f'Docs directory not found or unsafe: {docs_rel}'}]
+    if check_okf and 'index.md' not in {e.name for e in docs_dir.iterdir()}:
+        findings.append({'severity': SHOULD_WARN, 'code': 'OKF_MISSING_ROOT_INDEX', 'path': f'{docs_rel}/index.md',
+                         'message': 'Bundle root index.md not found (recommended OKF v0.3 entry point)'})
     for md in sorted(docs_dir.rglob('*.md')):
         if md.is_symlink() or not md.is_file():
             continue
         rel = md.relative_to(base).as_posix()
         text = md.read_text(encoding='utf-8', errors='replace')
-        meta = parse_frontmatter(text)
-        status = document_status(text)
-        if not meta:
-            findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel,
-                             'message': 'Missing YAML frontmatter metadata'})
-        elif status == 'ACCEPTED':
-            approval_val = (meta.get('approval') or '').upper()
-            if approval_val == 'NOT_APPROVED' or document_placeholders(text):
-                findings.append({'severity': MUST_BLOCK, 'code': 'UNSUPPORTED_ACCEPTANCE', 'path': rel,
-                                 'message': 'ACCEPTED document still contains NOT_APPROVED or unresolved placeholders'})
-        for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', text):
-            ref = unquote(raw.strip('<>').split('#')[0].strip())
-            if not ref or '://' in ref or ref.startswith(('mailto:', '{{')):
-                continue
-            target = (md.parent / ref).resolve()
-            if not target.is_relative_to(base) or not target.exists():
-                findings.append({'severity': SHOULD_WARN, 'code': 'BROKEN_DOC_LINK', 'path': rel,
-                                 'message': f'Broken relative link: {ref}'})
+        meta, body, parse_err = parse_yaml_frontmatter(text)
+        low_meta = {k.lower(): v for k, v in meta.items()} if isinstance(meta, dict) else {}
+        if parse_err:
+            findings.append({'severity': MUST_BLOCK, 'code': 'OKF_INVALID_YAML', 'path': rel, 'message': parse_err})
+        elif not low_meta:
+            findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel, 'message': 'Missing YAML frontmatter metadata'})
+        else:
+            if document_status(text) == 'ACCEPTED':
+                if str(low_meta.get('approval') or '').upper() == 'NOT_APPROVED' or document_placeholders(text):
+                    findings.append({'severity': MUST_BLOCK, 'code': 'UNSUPPORTED_ACCEPTANCE', 'path': rel,
+                                     'message': 'ACCEPTED document still contains NOT_APPROVED or unresolved placeholders'})
+            if check_okf:
+                okf_findings, _ = validate_okf_document(meta, body, rel, is_root_index=(md.parent == docs_dir and md.name == 'index.md'))
+                findings.extend(okf_findings)
+            else:
+                tf, _ = trust_findings(low_meta, rel)
+                findings.extend(tf)
+        findings.extend(find_broken_links(base, md, body if meta is not None else text, rel, code='BROKEN_DOC_LINK'))
     return findings

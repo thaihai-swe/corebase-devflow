@@ -1,8 +1,9 @@
 ---
+type: ArchitectureDecision
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-architecture-decision
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

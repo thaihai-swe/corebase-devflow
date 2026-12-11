@@ -8,4 +8,5 @@ SCHEMA_VERSIONS = {
     'skill_contract': '1',
     'implementation_tasks': '2',
     'pilot_observations': '2',
+    'okf': '0.3',
 }

@@ -1,7 +1,8 @@
 ---
+type: ProductDefinition
 status: DRAFT
 owner_skill: devflow-product-define
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

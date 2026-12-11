@@ -1,8 +1,9 @@
 ---
+type: WorkRequirements
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-specify
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

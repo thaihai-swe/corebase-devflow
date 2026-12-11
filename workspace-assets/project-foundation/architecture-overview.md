@@ -1,7 +1,8 @@
 ---
+type: ArchitectureOverview
 status: NOT_STARTED
 owner: devflow-architecture-design
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

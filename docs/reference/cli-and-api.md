@@ -15,6 +15,7 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 | `devflow_runtime/workflow/` | Cost-aware routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), `workflow` CLI |
 | `devflow_runtime/quality.py` | Stack preset init (`quality init`), gate validation, execution, CI ingestion, evaluation |
 | `devflow_runtime/providers.py` | Explicit opt-in external provider registry (`list`, `check`, `run`) |
+| `devflow_runtime/okf.py` | Open Knowledge Format (OKF v0.3) stdlib YAML 1.2 subset parser, trust/freshness derivation, bundle validator, and exporter |
 | `devflow_runtime/doctor.py` | Installation manifest, version, and starter diagnostics (`--fix-safe`) |
 
 ## Exit codes
@@ -34,11 +35,12 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 |---|---|---|
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
 | `task` | `show`, `list`, `next`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
-| `check` | Unified validator: `--work-id`, `--docs`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
+| `check` | Unified validator: `--work-id`, `--docs`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
 | `workflow` | `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `providers` | `list`, `check`, `run --provider ID --action NAME [--work-id ID] --trust-project-registry` (exit `3` on `FAIL\|BLOCKED\|TIMEOUT`) | `devflow_runtime.providers` |
+| `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
 | `doctor` | Diagnostics (`doctor [--fix-safe\|--check-all]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
 
 ### Context CLI (`context`)
@@ -65,6 +67,8 @@ corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Revi
 corebase-devflow task check T001 --work-id FEAT-001 --expected DIGEST --authorization auth.json --run -- python3 -m unittest
 corebase-devflow task verify T001 --work-id FEAT-001 --from-report --evidence evidence/CHECK.log --expected DIGEST --authorization auth.json
 corebase-devflow quality init --stack python
+corebase-devflow okf validate --include-work
+corebase-devflow okf export --output dist/okf-bundle --license Apache-2.0
 corebase-devflow doctor --fix-safe
 ```
 

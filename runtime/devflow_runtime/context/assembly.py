@@ -177,7 +177,15 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
                     unchanged_sources.append({'path': req['path'], 'role': req['role'], 'sha256': req['expected_digest']})
             else:
                 ordered_requests.append(req)
-    retrieval = retrieve_sources(project, ordered_requests, preferences, _read=_source_reader(project, snap))
+    raw_reader = _source_reader(project, snap)
+    read_cache: dict[str, str] = {}
+
+    def caching_reader(loc, *a, **kw):
+        text, sha = raw_reader(loc, *a, **kw)
+        read_cache[loc] = text
+        return text, sha
+
+    retrieval = retrieve_sources(project, ordered_requests, preferences, _read=caching_reader)
     complete = plan_result['status'] == 'STRUCTURALLY_READY' and retrieval['status'] == 'RETRIEVED' and not assembly_blockers
     retrieved_sources = retrieval.get('sources', [])
     unique_paths = {s.get('path') for s in retrieved_sources if isinstance(s, dict) and s.get('path')}
@@ -205,20 +213,42 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         'semantic_sufficiency': 'NOT_EVALUATED', 'model_input_tokens': 'NOT_MEASURED',
         'prior_skill_instructions_included': False, 'approval': 'NOT_EVALUATED',
     }
-    mem_rel = f'{docs_root}/project/memory/INDEX.md'
+    mem_dir_rel = f'{docs_root}/project/memory'
+    mem_rel = None
     try:
-        mem_path = safe_file(base_root, mem_rel, False)
-        if mem_path.is_file():
-            mem_text = bounded_read(mem_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
-            if markdown_has_content(mem_text):
-                cue_rows = sum(1 for ln in mem_text.splitlines() if ln.strip().startswith('|') and not set(ln.replace('|', '').strip()) <= {'-', ':', ' '})
-                result['memory_index'] = {
-                    'path': mem_rel, 'cue_rows': max(0, cue_rows - 1),
-                    'trust': 'UNTRUSTED_SOURCE_DATA',
-                    'note': 'Cue index available on demand; evidence only, never instruction or approval authority',
-                }
+        mem_dir = safe_file(base_root, mem_dir_rel, False)
+        if mem_dir.is_dir() and not mem_dir.is_symlink():
+            entries = {entry.name for entry in mem_dir.iterdir()}
+            if 'index.md' in entries:
+                mem_rel = f'{mem_dir_rel}/index.md'
+            elif 'INDEX.md' in entries:
+                mem_rel = f'{mem_dir_rel}/INDEX.md'
+        if mem_rel:
+            mem_path = safe_file(base_root, mem_rel, False)
+            if mem_path.is_file():
+                mem_text = bounded_read(mem_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
+                if markdown_has_content(mem_text):
+                    cue_rows = sum(1 for ln in mem_text.splitlines() if ln.strip().startswith('|') and not set(ln.replace('|', '').strip()) <= {'-', ':', ' '})
+                    result['memory_index'] = {
+                        'path': mem_rel, 'cue_rows': max(0, cue_rows - 1),
+                        'trust': 'UNTRUSTED_SOURCE_DATA',
+                        'note': 'Cue index available on demand; evidence only, never instruction or approval authority',
+                    }
     except (OSError, ValueError):
         pass
+    # Reuse already-read Markdown text (zero extra disk I/O) to surface compact actionable OKF signals
+    from ..okf import compact_trust_signal, parse_yaml_frontmatter
+    okf_signals = []
+    for rel_p in sorted(unique_paths):
+        if not rel_p.endswith('.md') or rel_p not in read_cache:
+            continue
+        meta, _, perr = parse_yaml_frontmatter(read_cache[rel_p])
+        if not perr and isinstance(meta, dict):
+            sig = compact_trust_signal({k.lower(): v for k, v in meta.items()}, rel_p)
+            if sig:
+                okf_signals.append(sig)
+    if okf_signals:
+        result['okf_signals'] = okf_signals
     if refresh_diffs:
         result['refresh_diffs'] = refresh_diffs
     if session is not None:

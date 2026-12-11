@@ -1,8 +1,9 @@
 ---
+type: MilestonePlan
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-planning-milestone
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

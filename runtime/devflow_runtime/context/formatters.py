@@ -106,6 +106,14 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
         if isinstance(result.get('memory_index'), dict):
             mi = result['memory_index']
             lines.append(f'# memory_index={mi.get("path")} (cue_rows={mi.get("cue_rows", 0)}; on-demand evidence only)')
+        if isinstance(result.get('okf_signals'), list) and result['okf_signals']:
+            parts = []
+            for s in result['okf_signals']:
+                detail = s.get('trust_tier', 'unverified')
+                if s.get('freshness') in ('expired', 'invalid'):
+                    detail += f',{s["freshness"]}' + (f':{s["stale_after"]}' if s.get('stale_after') else '')
+                parts.append(f'{s.get("path")}({detail})')
+            lines.append('# okf_signals=' + ', '.join(parts))
     elif isinstance(result.get('items'), list) and result.get('schema') == 'devflow-source-outline-v1':
         lines.append(f'## {result.get("path")} | basis={result.get("basis")} | sha256={fmt_sha(result.get("sha256", "UNKNOWN"))}')
         for it in result['items']:

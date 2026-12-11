@@ -1,8 +1,9 @@
 ---
+type: VerificationReport
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-verify
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

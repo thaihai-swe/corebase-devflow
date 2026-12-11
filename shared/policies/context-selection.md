@@ -27,7 +27,7 @@ CoreBase DevFlow uses bounded, deterministic retrieval so each manual skill invo
 
 ### Documentation routing and starter applicability
 
-Use `AGENTS.md`, `docs/README.md`, and `docs/project/project-profile.md` as navigation routers. Do not read every starter template by default. A `NOT_STARTED` starter supplies structure only—never approved requirements, architecture constraints, or completion evidence.
+Use `AGENTS.md`, `docs/index.md`, `docs/README.md`, and `docs/project/project-profile.md` as navigation routers. Do not read every starter template by default. A `NOT_STARTED` starter supplies structure only—never approved requirements, architecture constraints, or completion evidence.
 
 ### Task and engineering retrieval
 

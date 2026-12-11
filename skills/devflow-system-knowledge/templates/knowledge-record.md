@@ -1,8 +1,10 @@
 ---
+type: KnowledgeRecord
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-system-knowledge
-source_refs: []
+sources: []
+tags: []
 approval: NOT_APPROVED
 ---
 

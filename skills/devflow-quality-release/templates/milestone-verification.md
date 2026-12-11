@@ -1,8 +1,9 @@
 ---
+type: MilestoneVerification
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-release
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

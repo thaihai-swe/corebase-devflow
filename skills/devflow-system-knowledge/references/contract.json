@@ -57,7 +57,7 @@
     {
       "id": "memory_index",
       "owner": "devflow-system-knowledge",
-      "default_path": "docs/project/memory/INDEX.md",
+      "default_path": "docs/project/memory/index.md",
       "necessity": "conditional",
       "condition": "when adding, updating, or superseding cue-indexed experience lessons"
     }

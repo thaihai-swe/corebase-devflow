@@ -26,8 +26,9 @@ _SLUG_RE = re.compile(r'^[a-z0-9][a-z0-9-]{0,60}$')
 def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str, incident_sha: str, excerpt: str) -> str:
     kind_label = {'FEAT': 'feature', 'BUG': 'defect', 'EN': 'enabler'}[kind]
     return (
-        f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
-        f'source_refs: [{incident_rel}]\napproval: NOT_APPROVED\n---\n\n'
+        f'---\ntype: WorkRequirements\nwork_id: {work_id}\nstatus: DRAFT\n'
+        f'owner_skill: devflow-engineering-specify\n'
+        f'sources:\n  - id: "1"\n    uri: {incident_rel}\napproval: NOT_APPROVED\n---\n\n'
         f'# Work Requirements — {work_id}\n\n'
         '## Work identity and scope\n'
         f'- Type: {kind_label}\n'
@@ -101,8 +102,8 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
         atomic_write(
             req_file,
             (
-                f'---\nwork_id: {work_id}\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
-                f'source_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                f'---\ntype: WorkRequirements\nwork_id: {work_id}\nstatus: DRAFT\n'
+                f'owner_skill: devflow-engineering-specify\nsources: []\napproval: NOT_APPROVED\n---\n\n'
                 f'# Work Requirements — {work_id}\n\n'
                 '## Work identity and scope\n- Objective & scope: UNKNOWN\n\n'
                 '## Behavioral specification\n- AC-001: UNKNOWN\n\n'

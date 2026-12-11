@@ -1,8 +1,9 @@
 ---
+type: TestSpecification
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-tests
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

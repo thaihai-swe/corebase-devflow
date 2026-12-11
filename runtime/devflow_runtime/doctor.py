@@ -158,11 +158,18 @@ def lifecycle(root: Path | str, requested=None, proposed=None, authority=None, a
             else:
                 applied = False
                 if apply:
-                    updates = {'status': proposed}
+                    updates: dict = {'status': proposed}
                     if proposed == 'ACCEPTED':
+                        actor = str(authority).strip()
+                        reviewed_at = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
                         updates['approval'] = 'APPROVED'
-                        updates['reviewed_by'] = str(authority).strip()
-                        updates['reviewed_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+                        updates['reviewed_by'] = actor
+                        updates['reviewed_at'] = reviewed_at
+                        existing_ver = meta.get('verified')
+                        ver_list = list(existing_ver) if isinstance(existing_ver, list) else ([existing_ver] if isinstance(existing_ver, dict) else [])
+                        ver_entry = {'by': actor if ':' in actor else f'human:{actor}', 'at': reviewed_at}
+                        ver_list.append(ver_entry)
+                        updates['verified'] = ver_list
                     elif proposed in ('DRAFT', 'STALE'):
                         updates['approval'] = 'NOT_APPROVED'
                     updated_text = update_frontmatter(text, updates)

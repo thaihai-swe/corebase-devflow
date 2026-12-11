@@ -5,7 +5,7 @@ description: Curate durable project knowledge with sources, scope, freshness and
 
 # devflow-system-knowledge
 
-- **Owns:** `docs/project/memory/{work_id}.md`, `docs/project/memory/INDEX.md` · **Avoid:** Do not turn unverified notes into binding instructions or create a hidden memory database.
+- **Owns:** `docs/project/memory/{work_id}.md`, `docs/project/memory/index.md` · **Avoid:** Do not turn unverified notes into binding instructions or create a hidden memory database.
 - **Entry:** Run `corebase-devflow context get --file docs/project/conventions.md --outline --format slim` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
 - **Steps & output:** Follow `references/procedure.md` using `templates/knowledge-record.md`. Validate against `## Acceptance checklist`.
 - **Manual next:** none.

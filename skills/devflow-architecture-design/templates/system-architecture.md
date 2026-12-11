@@ -1,7 +1,8 @@
 ---
+type: ArchitectureOverview
 status: DRAFT
 owner_skill: devflow-architecture-design
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

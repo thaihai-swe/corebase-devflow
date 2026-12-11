@@ -302,7 +302,7 @@ def check_cli_doc_parity(root: Path) -> list[str]:
     if not doc.is_file():
         return ['Missing docs/reference/cli-and-api.md']
     text = doc.read_text(encoding='utf-8')
-    required_verbs = ('`context`', '`task`', '`check`', '`workflow`', '`impact`', '`quality`', '`providers`', '`doctor`')
+    required_verbs = ('`context`', '`task`', '`check`', '`workflow`', '`impact`', '`quality`', '`providers`', '`okf`', '`doctor`')
     return [f'docs/reference/cli-and-api.md: missing documented command group {v}' for v in required_verbs if v not in text]
 
 

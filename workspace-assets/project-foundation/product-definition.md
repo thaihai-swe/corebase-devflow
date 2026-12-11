@@ -1,7 +1,8 @@
 ---
+type: ProductDefinition
 status: NOT_STARTED
 owner: devflow-product-define
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

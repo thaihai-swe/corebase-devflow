@@ -30,6 +30,8 @@ _SCHEMA_TYPES = {
 
 # Source template, installed project path and maintaining workflow.
 PROJECT_DOCUMENTS = {
+    'docs-index.md': ('docs/index.md', 'project documentation index'),
+    'docs-log.md': ('docs/log.md', 'project maintainers'),
     'docs-readme.md': ('docs/README.md', 'project documentation index'),
     'project-profile.md': ('docs/project/project-profile.md', 'devflow-product-discover'),
     'conventions.md': ('docs/project/conventions.md', 'project maintainers'),
@@ -95,48 +97,37 @@ def load_local_settings(root: Path | str) -> dict:
         return {}
 
 
-def parse_frontmatter(content: str) -> dict[str, str]:
-    """Parse flat key: value metadata from leading YAML frontmatter."""
-    if not content.startswith('---\n'):
+def parse_frontmatter(content: str) -> dict:
+    """Parse leading YAML 1.2 subset frontmatter (flat scalars, lists, and nested OKF mappings)."""
+    from .okf import parse_yaml_frontmatter
+
+    meta, _, err = parse_yaml_frontmatter(content)
+    if err or not isinstance(meta, dict):
         return {}
-    parts = content.split('---\n', 2)
-    if len(parts) != 3:
-        return {}
-    meta: dict[str, str] = {}
-    for line in parts[1].splitlines():
-        m = re.match(r'^([A-Za-z0-9_-]+):\s*(.*?)\s*$', line)
-        if m:
-            meta[m.group(1).lower()] = m.group(2).strip().strip('"').strip("'")
-    return meta
+    return {k.lower(): v for k, v in meta.items()}
 
 
-def update_frontmatter(content: str, updates: dict[str, str]) -> str:
-    """Update or insert flat key: value fields inside leading YAML frontmatter."""
-    if content.startswith('---\n'):
-        parts = content.split('---\n', 2)
-        if len(parts) == 3:
-            lines = parts[1].splitlines()
-            remaining = {k.lower(): (k, v) for k, v in updates.items()}
-            out = []
-            for line in lines:
-                m = re.match(r'^([A-Za-z0-9_-]+):', line)
-                if m and m.group(1).lower() in remaining:
-                    key, val = remaining.pop(m.group(1).lower())
-                    out.append(f'{key}: {val}')
-                else:
-                    out.append(line)
-            for key, val in remaining.values():
-                out.append(f'{key}: {val}')
-            return '---\n' + '\n'.join(out) + '\n---\n' + parts[2]
-    header = '\n'.join(f'{k}: {v}' for k, v in updates.items())
-    return f'---\n{header}\n---\n\n' + content
+def update_frontmatter(content: str, updates: dict) -> str:
+    """Update or insert keys inside leading YAML frontmatter, preserving nested blocks and unknown keys."""
+    from .okf import update_yaml_frontmatter
+
+    return update_yaml_frontmatter(content, updates)
 
 
 def document_status(content: str) -> str | None:
-    """Read document status metadata from YAML frontmatter (or top-header Status)."""
+    """Read document status metadata from YAML frontmatter (DevFlow or OKF status) or top-header Status."""
+    from .okf import OKF_TO_DEVFLOW_STATUS
+
     meta = parse_frontmatter(content)
-    if meta.get('status'):
-        return meta['status'].upper()
+    df_status = meta.get('devflow_status')
+    if isinstance(df_status, str) and df_status.strip():
+        return df_status.strip().upper()
+    raw_status = meta.get('status')
+    if isinstance(raw_status, str) and raw_status.strip():
+        low = raw_status.strip().lower()
+        if low in OKF_TO_DEVFLOW_STATUS:
+            return OKF_TO_DEVFLOW_STATUS[low]
+        return raw_status.strip().upper()
     fenced = False
     for line in content.splitlines()[:80]:
         if re.match(r'^\s*(```|~~~)', line):

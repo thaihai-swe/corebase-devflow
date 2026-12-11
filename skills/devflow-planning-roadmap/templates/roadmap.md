@@ -1,8 +1,9 @@
 ---
+type: MilestoneRoadmap
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-planning-roadmap
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

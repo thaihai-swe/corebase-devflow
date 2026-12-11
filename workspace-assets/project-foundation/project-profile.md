@@ -1,7 +1,8 @@
 ---
+type: ProjectProfile
 status: NOT_STARTED
 owner: devflow-product-discover
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

@@ -1,8 +1,9 @@
 ---
+type: Investigation
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-investigate
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 

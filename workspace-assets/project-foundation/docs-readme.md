@@ -15,6 +15,8 @@ Navigate project-wide knowledge and current work without duplicating it. Project
 
 | Area | Starting document | Role |
 |---|---|---|
+| OKF bundle index | [Knowledge index](index.md) | Root OKF v0.3 progressive-disclosure catalog (`okf_version: "0.3"`) |
+| Knowledge changelog | [Changelog](log.md) | Chronological high-level updates to project documentation (`log.md`) |
 | Project | [Project profile](project/project-profile.md) | Identity, confirmed repository facts and context routing |
 | Standards & code design | [Conventions](project/conventions.md) | Applicable engineering standards, module boundaries and code-design principles |
 | Terminology | [Glossary](project/glossary.md) | Definitions, scope and unresolved meanings |

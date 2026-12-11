@@ -1,8 +1,9 @@
 ---
+type: SkillDiagnostics
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-system-maintain
-source_refs: []
+sources: []
 approval: NOT_APPROVED
 ---
 
