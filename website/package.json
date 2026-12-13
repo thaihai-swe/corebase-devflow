@@ -1,0 +1,17 @@
+{
+  "name": "corebase-devflow-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Product landing page, portfolio case study, and documentation site for CoreBase DevFlow",
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs",
+    "docs:dev": "npm run sync && vitepress dev src",
+    "docs:build": "npm run sync && vitepress build src",
+    "docs:preview": "vitepress preview src"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.1",
+    "vitepress": "^1.6.3"
+  }
+}
