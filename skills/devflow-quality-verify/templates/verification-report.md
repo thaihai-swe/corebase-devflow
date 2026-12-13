@@ -20,7 +20,7 @@ approval: NOT_APPROVED
 |---|---|---|---|---|---|---|---|---|
 
 ### Missing, stale, deferred and waived checks
-- Optional review provider (`open-code-review`): NOT_APPLICABLE
+- External findings and evidence (if applicable): NOT_APPLICABLE
 | Check | Reason | Waiver authority | Status |
 |---|---|---|---|
 

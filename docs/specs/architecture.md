@@ -12,11 +12,11 @@ Harness architecture overview, component breakdown, host integration boundaries,
 3. **Shared contracts:** `shared/` defines naming, source lineage, input/context rules, source authority vs instruction trust, review states, acceptance evidence and resumption-ready handoffs. Rules are advisory until verified through project tooling and authorized review.
 4. **Installer:** `install.sh` delegates to `tools/install_skills.py`; creates package-owned host files plus non-overwriting project scaffolds. The `.corebase-devflow/manifest.json` manifest tracks *installed kit assets only*.
 5. **Validation runtime:** `runtime/devflow_runtime/validators/contracts.py` checks distributed files; `runtime/devflow_runtime/validators/artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
-6. **Optional providers:** `runtime/devflow_runtime/providers.py` works from an explicit local registry and is exposed via `corebase-devflow providers`. Provider availability and permission are separate from correctness and trust.
+6. **Optional tools:** Host-native tools supply advisory data under host permissions.
 7. **Adopter repository:** canonical `docs/`, `artifacts/`, source tree, test suite, Git and CI are project-owned. Canonical work records and `implementation-tasks.json` reside in the project. The runtime resolves work-item identity consistently across context handoff, task state and artifact validation.
 8. **Deterministic utilities:** `runtime/devflow_runtime/tasks/` owns canonical JSON task state (`implementation-tasks.json`). `runtime/devflow_runtime/context/` assembles bounded current-skill context and checks source freshness. Derived receipts contribute provenance after input selection. The external host controls prompt composition and model execution. Separate impact, quality and validator modules inspect declared relationships and observed evidence. The [runtime reference](../reference/cli-and-api.md) defines module ownership and public interfaces; these utilities never invoke skills or grant human approval.
 
-The project documentation/template kit connects these components. Nine source templates under `workspace-assets/project-foundation/` provide stable project foundations. The fixed mapping in `runtime/devflow_runtime/common.py` aligns installer output, template validation and lifecycle diagnostics. Project-owned indexes route applicable knowledge to the Context Harness without making every document mandatory. No document database, extra task ledger or persistent context store is introduced.
+The project documentation/template kit connects these components. Eight source templates under `workspace-assets/project-foundation/` provide stable project foundations. The fixed mapping in `runtime/devflow_runtime/common.py` aligns installer output, template validation and lifecycle diagnostics. Project-owned indexes route applicable knowledge to the Context Harness without making every document mandatory. No document database, extra task ledger or persistent context store is introduced.
 
 ### Ownership model
 | Asset | Owner | On install | On uninstall |
@@ -46,7 +46,7 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 | Task state and evidence freshness | `runtime/devflow_runtime/tasks/` | Schema, transition, revision and evidence constraints on utility writes | Does not prove observed behavior or reviewer identity |
 | Context selection | `runtime/devflow_runtime/context/` | Bounded read-only inspection and declared freshness | Relevance and semantic sufficiency require judgment |
 | Impact analysis | `runtime/devflow_runtime/workflow/impact.py` | Read-only declared graph traversal | Undeclared dependencies may be missed |
-| Quality and provider commands | `runtime/devflow_runtime/quality.py`, `runtime/devflow_runtime/providers.py` | Explicit opt-in/trust, supported schema and evidence checks | Host execution approval and external tool correctness |
+| Quality commands | `runtime/devflow_runtime/quality.py` | Explicit opt-in/trust, supported schema and evidence checks | Host execution approval and external tool correctness |
 | Architecture acceptance and release | Humans and project CI | Reports findings and can reject unsupported state claims | No human approval or release authorization |
 
 **State distinction:** project document review labels, canonical task execution states, check outcomes, independent verification and human approval are distinct. No one dimension implies another. The operative contracts remain [engineering integrity](../../shared/policies/engineering-integrity.md), [task workflow](../../shared/policies/task-workflow.md), and [quality gates](../../shared/policies/quality-gates.md).
@@ -77,7 +77,7 @@ A handoff states source revision and working-tree status, work ID, upstream arti
 Installer preflight identifies unowned paths, modified ownership entries, unsafe symlinks and manifests. Writes use atomic replacement; errors attempt compensating rollback. A system crash or power interruption cannot be claimed transactional: inspect managed-file hashes and rerun validate before further actions. Never automatically delete an unowned artifact. An interrupted engineering stage resumes from repository revision and artifact provenance, not assistant conversation memory.
 
 ### Design tradeoffs
-No daemon, task scheduler, autonomous production telemetry/control-band loop, custom subagent engine, or central orchestration store is provided. Hosts own subagents and tool permissions; external code-review providers (such as Open Code Review / `ocr`) stay opt-in rather than duplicated in the runtime. This keeps the kit zero-dependency and auditable, while skill compliance remains dependent on host behavior and independent project checks. Optional structural validators cannot certify semantic correctness or human approval.
+No daemon, task scheduler, autonomous production telemetry/control-band loop, custom subagent engine, or central orchestration store is provided. Hosts own subagents and tool permissions; external code-review providers stay opt-in rather than duplicated in the runtime. This keeps the kit zero-dependency and auditable, while skill compliance remains dependent on host behavior and independent project checks. Optional structural validators cannot certify semantic correctness or human approval.
 
 
 Runtime implementations live under `runtime/` in the same layout used by installed projects. Task state, progressive context, read-only impact assessment and evidence-backed gates have separate owners. See [runtime responsibilities](../reference/cli-and-api.md). Maintainer entry points in `tools/` delegate to those modules.
@@ -117,9 +117,9 @@ Do not add new orchestration, plugin registries, or release-packaging executable
 
 ### Provider boundary
 
-The optional registry at `shared/schemas/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `.corebase-devflow/config/tool-providers.md`. `runtime/devflow_runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust via `corebase-devflow providers list|check|run`. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
+The host owns plugin and MCP discovery, setup and permissions. The project owns build, lint, testing and any additional review. Use authorized project checks and preserve original evidence.
 
-One preferred integration per purpose: the host may process bulky output with local Context Mode; GitNexus supplies graph hints; OpenCodeReview supplies advisory findings. DevFlow owns context selection, permissions recorded as receipts, evidence and workflow state. Language tooling stays in the project. Indexes and generated summaries are disposable, not engineering authorities. No provider is required by the kit.
+DevFlow’s engineering knowledge map tracks intent, ownership, freshness and verification obligations. GitNexus MCP supplies structural code hints, not another engineering record. Confirm graph results against source. DevFlow assesses effects on requirements, scope, tests, documents and approvals. Local Context Mode may filter bulky output, not select mandatory inputs or decide readiness. Resume from current repository state, not chat history.
 
 ### Repository boundary
 

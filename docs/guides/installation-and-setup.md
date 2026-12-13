@@ -81,53 +81,25 @@ Maintainer-only assessment, pilot evaluation, and test suites stay in the source
 
 **Install flags:** `--target` (default current directory); `--host codex|claude|opencode|custom-project-relative-path`; `--apply` (default), `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`; `--init` (default), `--no-init`; `--host-policy` (default), `--no-host-policy`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
 
-There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; optional local providers in `.corebase-devflow/config/tool-providers.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [installation](installation-and-setup.md), [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
+There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [installation](installation-and-setup.md), [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
 
 ---
 
 ## Optional providers and host integration
 
-Start with no providers. Add only the tool that addresses a measured need:
+DevFlow works with native search, editing and project checks alone. Configure optional tools **once in the coding host**, never through DevFlow. Review host permissions, versions, storage, network access and retention before enabling them. Respect project restrictions; never auto-install or reindex.
 
-| Need | Setting → provider | Integration |
-|---|---|---|
-| Large tool output | `context-optimization` → [context-mode](../../workspace-assets/project-foundation/providers/context-mode.md) | Local host plugin only. No hosted Gateway, plugin installation or hook management by DevFlow. |
-| Structural dependency analysis | `code-intelligence` → [gitnexus](../../workspace-assets/project-foundation/providers/gitnexus.md) | Explicit CLI actions. Confirm graph freshness against source. |
-| Additional review | `code-review` → [open-code-review](../../workspace-assets/project-foundation/providers/open-code-review.md) | Advisory; evaluate extra findings against cost before adopting. |
+- **[Context Mode](https://github.com/mksglu/context-mode)** — use the local plugin for bulky logs or search results, not for already bounded DevFlow responses. Verify hooks with non-sensitive output and a known failure. Preserve raw evidence, exit codes, approvals, digests and mandatory inputs. Disable hooks in the host if original results are lost. Resume from the current ledger, not transcripts; isolate independent review sessions.
+- **[GitNexus](https://github.com/abhigyanpatwari/GitNexus)** — use host MCP directly for structural exploration. Reuse an existing connection. For authorized local setup, upstream `gitnexus analyze --index-only` avoids injecting agent instructions; the host can launch `gitnexus mcp` over stdio. Verify the repository and index freshness. Use the host’s schema for `query`, `context`, `impact` or `detect_changes` only when useful. Confirm relationships in source and fall back to search and diff if unavailable or stale.
 
-`providers list --preferred` shows these three for the bundled catalog. Plain `list` includes compatibility adapters. Existing `review` settings are read as `code-review`; use one key only. Keep older `mcp` settings if needed, but Codebase Memory MCP is deprecated. Move Ruff into project-native checks before switching its historical `code-intelligence` slot to GitNexus. Confirm equivalent lint gates before deselecting it. Upgrades never rewrite project settings. If a project shadows the bundled registry, compare it explicitly before enabling new actions.
+### Migration from the provider CLI
 
-Providers are off by default. Adopters select them in `.corebase-devflow/config/tool-providers.md`; the kit source catalogs supported commands in [`shared/schemas/tool-providers-registry.json`](../../shared/schemas/tool-providers-registry.json). Example provider-reference documents are available in [`workspace-assets/project-foundation/providers/`](../../workspace-assets/project-foundation/providers/). They are included in the release but are not copied by normal initialization; the registry's guide paths are optional project-owned destinations.
+**Breaking change:** `providers list`, `check`, `run` and the Python provider module are retired, including custom registry execution. Before upgrading, inventory old scripts, CI, `.corebase-devflow/config/tool-providers.md` and custom registries. Existing project files and historical receipts remain project-owned, but their settings are no longer interpreted. Host plugins remain independently configured.
 
-```bash
-./.corebase-devflow/bin/corebase-devflow providers list --root /path/to/project
-./.corebase-devflow/bin/corebase-devflow providers check --root /path/to/project --provider open-code-review
-```
-
-### Enabling `open-code-review` (`ocr`) in `devflow-quality-verify`
-
-1. Install `@alibaba-group/open-code-review` (`npm install -g @alibaba-group/open-code-review`).
-2. Enable it in `.corebase-devflow/config/tool-providers.md`:
-   ```yaml
-   providers:
-     code-review:
-       active: open-code-review
-       mode: optional   # optional -> DEFERRED if missing; required -> BLOCKED (exit 3)
-   ```
-3. Only after registry review and permission, during `devflow-quality-verify` (Axis 2), run `delegate-preview` (recommended — zero external API keys; `ocr` prepares diff/rules for your host agent) or `run` (external OCR model; separate consent required) with `--work-id` to save a redacted evidence log + SHA-256:
-   ```bash
-   ./.corebase-devflow/bin/corebase-devflow providers run --root . --provider open-code-review \
-     --action delegate-preview --work-id FEAT-001 --trust-project-registry
-   ```
-4. Cite the saved `evidence_path` and triage findings (`BLOCKER | MAJOR | NIT`) in `verification-report.md`. See the full [open-code-review guide](../../workspace-assets/project-foundation/providers/open-code-review.md).
-
-The utility may run explicitly selected provider actions only when requested and authorized. Executable presence is not a guarantee of working configuration; the utility installs no dependencies and creates no sandbox. Consult the provider's official documentation for current API and prerequisites. Host-native MCP and coding-host integrations remain the responsibility of the host.
-
-Provider commands run without interactive input and share a 512,000-byte capture limit across stdout and stderr. With `--work-id`, each run writes its own redacted evidence, including timeouts and output-limit interruptions. On POSIX the runtime terminates the command's process group on interruption. On Windows it terminates the direct child. The host controls permissions and any stronger process isolation.
-
-See [integration design](../specs/system-design.md) and [project template](../../workspace-assets/project-foundation/tool-providers.md).
-
----
+1. Move required commands (including any Ruff checks) into project build scripts or CI. Preserve scope, failure behavior and evidence using authorized task checks. Verify parity before upgrading; do not silently drop required gates.
+2. Replace codebase-memory-mcp indexing with native search or GitNexus where useful. Disable redundant servers in the host only with permission.
+3. OpenCodeReview is not a default integration. If an external review is required, arrange it separately with explicit authorization, including any model cost and data transfer. Cite original findings and evidence; a successful command never implies acceptance.
+4. Replace old discovery calls with host discovery. Remove obsolete project configuration only after maintainer review. If a required check is unavailable, report it as blocked.
 
 ## Troubleshooting
 

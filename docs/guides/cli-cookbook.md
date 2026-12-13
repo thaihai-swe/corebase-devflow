@@ -93,7 +93,7 @@ corebase-devflow task verify T001 --work-id FEAT-001 --from-report --result pass
 corebase-devflow task refresh --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
 ```
 
-### 5. Unified check, impact, quality gates & providers
+### 5. Unified check, impact, quality gates
 
 ```bash
 corebase-devflow check --work-id FEAT-001 --human
@@ -102,7 +102,6 @@ corebase-devflow impact analyze --work-id FEAT-001 --changed-file src/session.py
 corebase-devflow quality init --stack python
 corebase-devflow quality validate
 corebase-devflow quality evaluate --work-id FEAT-001 --task-id T001
-corebase-devflow providers list --root .
 ```
 
 ### 6. Maintainer commands (source kit only)

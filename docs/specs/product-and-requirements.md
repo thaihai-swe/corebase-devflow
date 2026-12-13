@@ -7,7 +7,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-CoreBase DevFlow is a local-first, repository-native AI engineering harness for engineering workflows, living documentation, context engineering and evidence-based assurance. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Nine reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
+CoreBase DevFlow is a local-first, repository-native AI engineering harness for engineering workflows, living documentation, context engineering and evidence-based assurance. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Eight reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
 
 ### Intended users
 - Engineers using a supported coding host: Codex (`.agents`), Claude Code (`.claude`), or OpenCode (`.opencode`). A custom host root must be a safe project-relative path.
@@ -28,7 +28,7 @@ CoreBase DevFlow is a local-first, repository-native AI engineering harness for 
 - Risk-based reference flow: specify → design → test scenarios → tasks → implement → verify. Use the shortest safe route; every skill needs a separate explicit manual invocation.
 - Project-owned Markdown artifacts with stable IDs, documented source links, handoffs and evidence conventions.
 - SHA-256 tracked host skill installation, dry-run, validation, conflict-safe upgrade/uninstall and project-foundation scaffold.
-- Optional provider registry, contract link checks and opt-in artifact metadata/traceability validation.
+- Optional host-native tools, contract link checks and opt-in artifact metadata/traceability validation.
 
 ### Non-features / exclusions
 No agent orchestration, real-time workflow tracking, reliable automatic document invalidation, tool sandboxing, enforcement of reviewer authority, code execution service, production deployment, or guaranteed host compatibility. Tooling and skill instructions do not prove engineering correctness. A reviewer or CI must evaluate the actual result.
@@ -50,7 +50,7 @@ See [current requirements](../specs/product-and-requirements.md), [architecture]
 
 ### Included
 
-The kit distributes sixteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. Optional provider integrations are disabled by default.
+The kit distributes sixteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. DevFlow does not enable third-party integrations.
 
 ### Excluded
 
@@ -80,7 +80,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
 | Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root | Real host discovery is not independently established |
-| Provider integration | Registry and opt-in command utility | No automatic provider install, authentication or sandbox |
+| Provider integration | Host-native plugin and MCP use | No automatic provider install, authentication or sandbox |
 | Package and artifact checks | Local-link/skill checks and opt-in generated artifact validator | PASS does not imply tests or approval |
 | Reproducible distribution | Stable ZIP metadata and filtered caches | Reproducibility depends on unchanged input files |
 
@@ -215,7 +215,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 | Idempotency | Repeating apply on unchanged inputs must preserve managed hashes and project files | Double-apply fixture |
 | Path safety | Reject absolute/traversal/protected host roots and symlink escapes | Temporary-repository negative fixtures |
 | Evidence honesty | No PASS from missing, stale or planned execution | Verification templates and validator tests |
-| Optionality | Providers disabled by default; no silent downloads or authentication | Registry/config review and command tests |
+| Optionality | Providers disabled by default; no silent downloads or authentication | Installer and host boundary tests |
 | Offline operation | Installation and structural checks do not require network; no separate context database, scheduler or agent runtime | Inspect subprocess paths and run disconnected tests |
 | Manual invocation | Every skill requires explicit user invocation; handoffs only suggest subsequent skills | Host metadata and skill-text regression tests; live host behavior separately |
 | Context efficiency | Benchmarks compare identical source snapshots, preserve 100% required-source coverage and target ≥15% fewer unnecessary excerpt bytes in controlled fixtures; never claim corresponding token reduction without host telemetry | Repeatable fixture and metric provenance checks |
@@ -247,7 +247,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 | DF-INST-01..03 | Fresh install, repeat, validate, uninstall preserve project files | Conflict, unsafe path, malformed manifest block | Installer regression tests |
 | DF-VAL-01..02 | Link and artifact structural validators report correctly | Broken link, missing outputs, unknown IDs rejected | Maintainer regression suite |
 | DF-PORT-01..02 | Named host paths and all pure-stdlib runtime utilities load on Python 3.9+ with zero third-party dependencies | Unsupported environment or missing interpreter is reported, not assumed | Local path and installed-runtime tests; host discovery not assessed |
-| DF-SEC-01 | No implicit external execution in install path | Unapproved provider run and unsafe paths rejected | Installer/provider tests and code review |
+| DF-SEC-01 | No implicit external execution in install path | No provider runner; unsafe paths rejected | Installer tests and code review |
 | DF-REL-01 | Deterministic clean ZIP generated | Cache/OS metadata excluded; input mutation affects checksum | Packaging tests |
 | AC-CON-01 (`DF-CON-01`) | 16 `contract.json` files conform to supported schema subset | Malformed, duplicate or mismatched contracts fail | Contract checker and negative fixtures |
 | AC-CON-02 (`DF-CON-02`) | Required/conditional/optional inputs differentiated and applicability documented | Invalid necessity and unjustified applicability fail or block | Contract and input-resolution fixtures |

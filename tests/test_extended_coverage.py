@@ -1,4 +1,4 @@
-"""Extended coverage for task authorize/block/refresh/revise, workflow status, providers, context metrics, and handoff prompt mode."""
+"""Extended coverage for task authorize/block/refresh/revise, workflow status, context metrics, and handoff prompt mode."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 
 from devflow_runtime.context.metrics import context_metrics  # noqa: E402
-from devflow_runtime.providers import inspect_providers  # noqa: E402
 from devflow_runtime.tasks.schema import dump  # noqa: E402
 from devflow_runtime.workflow.helpers import workspace_status  # noqa: E402
 
@@ -119,15 +118,10 @@ class ExtendedCoverageTests(unittest.TestCase):
             ])
             self.assertEqual(rc, 0, rev)
 
-    def test_providers_and_context_metrics_telemetry(self):
+    def test_context_metrics_telemetry(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             (p / 'notes.md').write_text('# Notes\nLine two\nLine three\n', encoding='utf-8')
-            prov = inspect_providers(tmp)
-            self.assertIsInstance(prov, list)
-            self.assertGreaterEqual(len(prov), 3)
-            self.assertTrue(all(not item['active'] for item in prov))
-
             metrics = context_metrics(tmp, {
                 'excerpts': [{'path': 'notes.md', 'start_line': 1, 'end_line': 3}],
                 'host_telemetry': {
@@ -285,62 +279,6 @@ class ExtendedCoverageTests(unittest.TestCase):
             third = assemble(tmp, '--delta', '--session-id', 'claude-1')
             self.assertIn('marker-two', third)
             self.assertNotIn('unchanged_since_last_assemble', third)
-
-    def test_open_code_review_provider_modes_and_evidence_capture(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp)
-            work = p / 'artifacts/work/FEAT-009-ocr'
-            work.mkdir(parents=True)
-            cfg = p / '.corebase-devflow/config/tool-providers.md'
-            cfg.parent.mkdir(parents=True, exist_ok=True)
-            # 1. Disabled by default -> check reports active=False
-            cfg.write_text('---\nproviders:\n  review:\n    active: none\n    mode: optional\n---\n', encoding='utf-8')
-            rc, chk = run_mod('devflow_runtime.providers', ['check', '--root', tmp, '--provider', 'open-code-review'])
-            self.assertEqual(rc, 0, chk)
-            self.assertFalse(chk['provider']['active'])
-
-            # 2. Enabled as optional with missing binary -> DEFERRED (exit 0)
-            cfg.write_text('---\nproviders:\n  review:\n    active: open-code-review\n    mode: optional\n---\n', encoding='utf-8')
-            rc, def_res = run_mod('devflow_runtime.providers', [
-                'run', '--root', tmp, '--provider', 'open-code-review',
-                '--action', 'delegate-preview', '--work-id', 'FEAT-009', '--trust-project-registry',
-            ])
-            if not chk['provider']['available']:
-                self.assertEqual(rc, 0, def_res)
-                self.assertEqual(def_res['status'], 'DEFERRED')
-
-            # 3. Enabled as required with missing binary -> BLOCKED (exit 3)
-            cfg.write_text('---\nproviders:\n  review:\n    active: open-code-review\n    mode: required\n---\n', encoding='utf-8')
-            rc, blk_res = run_mod('devflow_runtime.providers', [
-                'run', '--root', tmp, '--provider', 'open-code-review',
-                '--action', 'delegate-preview', '--work-id', 'FEAT-009', '--trust-project-registry',
-            ])
-            if not chk['provider']['available']:
-                self.assertEqual(rc, 3, blk_res)
-                self.assertEqual(blk_res['status'], 'BLOCKED')
-
-            # 4. Mock executable in PATH -> saves redacted evidence receipt with SHA-256
-            bin_dir = p / 'fakebin'
-            bin_dir.mkdir()
-            ocr_bin = bin_dir / 'ocr'
-            ocr_bin.write_text('#!/bin/sh\necho "review ok token=ghp_1234567890abcdef1234567890abcdef1234"\n', encoding='utf-8')
-            ocr_bin.chmod(0o755)
-            run = subprocess.run(
-                [sys.executable, '-m', 'devflow_runtime.providers', 'run',
-                 '--root', tmp, '--provider', 'open-code-review', '--action', 'delegate-preview',
-                 '--work-id', 'FEAT-009', '--trust-project-registry'],
-                env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': f'{bin_dir}:/usr/bin:/bin'},
-                capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
-            payload = json.loads(run.stdout)
-            self.assertEqual(payload['status'], 'PASS')
-            self.assertTrue(payload['sha256'].startswith('sha256:'))
-            ev_file = p / payload['evidence_path']
-            self.assertTrue(ev_file.is_file())
-            ev_text = ev_file.read_text(encoding='utf-8')
-            self.assertNotIn('ghp_1234567890abcdef', ev_text)
-            self.assertIn('REDACTED', ev_text)
 
     def test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:

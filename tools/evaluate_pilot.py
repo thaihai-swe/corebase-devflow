@@ -22,6 +22,7 @@ INTEGER_FIELDS = {
     'turns', 'elapsed_ms', 'tool_calls', 'human_interventions',
     'acceptance_passed', 'acceptance_total', 'attempt_count',
 }
+INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
 TRIAL_KEYS = ('scenario', 'task_id', 'baseline_revision', 'rubric_digest', 'environment', 'host_model', 'cache_condition')
 REVIEW_OUTCOMES = ('ACCEPTED', 'REJECTED', 'NOT_REVIEWED')
 TRIAL_STATES = ('COMPLETE', 'INCOMPLETE')
@@ -114,8 +115,8 @@ def evaluate(data: dict) -> dict:
         ids.add(run['run_id'])
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', run['rubric_digest']):
             raise ValueError('rubric_digest must be sha256:<64 hex>')
-        if run.get('approach') not in ('baseline', 'devflow', 'lightweight', 'structured'):
-            raise ValueError('approach must be baseline, devflow, lightweight or structured')
+        if run.get('approach') not in INTEGRATION_ARMS + ('lightweight', 'structured'):
+            raise ValueError('Unknown pilot approach')
         if run.get('status') not in TRIAL_STATES or run.get('review_outcome') not in REVIEW_OUTCOMES:
             raise ValueError('Invalid trial status or review_outcome')
         attempts = _number(run.get('attempt_count', 1), 'attempt_count')
@@ -132,7 +133,11 @@ def evaluate(data: dict) -> dict:
     matched, unmatched = [], []
     for key, approaches in sorted(groups.items()):
         label = dict(zip(TRIAL_KEYS, key))
-        required = {'baseline', 'lightweight', 'structured'} if {'lightweight', 'structured'} & approaches.keys() else {'baseline', 'devflow'}
+        required = {'baseline', 'devflow'}
+        if {'lightweight', 'structured'} & approaches.keys():
+            required = {'baseline', 'lightweight', 'structured'}
+        if set(INTEGRATION_ARMS[2:]) & approaches.keys():
+            required.update(INTEGRATION_ARMS)
         if not required.issubset(approaches):
             unmatched.append(dict(label, **{name + '_trials': len(approaches.get(name, []))
                                             for name in sorted(required | approaches.keys())}))

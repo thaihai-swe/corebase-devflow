@@ -88,3 +88,9 @@ For eligible bounded changes, supply `baseline`, `lightweight` and `structured` 
 ### Outcome accounting
 
 For each matched arm report `acceptance_rate` (accepted / all trials), `extra_attempts` (attempts beyond one per trial), and `elapsed_ms_per_accepted_task`, `human_interventions_per_accepted_task`, `tool_calls_per_accepted_task` alongside cost. Record cumulative observations across attempts once per trial. Include incomplete and rejected trials in totals. Zero accepted outcomes or missing observations produce `NOT_MEASURED` for the affected per-outcome ratio. Extra attempts are a retry indicator, not a defect count. Keep lightweight and structured comparisons in separate matched datasets. Validate independent review separately; a caller-provided acceptance label cannot establish it.
+
+### Optional tool comparison
+
+For a matched five-arm pilot, use these `approach` values in order: `baseline` (host alone), `devflow` (no extensions), `context_mode` (DevFlow plus local output handling), `gitnexus` (previous arm plus native MCP), `external_review` (previous arm plus separately authorized review). Any extension arm requires all five for a matched group. Keep the existing matching fields identical; record tool versions and setup separately. Isolate sessions, keep cache conditions comparable, and compare adjacent arms, not just endpoints. This measures incremental effects in that order, not standalone effectiveness.
+
+Use small edits, large logs, refactoring, resumed work and independent review. Compare acceptance, input tokens, cost per accepted task including retries, elapsed time, rework and valid additional findings. Audit mandatory context, permissions and original evidence separately. Reject adoption if integrity is lost. Missing observations are not savings. The evaluator only processes supplied records; it does not install or execute tools.

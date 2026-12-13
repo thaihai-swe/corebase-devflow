@@ -40,7 +40,6 @@ PROJECT_DOCUMENTS = {
     'requirements.md': ('docs/product/requirements.md', 'devflow-product-define'),
     'architecture-overview.md': ('docs/architecture/overview.md', 'devflow-architecture-design'),
     'config-readme.md': ('.corebase-devflow/config/README.md', 'project maintainers'),
-    'tool-providers.md': ('.corebase-devflow/config/tool-providers.md', 'project maintainers'),
 }
 
 

@@ -24,12 +24,12 @@ Navigate project-wide knowledge and current work without duplicating it. Project
 | Requirements | [Software requirements](product/requirements.md) | Project-wide baseline when applicable; not a standalone feature prerequisite |
 | Architecture & shared design | [Architecture overview](architecture/overview.md) | Shared system architecture, component design index, decisions and diagram references |
 
-Machine-readable harness configuration lives under `../.corebase-devflow/config/` (`tool-providers.md`, optional `quality-gates.json`). Optional on-demand domain/architecture extensions are created only when needed: `docs/product/domain-model.md` (business rules & invariants), `docs/architecture/security.md` (threat model & compliance), `docs/architecture/data-model.md` (schemas & migrations), `docs/architecture/api.md` (public API & integration contracts), and `docs/delivery/milestone-roadmap.md`.
+Machine-readable harness configuration lives under `../.corebase-devflow/config/` (optional `quality-gates.json`). Optional on-demand domain/architecture extensions are created only when needed: `docs/product/domain-model.md` (business rules & invariants), `docs/architecture/security.md` (threat model & compliance), `docs/architecture/data-model.md` (schemas & migrations), `docs/architecture/api.md` (public API & integration contracts), and `docs/delivery/milestone-roadmap.md`.
 
 ## DevFlow skills and internal CLI
 
 - **Skills (user interface):** Users only invoke `devflow-*` skills manually (`$devflow-*` in Codex or `/devflow-*` in Claude Code), governed by `../.corebase-devflow/shared/policies/core-protocol.md`.
-- **Internal CLI (agent-run backend):** Skills and the agent invoke `./.corebase-devflow/bin/corebase-devflow` on the user's behalf (`context`, `task`, `check --work-id|--docs`, `workflow status|next|init-work`, `impact`, `quality`, `providers`, `doctor`, `lifecycle`)—end-users do not run CLI commands manually.
+- **Internal CLI (agent-run backend):** Skills and the agent invoke `./.corebase-devflow/bin/corebase-devflow` on the user's behalf (`context`, `task`, `check --work-id|--docs`, `workflow status|next|init-work`, `impact`, `quality`, `doctor`, `lifecycle`)—end-users do not run CLI commands manually.
 
 ## Development artifacts (`../artifacts/`)
 

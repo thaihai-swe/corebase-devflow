@@ -74,7 +74,7 @@ CoreBase DevFlow uses explicit `schema_version` fields across all machine-readab
 Store raw execution receipts under `artifacts/work/{work-id-and-name}/evidence/` using predictable filenames so verification and `check --work-id` remain auditable:
 - `test-<TEST-ID>.log` — test execution logs cited by `verification-report.md`
 - `check-<TASK-ID>.log` — task check receipts captured via `task check --run`
-- `<provider>-<action>.log` — redacted optional provider receipts (e.g., `open-code-review-delegate-preview.log`)
+- Retain historical external review receipts as evidence; new checks use the project’s normal evidence path.
 - `auth-<skill>-<tag>.json` — explicit authorization receipts created by `task authorize`
 
 Every local `evidence/` file cited by a `PASS` row in `verification-report.md` MUST exist and be non-empty.

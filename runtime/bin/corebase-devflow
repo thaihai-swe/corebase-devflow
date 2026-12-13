@@ -32,9 +32,6 @@ case "${1:-}" in
   quality)
     shift
     run_mod quality "$@" ;;
-  providers)
-    shift
-    run_mod providers "$@" ;;
   okf)
     shift
     run_mod okf "$@" ;;
@@ -45,7 +42,7 @@ case "${1:-}" in
     shift
     run_mod doctor --project "$(dirname "$RUNTIME_DIR")" lifecycle "$@" ;;
   --help|-h|help|'')
-    echo 'Usage: corebase-devflow {context <get|assemble|handoff|metrics>|task <show|list|next|graph|validate|authorize|approve|start|progress|check|finish|block|verify|refresh|revise>|check --work-id ID [--strict] [--impact] [--delta] [--docs] [--okf]|workflow <route|delta-preview|apply-delta|init-work|next|close-check|archive-check|archive|set-omission|set-delta|status>|impact analyze|quality <init|validate|evaluate|run|ingest>|providers <list|check|run>|okf <validate|export>|doctor [--fix-safe] [--check-all]|lifecycle} [options]'
+    echo 'Usage: corebase-devflow {context <get|assemble|handoff|metrics>|task <show|list|next|graph|validate|authorize|approve|start|progress|check|finish|block|verify|refresh|revise>|check --work-id ID [--strict] [--impact] [--delta] [--docs] [--okf]|workflow <route|delta-preview|apply-delta|init-work|next|close-check|archive-check|archive|set-omission|set-delta|status>|impact analyze|quality <init|validate|evaluate|run|ingest>|okf <validate|export>|doctor [--fix-safe] [--check-all]|lifecycle} [options]'
     echo 'Exit codes: 0=OK, 1=ERROR, 2=CLI_USAGE, 3=REVIEW_REQUIRED. No automatic skill invocation.' ;;
   *)
     echo 'Unknown command. Run corebase-devflow --help.' >&2

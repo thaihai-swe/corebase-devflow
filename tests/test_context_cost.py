@@ -84,3 +84,13 @@ class ContextCostTests(unittest.TestCase):
         self.assertIn('structured', evaluate(data)['matched_groups'][0])
         data['runs'].pop()
         self.assertFalse(evaluate(data)['matched_groups'])
+
+    def test_matched_tool_pilot(self):
+        data = dry_run_fixture()
+        arms = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
+        data['runs'] = [dict(data['runs'][0], approach=arm, run_id=arm) for arm in arms]
+        self.assertTrue(set(arms).issubset(evaluate(data)['matched_groups'][0]))
+        data['runs'].pop(2)
+        result = evaluate(data)
+        self.assertFalse(result['matched_groups'])
+        self.assertEqual(result['unmatched_groups'][0]['context_mode_trials'], 0)

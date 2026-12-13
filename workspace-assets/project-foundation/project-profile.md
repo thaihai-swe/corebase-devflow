@@ -47,7 +47,6 @@ The paths below are defaults, not evidence that the documents apply or are compl
 | Security & threat model | `docs/architecture/security.md` | Created on demand |
 | Data model & schemas | `docs/architecture/data-model.md` | Created on demand |
 | Public API & integrations | `docs/architecture/api.md` | Created on demand |
-| Harness configuration | `.corebase-devflow/config/tool-providers.md` | NOT_STARTED |
 | Quality gates | `.corebase-devflow/config/quality-gates.json` | Created on demand |
 | Optional delivery roadmap | `docs/delivery/milestone-roadmap.md` | Created on demand |
 | Active development work | `artifacts/work/{work-id-and-name}/requirements.md` | Created on demand |

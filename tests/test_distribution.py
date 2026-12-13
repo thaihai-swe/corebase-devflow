@@ -124,7 +124,7 @@ install_skills.install(sys.argv[2])
                 return self.run_command(command, cwd=cwd, expected=expected)
 
             for subcommand in ('context', 'task', 'check', 'workflow', 'impact',
-                               'quality', 'providers', 'doctor', 'lifecycle'):
+                               'quality', 'doctor', 'lifecycle'):
                 with self.subTest(subcommand=subcommand):
                     self.assertIn('usage:', invoke(subcommand, '--help').lower())
             self.assertEqual(json.loads(invoke('doctor', cwd=other))['operation'], 'doctor')

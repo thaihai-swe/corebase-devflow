@@ -14,7 +14,6 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 | `devflow_runtime/validators/` | Skill contracts, handoff graph & parity (`contracts.py`), work artifact validation (`artifacts.py`), inline context checks (`context_records.py`), unified `check` CLI |
 | `devflow_runtime/workflow/` | Cost-aware routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), `workflow` CLI |
 | `devflow_runtime/quality.py` | Stack preset init (`quality init`), gate validation, execution, CI ingestion, evaluation |
-| `devflow_runtime/providers.py` | Explicit opt-in external provider registry (`list`, `check`, `run`) |
 | `devflow_runtime/okf.py` | Open Knowledge Format (OKF v0.3) stdlib YAML 1.2 subset parser, trust/freshness derivation, bundle validator, and exporter |
 | `devflow_runtime/doctor.py` | Installation manifest, version, and starter diagnostics (`--fix-safe`) |
 
@@ -39,7 +38,6 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `workflow` | `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
-| `providers` | `list [--preferred]`, `check`, `run --provider ID --action NAME [--work-id ID] --trust-project-registry` (exit `3` on `FAIL\|BLOCKED\|TIMEOUT`) | `devflow_runtime.providers` |
 | `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
 | `doctor` | Diagnostics (`doctor [--fix-safe\|--check-all]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
 
@@ -102,10 +100,6 @@ Existing v2 ledgers need no conversion. Update callers to name authorization sco
 Local `sources` entries use `path` and `sha256` (including the `sha256:` prefix). String references without a digest are unverified. External URLs are not fetched. Source states: `CURRENT_AS_CHECKED`, `CHANGED`, `MISSING`, `UNKNOWN`. Simple inline Markdown links indicate presence only. Drift is advisory unless `--strict` promotes warnings. The map is not a transitive or semantic dependency analysis. Limits: 128 distinct observed sources, 512,000 bytes per source and 4,096 documents or edges per collection; oversized sources are unknown and collection overflow fails the request.
 
 Classified runtime failures include `error_code`, `message`, `scope`, `remediation`, `retryable` and `next_skill_auto_invoked: false`. Only stale digest conflicts invite retry after reloading and reconciling state; never replay a side effect blindly. Argument-parser usage errors remain separate. Authorization, dependency, transition and rework errors require a corrected precondition, not automatic retries.
-
-### Provider selection
-
-`providers list --preferred` filters by registry tier, not activation. `providers check --provider ID` reports `active` (project selection), `available` (PATH only), and `readiness` (`VERIFY_IN_HOST` or `EXECUTABLE_ONLY`). An inspection exit 0 means the entry was inspected, not that the provider works. `context-mode` is host-only: `run` is rejected even with registry trust. GitNexus `query`, `context` and `impact` take one string after `--`; `status` and `index-only` take none. See [setup and compatibility](../guides/installation-and-setup.md#optional-providers-and-host-integration).
 
 ### Optional context efficiency controls
 

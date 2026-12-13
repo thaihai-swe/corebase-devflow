@@ -21,7 +21,6 @@ if "%CMD%"=="check"     set "MODULE=validators.check_cli"
 if "%CMD%"=="workflow"  set "MODULE=workflow.cli"
 if "%CMD%"=="impact"    set "MODULE=workflow.impact"
 if "%CMD%"=="quality"   set "MODULE=quality"
-if "%CMD%"=="providers" set "MODULE=providers"
 if "%CMD%"=="okf"       set "MODULE=okf"
 if defined MODULE goto :run
 if "%CMD%"=="doctor" goto :run_project
@@ -40,6 +39,6 @@ exit /b
 exit /b
 
 :help
-echo Usage: corebase-devflow {context^|task^|check^|workflow^|impact^|quality^|providers^|okf^|doctor^|lifecycle} [options]
+echo Usage: corebase-devflow {context^|task^|check^|workflow^|impact^|quality^|okf^|doctor^|lifecycle} [options]
 echo Exit codes: 0=OK, 1=ERROR, 2=CLI_USAGE, 3=REVIEW_REQUIRED. No automatic skill invocation.
 exit /b 0

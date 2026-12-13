@@ -235,7 +235,7 @@
     {
       "requirement_id": "DF-CTX-10",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_extended_coverage.py: test_providers_and_context_metrics_telemetry; host token telemetry remains NOT_MEASURED",
+      "verification": "tests/test_extended_coverage.py: test_context_metrics_telemetry; host token telemetry remains NOT_MEASURED",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },

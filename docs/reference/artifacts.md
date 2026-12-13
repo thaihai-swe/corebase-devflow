@@ -12,7 +12,6 @@ Canonical artifact catalog, ownership rules, and adopter repository directory la
 | Documentation navigation | Project maintainers | `docs/README.md` |
 | Engineering standards and code design | Project maintainers | `docs/project/conventions.md` |
 | Shared terminology | Project maintainers; knowledge findings remain separate | `docs/project/glossary.md` |
-| Optional tool-provider setup | Project maintainers | `.corebase-devflow/config/tool-providers.md` |
 | Product baseline and discovery | `devflow-product-discover`, `devflow-product-define` | `docs/product/` (`discovery.md`, `product-definition.md`, conditional `requirements.md`) |
 | Project-wide requirements | `devflow-product-define` when explicitly requested and applicable | `docs/product/requirements.md` |
 | Shared design navigation and component designs | Project maintainers / designated design owners | `docs/architecture/overview.md`, `docs/architecture/components/` |
@@ -37,7 +36,7 @@ The specify skill can create standalone requirements without a milestone plan or
 
 ### Template-to-skill correspondence
 
-For default project foundation documents, obtain the complete source name → installed path → maintaining workflow map from `runtime/devflow_runtime/common.py` (`PROJECT_DOCUMENTS`). The source contents are the 9 top-level Markdown files in `workspace-assets/project-foundation/`; provider guidance in its `providers/` subtree is not installed by default.
+For default project foundation documents, obtain the complete source name → installed path → maintaining workflow map from `runtime/devflow_runtime/common.py` (`PROJECT_DOCUMENTS`). The source contents are the 8 top-level Markdown files in `workspace-assets/project-foundation/`.
 
 For on-demand work, use the selected skill's `references/contract.json` **output path**, not the directory of its template. Its `templates/` directory is a drafting pattern and should not be installed as an authoritative document before the skill is invoked. The skill's `procedure.md` and quality checklist determine the required content and checks. If these disagree about whether a file is mandatory, classify it as a contract defect and reconcile before making a completion claim.
 
@@ -45,7 +44,7 @@ The practical boundary is: a project-wide SRS is conditional, a standalone work 
 
 ### Artifact classes
 
-The default foundation retains 9 project-document templates. Their exact installed paths are shown in [target project structure](artifacts.md). NOT_STARTED records are navigation and drafting foundations, not approved requirements or architecture. Document presence does not establish task applicability. Product and work documents link canonical requirement/decision IDs rather than copying their full content. Optional on-demand domain/architecture/delivery docs and work artifacts are not precreated.
+The default foundation retains 8 project-document templates. Their exact installed paths are shown in [target project structure](artifacts.md). NOT_STARTED records are navigation and drafting foundations, not approved requirements or architecture. Document presence does not establish task applicability. Product and work documents link canonical requirement/decision IDs rather than copying their full content. Optional on-demand domain/architecture/delivery docs and work artifacts are not precreated.
 
 Canonical: applicable requirements, design, tests, `implementation-tasks.json` and independent verification report. Conditional: project baselines, ADRs, milestone/release reports, and explicitly enabled project gate configuration. Derived: context projections, impact output and gate aggregation; these are not authoritative task ledgers. Evidence: immutable logs, CI artifacts, authorization/evaluation receipts and historical report snapshots referenced by canonical artifacts. Historical: legacy Markdown task plans and implementation records retained by explicit migration. Obsolete active templates: the former Markdown task plan and implementation-record template; new work must not generate them. See the normative [artifact contract](../../shared/policies/artifact-contracts.md) and [task workflow](../../shared/policies/task-workflow.md).
 
@@ -75,7 +74,7 @@ target-project/
 │   │   ├── policies/                   # 10 shared Markdown policies
 │   │   └── schemas/                    # 5 JSON schemas & registries
 │   ├── config/                         # Project-owned harness config (committed, not overwritten)
-│   │   ├── tool-providers.md           # All providers disabled by default
+│   │   ├── README.md                   # Project configuration guidance
 │   │   └── quality-gates.json          # Created on demand via `quality init`
 │   ├── VERSION                         # Installed kit version metadata
 │   ├── .gitignore                      # Ignores local.json & disposable caches
@@ -97,7 +96,7 @@ target-project/
 └── <existing application code and tests>
 ```
 
-All 9 project foundation starters (7 under `docs/` plus `.corebase-devflow/config/README.md` and `.corebase-devflow/config/tool-providers.md`) have `NOT_STARTED` status and `NOT_APPROVED` review state. Optional delivery roadmaps (`docs/delivery/milestone-roadmap.md`), on-demand domain/architecture specs (`domain-model.md`, `security.md`, `data-model.md`, `api.md`), and empty subdirectories (`memory/`, `decisions/`, `diagrams/`, `components/`) are created lazily on first write by their owning skill rather than pre-scaffolded. The root `AGENTS.md` supplies general instructions, not project facts. `workspace-assets/project-foundation/` supplies the document contents; `runtime/devflow_runtime/common.py` maps their destinations and maintaining workflows. Provider guides remain optional templates under `workspace-assets/project-foundation/providers/` and are not installed by default.
+All 8 project foundation starters (7 under `docs/` plus `.corebase-devflow/config/README.md`) have `NOT_STARTED` status and `NOT_APPROVED` review state. Optional delivery roadmaps (`docs/delivery/milestone-roadmap.md`), on-demand domain/architecture specs (`domain-model.md`, `security.md`, `data-model.md`, `api.md`), and empty subdirectories (`memory/`, `decisions/`, `diagrams/`, `components/`) are created lazily on first write by their owning skill rather than pre-scaffolded. The root `AGENTS.md` supplies general instructions, not project facts. `workspace-assets/project-foundation/` supplies the document contents; `runtime/devflow_runtime/common.py` maps their destinations and maintaining workflows. Provider guides remain optional templates under `workspace-assets/project-foundation/providers/` and are not installed by default.
 
 Existing documents are never overwritten. A partial foundation using default paths receives only missing documents. Numbered documentation or unrecognized Markdown outside supported extension areas suppresses foundation creation; the installer reports a reconciliation path instead of choosing document authority. Supported extensions include memory, provider/domain/maintenance notes, ADRs, architecture diagrams, shared component designs and legacy delivery steps. Inspect the reported layout before owner-approved reconciliation. Use `--no-init` for any custom layout or intentional omission. Default `--init` fills missing starters on reapply, including deleted ones; `--no-init` preserves their absence. No project document enters the managed manifest.
 

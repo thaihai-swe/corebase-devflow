@@ -11,7 +11,6 @@ from ..common import (
     PROJECT_DOCUMENTS,
     bounded_json,
     bounded_read,
-    document_status,
     json_object,
     kit_root,
     parse_frontmatter,
@@ -302,7 +301,7 @@ def check_cli_doc_parity(root: Path) -> list[str]:
     if not doc.is_file():
         return ['Missing docs/reference/cli-and-api.md']
     text = doc.read_text(encoding='utf-8')
-    required_verbs = ('`context`', '`task`', '`check`', '`workflow`', '`impact`', '`quality`', '`providers`', '`okf`', '`doctor`')
+    required_verbs = ('`context`', '`task`', '`check`', '`workflow`', '`impact`', '`quality`', '`okf`', '`doctor`')
     return [f'docs/reference/cli-and-api.md: missing documented command group {v}' for v in required_verbs if v not in text]
 
 
@@ -320,17 +319,11 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 failures.append('Missing or unsafe project foundation template: ' + name)
                 continue
             content = source.read_text(encoding='utf-8')
-            if name == 'tool-providers.md':
-                if document_status(content) != 'NOT_STARTED' or 'Owner: ' + owner not in content:
-                    failures.append('Project foundation status or owner mismatch: ' + name)
-                if 'Approval: NOT_APPROVED' not in content or '## Purpose and maintenance' not in content:
-                    failures.append('Project foundation review guidance missing: ' + name)
-            else:
-                meta = parse_frontmatter(content)
-                if (meta.get('status') or '').upper() != 'NOT_STARTED' or meta.get('owner') != owner:
-                    failures.append('Project foundation frontmatter status or owner mismatch: ' + name)
-                if (meta.get('approval') or '').upper() != 'NOT_APPROVED' or '## Purpose and maintenance' not in content:
-                    failures.append('Project foundation frontmatter approval or review guidance missing: ' + name)
+            meta = parse_frontmatter(content)
+            if (meta.get('status') or '').upper() != 'NOT_STARTED' or meta.get('owner') != owner:
+                failures.append('Project foundation frontmatter status or owner mismatch: ' + name)
+            if (meta.get('approval') or '').upper() != 'NOT_APPROVED' or '## Purpose and maintenance' not in content:
+                failures.append('Project foundation frontmatter approval or review guidance missing: ' + name)
     schema = _contract_schema()
     actual = {p.parent.name for p in (root / 'skills').glob('*/SKILL.md')}
     if actual != REQUIRED_SKILLS:
