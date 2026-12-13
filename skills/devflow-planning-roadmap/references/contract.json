@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-planning-roadmap",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/product/product-definition.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "product_scope",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "delivery_constraints",
+      "necessity": "conditional",
+      "source": "user",
+      "condition": "when dates, resources or deadlines are supplied"
+    },
+    {
+      "id": "architecture_dependencies",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when defined"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "priorities",
+      "dependency_evidence",
+      "open_risks"
+    ],
+    "source_roles": [
+      {
+        "input_id": "product_scope",
+        "retrieval": "explicit_reference",
+        "rationale": "Derive milestone outcomes from the authorized product capabilities and scope."
+      },
+      {
+        "input_id": "delivery_constraints",
+        "retrieval": "user_request",
+        "rationale": "Use capacity or delivery restrictions when they change sequencing feasibility."
+      },
+      {
+        "input_id": "architecture_dependencies",
+        "retrieval": "explicit_reference",
+        "rationale": "Order work using actual upstream component and integration dependencies."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "roadmap",
+      "owner": "devflow-planning-roadmap",
+      "default_path": "docs/delivery/milestone-roadmap.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-planning-milestone"
+    ]
+  }
+}

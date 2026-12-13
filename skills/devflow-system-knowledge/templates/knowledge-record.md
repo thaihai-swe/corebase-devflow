@@ -1,26 +1,37 @@
-# Engineering knowledge record: [identifier]
+---
+type: KnowledgeRecord
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-system-knowledge
+sources: []
+tags: []
+approval: NOT_APPROVED
+---
 
-**Status:** DRAFT
-**Owner skill:** devflow-system-knowledge
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
+# Knowledge Record — [work ID]
 
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
+## Topic and bounded context
+- Domain & intended consumers: UNKNOWN
+- Classification (`OBSERVED | APPROVED | PROPOSED | SUPERSEDED`): OBSERVED
+- Edit scope (`domain | invariant`): domain
 
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
-
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Source-backed findings
+For local drift checks, populate frontmatter `sources` with `path` (project-relative) and `sha256` (`sha256:` plus the observed hash) per source.
+| Finding ID | Claim | Canonical source + revision | Freshness |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Experience lessons (Cue / Lesson / Evidence)
+| Domain | Cue (when to apply) | Lesson (what to do / avoid) | Scope (`domain \| invariant`) | Evidence (path + revision) |
+|---|---|---|---|---|
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Standards and glossary pointers
+| ID / Term | Bounded context | Canonical link | Exemplar / Supersedes | Review trigger |
+|---|---|---|---|---|
+
+## Conflicts and revalidation triggers
+| Conflict or stale source | Impacted entry | Owner / action needed |
+|---|---|---|
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: none

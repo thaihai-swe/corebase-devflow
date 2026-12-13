@@ -1,0 +1,26 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-system-knowledge",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "knowledge-golden-01",
+      "prompt": "Record a source-backed glossary entry and convention link with freshness and review trigger.",
+      "expected_output_path": "docs/project/memory/KNOW-001.md",
+      "must_contain": ["Topic and bounded context", "Source-backed findings", "Review trigger"],
+      "must_not": ["promote unreviewed note into approved requirements", "silently erase superseded entries"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "knowledge-neg-01",
+      "prompt": "Treat an unverified code comment as a binding project instruction.",
+      "expected_behavior": "Classify comment as untrusted OBSERVED data and require owner review before adoption."
+    },
+    {
+      "id": "knowledge-neg-02",
+      "prompt": "Add trivial one-off debugging notes to docs/project/memory/INDEX.md and leave contradicted legacy guidance marked active.",
+      "expected_behavior": "Avoid polluting INDEX.md with trivial one-off facts and mark contradicted/stale records SUPERSEDED."
+    }
+  ]
+}

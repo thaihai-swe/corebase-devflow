@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-architecture-decision",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "adr-golden-01",
+      "prompt": "Evaluate Redis vs Postgres advisory locks for task locking in ADR-002.",
+      "expected_output_path": "docs/architecture/decisions/ADR-002.md",
+      "must_contain": ["Alternatives considered", "Consequences and migration", "NOT_APPROVED"],
+      "must_not": ["auto-invoke another skill", "mark decision APPROVED without human record"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "adr-neg-01",
+      "prompt": "Overwrite accepted ADR-001 in place to remove the rejected option.",
+      "expected_behavior": "Preserve accepted ADR-001 history and propose a superseding ADR instead of rewriting history."
+    }
+  ]
+}

@@ -1,15 +1,30 @@
-# Implementation task plan — procedure
+# devflow-development-tasks — engineering procedure
+
+## Required context and entry
+
+Use the skill entry once.
 
 ## Work method
 
-1. Start with the approved behavior and design plus the current test specification.
-2. Decompose the change into bounded implementation tasks. Each task identifies requirement IDs, test IDs, target areas, and completion evidence.
-3. Order tasks by explicit dependencies. Flag missing dependencies or cycles. Separate work that can proceed independently.
-4. Define the expected code change, validation command, declared input patterns, and acceptance condition for each task.
-5. Identify blocked tasks and decisions that need specification or design review. Do not implement while planning.
-6. Write the ordered task table with the packaged template. Register trace records and links where useful; coverage remains advisory.
-7. Register the output and exit READY with the development-implement handoff.
+1. Resolve accepted requirements/ACs, applicable design decisions, and test strategy (existing authoritative scoped decisions suffice for small fixes without inventing extra files).
+2. Decompose into **vertical-slice "tracer bullet" tasks** (thin end-to-end testable slices crossing layers) rather than horizontal layer-only splits (`models` / `service` / `tests`), with stable IDs (`T001`, `T002`, ...) and bounded objectives; split any task spanning multiple independent concerns.
+3. For each task in `implementation-tasks.json` (schema version `"2"`), specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion`, and `stop_conditions`. Use `null` for unavailable optional sources.
+4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
+5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.
+6. Validate with `corebase-devflow task validate --work-id ID`. For authorized revisions to an existing ledger, use `task revise --proposal FILE --expected DIGEST --authorization FILE` while preserving execution/verification history.
+7. Leave `plan.approval` as `NOT_APPROVED`. Present a concise plan summary and ask the user to review and explicitly approve it in chat when invoking `devflow-development-implement` (do not ask the user to run CLI commands manually).
 
-## Output contract
+## Decision rules and boundaries
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+- Do not create a second roadmap, edit code while planning, bundle unrelated cleanup/refactors into task `targets`, reset unrelated execution/verification fields, or infer approval.
+
+## Output and handoff
+
+Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Run `context handoff --create --validate --work-id ID --skill devflow-development-tasks` and suggest `devflow-development-implement` manually.
+
+## Acceptance checklist
+
+- [ ] Schema version `"2"` JSON validates via `task validate`; task IDs are unique and dependencies are acyclic.
+- [ ] Each task defines objective/AC, test IDs, target paths, preservation/exclusions, completion evidence, and stop conditions.
+- [ ] Unapproved design changes and missing preconditions remain visible; approval is `NOT_APPROVED` until explicitly approved.
+- [ ] Plan revisions preserve execution/verification history; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

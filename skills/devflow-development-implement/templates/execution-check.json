@@ -1,0 +1,11 @@
+{
+  "id": "RUN-001",
+  "result": "NOT_RUN",
+  "command": "UNKNOWN",
+  "exit_code": null,
+  "revision": "UNKNOWN",
+  "environment": "UNKNOWN",
+  "timestamp": "UNKNOWN",
+  "evidence": null,
+  "sha256": null
+}

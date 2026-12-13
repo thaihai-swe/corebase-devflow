@@ -1,16 +1,32 @@
-# Implementation execution — procedure
+# devflow-development-implement — engineering procedure
+
+## Required context and entry
+
+Use the entry command once. With a ledger, add `--task-id T001` once; reuse `expected`. Use `task show` for details or refresh. For a bounded fix without a ledger, bind the scoped decision/tests and save check logs under `evidence/`.
 
 ## Work method
 
-1. Start with the approved specification and design, test specification, and ordered implementation tasks.
-2. Select one ready task. Check its dependencies, current implementation, and expected behavior. For a defect, record the observed failure before editing.
-3. Configure the exact check command and input patterns. Include affected code, tests, and configuration; exclude generated outputs.
-4. Apply only the selected task change. Add or update its meaningful tests. Preserve existing public behavior outside the approved scope.
-5. Execute the declared checks through run-check or the task-scoped provider runner. Record command, run ID, result, and remaining failures.
-6. Review the diff for correctness and unnecessary changes. If implementation conflicts with an approved contract, block the task and route it back for review.
-7. Record completed and pending task IDs. Use session-checkpoint for progress, blockers, decisions, and the next action. Resume the same invocation while work remains.
-8. Write the implementation record with actual execution results. Register the output and exit READY with the quality-verify handoff only when the planned implementation work is reviewable.
+1. Confirm scope. `task approve` only on explicit plan approval. Separately `task authorize --work-id ID --skill devflow-development-implement --task-id T001 --actor NAME --note TEXT`; add `--rework` only with explicit rework permission.
+2. Inspect targeted symbols (`context get --file PATH --symbol NAME --with-imports --format slim`), verify installed APIs from source/manifests (never memory), and record baseline.
+3. **Vertical-slice TDD & anti-mock:** Red-Green-Refactor slice by slice with real fixtures (never mock SUT or assert private call counts). Skip TDD only for spikes/config/visual tweaks (1-line reason).
+4. **Bug diagnosis (`BUG-*`):** Reuse `investigation.md` if present; else reproduce → rank 2–3 hypotheses → smallest falsifying probe → regression-red test before patching.
+5. Persist `in_progress` (`task start T001 ...`) and make the smallest scoped edit (no abstractions <3 uses; note unrelated issues without touching).
+6. Run checks via `task check T001 --work-id ID --expected DIGEST --authorization FILE --run -- <cmd>` (or `--receipt FILE`) and record files via `task progress`; do not re-run identical checks on unchanged code.
+7. Fix failures in scope. After 2 identical failures, stop—do not guess; emit an Escalation Payload and run `task block T001 --work-id ID --reason TEXT --expected DIGEST --authorization FILE`.
+8. Apply scope review in `.corebase-devflow/shared/policies/task-workflow.md` and run `quality evaluate`. Finish via `task finish T001 --work-id ID --revision REV --expected DIGEST --authorization FILE`.
 
-## Output contract
+## Decision rules and boundaries
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+- Never edit outside authorized paths, skip TDD ("add tests later"), add unrelated refactors, weaken/skip tests or gates, modify task specs/verification, self-verify, infer approval, or auto-invoke verification.
+- **Red Flags (Reject):** "Just this once, skip tests", "Looks right without running", "Retry >2x without escalating".
+
+## Output and handoff
+
+Update `tasks[].execution` if a ledger exists. Run `context handoff --create --validate --work-id ID --skill devflow-development-implement`; suggest `devflow-quality-verify` manually.
+
+## Acceptance checklist
+
+- [ ] Changed paths stay in authorized scope and preserve unrelated behavior.
+- [ ] Executed checks record cmd, exit code, rev, env, and evidence path; no unrun check marked `PASS`.
+- [ ] Baseline, regression-red evidence (when practical), and independent assertions recorded; failures stay visible.
+- [ ] Only selected task execution fields mutated with `--expected` digest; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

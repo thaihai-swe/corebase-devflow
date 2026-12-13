@@ -1,19 +1,37 @@
-# Product Requirements — {{PRODUCT}}
-Status: DRAFT | Owner: {{OWNER}}
-## Problem, goals and stakeholders
-## Scope and non-goals
-## Functional requirements (IDs, priority, behavior, verification)
-## Non-functional requirements (metric, boundary and evidence)
-## Dependencies, assumptions and risks
-## Open decisions and approval record
+---
+type: ProductDefinition
+status: DRAFT
+owner_skill: devflow-product-define
+sources: []
+approval: NOT_APPROVED
+---
 
-## Source control and review
-**Owner skill:** devflow-product-define
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+# Product Definition
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Problem and product purpose
+- Evidenced problem and intended outcome: UNKNOWN
+- Target users and stakeholders: UNKNOWN
+
+## Goals, non-goals and scope
+- Measurable goals: UNKNOWN
+- Non-goals and exclusions: UNKNOWN
+
+## Capabilities and functional requirements
+| REQ ID | Capability / Actor & trigger | Observable behavior | Priority | Acceptance reference | Status |
+|---|---|---|---|---|---|
+
+## Non-functional requirements
+| NFR ID | Operating condition | Metric & threshold (or `TBD`) | Measurement method |
+|---|---|---|---|
+
+## Assumptions, constraints and SRS alignment
+- Canonical SRS (`docs/product/requirements.md`) applicability: UNKNOWN
+- Open decisions & owners: UNKNOWN
+
+## Review and freshness
+- Discovery evidence and source revisions: UNKNOWN
+- Authorized scope review and source revision: NOT_APPROVED
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-architecture-design` or `devflow-planning-roadmap`

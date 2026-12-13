@@ -1,15 +1,33 @@
-# Test specification — procedure
+# devflow-engineering-tests — engineering procedure
+
+## Required context and entry
+
+Use the skill entry once.
 
 ## Work method
 
-1. Start with the approved specification and design. Verify that their reviews still cover the current sources.
-2. Map every acceptance criterion to named test scenarios. Report ambiguous or untestable criteria.
-3. Define deterministic fixtures, preconditions, actions, and observable expected results.
-4. Include applicable positive, negative, boundary, authorization, security, failure, integration, and regression cases. State why a category is not applicable.
-5. Identify test commands and their required code, test, and configuration inputs. Keep planned tests separate from executed evidence.
-6. Write the test specification and coverage table. Preserve existing test IDs.
-7. Register the output and exit READY with the development-tasks handoff. Do not mark planned scenarios as passing.
+1. Enumerate all in-scope `AC-*` IDs and applicable design decisions; separate externally observable behavior from internal invariants.
+2. Design positive, negative, boundary, authorization/security, recovery, and (when stateful/concurrent) idempotency/concurrency scenarios (`TEST-001`, ...); document explicit reasons for any omitted category.
+3. For each scenario specify setup/fixtures, exact input/action, deterministic expected oracle, cleanup, and environment dependencies.
+4. **Anti-mock & independent oracles:** Test through public seams with real fixtures; never mock the unit under test, assert private call counts, or copy current implementation output as expected results. Ensure each oracle would fail if target behavior broke (no tautological or `not None`-only assertions); for regressions, plan a failing test before the fix when practical.
+5. Map every `TEST-*` ID to its `AC-*` IDs; flag uncovered ACs or untestable ambiguity as blockers.
+6. Classify unit, integration, contract, E2E, and NFR checks with exact commands when known (else `NOT_SPECIFIED`); mark all planned scenarios `NOT_RUN`.
 
-## Output contract
+## Decision rules and boundaries
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+- Never mark a planned test `PASS` or imply execution occurred. Never prescribe weakening, skipping, or deleting existing tests to obtain a pass; surface conflicts for review.
+
+Example:
+- Good: `TEST-002 (AC-001): Given expired token t_exp, POST /tokens -> HTTP 401, body.code == "TOKEN_EXPIRED", session table unchanged. Status: NOT_RUN.`
+- Bad: `TEST-002: Run login test and check it does not crash. Status: PASS.`
+
+## Output and handoff
+
+Populate `templates/test-specification.md` at `artifacts/work/{work-id-and-name}/test-specification.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
+
+## Acceptance checklist
+
+- [ ] Every applicable `AC-*` maps to at least one `TEST-*` scenario or a documented gap.
+- [ ] Scenarios define setup, action, independent expected oracle, and cleanup.
+- [ ] Negative, boundary, security, and recovery applicability evaluated explicitly.
+- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

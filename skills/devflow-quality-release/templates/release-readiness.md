@@ -1,20 +1,37 @@
-# Release Readiness — {{VERSION_OR_CANDIDATE}}
-Status: IN_REVIEW
-## Scope / supported environments and compatibility
-## Accepted milestone and regression evidence
-## Security, licensing, dependencies and provenance
-## Installation and developer docs checks
-## Rollback and operational considerations
-## Known limitations, waivers and unresolved risks
-## Gate decision by authorized owner
+---
+type: ReleaseReadiness
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-quality-release
+sources: []
+approval: NOT_APPROVED
+---
 
-## Source control and review
-**Owner skill:** devflow-quality-release
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+# Release Readiness — [release ID]
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Release scope and candidate
+- Included work IDs & verification reports: UNKNOWN
+- Candidate revision, environment & delivery mode: UNKNOWN
+- Milestone closure assessment applicability: NOT_APPLICABLE
+
+## Packaging, compatibility, migration and rollback
+| Gate | Preconditions | Evidence | Rollback / recovery | Result |
+|---|---|---|---|---|
+
+## Operational, security and documentation checks
+| Check | Source / evidence | Risk | Result |
+|---|---|---|---|
+
+## Blockers, accepted risks and advisory recommendation
+- Blockers / open waivers: NONE
+- Advisory recommendation: `GO | NO-GO | CONDITIONAL`
+- Authorized release sign-off: NOT_APPROVED
+
+## Retro capture
+- Surprise / rework root cause: NONE
+- Guardrail / test preventing recurrence: NONE
+- Follow-up `devflow-system-knowledge` update: NOT_APPLICABLE
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: none

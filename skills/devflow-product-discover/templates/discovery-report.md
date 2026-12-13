@@ -1,26 +1,26 @@
-# Discovery report: [identifier]
+---
+type: DiscoveryReport
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-product-discover
+sources: []
+approval: NOT_APPROVED
+---
 
-**Status:** DRAFT
-**Owner skill:** devflow-product-discover
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
+# Discovery Report — [work ID]
 
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
+## Discovery questions and boundaries
+- Questions & stakeholders: UNKNOWN
+- Evidence criteria: UNKNOWN
 
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
+## Finding ledger
+| Finding ID | Observation / claim | Source + revision | Confidence (`OBSERVED\|INFERRED\|ASSUMED\|UNKNOWN`) | Observed vs. desired |
+|---|---|---|---|---|
 
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Opportunities, constraints and open questions
+| Item | Impact | Concrete evidence needed to resolve | Owner |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
-
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-product-define` or `devflow-engineering-specify`

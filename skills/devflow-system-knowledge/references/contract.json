@@ -1,0 +1,68 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-system-knowledge",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/project/conventions.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "knowledge_topic",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "source_backed_finding",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "existing_memory",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when updating or superseding a note"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "source_revisions",
+      "conflicting_notes",
+      "review_triggers",
+      "applicable_project_conventions",
+      "domain_glossary_for_selected_scope",
+      "project_technology_evidence"
+    ],
+    "source_roles": [
+      {
+        "input_id": "knowledge_topic",
+        "retrieval": "user_request",
+        "rationale": "Bound a durable knowledge update to a question, term, or engineering convention."
+      },
+      {
+        "input_id": "source_backed_finding",
+        "retrieval": "explicit_reference",
+        "rationale": "Anchor the claim in specific source evidence with revision and applicability."
+      },
+      {
+        "input_id": "existing_memory",
+        "retrieval": "explicit_reference",
+        "rationale": "Check existing notes for duplicates, conflicts, stale claims or supersession."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "knowledge_record",
+      "owner": "devflow-system-knowledge",
+      "default_path": "docs/project/memory/{work_id}.md"
+    },
+    {
+      "id": "memory_index",
+      "owner": "devflow-system-knowledge",
+      "default_path": "docs/project/memory/index.md",
+      "necessity": "conditional",
+      "condition": "when adding, updating, or superseding cue-indexed experience lessons"
+    }
+  ],
+  "handoff": {
+    "suggested_next": []
+  }
+}

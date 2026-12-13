@@ -1,0 +1,63 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-architecture-design",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/product/requirements.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "requirements",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "nonfunctional_constraints",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when requirements impose nonfunctional constraints"
+    },
+    {
+      "id": "existing_architecture",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for brownfield projects"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "code_boundaries",
+      "deployment_constraints",
+      "architecture_decisions"
+    ],
+    "source_roles": [
+      {
+        "input_id": "requirements",
+        "retrieval": "explicit_reference",
+        "rationale": "Derive system boundaries and quality drivers from the governing requirements."
+      },
+      {
+        "input_id": "nonfunctional_constraints",
+        "retrieval": "explicit_reference",
+        "rationale": "Use applicable measurable NFRs to justify system tradeoffs and assurance boundaries."
+      },
+      {
+        "input_id": "existing_architecture",
+        "retrieval": "explicit_reference",
+        "rationale": "Inspect existing components and dependencies to avoid designing over implemented interfaces."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "system_architecture",
+      "owner": "devflow-architecture-design",
+      "default_path": "docs/architecture/overview.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-architecture-decision",
+      "devflow-planning-roadmap",
+      "devflow-engineering-design"
+    ]
+  }
+}

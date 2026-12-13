@@ -1,0 +1,109 @@
+"""Workflow CLI: route, delta-preview, init-work, next, close-check, archive-check, set-omission, set-delta."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import time
+
+from ..common import resolve_feature_workspace
+from ..context.sources import read_source
+from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
+from .helpers import archive_check, archive_work, close_check, init_work, next_step, set_delta, set_omission, workspace_status
+from .living_specs import apply_delta, preview as delta_preview
+from .router import route
+
+
+def main(argv=None) -> int:
+    started = time.monotonic()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('operation', choices=(
+        'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
+    ))
+    parser.add_argument('--project', default='.')
+    parser.add_argument('--work-id')
+    parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full'), default='standard')
+    parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production'),
+                        action='append', default=[])
+    parser.add_argument('--expected-target')
+    parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
+    parser.add_argument('--slug')
+    parser.add_argument('--from-incident', help='Optional project-relative incident report to seed draft requirements.md')
+    parser.add_argument('--quick', action='store_true', help='Fast-track init-work: pre-seed requirements.md with technical-design.md omission')
+    parser.add_argument('--actor', help='Human actor identity for apply-delta or archive')
+    parser.add_argument('--note', default='', help='Optional audit note for apply-delta')
+    parser.add_argument('--apply', action='store_true', help='Apply eligible archive move')
+    parser.add_argument('--stage')
+    parser.add_argument('--reason')
+    parser.add_argument('--source-ref', action='append', default=[])
+    parser.add_argument('--delta-file')
+    parser.add_argument('--format', choices=('json', 'slim'), default='json')
+    parser.add_argument('--human', action='store_true')
+    args = parser.parse_args(argv)
+    try:
+        op = args.operation
+        if op == 'route':
+            result = route(args.profile, args.risk)
+        elif op == 'status':
+            result = workspace_status(args.project, args.work_id)
+        elif op == 'init-work':
+            if not args.work_type or not args.slug:
+                raise ValueError('workflow init-work requires --type FEAT|BUG|EN and --slug NAME')
+            result = init_work(args.project, args.work_type, args.slug, from_incident=args.from_incident, quick=args.quick)
+        else:
+            if not args.work_id:
+                raise ValueError('--work-id required')
+            if op == 'delta-preview':
+                work = resolve_feature_workspace(args.project, args.work_id)
+                rel = (work / 'requirements.md').relative_to(Path(args.project).resolve()).as_posix()
+                text, _ = read_source(args.project, rel)
+                result = delta_preview(args.project, args.work_id, text, args.expected_target)
+                result.pop('_revised_text', None)
+            elif op == 'apply-delta':
+                if not args.actor:
+                    raise ValueError('workflow apply-delta requires --actor NAME')
+                result = apply_delta(args.project, args.work_id, args.actor, note=args.note, expected_target=args.expected_target)
+            elif op == 'next':
+                result = next_step(args.project, args.work_id)
+            elif op == 'close-check':
+                result = close_check(args.project, args.work_id)
+            elif op == 'archive-check':
+                result = archive_check(args.project, args.work_id)
+            elif op == 'archive':
+                if not args.actor:
+                    raise ValueError('workflow archive requires --actor NAME')
+                result = archive_work(args.project, args.work_id, args.actor, apply=args.apply)
+            elif op == 'set-omission':
+                if not args.stage or not args.reason or not args.source_ref:
+                    raise ValueError('workflow set-omission requires --stage, --reason, and at least one --source-ref')
+                result = set_omission(args.project, args.work_id, args.stage, args.reason, args.source_ref)
+            else:
+                if not args.delta_file:
+                    raise ValueError('workflow set-delta requires --delta-file PATH')
+                result = set_delta(args.project, args.work_id, args.delta_file)
+        if op == 'status' and args.format == 'slim':
+            lines = [f'# workflow-status | active={result["work_count"]}']
+            for item in result.get('items', []):
+                st = item['stages']
+                flags = ''.join(k[0].upper() if st.get(k) else '-' for k in ('requirements', 'design', 'tests', 'verification'))
+                ts = item.get('tasks') or {}
+                tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
+                lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
+            rendered = '\n'.join(lines)
+        else:
+            rendered = json.dumps(result, indent=2 if args.human else None,
+                                  separators=None if args.human else (',', ':'), ensure_ascii=False)
+        print(rendered)
+        rc = status_exit_code(result)
+        log_telemetry(args.project, 'workflow ' + op, rc, started, len(rendered.encode('utf-8')))
+        return rc
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        payload = classify_error(exc, 'workflow')
+        rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+        print(rendered)
+        log_telemetry(args.project, 'workflow ' + getattr(args, 'operation', 'unknown'), EXIT_ERROR, started, len(rendered.encode('utf-8')))
+        return EXIT_ERROR
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

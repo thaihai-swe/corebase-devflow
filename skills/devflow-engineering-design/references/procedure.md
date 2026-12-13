@@ -1,16 +1,30 @@
-# Technical design — procedure
+# devflow-engineering-design — engineering procedure
+
+## Required context and entry
+
+Use the skill entry once.
 
 ## Work method
 
-1. Start the invocation with the current approved specification. Check the review snapshot and relevant architecture decisions.
-2. Trace existing callers, data flow, and implementation boundaries. Reuse existing interfaces before proposing new components.
-3. Define interface signatures, schemas, ownership, invariants, errors, state changes, concurrency, and recovery behavior.
-4. Map each design choice to requirements and acceptance criteria. Identify unit and integration test seams.
-5. Compare alternatives where the choice affects compatibility, security, or architecture. Record any decision that needs an ADR.
-6. List unresolved contracts and affected downstream artifacts. Route requirement conflicts back to specification.
-7. Write and register the technical design. Exit READY with the engineering-tests handoff.
-8. Record the design review and approval transition before test planning starts.
+1. Resolve accepted work requirements/ACs and governing architecture constraints with exact source revisions.
+2. Inspect existing code, tests, and installed dependency manifests/sources (`context get --file PATH --symbol NAME --with-imports --format slim`); verify signatures and APIs (`OBSERVED`) rather than assuming them, tag evidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`), and reuse existing repo solutions before designing new ones.
+3. Define **deep modules** (narrow interfaces hiding internals; no premature abstractions before 3 concrete uses) with concrete signatures, types, schemas, state transitions, invariants, errors, compatibility constraints, and explicit **Testable Seams** (narrow adapters isolating I/O, network, DB, or clock).
+4. Run a **3-lens critique** (Architect: boundaries/invariants; Simplifier: Chesterton's Fence—verify consumers, error behavior, and side effects before removing/simplifying; Adversary: abuse/failure/recovery paths) and define concrete test seams (`NOT_RUN`).
+5. **ADR Promotion Trigger:** Evaluate whether any decision changes system-wide architecture, introduces a new external dependency, breaks a public contract, or alters a security/trust boundary. If yes, set frontmatter `promote_to_adr: true`, name the proposed ADR question, and recommend `devflow-architecture-decision` in handoff; otherwise set `promote_to_adr: false`.
+6. Map every design decision to AC IDs, affected code locations, and migration/rollback effects; record unresolved decisions as blockers.
 
-## Output contract
+## Decision rules and boundaries
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+- Reference canonical shared designs and ADRs by path/ID; do not replace system architecture, edit code, or silently resolve requirement ambiguity.
+
+## Output and handoff
+
+Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-design` and suggest `devflow-engineering-tests` (or `devflow-architecture-decision` when `promote_to_adr: true`).
+
+## Acceptance checklist
+
+- [ ] Interfaces state concrete inputs, outputs, errors, and compatibility constraints.
+- [ ] Design-to-AC mapping covers all in-scope behavior or records blockers.
+- [ ] Existing source signatures are verified (`OBSERVED`) rather than assumed.
+- [ ] `promote_to_adr` is explicitly evaluated (`true` or `false`); negative/security/recovery seams are defined.
+- [ ] Complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

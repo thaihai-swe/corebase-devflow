@@ -1,0 +1,83 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-product-discover",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow doctor",
+  "inputs": [
+    {
+      "id": "discovery_scope",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "repository_snapshot",
+      "necessity": "required",
+      "source": "repository"
+    },
+    {
+      "id": "existing_project_docs",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when present in brownfield or partly initialized projects"
+    },
+    {
+      "id": "stakeholder_inputs",
+      "necessity": "optional",
+      "source": "user"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "existing_docs",
+      "source_tree",
+      "installed_starters",
+      "current_code",
+      "known_incidents",
+      "stakeholder_sources"
+    ],
+    "source_roles": [
+      {
+        "input_id": "discovery_scope",
+        "retrieval": "user_request",
+        "rationale": "Use the user's setup or discovery objective to bound exploration and avoid inventing project decisions."
+      },
+      {
+        "input_id": "repository_snapshot",
+        "retrieval": "explicit_reference",
+        "rationale": "Inspect actual project files, managed installations, code, and workflows as observations rather than assumed intent."
+      },
+      {
+        "input_id": "existing_project_docs",
+        "retrieval": "explicit_reference",
+        "rationale": "Check existing project instructions and profiles before suggesting non-destructive reconciliation."
+      },
+      {
+        "input_id": "stakeholder_inputs",
+        "retrieval": "user_request",
+        "rationale": "Attribute stakeholder claims to their supplied source and never imply unperformed interviews."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "project_profile",
+      "owner": "devflow-product-discover",
+      "default_path": "docs/project/project-profile.md",
+      "necessity": "conditional",
+      "condition": "when workspace baseline or project profile is missing, NOT_STARTED, or requires reconciliation"
+    },
+    {
+      "id": "discovery_report",
+      "owner": "devflow-product-discover",
+      "default_path": "docs/product/discovery.md",
+      "necessity": "conditional",
+      "condition": "when product or codebase research findings beyond workspace profiling are requested"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-product-define",
+      "devflow-engineering-specify"
+    ]
+  }
+}

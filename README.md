@@ -1,55 +1,36 @@
-# CoreBase DevFlow
+# CoreBase DevFlow — Repository-Native AI Engineering Harness
 
-**Repository-native AI software engineering harness — documented development/pilot candidate.**
+CoreBase DevFlow helps developers and AI coding agents plan, implement, and verify changes using the code, documentation, and evidence in their repository. It runs locally and keeps project knowledge alongside the code it describes.
 
-New tasks require all six delivery stages, current artifact reviews, and passing checks over declared inputs. Existing tasks keep their legacy policy. Requirement coverage reports are advisory.
+You invoke one of 16 skills at a time. The skills use a **zero-dependency Python 3.9+ runtime** to assemble relevant context, apply templates, and track tasks in JSON ledgers. You don’t need to run internal CLI commands. Your coding host provides the model, file tools, and execution permissions.
 
-DevFlow combines **16 AI engineering skill packages**, local context compilation, task lifecycle checks, traceability, source-scoped approvals, verification evidence, and project knowledge. The harness supplements an AI coding host; it does not replace that host's model/runtime or security controls.
-
-## Start here
-
-- [Complete expected target repository structure](<engineer-docs/workflows/Expected Target Repository Structure.md>)
-
-- [Product purpose and boundaries](engineer-docs/product/product-overview.md)
-- [Architecture and components](engineer-docs/architecture/architecture-overview.md)
-- [Strict runtime workflow](engineer-docs/guides/runtime-workflow.md)
-- [Primary development workflows](engineer-docs/workflows/three-primary-workflows.md)
-- [Skill catalogue (16 skills)](engineer-docs/guides/skill-catalogue.md)
-- [Getting started](engineer-docs/guides/getting-started.md)
-- [Subsystem technical designs](engineer-docs/design/subsystem-designs.md)
-- [Documentation navigation](engineer-docs/README.md)
-- [Validation evidence](engineer-docs/release-operations/release-evidence.md)
-- [Release readiness](engineer-docs/release-operations/release-readiness.md)
-
-## Install into another repository
-
-From inside the target repository, install the complete kit. The host root defaults to `.agents`; set it to another repository directory when needed:
+Install in an existing project:
 
 ```bash
-bash /absolute/path/to/devflow/install.sh
-# Use --host .gemini to install under another host root.
+bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
-Installation **does** initialize a safe, non-destructive engineering workspace and bundle the Python runtime under `.devflow/devflow-runtime/` by default. Use `--dry-run` to preview or `--no-init` to skip scaffolding. The launcher is `.devflow/devflow`; state and manifests also live under `.devflow/`. See [Installation and adoption](engineer-docs/guides/installation.md) for upgrades, multiple hosts and removal.
+- [Quickstart](QUICKSTART.md) — installation, diagnostics, and your first skill.
+- [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
+- [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.
+- [Optional tools](docs/guides/installation-and-setup.md#optional-providers-and-host-integration) — Context Mode for large tool outputs, GitNexus MCP for code relationships. Neither is required.
+- [Documentation index](docs/README.md) — guides, reference, and diagrams.
+- [Maintainer guide](docs/specs/README.md) — specifications and contract checks.
 
-## Quick verification
+## Artifact-first work, canonical JSON task ledger & boundaries
 
-Requires Python 3.9+. Python 3.9 syntax compatibility is checked; execution on an actual 3.9 interpreter requires separate validation.
+- Standalone work lives under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
+- Structured task plans use `implementation-tasks.json` (schema v2) with deterministic updates, `task approve --actor --note`, `task authorize`, `task next`, `task graph`, `task check --run`, and `task verify --from-report`.
+- Kit `docs/` are never copied into adopter repos; `--init` scaffolds 8 `NOT_STARTED` project starters (7 under `docs/` + 1 under `.corebase-devflow/config/`) plus `AGENTS.md` and preserves all existing user files.
+- Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
 
-```bash
-python -m unittest discover -s tests -q
-python -m specharness demo --root /tmp/spec-harness-demo
-```
+## Evaluations & context metrics
 
-The demonstration intentionally contains blocked checks; it does not produce a production-approved feature. Use `python -m specharness <action> --help` and [CLI reference](engineer-docs/guides/cli-reference.md).
+CoreBase DevFlow ships offline skill boundary evaluations, transport/context benchmarks, and a pilot observation comparator using Python 3.9+ stdlib only:
 
-## Layout
+- **Skill boundary & rubric evals (`evals/skills/*.json`):** `python3 tools/run_skill_evals.py --mode dry-run` validates all **16 skills** across **52 scenarios** (`52/52 PASS` offline synthetic boundary checks; supports `--mode live` for opt-in `claude`/`codex` runs).
+- **Context transport benchmark (`tools/assess_quality.py --benchmark-transport`):** On the 8-source synthetic fixture (5 repeats), `batch_slim` (`--format slim`) reduces median payload from **8,726 bytes / 8 calls / 380.62 ms** (`individual_default`) and **6,949 bytes / 1 call / 56.07 ms** (`batch_default`) down to **1,925 bytes / 1 call / 52.86 ms**.
+- **Scripted feature context benchmark (`tools/assess_quality.py --benchmark-feature`):** Selects **113 bytes** of relevant source text from **3,754 full source bytes** (`~57.35 ms` fresh assembly).
+- **Live pilot comparison (`tools/evaluate_pilot.py`):** Compares externally observed `baseline` vs. `devflow` runs (`devflow-pilot-observations-v2`) across tokens, cache reads/writes, turns, cost, and acceptance pass rates; see [Live pilot evaluation](docs/guides/live-pilot-evaluation.md).
 
-- `skills/`: sixteen skills with `SKILL.md`, `references/`, and owned templates.
-- `specharness/`: local Python implementation and CLI.
-- `shared/`: cross-skill standards. Each artifact template is owned by one skill under `skills/<skill>/templates/`.
-- `engineer-docs/`: canonical engineering documentation (product, requirements, architecture, design, workflows, guides, quality, release-operations).
-
-## Readiness
-
-The distribution includes executable unit and integration contracts. See the validation evidence for observed results. **Unattended production use is NOT certified**: check execution is not sandboxed; review identities are unverified; real host adapters, CI attestations and resilience gates are incomplete. Controlled pilot only, with independent code review and CI.
+> **Scope note:** Dry-run evals and offline benchmarks measure deterministic file-boundary invariants and payload sizes (`model_executed: false`, `actual_model_tokens: NOT_MEASURED`, `semantic_review: NOT_EVALUATED`). Live model token/cost and semantic quality require external pilot runs.

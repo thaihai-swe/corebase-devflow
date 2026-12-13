@@ -1,0 +1,81 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-engineering-design",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-design --format slim",
+  "inputs": [
+    {
+      "id": "work_requirements",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "acceptance_criteria",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "architecture_constraints",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when governing system constraints apply"
+    },
+    {
+      "id": "existing_code_and_tests",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for brownfield changes"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "related_code",
+      "related_tests",
+      "project_memory",
+      "applicable_project_conventions",
+      "domain_glossary_for_selected_scope",
+      "verified_code_patterns"
+    ],
+    "source_roles": [
+      {
+        "input_id": "work_requirements",
+        "retrieval": "explicit_reference",
+        "rationale": "Use current work requirements to determine bounded interface and data contract changes."
+      },
+      {
+        "input_id": "acceptance_criteria",
+        "retrieval": "explicit_reference",
+        "rationale": "Map design decisions directly to acceptance criteria and failure cases."
+      },
+      {
+        "input_id": "architecture_constraints",
+        "retrieval": "explicit_reference",
+        "rationale": "Honor applicable system architecture and recorded design constraints."
+      },
+      {
+        "input_id": "existing_code_and_tests",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Inspect verified existing symbols and tests to preserve compatibility and avoid duplicate solutions."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "technical_design",
+      "owner": "devflow-engineering-design",
+      "default_path": "artifacts/work/{work-id-and-name}/technical-design.md",
+      "required_headings": [
+        "Scope and constraints",
+        "Design decisions",
+        "Interfaces and data flow",
+        "Verification and risks",
+        "Portable handoff"
+      ]
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-tests"
+    ]
+  }
+}

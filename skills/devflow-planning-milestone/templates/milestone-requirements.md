@@ -1,20 +1,22 @@
-# {{MILESTONE}} — Milestone Requirements
-Status: DRAFT
-## Intended capability and non-goals
-## Input prerequisites
-## MR-* requirements mapped to PRD/SRS IDs
-## Development step sequence and references
-## Integrated milestone acceptance criteria
-## Risk, security, compatibility and regression gates
-## Recorded decision / evidence
+---
+type: MilestoneRequirements
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-planning-milestone
+sources: []
+approval: NOT_APPROVED
+---
 
-## Source control and review
-**Owner skill:** devflow-planning-milestone
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+# Milestone Requirement Allocation — [milestone ID]
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Allocation matrix
+| Parent REQ ID | Canonical source path | Allocated Work ID | Work requirements path | Status |
+|---|---|---|---|---|
+
+## Unallocated or conflicting requirements
+| REQ ID | Conflict / gap | Governing owner | Action needed |
+|---|---|---|---|
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-engineering-specify`

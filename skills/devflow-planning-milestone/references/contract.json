@@ -1,0 +1,68 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-planning-milestone",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/delivery/milestone-roadmap.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "selected_milestone",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "roadmap",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when a formal roadmap exists"
+    },
+    {
+      "id": "readiness_evidence",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for continuing milestones"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "referenced_work_requirements",
+      "integration_constraints",
+      "latest_checks"
+    ],
+    "source_roles": [
+      {
+        "input_id": "selected_milestone",
+        "retrieval": "explicit_reference",
+        "rationale": "Resolve milestone acceptance boundaries and reference independent work IDs without authoring work requirements."
+      },
+      {
+        "input_id": "roadmap",
+        "retrieval": "explicit_reference",
+        "rationale": "Use the existing roadmap to preserve milestone order and dependency decisions."
+      },
+      {
+        "input_id": "readiness_evidence",
+        "retrieval": "explicit_reference",
+        "rationale": "Validate prerequisite evidence before treating allocated work as ready."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "milestone_plan",
+      "owner": "devflow-planning-milestone",
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-plan.md"
+    },
+    {
+      "id": "milestone_requirements",
+      "owner": "devflow-planning-milestone",
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-requirements.md",
+      "necessity": "conditional",
+      "condition": "when separate local milestone requirement allocation is useful for the selected milestone"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-specify"
+    ]
+  }
+}

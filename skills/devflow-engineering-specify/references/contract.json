@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-engineering-specify",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-specify --format slim",
+  "inputs": [
+    {
+      "id": "work_objective",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "governing_requirements",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when project requirements govern the selected work"
+    },
+    {
+      "id": "existing_behavior",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for a modification of existing behavior"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "investigation_report",
+      "memory_index",
+      "existing_interfaces",
+      "affected_tests",
+      "decisions",
+      "milestone_allocation"
+    ],
+    "source_roles": [
+      {
+        "input_id": "work_objective",
+        "retrieval": "user_request",
+        "rationale": "Use an explicit user objective or selected existing work requirements to define bounded standalone or milestone-associated work."
+      },
+      {
+        "input_id": "governing_requirements",
+        "retrieval": "explicit_reference",
+        "rationale": "Preserve parent requirement intent and established acceptance authority."
+      },
+      {
+        "input_id": "existing_behavior",
+        "retrieval": "explicit_reference",
+        "rationale": "Compare observed implementation with desired delta for brownfield and regression coverage."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "work_requirements",
+      "owner": "devflow-engineering-specify",
+      "default_path": "artifacts/work/{work-id-and-name}/requirements.md",
+      "required_headings": [
+        "Work identity and scope",
+        "Behavioral specification",
+        "Risks, assumptions and blockers",
+        "Review and evidence status",
+        "Portable handoff"
+      ]
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-engineering-design",
+      "devflow-engineering-tests"
+    ]
+  }
+}

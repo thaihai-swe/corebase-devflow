@@ -1,5 +1,0 @@
-# Approvals and evidence-based gates
-
-Use `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, `DEFERRED`, `WAIVED` per check. PASS requires observable evidence (e.g., command, environment, exit code, test report, commit/artifact reference); an LLM assertion or a written test scenario is never test execution. DEFERRED and WAIVED require explicit authority, rationale, scope and expiry/revisit condition; neither counts as PASS by default. Gate decisions: `APPROVED`, `REJECTED`, `BLOCKED`, `CONDITIONAL` (only if explicitly allowed by project governance). A step gate needs passed required ACs; milestone gate additionally checks integrated behavior and prerequisite milestone status; release gate checks compatibility, security, docs and provenance. If no authorized approver is identified, leave approval pending.
-
-The local runtime gate returns PASS or BLOCKED. Engineering review decisions remain separate. WAIVED is a review-report status; it does not create verified passing runner evidence. New strict tasks require all six delivery stages, current artifact reviews, and current evidence over declared input patterns. See [runtime contracts](runtime-contract.md).

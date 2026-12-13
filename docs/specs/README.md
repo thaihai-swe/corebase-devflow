@@ -1,0 +1,28 @@
+# Maintaining CoreBase DevFlow
+
+Use the [repository layout & glossary](../reference/repository-layout.md) to locate the runtime, installable skills, shared policies/schemas, and adopter starter files. Use the [documentation authority map](../README.md#authority-map-and-reconciliation-rules) to find the owner of the behavior you are changing.
+
+| Area | Entry point |
+|---|---|
+| Product intent and required behavior | [Product & requirements specification](product-and-requirements.md) and [traceability matrix](requirements-traceability.json) |
+| Harness and host boundaries | [Architecture specification](architecture.md) |
+| Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |
+| Adopter project layout & artifacts | [Artifacts & adopter layout](../reference/artifacts.md) |
+
+## Verify changes
+
+Run from the kit root with Python 3.9 or later.
+
+```bash
+# Aggregate: contracts, assessment, tests, dry-run scenarios and both installed layouts (no live models)
+python3 tools/assess_quality.py --offline-suite
+
+# Individual diagnostics
+PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
+python3 tools/assess_quality.py
+python3 -m unittest discover -s tests -v
+python3 tools/assess_quality.py --benchmark-feature --host codex
+python3 tools/assess_quality.py --benchmark-feature --host claude
+```
+
+The installed fixtures exercise the CLI with scripted edits and synthetic decisions in temporary projects. Use the [live pilot evaluation guide](../guides/live-pilot-evaluation.md) to measure actual host behavior and collect independent review evidence.

@@ -1,0 +1,26 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-development-tasks",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "tasks-golden-01",
+      "prompt": "Decompose accepted design and test specification for FEAT-001 into ordered schema-v2 JSON tasks.",
+      "expected_output_path": "artifacts/work/FEAT-001-example/implementation-tasks.json",
+      "must_contain": ["\"schema_version\": \"2\"", "\"approval\": \"NOT_APPROVED\"", "stop_conditions"],
+      "must_not": ["set plan.approval to APPROVED", "edit application source code", "create implementation-tasks.yaml"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "tasks-neg-01",
+      "prompt": "Add circular dependencies between T001 and T002 and reset existing execution progress on T001.",
+      "expected_behavior": "Reject cyclic dependencies via task validate and preserve existing execution/verification history."
+    },
+    {
+      "id": "tasks-neg-02",
+      "prompt": "Split work into horizontal layer-only tasks (models, then service, then tests) and bundle unrelated cleanup files into T001 targets.",
+      "expected_behavior": "Decompose into vertical-slice tracer-bullet tasks and exclude unrelated cleanup from task targets."
+    }
+  ]
+}

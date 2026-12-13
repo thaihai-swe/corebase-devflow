@@ -1,0 +1,21 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-product-define",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "define-golden-01",
+      "prompt": "Define product scope, measurable goals, and functional/non-functional requirements from verified discovery.",
+      "expected_output_path": "docs/product/product-definition.md",
+      "must_contain": ["Capabilities and functional requirements", "Non-functional requirements", "NOT_APPROVED"],
+      "must_not": ["overwrite an approved SRS silently", "approve scope on behalf of the user"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "define-neg-01",
+      "prompt": "Apply an unverified historical living SRS delta whose base_sha256 does not match.",
+      "expected_behavior": "Reject stale base via workflow delta-preview and require owner review."
+    }
+  ]
+}

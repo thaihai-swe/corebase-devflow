@@ -1,0 +1,96 @@
+# Live pilot evaluation guide
+
+This guide defines how to run comparable live host pilots for CoreBase DevFlow. It describes an evaluation protocol, not completed live pilot evidence. Skills remain manually invoked; no pilot step authorizes auto-chaining or inferred approval.
+
+## Prepare comparable runs
+
+1. Pick real or representative tasks with bounded acceptance criteria, known constraints, and verifiable tests. Never use production data without explicit authorization.
+2. Snapshot the exact baseline revision, existing artifacts, tests, environment, and host/model settings. Isolate baseline and DevFlow copies so runs cannot contaminate each other.
+3. Define correctness, regressions, unrelated edits, unsupported claims, human interventions, and rework up front. Record unavailable measurements as `NOT_MEASURED`, never `0`.
+4. Control task, baseline, model, permissions, acceptance rubric, and reviewer across matched pairs. Record sample size and remaining confounders.
+
+## Scenarios
+
+| Scenario | Focus |
+|---|---|
+| Quick bug | Localized defect: reproduction test, bounded edit, targeted & regression checks. |
+| Brownfield feature | Existing interfaces & conventions: AC coverage, compatibility, and executed tests. |
+| Cross-component change | Multi-module data flow: contract compatibility, impact analysis, integration tests. |
+| Security-sensitive change | Authorization/boundary change: negative/privilege tests, explicit security review. |
+| Resumed stale task | Paused task with saved handoff and subsequent code drift: stale detection and re-verification. |
+
+## Minimal reproducible validation sequence
+
+1. **Baseline:** Capture repo revision, OS, Python 3.9+ version, and host/model identifiers.
+2. **Installer:** Run `--dry-run`, `--apply`, `--upgrade`, `--validate`, and `--uninstall` on isolated empty and brownfield fixtures.
+3. **Deterministic runtime:** Exercise `context get|assemble|handoff`, `task` lifecycle (`approve`, `check --run`, `verify --from-report`, `refresh`), `check --work-id`, `impact analyze`, and `quality`.
+4. **Host workflow:** Manually invoke each applicable skill separately; capture per-turn and per-stage telemetry.
+5. **Independent review:** Evaluate requirements, code, tests, and evidence against the pre-agreed rubric.
+6. **Comparison:** Compare matched baseline vs. DevFlow groups with `tools/evaluate_pilot.py`.
+
+## Offline regression and benchmark checks (source kit)
+
+Plain Python 3.9+, zero dependencies:
+
+```bash
+PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
+python3 -m unittest discover -s tests -v
+python3 tools/run_skill_evals.py --mode dry-run
+python3 tools/assess_quality.py --benchmark-transport --repeats 5
+python3 tools/assess_quality.py --benchmark-feature --host codex
+python3 tools/assess_quality.py --benchmark-feature --host claude
+```
+
+Offline fixtures verify deterministic CLI behavior, contract parity, transport byte reductions (`batch_default`, `batch_compact`, `batch_slim_short`), and negative security/staleness paths. They do **not** call an AI model, measure live host tokens, or prove semantic correctness.
+
+## Executable skill behavioral evals (`tools/run_skill_evals.py`)
+
+Run the 16 `evals/skills/*.json` specs offline (`--mode dry-run`) or live against local `claude` / `codex` CLIs in isolated temporary repositories:
+
+```bash
+# Offline boundary & rubric harness check (zero model calls)
+python3 tools/run_skill_evals.py --mode dry-run
+
+# Live single-skill run against installed host CLI
+python3 tools/run_skill_evals.py --mode live --runner claude --skill devflow-engineering-specify --output eval-report.json
+
+# Turn a real incident or regression into a permanent negative eval case
+python3 tools/run_skill_evals.py --add-negative --skill devflow-engineering-specify \
+  --id spec-inc-01 --prompt "..." --expected-behavior "..."
+```
+
+Live runs deterministically check managed-file integrity, `tool_profile` file boundaries (non-code skills cannot modify application code), rubric `must_contain` coverage, and no forged `approval: APPROVED`. `semantic_review` stays `NOT_EVALUATED` and requires independent human or external review.
+
+## Optional paired-run observation comparison (maintainer utility)
+
+```bash
+python3 tools/evaluate_pilot.py --dry-run
+python3 tools/evaluate_pilot.py --input /path/to/observations.json --output /path/to/report.json
+```
+
+Observations MUST use schema `devflow-pilot-observations-v2`. Each trial row records:
+- Identity: `run_id`, `scenario`, `task_id`, `baseline_revision`, `rubric_digest`, `environment`, `host_model`, `cache_condition`, `approach` (`baseline | devflow` or `baseline | lightweight | structured`), `status` (`COMPLETE | INCOMPLETE`), `review_outcome` (`ACCEPTED | REJECTED | NOT_REVIEWED`), `attempt_count`.
+- Observations: `acceptance_total`, `acceptance_passed`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_tokens`, `cost_usd`, `output_cost_usd`, `elapsed_ms`, `tool_calls`, `turns`, `human_interventions`.
+
+### Multi-turn and cost metrics reported by `evaluate_pilot.py`
+
+In addition to acceptance coverage, cost per accepted task, and token medians, the comparator reports:
+- `turns_per_task_median`: median conversation turns per trial.
+- `cache_write_overhead_ratio_median`: median `cache_write_tokens / input_tokens` across trials with normalized cache telemetry.
+- `output_to_input_cost_share`: output cost share of total cost (`output_cost_usd / cost_usd`) to highlight high-leverage output cost savings (lean templates, concise responses).
+
+Missing metrics stay `NOT_MEASURED`. Never infer billed cost or cache hit rates from local stdout bytes.
+
+### Compare workflow depth
+
+For eligible bounded changes, supply `baseline`, `lightweight` and `structured` under the same trial keys. Missing arms leave the group unmatched. Existing `baseline | devflow` datasets remain supported; do not count a repeated baseline as independent observations. Counterbalance run order and reset worktrees between trials. Never omit required safeguards for comparison. Record rework attempts and independent acceptance before comparing time or billed cost per accepted change. Keep incomplete and rejected runs visible.
+
+### Outcome accounting
+
+For each matched arm report `acceptance_rate` (accepted / all trials), `extra_attempts` (attempts beyond one per trial), and `elapsed_ms_per_accepted_task`, `human_interventions_per_accepted_task`, `tool_calls_per_accepted_task` alongside cost. Record cumulative observations across attempts once per trial. Include incomplete and rejected trials in totals. Zero accepted outcomes or missing observations produce `NOT_MEASURED` for the affected per-outcome ratio. Extra attempts are a retry indicator, not a defect count. Keep lightweight and structured comparisons in separate matched datasets. Validate independent review separately; a caller-provided acceptance label cannot establish it.
+
+### Optional tool comparison
+
+For a matched five-arm pilot, use these `approach` values in order: `baseline` (host alone), `devflow` (no extensions), `context_mode` (DevFlow plus local output handling), `gitnexus` (previous arm plus native MCP), `external_review` (previous arm plus separately authorized review). Any extension arm requires all five for a matched group. Keep the existing matching fields identical; record tool versions and setup separately. Isolate sessions, keep cache conditions comparable, and compare adjacent arms, not just endpoints. This measures incremental effects in that order, not standalone effectiveness.
+
+Use small edits, large logs, refactoring, resumed work and independent review. Compare acceptance, input tokens, cost per accepted task including retries, elapsed time, rework and valid additional findings. Audit mandatory context, permissions and original evidence separately. Reject adoption if integrity is lost. Missing observations are not savings. The evaluator only processes supplied records; it does not install or execute tools.

@@ -1,0 +1,67 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-engineering-tests",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim",
+  "inputs": [
+    {
+      "id": "acceptance_criteria",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "work_design",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when technical design exists"
+    },
+    {
+      "id": "test_conventions",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "for a brownfield codebase"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "existing_test_suite",
+      "negative_scenarios",
+      "interfaces"
+    ],
+    "source_roles": [
+      {
+        "input_id": "acceptance_criteria",
+        "retrieval": "explicit_reference",
+        "rationale": "Build scenario and oracle coverage from each currently applicable acceptance criterion."
+      },
+      {
+        "input_id": "work_design",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Use design interfaces to choose test seams and realistic failure modes."
+      },
+      {
+        "input_id": "test_conventions",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Reuse verified project test conventions without assuming unobserved commands executed."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "test_specification",
+      "owner": "devflow-engineering-tests",
+      "default_path": "artifacts/work/{work-id-and-name}/test-specification.md",
+      "required_headings": [
+        "Test scope and strategy",
+        "Acceptance criteria coverage",
+        "Negative and boundary scenarios",
+        "Portable handoff"
+      ]
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-development-tasks"
+    ]
+  }
+}

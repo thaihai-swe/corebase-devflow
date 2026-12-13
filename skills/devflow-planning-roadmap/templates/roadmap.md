@@ -1,14 +1,26 @@
+---
+type: MilestoneRoadmap
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-planning-roadmap
+sources: []
+approval: NOT_APPROVED
+---
+
 # Milestone Roadmap
-| Milestone | Outcome | Prerequisites | Required acceptance gate | Status |
+
+## Product goals and delivery constraints
+- Governing product scope: UNKNOWN
+- Assumptions (capacity/dates are assumptions, not commitments): UNKNOWN
+
+## Sequenced milestones
+| Milestone ID | Demonstrable outcome | Dependencies | Exit evidence | Status |
 |---|---|---|---|---|
 
-## Source control and review
-**Owner skill:** devflow-planning-roadmap
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+## Critical path and replanning triggers
+| Risk / blocker | Affected milestone | Trigger / owner |
+|---|---|---|
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-planning-milestone`

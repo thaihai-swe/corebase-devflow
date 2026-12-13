@@ -1,13 +1,11 @@
-[build-system]
-requires = ["setuptools>=61"]
-build-backend = "setuptools.build_meta"
 [project]
 name = "corebase-devflow"
-version = "0.1.0"
-description = "CoreBase DevFlow — AI Software Engineering Harness"
+version = "2.1.0"
+description = "Zero-dependency repository-native engineering harness for manually invoked AI coding skills"
+readme = "README.md"
 requires-python = ">=3.9"
-[project.scripts]
-devflow = "specharness.__main__:main"
-specharness = "specharness.__main__:main"
-[tool.setuptools.packages.find]
-include = ["specharness*"]
+dependencies = []
+
+[tool.ruff]
+target-version = "py39"
+line-length = 140

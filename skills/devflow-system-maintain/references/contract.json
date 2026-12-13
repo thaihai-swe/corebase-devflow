@@ -1,0 +1,58 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-system-maintain",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow doctor",
+  "inputs": [
+    {
+      "id": "kit_maintenance_request",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "installed_skill_or_tool",
+      "necessity": "required",
+      "source": "repository"
+    },
+    {
+      "id": "current_contracts",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "when modifying a governed skill or contract"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "maintainer_tests",
+      "installed_manifest",
+      "host_policy"
+    ],
+    "source_roles": [
+      {
+        "input_id": "kit_maintenance_request",
+        "retrieval": "user_request",
+        "rationale": "Scope the user-requested work to the DevFlow kit, not adopter application code."
+      },
+      {
+        "input_id": "installed_skill_or_tool",
+        "retrieval": "explicit_reference",
+        "rationale": "Inspect installed or source-kit files without confusing managed and user-owned assets."
+      },
+      {
+        "input_id": "current_contracts",
+        "retrieval": "explicit_reference",
+        "rationale": "Validate governed skill schemas and contracts before proposing maintainable changes."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "skill_diagnostics",
+      "owner": "devflow-system-maintain",
+      "default_path": "docs/project/maintenance/{work_id}/skill-diagnostics.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": []
+  }
+}

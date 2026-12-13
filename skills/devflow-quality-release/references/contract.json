@@ -1,0 +1,88 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-quality-release",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow check --work-id ID",
+  "inputs": [
+    {
+      "id": "work_verification_reports",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "release_scope",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "approval_record",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when asserting release authorization"
+    },
+    {
+      "id": "milestone_plan",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when the selected release scope includes a named milestone closure assessment"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "risks",
+      "deviations",
+      "distribution_evidence",
+      "change_impact_findings"
+    ],
+    "source_roles": [
+      {
+        "input_id": "work_verification_reports",
+        "retrieval": "explicit_reference",
+        "rationale": "Aggregate current verification reports for the independent work IDs and integration scope included in the release."
+      },
+      {
+        "input_id": "release_scope",
+        "retrieval": "user_request",
+        "rationale": "Bound release evidence to exact candidate revision, included work and target environment."
+      },
+      {
+        "input_id": "approval_record",
+        "retrieval": "explicit_reference",
+        "rationale": "Use real sign-off records when available; do not infer approval from an advisory review."
+      },
+      {
+        "input_id": "milestone_plan",
+        "retrieval": "explicit_reference",
+        "rationale": "Evaluate milestone allocation and integration exit gates only when milestone closure is in scope."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "release_readiness",
+      "owner": "devflow-quality-release",
+      "default_path": "artifacts/releases/{release-id-and-name}/release-readiness.md"
+    },
+    {
+      "id": "milestone_verification",
+      "owner": "devflow-quality-release",
+      "default_path": "artifacts/milestones/{milestone-id-and-name}/milestone-verification.md",
+      "necessity": "conditional",
+      "condition": "when selected release scope includes a named milestone closure assessment with its plan and integration evidence available"
+    }
+  ],
+  "handoff": {
+    "suggested_next": []
+  }
+}

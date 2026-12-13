@@ -1,17 +1,32 @@
-# Product baseline — focused procedure
+# devflow-product-define — engineering procedure
 
-## Required context
-1. Resolve the selected scope and upstream authoritative artifacts.
-2. Identify exact IDs, source paths, revisions and decision status.
-3. Load only task-relevant sources; report missing mandatory sources rather than truncating them.
+## Required context and entry
+
+Use the skill entry once.
 
 ## Work method
-For this skill, define stakeholders, business goals, PRD requirements, SRS functional and nonfunctional needs.
 
-## Boundaries
-- Keep user needs separate from design choices and identify unresolved product decisions.
-- Preserve stable identifiers and explicit source lineage.
-- State unknowns rather than inventing approvals or execution evidence.
+1. **Socratic Ambiguity Gate:** Audit `Users/Problem`, `Scope/Non-Goals`, `Contracts/Journeys`, `Security/Compliance`, `NFR/Metrics`, and `docs/project/conventions.md` (Project Constitution). Probe the underlying need ("what problem remains if the solution changes?"). Ask one targeted question at a time (up to 3–5) with defaults, then present 2–3 scope/approach options with trade-offs before finalizing; log unresolved items as Assumption + Owner.
+2. Translate explicit product intent and verified discovery findings into problem statement, target users, value proposition, and measurable goals.
+3. Separate in-scope capabilities, non-goals, assumptions, and constraints; reconcile conflicts with existing approved product records.
+4. Define user journeys and capability boundaries without prescribing internal implementation or architecture.
+5. Assign or preserve stable requirement IDs. For functional requirements state actor, trigger, observable behavior, priority, and acceptance method; for NFRs state conditions, metric, threshold (or `TBD`), and measurement method.
+6. Maintain `docs/product/product-definition.md`; update `docs/product/requirements.md` only when an applicable project-wide SRS baseline is explicitly requested. Never create a competing second SRS.
+7. When explicitly authorized to reconcile a verified living SRS delta, inspect the work delta, base digest, and verification evidence via `workflow delta-preview`, apply only authorized edits, and preserve unaffected requirements.
+8. Check lifecycle status with `corebase-devflow lifecycle --file docs/product/product-definition.md`; leave approval `NOT_APPROVED` until human review.
 
-## Review gate
-The output is reviewable, all relevant IDs are linked, unsupported claims are marked, and every required downstream handoff identifies its inputs.
+## Decision rules and boundaries
+
+- Preserve user edits in starter files; an empty SRS starter is not an applicable baseline. Never decompose a single feature into coding tasks or approve scope on the user's behalf.
+- Challenge gold-plated or speculative scope (YAGNI): push back with concrete trade-offs and separate V1 must-haves from deferred non-goals rather than accepting every wish as a requirement.
+
+## Output and handoff
+
+Populate `templates/product-requirements.md` at `docs/product/product-definition.md` (and `docs/product/requirements.md` when applicable). Return the minimum portable handoff; suggest `devflow-architecture-design` or `devflow-planning-roadmap` manually.
+
+## Acceptance checklist
+
+- [ ] Functional requirements have observable acceptance evidence; NFRs have conditions, metrics, or explicit `TBD`.
+- [ ] Capabilities and user journeys link to stable requirement IDs.
+- [ ] Product baseline never silently supersedes an approved SRS.
+- [ ] Approval state is honest; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

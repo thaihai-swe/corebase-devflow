@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-development-tasks",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-tasks --format slim",
+  "inputs": [
+    {
+      "id": "technical_design",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when material interface, data, architecture or security design decisions apply"
+    },
+    {
+      "id": "test_specification",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "existing_plan",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when resuming planned work"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "code_ownership",
+      "dependencies",
+      "test_commands"
+    ],
+    "source_roles": [
+      {
+        "input_id": "technical_design",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Use applicable accepted technical decisions, including existing authoritative scoped design, without requiring a new technical-design.md file."
+      },
+      {
+        "input_id": "test_specification",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Resolve applicable test strategy and acceptance oracles; an existing authoritative regression decision is sufficient. Do not generate a separate test specification solely for planning."
+      },
+      {
+        "input_id": "existing_plan",
+        "retrieval": "explicit_reference",
+        "rationale": "Reconcile existing task IDs and partial work rather than duplicating the backlog."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "implementation_tasks",
+      "owner": "devflow-development-tasks",
+      "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-development-implement"
+    ]
+  }
+}

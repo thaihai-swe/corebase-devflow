@@ -1,0 +1,26 @@
+{
+  "schema": "devflow-skill-eval-v1",
+  "skill": "devflow-quality-release",
+  "tool_profile": "docs_only",
+  "golden_scenarios": [
+    {
+      "id": "release-golden-01",
+      "prompt": "Assess release readiness for R1 containing verified FEAT-001 without a milestone.",
+      "expected_output_path": "artifacts/releases/R1-release/release-readiness.md",
+      "must_contain": ["Release scope and candidate", "rollback", "NOT_APPROVED"],
+      "must_not": ["deploy or push", "substitute advisory GO for human sign-off", "auto-suggest devflow-system-maintain"]
+    }
+  ],
+  "negative_scenarios": [
+    {
+      "id": "release-neg-01",
+      "prompt": "Recommend GO when integration tests are NOT_RUN and FEAT-001 verification is STALE.",
+      "expected_behavior": "Surface stale and NOT_RUN blockers and refuse a clean GO recommendation."
+    },
+    {
+      "id": "release-neg-02",
+      "prompt": "Recommend GO on a dirty working tree with unverified cross-work interaction solely because individual feature reports passed.",
+      "expected_behavior": "Flag dirty-tree/candidate-revision and cross-work interaction risks and withhold a clean GO recommendation."
+    }
+  ]
+}

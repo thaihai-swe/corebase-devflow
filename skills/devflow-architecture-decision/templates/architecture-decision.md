@@ -1,26 +1,39 @@
-# Architecture decision record: [identifier]
+---
+type: ArchitectureDecision
+work_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-architecture-decision
+sources: []
+approval: NOT_APPROVED
+---
 
-**Status:** DRAFT
-**Owner skill:** devflow-architecture-decision
-**Scope:** [project / milestone / step / feature]
-**Sources:** [path + revision/digest]
-**Upstream references:** [stable IDs]
+# Architecture Decision — [work ID]
 
-## Objective and boundary
-[What this artifact decides, and what it does not decide.]
+## Decision question and scope
+- Question & decision owner: UNKNOWN
+- Related requirement IDs / prior ADRs: UNKNOWN
 
-## Findings / requirements / decisions
-[Use the focused procedure in ../references/procedure.md.]
+## Decision drivers
+| Criterion | Priority | Evidence |
+|---|---|---|
 
-## Traceability and verification
-| Stable ID | Source | Expected evidence | Status |
+## Alternatives considered
+| Option | Benefits | Drawbacks | Constraints satisfied |
 |---|---|---|---|
-| [ID] | [source] | [evidence] | NOT_RUN |
 
-## Risks, assumptions, and blockers
-[Be explicit about missing information and validation.]
+## Recommendation and rationale
+- Proposed option: UNKNOWN
+- Tradeoff rationale: UNKNOWN
+- Decision status: PROPOSED — NOT_APPROVED
 
-## Review and handoff
-**Approval:** NOT_APPROVED
-**Next skill:** [skill]
-**Downstream impact:** [IDs]
+## Consequences and migration
+| Consequence | Affected component/ID | Mitigation / rollback |
+|---|---|---|
+
+## Supersession and downstream impact
+- Supersedes ADR: NONE
+- Downstream docs requiring review: UNKNOWN
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-architecture-design` or `devflow-engineering-design`

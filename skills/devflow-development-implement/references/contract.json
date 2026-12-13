@@ -1,0 +1,91 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-development-implement",
+  "tool_profile": "code_and_tests",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --format slim",
+  "inputs": [
+    {
+      "id": "approved_or_authorized_task",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "implementation_tasks",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when canonical implementation-tasks.json exists or the change requires a structured multi-task plan; otherwise an authoritative bounded small-fix decision must supply scope, AC, intended paths, validation and stop conditions"
+    },
+    {
+      "id": "relevant_design",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when material interface, data, architecture or security design decisions apply"
+    },
+    {
+      "id": "planned_tests",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "unless test-specification.md is explicitly omitted in requirements.md stage applicability"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "current_code",
+      "test_suite",
+      "tools_and_permissions",
+      "applicable_project_conventions",
+      "memory_index",
+      "domain_glossary_for_selected_scope",
+      "verified_code_patterns",
+      "technology_evidence",
+      "change_impact_findings"
+    ],
+    "source_roles": [
+      {
+        "input_id": "approved_or_authorized_task",
+        "retrieval": "user_request",
+        "rationale": "Verify that the user authorized the specific code change before any modification."
+      },
+      {
+        "input_id": "implementation_tasks",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Use canonical JSON task ledger and authorization for planned work; for an authorized bounded small fix without a ledger, resolve an existing authoritative scoped task decision instead."
+      },
+      {
+        "input_id": "relevant_design",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Apply material design decisions from accepted artifacts or existing authoritative scoped decisions; do not fabricate a separate design file."
+      },
+      {
+        "input_id": "planned_tests",
+        "retrieval": "symbol_or_scoped_fallback",
+        "rationale": "Resolve applicable planned tests and independent acceptance oracles from existing current records; a new test specification is not required. Record only observed execution."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "task_execution",
+      "owner": "devflow-development-implement",
+      "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json",
+      "necessity": "conditional",
+      "condition": "when canonical implementation-tasks.json exists; otherwise use the existing bounded-change evidence workflow"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-quality-verify"
+    ]
+  }
+}

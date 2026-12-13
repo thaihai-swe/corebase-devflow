@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+
+# Website (VitePress build & staged docs/assets)
+website/node_modules/
+website/src/docs/
+website/src/public/visualizations/
+website/src/.vitepress/cache/
+website/src/.vitepress/dist/

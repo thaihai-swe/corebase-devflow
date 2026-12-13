@@ -1,16 +1,33 @@
-# Acceptance review — procedure
+# devflow-quality-verify — engineering procedure
+
+## Required context and entry
+
+Add `--check` to the entry command. With a ledger, add `--task-id T001` (only if unknown, select via `task list --work-id ID --verification-pending`). Without a ledger, bind scoped code and evidence.
 
 ## Work method
 
-1. Start with the current specification, design, test specification, task plan, and implementation record.
-2. Inspect the code change and actual execution records. Check commands, input inventories, source digests, and execution run IDs.
-3. Evaluate each acceptance criterion against observed behavior. Record PASS, FAIL, BLOCKED, or NOT_RUN without inferring success from a document.
-4. Review security, integration, regression, compatibility, and unresolved deviations at the selected scope.
-5. Run coverage and record advisory gaps. Missing links do not independently change the acceptance gate.
-6. Write the verification report, including evaluated environment, current evidence, unresolved risks, and review recommendation.
-7. Register the report and exit READY. Then run gate; acceptance is a separate operation and requires every strict stage and review.
-8. If checks or reviews are stale, record the blocker and require revalidation. Never grant host authorization or authenticate a reviewer through this report.
+1. **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
+2. **Axis 1 — Specification:** Verify accepted requirements/ACs match objective and constraints; map each AC to planned tests and observed evidence.
+3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/project/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
+4. **Evidence & test adequacy:** Verify commands, exit codes, logs, revisions, boundaries, and AC assertions (not mocked SUT/tautologies); flag stale/missing evidence.
+5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
+6. Write `verification-report.md` FIRST (task_id, Verdict, both axes). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
+7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
-## Output contract
+## Decision rules and boundaries
 
-Use this skill's template. The runtime validates required headings, artifact ownership, and handoff. It does not assess engineering quality. Preserve canonical source references. Report unknowns and do not fabricate approval or execution.
+- Never edit code, self-verify, grant approval, or update the ledger before writing `verification-report.md`.
+- **Red Flags (Reject):** "Infer PASS from code", "Reuse stale evidence", "Self-verify".
+- Good: `TEST-001 PASS (cmd: python3 -m unittest, exit 0, rev a1b2c3, evidence: evidence/t001.log); TEST-002 NOT_RUN -> Verdict: BLOCKED.`
+- Bad: `TEST-002 PASS` from code inspection without an execution receipt or revision.
+
+## Output and handoff
+
+Populate `templates/verification-report.md` at `artifacts/work/{work-id-and-name}/verification-report.md`. Run `context handoff --create --validate --work-id ID --skill devflow-quality-verify`; suggest `devflow-quality-release` or `devflow-development-implement`.
+
+## Acceptance checklist
+
+- [ ] Axis 1 (spec) and Axis 2 (engineering) assessed separately with observed evidence.
+- [ ] Every `PASS` cites cmd, exit code, UTC time, env, rev, and evidence path.
+- [ ] Report written before `task verify --from-report`; distinct evaluator; stale/missing never `PASS`.
+- [ ] Approval stays `NOT_APPROVED`; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.

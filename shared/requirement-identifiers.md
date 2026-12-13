@@ -1,3 +1,0 @@
-# Identifier and linkage rules
-
-Use stable IDs, not filenames, as primary references. Examples: `GOAL-001`, `PRD-003`, `FR-021`, `NFR-005`, `M04`, `M04-MR-001`, `M04-S01`, `M04-S01-F01`, `M04-S01-F01-R01`, `M04-S01-F01-AC01`, `TEST-M04-S01-F01-001`, `ADR-004`, `TASK-M04-S01-001`. Preserve existing canonical IDs; use an alias/crosswalk when importing legacy IDs. Never renumber existing references just for aesthetics. Each ID has one canonical definition, explicit parent/related links, and an owner. A requirement may be implemented by many features and a feature may satisfy multiple requirements. Do not claim one-to-one cardinality. All constraints and numeric targets must be identified as approved or proposed.

@@ -1,0 +1,96 @@
+"""Budget, incremental scope, conflict, evidence and matched comparison regressions."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'runtime'), str(ROOT / 'tools')]
+from devflow_runtime.context.assembly import assemble_context, save_seen
+from devflow_runtime.context.formatters import render_slim
+from devflow_runtime.context.retrieval import retrieve_sources
+from devflow_runtime.context.sources import read_source
+from evaluate_pilot import dry_run_fixture, evaluate
+
+
+class ContextCostTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def assemble(self, paths, skill='design', selectors=(), shared=True):
+        decisions = []
+        for path in paths:
+            digest = read_source(self.root, path)[1]
+            source = {'decision': 'READ_SECTION', 'path': path, 'actual_digest': digest}
+            decisions.append({'role': path, 'decision': 'READ_SECTION', 'necessity': 'required', 'sources': [source]})
+        delivered = {}
+        plan = {'status': 'STRUCTURALLY_READY', 'decisions': decisions}
+        with patch('devflow_runtime.context.assembly.auto_reuse', return_value=plan):
+            result = assemble_context(ROOT, self.root, 'FEAT-001', skill, session='session1',
+                                      shared_delta=shared, delivered=delivered, detail_selectors=selectors)
+        if delivered:
+            save_seen(self.root, 'FEAT-001', 'session1', delivered)
+        return result
+
+    def test_cross_skill_and_conflict(self):
+        for name in ('a.md', 'b.md'):
+            (self.root / name).write_text('AC-1: Clients must send timestamps.')
+        self.assemble(['a.md'])
+        result = self.assemble(['a.md'], 'tests')
+        self.assertEqual(result['runtime_metrics']['unchanged_delta_count'], 1)
+        (self.root / 'b.md').write_text('AC-1: Clients shall not send timestamps.')
+        result = self.assemble(['a.md', 'b.md'], 'tests')
+        self.assertFalse(result['mandatory_context_complete'])
+        self.assertIn('Opposing requirements', render_slim(result))
+        self.assertEqual(self.assemble(['a.md'], 'tests', shared=False)['selected_selector_count'], 1)
+
+    def test_local_dependency_change(self):
+        (self.root / 'pkg').mkdir()
+        (self.root / 'pkg/a.py').write_text('from .b import value\ndef compute():\n    return value')
+        dep = self.root / 'pkg/b.py'
+        dep.write_text('value = 1')
+        def assemble():
+            return self.assemble(['pkg/a.py'], selectors=[('symbol', 'pkg/a.py=compute')])
+        self.assertEqual(assemble()['selected_selector_count'], 1)
+        self.assertEqual(assemble()['selected_selector_count'], 0)
+        dep.write_text('value = 2')
+        self.assertEqual(assemble()['selected_selector_count'], 1)
+
+    def test_partial_symbol_not_reused(self):
+        (self.root / 'x.py').write_text('def compute():\n' + '    pass\n' * 30)
+        result = retrieve_sources(self.root, [{'path': 'x.py', 'reason': 'test', 'symbol': 'compute'}])
+        self.assertFalse(result['mandatory_context_complete'])
+        for _ in range(2):
+            result = self.assemble(['x.py'], selectors=[('symbol', 'x.py=compute')])
+            self.assertEqual(result['selected_selector_count'], 1)
+            self.assertTrue(result['runtime_metrics']['continuation_required'])
+
+    def test_evidence_slim(self):
+        row = {'id': 'C1', 'result': 'FAIL', 'source_state': 'MISSING', 'command': 'verbose command'}
+        result = render_slim({'schema': 'devflow-context-evidence-v1', 'status': 'REVIEW_REQUIRED',
+                              'outcome_counts': {'FAIL': 1}, 'task_id': 'T001', 'verification': 'failed',
+                              'omitted_check_count': 0, 'checks': [row]})
+        self.assertIn('C1 FAIL MISSING', result)
+        self.assertNotIn('verbose command', result)
+
+    def test_three_arm_comparison(self):
+        data = dry_run_fixture()
+        data['runs'] = data['runs'][:3]
+        data['runs'][1]['approach'] = 'lightweight'
+        data['runs'][2]['approach'] = 'structured'
+        self.assertIn('structured', evaluate(data)['matched_groups'][0])
+        data['runs'].pop()
+        self.assertFalse(evaluate(data)['matched_groups'])
+
+    def test_matched_tool_pilot(self):
+        data = dry_run_fixture()
+        arms = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
+        data['runs'] = [dict(data['runs'][0], approach=arm, run_id=arm) for arm in arms]
+        self.assertTrue(set(arms).issubset(evaluate(data)['matched_groups'][0]))
+        data['runs'].pop(2)
+        result = evaluate(data)
+        self.assertFalse(result['matched_groups'])
+        self.assertEqual(result['unmatched_groups'][0]['context_mode_trials'], 0)

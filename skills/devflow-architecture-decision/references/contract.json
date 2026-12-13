@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-architecture-decision",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/architecture/overview.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "decision_question",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "governing_constraints",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "existing_decisions",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when replacing or amending an earlier decision"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "alternatives",
+      "relevant_code",
+      "related_adrs"
+    ],
+    "source_roles": [
+      {
+        "input_id": "decision_question",
+        "retrieval": "user_request",
+        "rationale": "Use the explicit tradeoff question to limit the decision and competing alternatives."
+      },
+      {
+        "input_id": "governing_constraints",
+        "retrieval": "explicit_reference",
+        "rationale": "Apply approved requirements, constraints, and risk tolerances as evaluation criteria."
+      },
+      {
+        "input_id": "existing_decisions",
+        "retrieval": "explicit_reference",
+        "rationale": "Read existing ADRs when proposing an amendment or replacement and preserve decision history."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "architecture_decision",
+      "owner": "devflow-architecture-decision",
+      "default_path": "docs/architecture/decisions/{work_id}.md"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-architecture-design",
+      "devflow-engineering-design"
+    ]
+  }
+}

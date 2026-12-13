@@ -1,22 +1,44 @@
-# Verification Report — {{SCOPE_ID}}
-Status: IN_REVIEW
-| Required check | Requirement/AC | Test/command | Observed evidence | Result: PASS/FAIL/BLOCKED/NOT_RUN/DEFERRED/WAIVED |
+---
+type: VerificationReport
+work_id: UNKNOWN
+task_id: UNKNOWN
+status: DRAFT
+owner_skill: devflow-quality-verify
+sources: []
+approval: NOT_APPROVED
+---
+
+# Verification Report — [work ID]
+
+## Verification scope
+- Work ID, evaluated revision & dirty state: UNKNOWN
+- Inspected diff, task IDs & governing ACs: UNKNOWN
+
+## Executed evidence
+### Test execution evidence ledger
+| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Execution revision | Evidence path/immutable URL |
+|---|---|---|---|---|---|---|---|---|
+
+### Missing, stale, deferred and waived checks
+- External findings and evidence (if applicable): NOT_APPLICABLE
+| Check | Reason | Waiver authority | Status |
+|---|---|---|---|
+
+## Independent assessment
+### Axis 1 — Specification correctness
+| Requirement/AC ID | Expected oracle | Test IDs (comma-separated) | Result | Gap / impact |
 |---|---|---|---|---|
-## Environment and evaluated revision
-## Test execution summary (actual, never assumed)
-## Advisory requirement coverage
-Record `coverage --id` findings. Missing links are advisory and do not independently change the acceptance gate.
 
-## Missing, stale and waived checks / authority
-## Gate decision, reviewer and date
+### Axis 2 — Engineering correctness
+| Invariant (architecture / security / conventions / quality gates) | Observed code or check | Evidence | Result |
+|---|---|---|---|
 
-## Source control and review
-**Owner skill:** devflow-quality-verify
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+### Gate recommendation (not human approval)
+- Verdict: blocked
+- Specification assessment: BLOCKED / NOT_RUN
+- Engineering assessment: BLOCKED / NOT_RUN
+- Authorized decision: NOT_APPROVED
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-quality-release` or `devflow-development-implement`

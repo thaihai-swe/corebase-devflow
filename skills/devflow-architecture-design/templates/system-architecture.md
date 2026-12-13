@@ -1,19 +1,44 @@
-# System Architecture — {{PRODUCT}}
-Status: DRAFT
-## Architecture drivers and context
-## Component ownership and dependencies
-## Trust boundaries / security controls
-## Runtime interactions and failure modes
-## Quality attributes / tradeoffs / ADR links
-## Open decisions and conformance checks
+---
+type: ArchitectureOverview
+status: DRAFT
+owner_skill: devflow-architecture-design
+sources: []
+approval: NOT_APPROVED
+---
 
-## Source control and review
-**Owner skill:** devflow-architecture-design
-**Scope:** [project / standalone feature / milestone-linked step]
-**Sources:** [canonical paths and revisions]
-**Upstream references:** [stable IDs, when applicable]
-**Approval:** NOT_APPROVED
-**Next skill:** [suggested handoff; not automatically executed]
+# Architecture & Shared Design Overview
 
-## Risks and blockers
-[Explicit unknowns, deferred checks and decisions requiring approval.]
+## Architectural Drivers
+| Driver/NFR ID | Scenario | Priority | Verification method |
+|---|---|---|---|
+
+## System Context and Boundaries
+- Actors, external systems, trust boundaries, and scope: UNKNOWN
+
+## Components and Shared Design Index
+| Component | Responsibility | Data owner | Canonical design / source | Status |
+|---|---|---|---|---|
+
+## Interfaces and Data Flows
+| Interface / flow | Producer | Consumer | Contract & trust boundary |
+|---|---|---|---|
+
+## Operational and Failure Behavior
+| Scenario | Expected behavior | Recovery / fallback | Evidence |
+|---|---|---|---|
+
+## Tradeoffs and Decisions
+| Option | Benefits | Risks | ADR / open decision |
+|---|---|---|---|
+
+## Diagram References
+- Diagram paths under `docs/architecture/diagrams/`: NONE
+
+## Review, risks and unknowns
+- Requirement sources and revisions: UNKNOWN
+- Code conventions: `docs/project/conventions.md`
+- Authorized architecture review and evaluated revision: NOT_APPROVED
+
+## Portable handoff
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Suggested next manual skill: `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design`

@@ -1,0 +1,100 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-quality-verify",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-quality-verify --format slim",
+  "inputs": [
+    {
+      "id": "acceptance_criteria",
+      "necessity": "required",
+      "source": "project-canonical"
+    },
+    {
+      "id": "implemented_change",
+      "necessity": "required",
+      "source": "repository"
+    },
+    {
+      "id": "actual_execution_evidence",
+      "necessity": "conditional",
+      "source": "repository",
+      "condition": "when claiming an executed test result"
+    },
+    {
+      "id": "implementation_tasks",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when canonical implementation-tasks.json exists; otherwise use existing bounded task decisions"
+    },
+    {
+      "id": "quality_gates",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when .corebase-devflow/config/quality-gates.json exists, or an explicitly bound project gate configuration governs this scope"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "test_logs",
+      "ci_details",
+      "source_revisions",
+      "selected_context_metrics",
+      "applicable_project_conventions",
+      "change_impact_findings",
+      "review_provider_evidence"
+    ],
+    "source_roles": [
+      {
+        "input_id": "acceptance_criteria",
+        "retrieval": "explicit_reference",
+        "rationale": "Build specification-correctness coverage from the applicable accepted ACs."
+      },
+      {
+        "input_id": "implemented_change",
+        "retrieval": "explicit_reference",
+        "rationale": "Inspect the actual implementation diff and evaluated source revision."
+      },
+      {
+        "input_id": "actual_execution_evidence",
+        "retrieval": "explicit_reference",
+        "rationale": "Use actual test and CI evidence to support conclusions without inventing PASS states."
+      },
+      {
+        "input_id": "implementation_tasks",
+        "retrieval": "scoped_file",
+        "rationale": "Retrieve selected task specifications, execution state and evidence paths with task show; preserve unrelated tasks."
+      },
+      {
+        "input_id": "quality_gates",
+        "retrieval": "scoped_file",
+        "rationale": "Resolve configured check applicability, observed evidence and outstanding gate blockers; structure does not grant approval."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "verification_report",
+      "owner": "devflow-quality-verify",
+      "default_path": "artifacts/work/{work-id-and-name}/verification-report.md",
+      "required_headings": [
+        "Verification scope",
+        "Executed evidence",
+        "Independent assessment",
+        "Portable handoff"
+      ]
+    },
+    {
+      "id": "task_verification",
+      "owner": "devflow-quality-verify",
+      "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json",
+      "necessity": "conditional",
+      "condition": "when canonical task ledger exists; update verification fields only after independent evaluation"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-quality-release",
+      "devflow-development-implement"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1",
+  "skill": "devflow-product-define",
+  "tool_profile": "docs_only",
+  "entry_command": "corebase-devflow context get --file docs/product/discovery.md --outline --format slim",
+  "inputs": [
+    {
+      "id": "product_intent",
+      "necessity": "required",
+      "source": "user"
+    },
+    {
+      "id": "discovery_findings",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when discovery was performed"
+    },
+    {
+      "id": "existing_requirements",
+      "necessity": "conditional",
+      "source": "project-canonical",
+      "condition": "when revising an existing product"
+    }
+  ],
+  "context": {
+    "on_demand": [
+      "discovery_evidence",
+      "existing_constraints",
+      "system_interfaces"
+    ],
+    "source_roles": [
+      {
+        "input_id": "product_intent",
+        "retrieval": "user_request",
+        "rationale": "Use the user’s target outcomes and audience to bound product-level requirements."
+      },
+      {
+        "input_id": "discovery_findings",
+        "retrieval": "explicit_reference",
+        "rationale": "Use observed discovery evidence to justify capabilities and risks without inventing findings."
+      },
+      {
+        "input_id": "existing_requirements",
+        "retrieval": "explicit_reference",
+        "rationale": "Reconcile established requirement IDs and accepted scope rather than creating a competing baseline."
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "id": "product_requirements",
+      "owner": "devflow-product-define",
+      "default_path": "docs/product/product-definition.md"
+    },
+    {
+      "id": "project_requirements",
+      "owner": "devflow-product-define",
+      "default_path": "docs/product/requirements.md",
+      "necessity": "conditional",
+      "condition": "when the user explicitly requests an applicable project-wide requirements baseline; reconcile existing canonical authority and preserve established requirement IDs"
+    }
+  ],
+  "handoff": {
+    "suggested_next": [
+      "devflow-architecture-design",
+      "devflow-planning-roadmap"
+    ]
+  }
+}
