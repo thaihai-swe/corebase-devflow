@@ -428,6 +428,16 @@ class ExtendedCoverageTests(unittest.TestCase):
             # Remove delta fence (or reconcile) and archive BUG-001 with --apply
             req_clean = req_path.read_text(encoding='utf-8').split('```devflow-requirement-delta-json')[0]
             req_path.write_text(req_clean, encoding='utf-8')
+            from devflow_runtime.workflow.helpers import close_check
+            self.assertEqual(close_check(p, 'BUG-001')['status'], 'REVIEW_REQUIRED')
+            report = work_dir / 'verification-report.md'
+            passing = report.read_text().replace(
+                'Blocked', 'Verdict: passed\n- Specification assessment: PASS\n- Engineering assessment: PASS\n'
+                '| AC-001 | expires | TEST-001 | PASS | none |',
+            )
+            report.write_text(passing.replace('PASS | none', 'FAIL | none'))
+            self.assertEqual(close_check(p, 'BUG-001')['status'], 'REVIEW_REQUIRED')
+            report.write_text(passing)
             rc, arch = run_mod('devflow_runtime.workflow.cli', [
                 'archive', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--apply',
             ])

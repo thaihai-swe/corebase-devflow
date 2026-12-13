@@ -2,12 +2,12 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/project/conventions.md --outline --format slim`. Inspect `docs/project/memory/index.md` (or legacy `INDEX.md`) if present.
+Use the skill entry once. Inspect `docs/project/memory/index.md` (or legacy `INDEX.md`) if present.
 
 ## Work method
 
 1. Select one scoped knowledge question, retro capture, convention, or glossary term; name its bounded domain and consumers.
-2. Read the canonical source with revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
+2. Run `corebase-devflow check --docs --knowledge-map --scope-path PATH --format slim` for matching standards and drift (omit scope for all; JSON for links). Review affected consumers; propose corrections to owners, never silently refresh hashes. Read the canonical source with revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
 3. Check glossary, conventions, and `docs/project/memory/index.md` for aliases, duplicates, stale examples, or contradictions.
 4. Record reusable lessons as `(Cue, Lesson, Evidence)` triples (exact trigger, what to do/avoid, source path + revision).
 5. Route **Domain-specific** lessons to `conventions.md` / `memory/` and **Invariant** kit-wide lessons to `devflow-system-maintain`.

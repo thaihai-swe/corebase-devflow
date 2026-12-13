@@ -35,6 +35,8 @@ Use `AGENTS.md`, `docs/index.md`, `docs/README.md`, and `docs/project/project-pr
 - **Level 2 (Engineering):** Bounded contract, heading, symbol, import, or git-diff retrieval (`corebase-devflow context assemble --work-id ID --skill SKILL --format slim` or `context get --file PATH --section path.md#Heading --format slim`). Supports repeatable `--policy` and `--section`, polyglot outlines/symbols (Python AST, TS/JS, Go, Rust, Java), and closest-heading hints on `MISSING`.
 - **Level 3 (Evidence):** Inspect compact check summaries first (`context get --work-id ID --evidence --format slim`); open raw logs only by named check ID.
 
+L1 identifies scope, not permission. Enter L2 before changing anything; follow continuation cursors until `mandatory_context_complete` or report unresolved roles and stop. For convention-sensitive changes use `check --docs --knowledge-map --scope-path PATH --format slim`; inspect matching canonical rules and exceptions, never treat examples as policy. Enter L3 for verification or claims about outcomes. If scope or evidence changes, return to the affected L1/L2 decision and recheck dependent evidence. These levels select information, not workflow modes.
+
 ## Stable instructions and host-managed prompt caching
 
 Keep stable instructions (project `AGENTS.md`, `core-protocol.md`, active skill `SKILL.md` + `contract.json`) cleanly separated from volatile work context (diffs, task projections, handoff payloads).

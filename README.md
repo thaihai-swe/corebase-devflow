@@ -1,6 +1,8 @@
-# CoreBase DevFlow
+# CoreBase DevFlow — Repository-Native AI Engineering Harness
 
-CoreBase DevFlow combines an **AI Software Engineering Harness**, a **Project Documentation and Template Kit**, and a **Context Engineering Harness**. Sixteen manually invoked skills serve as the sole user interface—running a **zero-dependency Python 3.9+ stdlib runtime** internally for lean JSON contracts, reusable templates, bounded context assembly, and canonical JSON task ledgers so end-users never type CLI commands. The host supplies the model, context window, file tools, and execution permissions; the adopter repository owns code, documents, and evidence.
+CoreBase DevFlow helps developers and AI coding agents plan, implement, and verify changes using the code, documentation, and evidence in their repository. It runs locally and keeps project knowledge alongside the code it describes.
+
+You invoke one of 16 skills at a time. The skills use a **zero-dependency Python 3.9+ runtime** to assemble relevant context, apply templates, and track tasks in JSON ledgers. You don’t need to run internal CLI commands. Your coding host provides the model, file tools, and execution permissions.
 
 Install in an existing project:
 
@@ -11,6 +13,7 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 - [Quickstart](QUICKSTART.md) — installation, diagnostics, and your first skill.
 - [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
 - [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.
+- [Optional tools](docs/guides/installation-and-setup.md#optional-providers-and-host-integration) — Context Mode for large tool outputs, GitNexus for code relationships, OpenCodeReview for advisory review. All off by default.
 - [Documentation index](docs/README.md) — guides, reference, and diagrams.
 - [Maintainer guide](docs/specs/README.md) — specifications and contract checks.
 

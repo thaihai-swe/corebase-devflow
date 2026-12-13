@@ -7,7 +7,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-CoreBase DevFlow combines a repository-native AI Software Engineering Harness, Project Documentation and Template Kit, and Context Engineering Harness. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Nine reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
+CoreBase DevFlow is a local-first, repository-native AI engineering harness for engineering workflows, living documentation, context engineering and evidence-based assurance. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Nine reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
 
 ### Intended users
 - Engineers using a supported coding host: Codex (`.agents`), Claude Code (`.claude`), or OpenCode (`.opencode`). A custom host root must be a safe project-relative path.

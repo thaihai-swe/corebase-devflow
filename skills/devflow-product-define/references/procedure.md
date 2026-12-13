@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/product/discovery.md --outline --format slim`.
+Use the skill entry once.
 
 ## Work method
 

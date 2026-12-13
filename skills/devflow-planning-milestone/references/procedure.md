@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context get --file docs/delivery/milestone-roadmap.md --outline --format slim`. Milestone planning is optional for standalone work.
+Use the skill entry once. Milestone planning is optional for standalone work.
 
 ## Work method
 

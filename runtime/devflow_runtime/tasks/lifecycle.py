@@ -10,16 +10,17 @@ import re
 import uuid
 from pathlib import Path
 
-from ..common import bounded_command, bounded_json, bounded_read, json_object, resolve_task_file, valid_identifier
+from ..common import bounded_command, bounded_read, json_object, resolve_task_file, valid_identifier
+from ..errors import DevFlowError
 from ..limits import (MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES,
                       MAX_SNAPSHOT_ENTRIES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_FILE_BYTES, MAX_SNAPSHOT_TOTAL_BYTES)
-from .schema import local, shape, strings, text, validate, validate_changed_file
+from .schema import local, shape, text, validate, validate_changed_file
 from .store import atomic, digest
+from .authorization import authorize, receipt, rework_basis
 
 IMPLEMENT = 'devflow-development-implement'
 VERIFY = 'devflow-quality-verify'
 PLANNER = 'devflow-development-tasks'
-_IMMUTABLE_REF = re.compile(r'^(?:https://[^\s]+|git:[A-Za-z0-9_./@-]+)$')
 
 
 def selected(data: dict, identifier: str) -> dict:
@@ -27,35 +28,6 @@ def selected(data: dict, identifier: str) -> dict:
         if task['id'] == identifier:
             return task
     raise ValueError('Unknown task: ' + str(identifier))
-
-
-def receipt(project: Path | str, ref: str) -> dict:
-    path = local(project, ref, True)
-    return bounded_json(path, MAX_RECEIPT_BYTES)
-
-
-def authorize(data: dict, task_id: str, project: Path | str, ref: str, operation: str, skill: str) -> dict:
-    record = receipt(project, ref)
-    shape(record, ('work_id', 'plan_revision', 'tasks', 'skill', 'operations', 'authority', 'actor', 'evidence'),
-          ('pr_url', 'git_ref'))
-    strings(record['tasks'], 'authorization.tasks')
-    strings(record['operations'], 'authorization.operations')
-    if type(record['plan_revision']) is not int:
-        raise ValueError('Authorization plan revision must be an integer')
-    for key in ('authority', 'actor', 'evidence'):
-        text(record.get(key), 'authorization.' + key)
-    for opt in ('pr_url', 'git_ref'):
-        if opt in record:
-            text(record[opt], 'authorization.' + opt)
-            if not _IMMUTABLE_REF.fullmatch(record[opt]):
-                raise ValueError(f'authorization.{opt} must be an HTTPS URL or git:<ref>')
-    if not local(project, record['evidence'], True).stat().st_size:
-        raise ValueError('Authorization decision evidence is empty')
-    if (record.get('work_id') != data['work_id'] or record.get('plan_revision') != data['plan']['revision']
-            or task_id not in record.get('tasks', []) or record.get('skill') != skill
-            or operation not in record.get('operations', [])):
-        raise ValueError('Authorization does not cover task, skill, operation and current plan revision')
-    return record
 
 
 def archive(section: dict) -> None:
@@ -244,6 +216,14 @@ def freshness(task: dict, work: Path | str, project: Path | str, *, _state=None)
     return is_fresh
 
 
+def dependency_problem(task, state):
+    if task['execution']['status'] != 'implemented':
+        return 'Dependency not implemented'
+    if state in ('failed', 'blocked', 'stale'):
+        return 'Dependency verification is ' + state
+    return None
+
+
 def execution_update(data: dict, identifier: str, action: str, project: Path | str, work: Path | str,
                      auth_ref: str, **values) -> None:
     task = selected(data, identifier)
@@ -261,13 +241,18 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
             return
         if state not in ('pending', 'blocked', 'implemented'):
             raise ValueError('Illegal execution transition')
-        if state == 'implemented' and 'rework' not in auth.get('operations', []):
-            raise ValueError('Implemented task requires authorized rework')
+        if state == 'implemented' and ('rework' not in auth['operations'] or not isinstance(auth.get('rework_basis'), dict)
+                                       or auth['rework_basis'].get(identifier) != rework_basis(task)):
+            raise DevFlowError('DF_ERR_REWORK_REQUIRED', 'Implemented task requires authorized rework',
+                               'Obtain explicit rework permission for the current named task.')
         if not task['spec']['targets'] or not task['spec']['ac'] or not task['spec']['tests']:
             raise ValueError('Task readiness requires bounded targets and resolved AC/test references')
         for dep in task['spec']['depends_on']:
-            if selected(data, dep)['execution']['status'] != 'implemented':
-                raise ValueError('Dependency not implemented: ' + dep)
+            parent = selected(data, dep)
+            review = parent['verification']['status'] if freshness(parent, work, project, _state=(data, work)) else 'stale'
+            problem = dependency_problem(parent, review)
+            if problem:
+                raise DevFlowError('DF_ERR_DEPENDENCY', problem + ': ' + dep, 'Resolve the upstream task first.')
         previous_plan_revision = execution.get('plan_revision')
         archive(execution)
         invalidate(task)
@@ -281,7 +266,8 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
                 return
             if action == 'block' and state == 'blocked' and values['reason'] in execution['blockers']:
                 return
-            raise ValueError('Illegal execution transition: ' + state + ' -> ' + action)
+            raise DevFlowError('DF_ERR_TRANSITION', 'Illegal execution transition: ' + state + ' -> ' + action,
+                               'Check task next and reload the current execution state.')
         if execution.get('actor') != auth['actor'] or execution.get('plan_revision') != data['plan']['revision']:
             raise ValueError('Execution actor or plan revision changed; resume with start')
         if action == 'check':
@@ -385,20 +371,27 @@ def run_check_command(project: Path | str, work: Path, task: dict, command: list
 
 
 def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
-           auth_ref: str, evaluation_ref: str) -> None:
+           auth_ref: str, evaluation_ref: str | None, *, result=None, paths=(), findings=None) -> None:
+    from .verification import from_report, report_outcomes
     task = selected(data, identifier)
     auth = authorize(data, identifier, project, auth_ref, 'verify', VERIFY)
     execution = task['execution']
     if execution['status'] != 'implemented':
         raise ValueError('Only implemented tasks may be independently verified')
-    eval_bytes = read_evidence(local(project, evaluation_ref, True), MAX_RECEIPT_BYTES)
-    evaluation = json_object(eval_bytes)
+    if evaluation_ref:
+        eval_bytes = read_evidence(local(project, evaluation_ref, True), MAX_RECEIPT_BYTES)
+        evaluation = json_object(eval_bytes)
+    else:
+        evaluation = from_report(data, task, work, auth['actor'], result, paths, findings)
+        eval_bytes = json.dumps(evaluation, indent=2).encode('utf-8')
+        if len(eval_bytes) > MAX_RECEIPT_BYTES:
+            raise ValueError('Evaluation receipt exceeds byte limit')
     shape(evaluation, ('work_id', 'task_id', 'revision', 'actor', 'independent_from', 'result',
                        'report', 'report_sha256', 'evidence', 'ac', 'findings'))
     if (evaluation['work_id'] != data['work_id'] or evaluation['task_id'] != identifier
             or evaluation['revision'] != execution['revision'] or evaluation['actor'] != auth['actor']
             or evaluation['independent_from'] != execution.get('actor')
-            or evaluation['actor'] == execution.get('actor')):
+            or evaluation['actor'].strip().casefold() == (execution.get('actor') or '').strip().casefold()):
         raise ValueError('Verification must identify a separate authorized evaluator and implemented revision')
     if evaluation['result'] not in ('passed', 'failed', 'blocked'):
         raise ValueError('Invalid independent verification result')
@@ -406,7 +399,7 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
     if task_files != execution.get('snapshot'):
         raise ValueError('Implementation changed since finish; authorized rework required')
     report = local(work, evaluation['report'], True)
-    if report.name != 'verification-report.md':
+    if evaluation['report'] != 'verification-report.md':
         raise ValueError('Expected nonempty verification-report.md')
     report_bytes = read_evidence(report)
     report_digest = digest(report_bytes)
@@ -418,6 +411,8 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
     for entry in evaluation['evidence']:
         shape(entry, ('path', 'sha256'))
         path = local(work, entry['path'], True)
+        if path.samefile(report):
+            raise ValueError('Report cannot serve as its own evidence')
         observed, size = file_digest(path, min(remaining, MAX_EVIDENCE_BYTES))
         if not size or observed != entry['sha256']:
             raise ValueError('Invalid independent evaluation evidence')
@@ -426,8 +421,17 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         raise ValueError('Independent evaluation must account for every applicable AC')
     if any(v not in ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN') for v in evaluation['ac'].values()):
         raise ValueError('Invalid AC outcome')
+    reported = report_outcomes(report_bytes.decode('utf-8'), data['work_id'], task, evaluation['result'],
+                               {entry['path'] for entry in evaluation['evidence']})
+    if reported != evaluation['ac']:
+        raise ValueError('Report and receipt AC outcomes disagree')
     text(evaluation['findings'], 'independent findings')
     if evaluation['result'] == 'passed':
+        from ..validators.artifacts import check_work_artifacts
+        problems = [f['message'] for f in check_work_artifacts(project, data['work_id'])
+                    if f['severity'] == 'MUST_BLOCK' and f['path'].endswith('/verification-report.md')]
+        if problems:
+            raise ValueError('Cannot verify passed: ' + '; '.join(problems))
         if not quality_ready(project, data['work_id'], identifier, _state=(data, work)):
             raise ValueError('Required project quality gates are not current PASS')
         if not evaluation['ac'] or any(v != 'PASS' for v in evaluation['ac'].values()):
@@ -509,98 +513,3 @@ def revise(data: dict, proposal: dict, project: Path | str, work: Path | str, au
         invalidate(task)
     data['plan'] = proposal['plan']
     data['tasks'] = [new[i] for i in old] + [t for i, t in new.items() if i not in old]
-
-
-def next_ready_task(data: dict, work: Path | str, project: Path | str, token: str = '') -> dict:
-    """Deterministically select the next unblocked task (in_progress first, else first ready pending task)."""
-    by_id = {t['id']: t for t in data['tasks']}
-    in_progress = [t for t in data['tasks'] if t['execution']['status'] == 'in_progress']
-    ready_pending = [
-        t for t in data['tasks']
-        if t['execution']['status'] == 'pending'
-        and all(by_id[dep]['execution']['status'] == 'implemented' for dep in t['spec']['depends_on'] if dep in by_id)
-    ]
-    blocked_ids = [
-        t['id'] for t in data['tasks']
-        if t['execution']['status'] == 'blocked'
-        or (t['execution']['status'] == 'pending' and t not in ready_pending)
-    ]
-    all_done = all(t['execution']['status'] == 'implemented' for t in data['tasks'])
-    chosen = in_progress[0] if in_progress else (ready_pending[0] if ready_pending else None)
-    blockers = []
-    if data['plan']['approval'] != 'APPROVED':
-        blockers.append(f'plan.approval is {data["plan"]["approval"]}; run `corebase-devflow task approve` before implementing')
-    if blockers:
-        status = 'BLOCKED'
-    elif all_done:
-        status = 'ALL_IMPLEMENTED'
-    elif chosen is None:
-        status = 'BLOCKED'
-        blockers.append('No ready task; resolve blocked tasks or incomplete dependencies')
-    else:
-        status = 'READY'
-    wid = data['work_id']
-    suggested = []
-    if data['plan']['approval'] != 'APPROVED':
-        suggested.append(f'corebase-devflow task approve --work-id {wid} --expected {token or "DIGEST"} --actor REVIEWER --note NOTE')
-    elif chosen is not None:
-        tid = chosen['id']
-        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-development-implement --task-id {tid} --format slim')
-        if chosen['execution']['status'] == 'pending':
-            suggested.append(f'corebase-devflow task start {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE')
-        else:
-            suggested.append(f'corebase-devflow task check {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE --run -- <test-cmd>')
-    elif all_done:
-        for task in data['tasks']:
-            verification = task['verification']
-            if verification['status'] == 'not_run' or verification['status'] == 'stale' or not freshness(task, work, project, _state=(data, work)):
-                suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill devflow-quality-verify --task-id {task["id"]} --format slim')
-                break
-    return {
-        'schema': 'devflow-task-next-v1',
-        'status': status,
-        'work_id': wid,
-        'plan_approval': data['plan']['approval'],
-        'expected': token,
-        'task_id': chosen['id'] if chosen else None,
-        'title': chosen['title'] if chosen else None,
-        'execution_status': chosen['execution']['status'] if chosen else None,
-        'ready_tasks': [t['id'] for t in in_progress + ready_pending],
-        'blocked_tasks': blocked_ids,
-        'blockers': blockers,
-        'suggested_commands': suggested,
-        'approval': 'NOT_EVALUATED',
-        'next_skill_auto_invoked': False,
-    }
-
-
-def task_graph(data: dict, work: Path | str, project: Path | str) -> dict:
-    """Build a task dependency DAG with live execution/verification states in JSON, ASCII, and Mermaid."""
-    icons = {'pending': '[ ]', 'in_progress': '[~]', 'implemented': '[x]', 'blocked': '[!]'}
-    nodes, edges, ascii_lines = [], [], []
-    mermaid_lines = ['graph TD']
-    for t in data['tasks']:
-        is_fresh, _ = freshness_details(t, work, project, _state=(data, work))
-        vstat = t['verification']['status'] if is_fresh else 'stale'
-        ex = t['execution']['status']
-        deps = list(t['spec']['depends_on'])
-        nodes.append({'id': t['id'], 'title': t['title'], 'execution': ex, 'verification': vstat, 'depends_on': deps})
-        dep_note = f' <- {", ".join(deps)}' if deps else ''
-        ascii_lines.append(f'{icons.get(ex, "[?]")} {t["id"]}: {t["title"]} ({ex}/{vstat}){dep_note}')
-        safe_title = t['title'].replace('"', "'")
-        mermaid_lines.append(f'  {t["id"]}["{t["id"]}: {safe_title}<br/>{ex} / {vstat}"]')
-        for dep in deps:
-            edges.append({'from': dep, 'to': t['id']})
-            mermaid_lines.append(f'  {dep} --> {t["id"]}')
-    return {
-        'schema': 'devflow-task-graph-v1',
-        'status': 'OK',
-        'work_id': data['work_id'],
-        'plan_approval': data['plan']['approval'],
-        'nodes': nodes,
-        'edges': edges,
-        'ascii': '\n'.join(ascii_lines),
-        'mermaid': '\n'.join(mermaid_lines),
-        'approval': 'NOT_EVALUATED',
-        'next_skill_auto_invoked': False,
-    }

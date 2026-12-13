@@ -81,7 +81,7 @@ def _hash_source(project: Path | str, path: str) -> tuple[str, str | None]:
 
 
 def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: str,
-               request: dict, *, _snapshot=None) -> dict:
+               request: dict) -> dict:
     if not isinstance(request, dict) or set(request) - {'handoff', 'bindings', 'detail_roles', 'objective'}:
         raise ValueError('reuse request supports handoff, bindings, detail_roles and objective')
     if not valid_identifier(work_id) or not isinstance(next_skill, str) or not SKILL.fullmatch(next_skill):
@@ -200,8 +200,7 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
 
 def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: str,
                from_skill: str | None, not_applicable=(), source_bindings=(),
-               host_context=None, objective: str | None = None, task_id: str | None = None,
-               *, _snapshot=None) -> dict:
+               host_context=None, objective: str | None = None, task_id: str | None = None) -> dict:
     """Resolve current contract inputs, auto-binding canonical work & task verification paths."""
     folder = _work_folder(project, work_id)
     contract = load_contract(kit, next_skill)
@@ -304,7 +303,7 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
     ]
     outcome = reuse_plan(kit, base, next_skill, work_id,
                          {'handoff': {'work_id': work_id, 'producing_skill': from_skill, 'source_refs': refs},
-                          'bindings': bindings, 'objective': objective}, _snapshot=_snapshot)
+                          'bindings': bindings, 'objective': objective})
     outcome['conversation_reuse'] = {
         'mode': 'REPOSITORY_REFERENCES_DEFAULT',
         'host_assertion': 'NOT_PROVIDED' if host_context is None else 'UNVERIFIED_HOST_ASSERTION',

@@ -347,6 +347,9 @@ def check_package(root: Path | str | None = None) -> list[str]:
         failures.append('Missing shared/policies/core-protocol.md')
     elif len(core_protocol.read_bytes()) > CORE_PROTOCOL_MAX_BYTES:
         failures.append(f'shared/policies/core-protocol.md exceeds {CORE_PROTOCOL_MAX_BYTES}-byte core budget')
+    elif not all(label in core_protocol.read_text(encoding='utf-8') for label in
+                 ('Outcome (', 'Changes (', 'Verification (', 'Remaining (', 'Next (manual)')):
+        failures.append('Missing shared skill reply fields')
     contracts = {}
     for skill in sorted(REQUIRED_SKILLS):
         folder = root / 'skills' / skill

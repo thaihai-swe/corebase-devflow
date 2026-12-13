@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--from-incident PATH` if an incident file is given); for existing work, run `context assemble --work-id ID --skill devflow-engineering-specify --format slim`.
+For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--from-incident PATH` if an incident file is given); for existing work, use the skill entry once.
 
 ## Work method
 

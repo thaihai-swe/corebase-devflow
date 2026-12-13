@@ -170,8 +170,20 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         # Use new direct approve shorthand (5.6)
         flow.change_task('approve', None, '--actor', 'fixture-plan-reviewer', '--note', 'Approved fixture plan')
         flow.handoff(plan)
-        projected, _ = flow.assemble(implement, plan, '--task-id', 'T001', '--objective', 'Implement clamp behavior',
-                                     '--source', 'relevant_design=' + design_path, '--not-applicable', 'quality_gates')
+        selection = ('--task-id', 'T001', '--objective', 'Implement clamp behavior',
+                     '--source', 'relevant_design=' + design_path, '--not-applicable', 'quality_gates')
+        projected, json_bytes = flow.assemble(implement, plan, *selection)
+        flow.cli_calls += 1
+        slim = subprocess.check_output([flow.cli, 'context', 'assemble', '--skill', implement,
+                                        '--from-skill', plan, '--work-id', flow.work_id, *selection,
+                                        '--format', 'slim'], cwd=flow.project, env=flow.env, timeout=30)
+        task_line = next(line for line in slim.decode().splitlines() if line.startswith('# task='))
+        summary = json.loads(task_line[len('# task='):])
+        detail, detail_bytes = flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id)
+        if (summary['expected'] != detail['expected'] or summary['task_id'] != 'T001'
+                or summary['spec'] != {k: v for k, v in detail['spec'].items() if v != []}
+                or b'Unrelated fixture task' in slim or len(slim) > 1100 or len(slim) >= json_bytes):
+            raise ValueError('Slim implementation context lost scope, digest or size advantage')
         if projected['task_context']['spec']['ac'] != criteria or 'Unrelated fixture task' in json.dumps(projected):
             raise ValueError('Task projection lost acceptance IDs or included unrelated task content')
 
@@ -200,7 +212,14 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         if verification['task_context']['spec']['ac'] != criteria:
             raise ValueError('Verification projection lost acceptance IDs')
         report = flow.work / 'verification-report.md'
-        report.write_text('# Synthetic verification\n\n- AC-001: PASS\n- AC-002: PASS\n', encoding='utf-8')
+        check = after_res['check']
+        report.write_text(
+            f'---\nwork_id: {flow.work_id}\ntask_id: T001\n---\nVerdict: passed\n'
+            '- Specification assessment: PASS\n- Engineering assessment: PASS\n'
+            + ''.join(f'| {ac} | expected quantity | TEST-{i:03} | PASS | none |\n'
+                      f'| TEST-{i:03} | {ac} | PASS | {check["command"]} | 0 | {check["timestamp"]} | '
+                      f'{check["environment"]} | {revision} | {check["evidence"]} |\n'
+                      for i, ac in enumerate(criteria, 1)), encoding='utf-8')
         # Use new `task verify --from-report` (5.2)
         verified = flow.change_task('verify', review, '--from-report', '--result', 'passed',
                                     '--evidence', after_res['check']['evidence'],
@@ -270,6 +289,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
             'full_source_bytes': req.stat().st_size, 'selected_text_bytes': len(selected.encode()),
             'response_bytes': response_bytes, 'before_exit_code': before_code,
             'after_exit_code': after_code, 'after_test_count': 2, 'code_sha256': code_sha256,
+            'implementation_stdout_bytes': {'json': json_bytes, 'slim': len(slim), 'task_show': detail_bytes},
             'assembly_comparison': {
                 'equivalent_selected_content_and_blockers': True, 'cli_calls_per_assembly': 1,
                 'fresh_stdout_bytes': fresh_bytes, 'receipt_stdout_bytes': backed_bytes,

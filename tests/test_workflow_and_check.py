@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +28,25 @@ def run_mod(mod: str, argv):
 
 
 class WorkflowAndCheckTests(unittest.TestCase):
+    def test_combined_check_scores_all_findings_once(self):
+        from devflow_runtime.validators import check_cli
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(check_cli, 'check_work_artifacts') as work:
+            docs = Path(tmp) / 'docs'
+            docs.mkdir()
+            note = docs / 'note.md'
+            note.write_text('# Missing metadata', encoding='utf-8')
+            for strict, expected in [(False, 'STRUCTURALLY_CHECKED'), (True, 'REVIEW_REQUIRED')]:
+                work.return_value = [{'severity': 'INFO'}]
+                result = check_cli.run_check(tmp, 'FEAT-001', include_docs=True, strict=strict)
+                self.assertEqual(result['status'], expected)
+                self.assertEqual(result['counts'], {'MUST_BLOCK': 0, 'SHOULD_WARN': 1, 'INFO': 1})
+            note.write_text('---\nstatus: ACCEPTED\napproval: NOT_APPROVED\n---\n', encoding='utf-8')
+            work.return_value = []
+            result = check_cli.run_check(tmp, 'FEAT-001', include_docs=True)
+            self.assertEqual(result['status'], 'REVIEW_REQUIRED')
+            self.assertEqual(result['counts']['MUST_BLOCK'], 1)
+
     def test_workflow_route_cost_and_risk_escalation(self):
         rc, debug = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'debug'])
         self.assertEqual(rc, 0)

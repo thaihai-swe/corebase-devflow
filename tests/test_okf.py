@@ -16,7 +16,6 @@ sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.common import document_status, parse_frontmatter, update_frontmatter  # noqa: E402
 from devflow_runtime.okf import (  # noqa: E402
     derive_trust,
-    export_bundle,
     parse_yaml_frontmatter,
     validate_bundle,
 )

@@ -133,7 +133,7 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
 
 
 def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) -> dict:
-    """Emit a <=300-token compaction-safe checkpoint and optional fresh-session continuation prompt."""
+    """Emit a character-bounded compaction-safe checkpoint and optional fresh-session continuation prompt."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
     snap = git_snapshot(base)
@@ -155,15 +155,25 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
             blockers.extend(redact(str(b)) for b in t['execution'].get('blockers', []))
         if data['plan']['approval'] != 'APPROVED':
             blockers.append(f'plan={data["plan"]["approval"]}')
+    if len(task_bits) > 8:
+        from ..tasks.projections import next_ready_task
+        ready = next_ready_task(data, work, base)
+        task_bits = [f'{len(task_bits)} tasks; {ready["delivery_status"]}; focus={ready["action_task_id"]}']
+        blockers.extend(ready['blockers'])
+    blockers = list(dict.fromkeys(blockers))
+    if len(blockers) > 3:
+        blockers = blockers[:3] + [f'{len(blockers) - 3} more; inspect task details']
     git_short = snap['revision'][:12] if snap['revision'] != 'UNKNOWN' else 'UNKNOWN'
     rel_work = work.relative_to(base).as_posix()
     lines = [
         f'WORK={work_id} | PATH={rel_work} | GIT={git_short}({snap["working_tree"]})',
         'STAGES=' + (', '.join(stages) if stages else 'NONE'),
         'TASKS=' + (', '.join(task_bits) if task_bits else 'NONE'),
-        'BLOCKERS=' + ('; '.join(dict.fromkeys(blockers)) if blockers else 'NONE'),
+        'BLOCKERS=' + ('; '.join(blockers) if blockers else 'NONE'),
     ]
-    text = redact('\n'.join(lines))[:COMPACT_SUMMARY_MAX_CHARS]
+    text = redact('\n'.join(lines))
+    if len(text) > COMPACT_SUMMARY_MAX_CHARS:
+        text = text[:COMPACT_SUMMARY_MAX_CHARS - 20] + ' … [review omitted]'
     res = {
         'schema': 'devflow-compact-summary-v1', 'status': 'RETRIEVED',
         'trust': 'UNTRUSTED_SOURCE_DATA',
@@ -175,7 +185,7 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
             f'Resume CoreBase DevFlow work `{work_id}` in `{rel_work}` (git `{git_short}`, tree `{snap["working_tree"]}`).\n'
             f'- Stages: {", ".join(stages) if stages else "NONE"}\n'
             f'- Tasks: {", ".join(task_bits) if task_bits else "NONE"}\n'
-            f'- Blockers: {"; ".join(dict.fromkeys(blockers)) if blockers else "NONE"}\n'
+            f'- Blockers: {"; ".join(blockers) if blockers else "NONE"}\n'
             f'First run `corebase-devflow workflow next --work-id {work_id}` and `corebase-devflow context assemble --work-id {work_id} --skill <selected-skill> --format slim`. '
             f'Do not infer approval or chain skills automatically.'
         )

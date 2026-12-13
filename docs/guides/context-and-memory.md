@@ -9,6 +9,12 @@ CoreBase DevFlow keeps stable project/skill instructions separate from volatile 
 - A `NOT_STARTED` starter supplies structure only—never approved requirements or completion evidence.
 - Never drop mandatory (`required` or applicable `conditional`) inputs for a byte budget; report `BLOCKED` if missing or stale.
 
+## Avoid duplicate task reads
+
+Include the selected task ID in the first slim assembly. The `# task=` line contains the nonempty scope, plan approval, execution and verification states, and full `expected` ledger digest. It does not grant permission. Reuse that digest only until the next mutation; take the replacement from the mutation response. Reload after a conflict. Request task details for changed files, evidence or history, not merely to repeat the scope. Resolve blockers and continuation before proceeding.
+
+Compare `implementation_stdout_bytes` in the installed feature benchmark. Count only calls the workflow actually needs, not every diagnostic call in the fixture. Stdout bytes exclude host instructions, conversation replay, reasoning, cache billing and model output; they are not tokens or cost.
+
 ## Using the 4-verb Context CLI
 
 Run from the adopter project root using `./.corebase-devflow/bin/corebase-devflow context` (default to `--format slim` for minimal transport bytes):
@@ -49,3 +55,28 @@ Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage 
 ## Durable project knowledge
 
 Store verified, source-backed findings under `docs/project/memory/` via `devflow-system-knowledge` using structured `(Cue, Lesson, Evidence)` triples, explicit `domain` vs. `invariant` scope, canonical paths, revisions, review triggers, and supersession pointers. Maintain `docs/project/memory/INDEX.md` so downstream skills (`investigate`, `specify`, `implement`) can scan cues on demand and load only relevant memory records. Never store secrets, raw transcript dumps, or unverified assumptions as binding rules. Inline `devflow-context-json` blocks are validated by `corebase-devflow check --work-id ID`.
+
+## Operation budgets and reuse
+
+L0 is the stable host and core protocol. L1 selects scope, L2 retrieves required engineering excerpts, L3 summarizes evidence and L4 expands a specific failure, conflict or insufficient excerpt. L0 and L4 are operating guidance, not new stored records. Reuse the skill entry once and follow only applicable policies and templates. Reference canonical decisions rather than copying content between artifacts.
+
+`context get` and `context assemble` accept `--budget auto` or an explicit profile. Omitting the option preserves previous limits. Profiles set **selected source excerpt / rendered response** ceilings in KiB, not model token guarantees:
+
+| Profile | KiB | Auto selection |
+|---|---:|---|
+| scope | 4 / 8 | Task or outline |
+| engineering | 12 / 24 | Default sources and assembly |
+| evidence | 8 / 16 | Verification assembly or evidence summary |
+| deep | 32 / 64 | Check ID or Git diff |
+
+Explicit CLI byte limits override profiles. Excerpt budgets apply to source batches; response limits cover the whole rendered result. Do not treat a partial response as complete. Narrow selectors or raise a limit deliberately. Slim evidence lists check IDs, outcomes, freshness and omissions. Inspect failed checks by ID and retrieve JSON for commands and full metadata. For more than eight tasks, compact resume shows the count, delivery state and focus task, not a ledger dump.
+
+`context assemble --delta --session-id ID --shared-delta` opts into a separate cross-skill namespace. Use only if earlier text is still available to the same host in this work item. Use a fresh session after compaction; never reuse across independent evaluators. A cache miss is safe. Symbol keys include bounded, statically resolved one-hop local import digests (Python relative and JS/TS local imports); this cannot establish transitive freshness or detect every dynamic dependency. Reinspect related decisions when scope changes.
+
+JSON `runtime_metrics` records requested selectors, returned excerpts, selected bytes, budgets, deduplication, reuse, projected roles, blockers and continuation. These are pre-render counts, not proof of host delivery. Assembly compares selected Markdown lines, including reused documents, for opposite `must`/`shall` polarity under the same AC/REQ/FR/NFR ID, subject and action. A match requires review; absence is not proof of semantic consistency. Example: `AC-1: Clients must send timestamps.` versus `AC-1: Clients must not send timestamps.`
+
+## Offline cost checks
+
+Run `python3 tools/context_cost.py` for a synthetic 1,000-file explicit-selector benchmark and per-skill entry sizes (core protocol + skill + procedure, excluding templates). `--files 10000` increases tree size. The gate checks exact symbol content, absence of distractor bodies, deduplication, a 1 KiB slim fixture limit and 12 KiB per entry. The installed feature fixture separately caps selected-task slim stdout at 1,100 bytes. These thresholds are fixture-specific, not universal context ceilings.
+
+Optional `--model MODEL` counts the three instruction files separately using a user-installed `tiktoken`; its encoding data may require network access on first use. No tokenizer runs in the default suite. Counts exclude host wrappers, tools and history; they are not provider usage. For actual cache accounting supply host telemetry with `host_id`, `provider_id`, `model_id`, normalized `input_tokens`, disjoint `cached_tokens` and `cache_write_tokens`, and `cache_accounting: total-input` to `context metrics`. Missing observations remain unmeasured.

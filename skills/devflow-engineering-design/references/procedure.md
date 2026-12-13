@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-design --format slim`.
+Use the skill entry once.
 
 ## Work method
 

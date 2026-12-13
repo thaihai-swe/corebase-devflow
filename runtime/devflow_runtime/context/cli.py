@@ -14,7 +14,9 @@ from .assembly import assemble_context, save_seen
 from .handoff import compact_summary, create_handoff, embed_context_record, resume_record
 from .metrics import context_metrics
 from .retrieval import direct_sources, retrieve_sources
-from .sources import git_diff_context, inspect_excerpt, limits, outline_source, present, redact
+from .formatters import present
+from .planning import BUDGETS, operation_budget
+from .sources import git_diff_context, inspect_excerpt, limits, outline_source, redact
 from .tasks_proj import evidence_context, task_context
 
 
@@ -43,6 +45,7 @@ def main(argv=None) -> int:
         p.add_argument('--human', action='store_true', help='Indented JSON')
         p.add_argument('--max-response-bytes', type=int, default=None)
         if name in ('get', 'assemble'):
+            p.add_argument('--budget', choices=['auto', *BUDGETS], help='Select a bounded operation profile')
             p.add_argument('--format', choices=('json', 'compact', 'slim'), default=None,
                            help='Output format (default: local.json default_format or json)')
             p.add_argument('--short-hash', action='store_true', help='Display 12-char SHA-256 prefix in slim output (default in slim)')
@@ -85,6 +88,7 @@ def main(argv=None) -> int:
     a.add_argument('--host-context-asserted', action='store_true')
     a.add_argument('--delta', action='store_true',
                    help='Omit unchanged excerpts delivered to the same --session-id')
+    a.add_argument('--shared-delta', action='store_true', help='Reuse identical selectors across skills in this continuing session')
     a.add_argument('--session-id', help='Unique ID for this continuing host session; choose a fresh ID after resumption')
     a.add_argument('--check', action='store_true', help='Also run the structural work check and include its findings')
     a.add_argument('--objective', help='Explicit current user intent; not authorization')
@@ -123,7 +127,9 @@ def main(argv=None) -> int:
                 'retrieval_depth': args.retrieval_depth, 'max_context_bytes': args.max_context_bytes,
                 'max_response_bytes': args.max_response_bytes,
             }.items() if v is not None}
+            overrides = {**operation_budget(args), **overrides}
             options = limits(dict(options, **overrides))
+            maximum = options['max_response_bytes']
 
         if args.command == 'get':
             if args.git_diff:
@@ -160,12 +166,14 @@ def main(argv=None) -> int:
                                         args.id, args.heading, options, symbols=args.symbol,
                                         sections=args.section, with_imports=args.with_imports)
         elif args.command == 'assemble':
+            if args.shared_delta and not session:
+                raise ValueError('--shared-delta requires --delta and --session-id')
             result = assemble_context(
                 args.kit, args.project, args.work_id, args.skill, args.from_skill,
                 args.not_applicable, args.source,
                 [(kind, item) for kind in ('heading', 'reference', 'symbol') for item in getattr(args, kind)],
                 options, True if args.host_context_asserted else None, args.objective, args.task_id,
-                session=session, delivered=delivered,
+                session=session, delivered=delivered, shared_delta=args.shared_delta,
             )
             if args.check:
                 findings = check_work_artifacts(args.project, args.work_id)
@@ -225,7 +233,7 @@ def main(argv=None) -> int:
         log_telemetry(project_arg, 'context ' + args.command, rc, started, size)
         return rc
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
-        payload = classify_error(exc)
+        payload = classify_error(exc, 'context')
         _, rendered = present(payload, maximum - 1)
         size = emit(rendered)
         log_telemetry(project_arg, 'context ' + getattr(args, 'command', 'unknown'), EXIT_ERROR, started, size)

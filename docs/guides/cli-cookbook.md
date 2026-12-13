@@ -79,7 +79,7 @@ corebase-devflow task show T001 --work-id FEAT-001 --with-deps --human
 
 # Human plan approval & auditable authorization receipt
 corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Reviewed scope and tests" --expected DIGEST
-corebase-devflow task authorize --work-id FEAT-001 --skill devflow-development-implement --actor "Jane Doe" --note "Authorized T001"
+corebase-devflow task authorize --work-id FEAT-001 --skill devflow-development-implement --task-id T001 --actor "Jane Doe" --note "Authorized T001"
 
 # Authorized implementation execution
 corebase-devflow task start T001 --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
@@ -89,7 +89,7 @@ corebase-devflow task finish T001 --work-id FEAT-001 --revision REV --expected D
 corebase-devflow task block T001 --work-id FEAT-001 --reason "Blocked on upstream schema decision" --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/impl-auth.json
 
 # Independent verification (write verification-report.md first)
-corebase-devflow task verify T001 --work-id FEAT-001 --from-report --evidence evidence/RUN-001.log --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
+corebase-devflow task verify T001 --work-id FEAT-001 --from-report --result passed --evidence evidence/RUN-001.log --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
 corebase-devflow task refresh --work-id FEAT-001 --expected DIGEST --authorization artifacts/work/FEAT-001-session-timeout/evidence/verify-auth.json
 ```
 
@@ -272,7 +272,7 @@ Each step below is a separate manual invocation; CLI commands run from the adopt
    corebase-devflow task approve --work-id FEAT-021 --actor "Alex Chen" --note "Scope and tests reviewed" --pr-url https://github.com/org/repo/pull/42 --expected sha256:...
    ```
 5. **Implement (`devflow-development-implement`):** Runs `task start`, edits `src/reports/exporter.py`, captures real tests via `task check T001 --work-id FEAT-021 --expected DIGEST --authorization auth.json --run -- python3 -m unittest tests/test_export.py`, then `task finish --revision <git-sha>`.
-6. **Verify (`devflow-quality-verify`):** Writes `verification-report.md` first, persists independent verification via `task verify T001 --work-id FEAT-021 --from-report --evidence evidence/CHECK.log --expected DIGEST --authorization auth.json`, checks `workflow close-check --work-id FEAT-021`.
+6. **Verify (`devflow-quality-verify`):** Writes `verification-report.md` first, persists independent verification via `task verify T001 --work-id FEAT-021 --from-report --result passed --evidence evidence/CHECK.log --expected DIGEST --authorization auth.json`, checks `workflow close-check --work-id FEAT-021`.
 
 #### 3. High-Risk Security Change (`FEAT-030` — RBAC scope enforcement)
 

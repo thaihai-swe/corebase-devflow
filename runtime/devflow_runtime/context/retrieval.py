@@ -85,8 +85,10 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
                 retrieved['status'] = 'STALE'
         if previous in ('CONFLICTED', 'SUPERSEDED'):
             retrieved['source_state'] = previous
-        statuses.append(retrieved.get('status'))
         snippet = retrieved.get('excerpt') or retrieved
+        if retrieved.get('status') == 'RETRIEVED' and (snippet.get('continuation') or snippet.get('long_lines_clipped')):
+            retrieved['status'] = 'PARTIAL'
+        statuses.append(retrieved.get('status'))
         lines_tuple = tuple((v['line'], v['text']) for v in snippet.get('lines', []))
         key = (locator, actual, request.get('reference'), request.get('heading'), request.get('symbol'),
                retrieved.get('status'), retrieved.get('source_state'), retrieved.get('reuse_reference'),
@@ -106,7 +108,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
                 'schema': 'devflow-context-sources-v1', 'level': 2, 'status': 'PARTIAL',
                 'trust': 'UNTRUSTED_SOURCE_DATA',
                 'sources': results, 'deduplicated': excluded, 'truncated': True,
-                'mandatory_context_complete': False,
+                'mandatory_context_complete': False, 'selected_excerpt_bytes': used_bytes,
                 'continuation': {'next_selector_index': index, 'remaining_selectors': len(requests) - index},
                 'next_skill_auto_invoked': False,
             }

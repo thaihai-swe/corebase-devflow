@@ -13,6 +13,7 @@ This is **documentation for the CoreBase DevFlow kit** (never copied into adopte
 | Daily workflows (feature, bug fix, greenfield, brownfield, milestone, recovery) | [Workflow playbook](guides/workflows.md) |
 | Practical CLI recipes & examples | [CLI cookbook](guides/cli-cookbook.md) |
 | Context retrieval, handoffs & knowledge freshness | [Context & memory](guides/context-and-memory.md) |
+| Authors and reviewers maintaining source-backed rules | [Living knowledge](guides/living-knowledge.md) |
 | Running live pilot evaluations | [Live pilot evaluation](guides/live-pilot-evaluation.md) |
 
 ## Reference

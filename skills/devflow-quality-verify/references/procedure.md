@@ -2,16 +2,16 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify --format slim --check`. With a ledger, add `--task-id T001` (via `task list --work-id ID --verification-pending`). Without a ledger, bind scoped code and evidence.
+Add `--check` to the entry command. With a ledger, add `--task-id T001` (only if unknown, select via `task list --work-id ID --verification-pending`). Without a ledger, bind scoped code and evidence.
 
 ## Work method
 
-1. **Fresh-context bias guard:** Prefer a fresh human-authorized session with stripped `ARTIFACT + CONTRACT` + diff (no author conclusions). Freeze work ID, rev, and apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
+1. **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
 2. **Axis 1 — Specification:** Verify accepted requirements/ACs match objective and constraints; map each AC to planned tests and observed evidence.
-3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/project/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. If `open-code-review` is enabled, run `providers run --provider open-code-review --action delegate-preview --work-id ID --trust-project-registry` (`--action run`) and cite evidence (`DEFERRED` if optional, `BLOCKED` if required).
+3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/project/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Only if `open-code-review` is selected and authorized, run `providers run --provider open-code-review --action delegate-preview --work-id ID --trust-project-registry` (external model `--action run` needs separate consent) and cite evidence (`DEFERRED` if optional, `BLOCKED` if required).
 4. **Evidence & test adequacy:** Verify commands, exit codes, logs, revisions, boundaries, and AC assertions (not mocked SUT/tautologies); flag stale/missing evidence.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
-6. Write `verification-report.md` FIRST. With a ledger, confirm distinct evaluator, run `task authorize --work-id ID --skill devflow-quality-verify`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE` (or `task refresh`).
+6. Write `verification-report.md` FIRST (task_id, Verdict, both axes). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
 7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
 ## Decision rules and boundaries

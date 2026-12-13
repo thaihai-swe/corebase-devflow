@@ -18,9 +18,10 @@ from ..common import (
     project_file,
 )
 from ..limits import MAX_LINE_CHARS, MAX_SOURCE_BYTES
+from .planning import dependency_key, opposing_requirements
 from .reuse import auto_reuse
 from .retrieval import retrieve_sources
-from .sources import _source_reader, _source_snapshot, limits, redact, safe_file
+from .sources import _source_reader, limits, redact, safe_file
 from .tasks_proj import task_context
 
 _HIGH_PRIORITY_ROLES = frozenset({
@@ -88,14 +89,13 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
                      detail_selectors=(), preferences: dict | None = None,
                      host_context=None, objective: str | None = None,
                      task_id: str | None = None, *, session: str | None = None,
-                     delivered: dict | None = None) -> dict:
+                     delivered: dict | None = None, shared_delta: bool = False) -> dict:
     """Assemble selected skill inputs in priority order (mandatory ACs/tests first, then design/extras)."""
     started = time.perf_counter()
     base_root = Path(project).resolve()
     docs_root = load_project_paths(base_root)['docs_root']
-    snap = _source_snapshot(project)
     plan_result = auto_reuse(kit, project, work_id, skill, from_skill, not_applicable,
-                             source_bindings, host_context, objective, task_id=task_id, _snapshot=snap)
+                             source_bindings, host_context, objective, task_id=task_id)
     choices = {}
     roles = {d['role'] for d in plan_result['decisions']}
     for kind, entry in detail_selectors:
@@ -163,21 +163,31 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     # Priority-ordered budgeting: mandatory ACs/tests/specs always precede optional/secondary sources (9.6).
     ordered_requests = [req for requests in requests_by_need.values() for req in requests]
     unchanged_sources, seen_ledger, all_requests = [], {}, ordered_requests
+    raw_reader = _source_reader(project)
+    cache_keys = {}
+    reused_docs = []
     if session is not None:
         if not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', session):
             raise ValueError('Invalid continuation session ID')
-        selector_scope = f'{skill}|lines={limits(preferences)["max_excerpt_lines"]}'
+        namespace = 'shared' if shared_delta else skill
+        selector_scope = f'v3:{namespace}|lines={limits(preferences)["max_excerpt_lines"]}'
         seen_ledger = _load_seen(project, work_id, session)
         ordered_requests, unchanged_keys = [], set()
         for req in all_requests:
-            skey = _selector_key(req, selector_scope)
+            deps = dependency_key(project, req, raw_reader)
+            if deps is None:
+                ordered_requests.append(req)
+                continue
+            skey = _selector_key(req, selector_scope + '|' + deps)
+            cache_keys[id(req)] = skey
             if req['expected_digest'] and seen_ledger.get(skey) == req['expected_digest']:
                 if skey not in unchanged_keys:
                     unchanged_keys.add(skey)
+                    if req['path'].lower().endswith('.md'):
+                        reused_docs.append(req)
                     unchanged_sources.append({'path': req['path'], 'role': req['role'], 'sha256': req['expected_digest']})
             else:
                 ordered_requests.append(req)
-    raw_reader = _source_reader(project, snap)
     read_cache: dict[str, str] = {}
 
     def caching_reader(loc, *a, **kw):
@@ -188,17 +198,40 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     retrieval = retrieve_sources(project, ordered_requests, preferences, _read=caching_reader)
     complete = plan_result['status'] == 'STRUCTURALLY_READY' and retrieval['status'] == 'RETRIEVED' and not assembly_blockers
     retrieved_sources = retrieval.get('sources', [])
+    review_sources = list(retrieved_sources)
+    if reused_docs:
+        prior = retrieve_sources(project, reused_docs, preferences, _read=caching_reader)
+        if prior['status'] != 'RETRIEVED':
+            complete = False
+            assembly_blockers.append('Cannot recheck reused documents; retry without --delta')
+        review_sources.extend(prior['sources'])
+    conflicts = opposing_requirements(review_sources)
+    if conflicts:
+        complete = False
+        assembly_blockers.extend('Opposing requirements: ' + c['id'] + ' in ' + ', '.join(c['paths']) for c in conflicts)
     unique_paths = {s.get('path') for s in retrieved_sources if isinstance(s, dict) and s.get('path')}
     missing_mandatory = sum(
         1 for d in plan_result.get('decisions', [])
         if d.get('necessity') == 'required' and d.get('decision') == 'BLOCK'
     )
+    unresolved = [d['role'] for d in plan_result['decisions'] if d['decision'] in ('BLOCK', 'REFRESH')]
+    partial = [src.get('role') or src.get('path') for src in retrieved_sources if src.get('status') != 'RETRIEVED']
+    continuation = bool(retrieval.get('continuation') or any(
+        (src.get('excerpt') or src).get('continuation') for src in retrieved_sources))
+    complete = complete and not continuation
     runtime_metrics = {
+        'requested_selectors': len(all_requests),
+        'delivered_excerpts': len(retrieved_sources),
+        'selected_excerpt_bytes': retrieval.get('selected_excerpt_bytes', 0),
+        'context_budget_bytes': limits(preferences)['max_context_bytes'],
+        'response_budget_bytes': limits(preferences)['max_response_bytes'],
+        'projected_roles': len(projected_roles),
+        'blocked_roles': unresolved,
         'unique_source_count': len(unique_paths),
         'deduplicated_count': len(retrieval.get('deduplicated', [])),
         'unchanged_delta_count': len(unchanged_sources),
         'missing_mandatory_count': missing_mandatory,
-        'continuation_required': bool(retrieval.get('continuation')),
+        'continuation_required': continuation,
         'elapsed_ms': round((time.perf_counter() - started) * 1000, 2),
     }
     result = {
@@ -210,6 +243,8 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         'runtime_metrics': runtime_metrics,
         'task_context': projection, 'projected_task_roles': projected_roles,
         'assembly_blockers': assembly_blockers,
+        'unresolved_roles': unresolved, 'incomplete_sources': partial,
+        'mandatory_context_complete': complete,
         'semantic_sufficiency': 'NOT_EVALUATED', 'model_input_tokens': 'NOT_MEASURED',
         'prior_skill_instructions_included': False, 'approval': 'NOT_EVALUATED',
     }
@@ -255,8 +290,10 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         ok = {(s.get('path'), s.get('role')) for s in retrieved_sources if s.get('status') == 'RETRIEVED'}
         for req in ordered_requests:
             if (req['path'], req['role']) in ok:
-                seen_ledger[_selector_key(req, selector_scope)] = req['expected_digest']
-        if delivered is not None and retrieval['status'] == 'RETRIEVED':
+                if id(req) in cache_keys:
+                    seen_ledger[cache_keys[id(req)]] = req['expected_digest']
+        # Unresolved applicability elsewhere does not undo a complete delivery.
+        if delivered is not None and retrieval['status'] == 'RETRIEVED' and not continuation and not assembly_blockers:
             delivered.update(seen_ledger)
         result['delta_mode'] = True
         if unchanged_sources:

@@ -47,6 +47,19 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     lines = [f'# devflow-slim-v1 | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
     if result.get('work_id'):
         lines.append(f'# work_id={result["work_id"]}' + (f' | skill={result["selected_skill"]}' if result.get('selected_skill') else ''))
+    task = result.get('task_context')
+    if task:
+        # Include the selected scope, not the entire ledger or historical evidence.
+        summary = {key: task[key] for key in ('task_id', 'title', 'spec', 'plan_revision', 'approval',
+                   'expected', 'dependencies', 'continuation') if key in task and task[key] not in (None, [])}
+        if 'spec' in summary:
+            summary['spec'] = {k: v for k, v in summary['spec'].items() if v != []}
+        for key in ('execution', 'verification'):
+            if key in task:
+                summary[key] = task[key]['status']
+        if task.get('check_count'):
+            summary['check_count'] = task['check_count']
+        lines.append('# task=' + json.dumps(summary, ensure_ascii=False, separators=(',', ':')))
     if result.get('unchanged_sources'):
         same = ', '.join(f'{u["path"]}({str(u["sha256"])[:19] if short_hash else u["sha256"]})' for u in result['unchanged_sources'])
         lines.append(f'# unchanged_since_last_assemble={same}')
@@ -60,19 +73,25 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
         skipped = ', '.join(f'{s["path"]}(NOT_STARTED)' for s in result['skipped_starters'])
         lines.append(f'# skipped_starters={skipped}')
     blockers = list(result.get('blockers') or []) + list(result.get('assembly_blockers') or [])
+    if task:
+        blockers.extend(task.get('blockers') or [])
     if isinstance(result.get('reuse_plan'), dict):
         blockers.extend(result['reuse_plan'].get('blockers') or [])
+    if result.get('runtime_metrics', {}).get('continuation_required'):
+        lines.append('# continuation required: retrieve remaining selectors or lines before proceeding')
     if blockers:
         lines.append('# blockers=' + '; '.join(str(b) for b in dict.fromkeys(blockers)))
 
     def fmt_sha(sha: str) -> str:
         if short_hash and isinstance(sha, str) and sha.startswith('sha256:') and len(sha) > 19:
-            return sha[:19]
-        return sha
+            return sha[7:19]
+        return sha[7:] if isinstance(sha, str) and sha.startswith('sha256:') else sha
 
     sources = result.get('sources')
     if sources is None and isinstance(result.get('retrieval'), dict):
         sources = result['retrieval'].get('sources')
+    if task and sources is None:
+        sources = []
     if isinstance(sources, list):
         for item in sources:
             snippet = item.get('excerpt') if isinstance(item.get('excerpt'), dict) else item
@@ -114,6 +133,19 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                     detail += f',{s["freshness"]}' + (f':{s["stale_after"]}' if s.get('stale_after') else '')
                 parts.append(f'{s.get("path")}({detail})')
             lines.append('# okf_signals=' + ', '.join(parts))
+    elif result.get('schema') == 'devflow-context-evidence-v1':
+        counts = ' '.join(f'{k}={v}' for k, v in result['outcome_counts'].items())
+        lines.append(f'# task={result["task_id"]} verification={result["verification"]} {counts} omitted={result["omitted_check_count"]}')
+        for row in result['checks']:
+            lines.append(f'{row["id"]} {row["result"]} {row["source_state"]}')
+            if row.get('blocker'):
+                lines.append('# blocker=' + row['blocker'])
+            if row.get('excerpt'):
+                lines.append(f'## {row["path"]} | sha256={fmt_sha(row["sha256"])}')
+                for entry in row['excerpt']['lines']:
+                    lines.append(f'{entry["line"]}: {entry["text"]}')
+                if row['excerpt'].get('continuation'):
+                    lines.append('# continuation=' + json.dumps(row['excerpt']['continuation']))
     elif isinstance(result.get('items'), list) and result.get('schema') == 'devflow-source-outline-v1':
         lines.append(f'## {result.get("path")} | basis={result.get("basis")} | sha256={fmt_sha(result.get("sha256", "UNKNOWN"))}')
         for it in result['items']:
@@ -127,7 +159,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                 lines.append(f'{entry["line"]}: {entry["text"]}')
             elif isinstance(entry, list) and len(entry) == 2:
                 lines.append(f'{entry[0]}: {entry[1]}')
-        if snippet.get('continuation'):
+        if snippet is not result and snippet.get('continuation'):
             lines.append('# continuation=' + json.dumps(snippet['continuation'], separators=(',', ':'), ensure_ascii=False))
     else:
         lines.append(json.dumps(prune_empty(result), ensure_ascii=False, separators=(',', ':')))

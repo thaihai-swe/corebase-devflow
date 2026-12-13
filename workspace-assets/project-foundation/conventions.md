@@ -38,7 +38,7 @@ UNKNOWN — Record dependency approval/update practices, compatibility expectati
 
 ## Standards Index (required)
 
-This table is a navigation index, not independent authority. Add entries only after inspecting canonical sources.
+This table is a navigation index, not independent authority. Add entries only after inspecting canonical sources. Use unique IDs, comma-separated exact paths or directory prefixes ending in `/` (`*` for global), a project-relative canonical path and its `sha256:` digest. Mark VERIFIED only after review. Recheck exceptions before reuse.
 
 | Standard ID | Scope / paths | Canonical source | Representative code path | Status | Observed revision | Review trigger |
 |---|---|---|---|---|---|---|

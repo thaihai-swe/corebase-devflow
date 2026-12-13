@@ -119,6 +119,8 @@ Do not add new orchestration, plugin registries, or release-packaging executable
 
 The optional registry at `shared/schemas/tool-providers-registry.json` declares selectable local tooling. Each adopter can opt into providers through `.corebase-devflow/config/tool-providers.md`. `runtime/devflow_runtime/providers.py` checks availability and runs explicitly selected actions only with registry trust via `corebase-devflow providers list|check|run`. It does not download, authenticate, sandbox, or automatically execute providers. Host-native MCP/tool integration is a separate capability provided by the host.
 
+One preferred integration per purpose: the host may process bulky output with local Context Mode; GitNexus supplies graph hints; OpenCodeReview supplies advisory findings. DevFlow owns context selection, permissions recorded as receipts, evidence and workflow state. Language tooling stays in the project. Indexes and generated summaries are disposable, not engineering authorities. No provider is required by the kit.
+
 ### Repository boundary
 
 The installer may create missing project foundations; after creation those files are project-owned. The checksum manifest covers installed skills, shared contracts, runtime and dependency metadata. Generated virtual environments and project `artifacts/`, docs, source and tests are outside managed ownership; CI/reviewers are the acceptance enforcement layer.
@@ -150,3 +152,9 @@ Python/OS portability is tested locally and CI where run. Real-host discovery, t
 | AD-08 | Keep 16 skill IDs, installer ownership and Python 3.9 compatibility | Runtime sources live under `runtime/`; `tools/` retains maintainer and compatibility entry points |
 
 The context-aware harness remains user-controlled, not a self-directed agent framework. Host-specific invocation policies require separate behavior checks. No approval record is implied by this summary. Changes should use a project ADR when governance requires one.
+
+## Ownership and recovery boundaries
+
+The local runtime is a modular monolith. Task CLI adapters parse and render; `tasks/authorization.py` issues and checks decision receipts, `tasks/projections.py` builds task details, readiness and dependency graphs, `tasks/lifecycle.py` controls transitions, `tasks/verification.py` interprets reports and `tasks/store.py` owns optimistic ledger writes. A receipt records asserted authority, not authentication. A note without a valid matching receipt grants nothing. After interruption, inspect the ledger and evidence before deciding whether a command can safely run again. File replacement is not a multi-file transaction.
+
+`knowledge.py` derives a disposable view during document validation. Approved requirements own intent, ADRs own constraints, source owns implemented behavior, and executed evidence owns observed results. A changed edge prompts owner review, never a write-back or approval. Implemented, verified, accepted and released are separate decisions.

@@ -15,6 +15,7 @@ from ..common import (
 from ..context.sources import read_source, redact, safe_file
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.lifecycle import freshness_details
+from ..tasks.projections import next_ready_task
 from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
 from .living_specs import BLOCK as DELTA_BLOCK, parse_delta, preview as delta_preview
@@ -128,8 +129,8 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
     return result
 
 
-def next_step(project: Path | str, work_id: str) -> dict:
-    """Read-only advisor inspecting artifacts, tasks, and freshness to recommend the exact next manual skill (5.5)."""
+def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
+    """Read-only advisor inspecting artifacts, tasks, and freshness to recommend the exact next manual skill."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
     req = work / 'requirements.md'
@@ -148,6 +149,7 @@ def next_step(project: Path | str, work_id: str) -> dict:
             omissions = {}
 
     blockers = []
+    delivery, action_id = 'NOT_READY', None
     if not req.is_file() or document_status(req_text) == 'NOT_STARTED' or document_placeholders(req_text):
         skill = 'devflow-engineering-specify'
         reason = 'Canonical requirements.md missing, NOT_STARTED, or contains unresolved placeholders'
@@ -161,58 +163,68 @@ def next_step(project: Path | str, work_id: str) -> dict:
         skill = 'devflow-development-tasks'
         reason = 'Canonical task plan missing and not omitted'
     else:
-        data, _, _ = load_work(base, work_id)
-        if data is not None:
-            if data['plan']['approval'] != 'APPROVED':
-                skill = 'human-plan-approval'
-                reason = f'Task plan approval is {data["plan"]["approval"]}'
-                blockers.append('Obtain reviewer approval via `corebase-devflow task approve`')
-            else:
-                pending = [t['id'] for t in data['tasks'] if t['execution']['status'] in ('pending', 'in_progress', 'blocked')]
-                stale_or_unverified = []
-                for t in data['tasks']:
-                    if t['execution']['status'] == 'implemented':
-                        is_fresh, _ = freshness_details(t, work, base, _state=(data, work))
-                        if t['verification']['status'] != 'passed' or not is_fresh:
-                            stale_or_unverified.append(t['id'])
-                if pending:
-                    skill = 'devflow-development-implement'
-                    reason = f'Pending/active tasks: {", ".join(pending)}'
-                elif stale_or_unverified or not verif.is_file():
-                    skill = 'devflow-quality-verify'
-                    reason = f'Tasks awaiting fresh verification: {", ".join(stale_or_unverified) or "verification-report.md"}'
-                else:
-                    skill = 'devflow-quality-release'
-                    reason = 'All tasks implemented with fresh passing verification'
+        ready = _readiness
+        if ready is None and task_file.is_file():
+            data, token, _ = load_work(base, work_id)
+            ready = next_ready_task(data, work, base, token)
+        if ready:
+            delivery, action_id = ready['delivery_status'], ready['action_task_id']
+            skill, reason, blockers = ready['recommended_next_manual_skill'], ready['reason'], ready['blockers']
+            if delivery == 'VERIFIED' and not verif.is_file():
+                delivery, skill, reason = 'VERIFICATION_BLOCKED', 'devflow-quality-verify', 'Restore missing verification-report.md'
+                blockers = [reason]
         else:
             if not verif.is_file():
                 skill = 'devflow-development-implement'
+                delivery = 'READY'
                 reason = 'Lightweight route without task ledger: implement bounded change, then verify'
             else:
-                from ..validators.artifacts import TEST_ID
-                ver_text = verif.read_text(encoding='utf-8', errors='replace')
-                ver_states = [
-                    cols[2].strip().strip('`').upper()
-                    for ln in ver_text.splitlines()
-                    if ln.strip().startswith('|')
-                    for cols in [[c.strip().strip('`') for c in ln.strip().strip('|').split('|')]]
-                    if len(cols) >= 3 and TEST_ID.fullmatch(cols[0])
-                ]
-                if not ver_states or any(st != 'PASS' for st in ver_states):
-                    skill = 'devflow-quality-verify'
-                    reason = 'Lightweight route: verification-report.md has unresolved or failing test rows'
+                if not lightweight_pass(base, work, work_id):
+                    delivery, skill = 'VERIFICATION_BLOCKED', 'devflow-quality-verify'
+                    reason = 'Lightweight route: resolve incomplete or failing verification evidence'
+                    blockers = [reason]
                 else:
-                    skill = 'devflow-quality-release'
-                    reason = 'Lightweight route: verification-report.md records passing evidence'
+                    delivery, skill = 'AWAITING_HUMAN_REVIEW', 'devflow-quality-release'
+                    reason = 'Lightweight route: passing evidence recorded; release not authorized'
 
-    cmd = (f'corebase-devflow context assemble --work-id {work_id} --skill {skill} --format slim'
+    task_arg = f' --task-id {action_id}' if action_id else ''
+    cmd = (f'corebase-devflow context assemble --work-id {work_id} --skill {skill}{task_arg} --format slim'
            if skill.startswith('devflow-') else f'corebase-devflow task approve --work-id {work_id} --expected <DIGEST> --actor <NAME> --note "<DECISION>"')
     return {
         'schema': 'devflow-workflow-next-v1', 'status': 'REVIEW_REQUIRED' if blockers else 'ADVISORY',
+        'delivery_status': delivery, 'action_task_id': action_id,
         'work_id': work_id, 'recommended_next_manual_skill': skill, 'reason': reason,
         'suggested_command': cmd, 'blockers': blockers,
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
+
+
+def lightweight_pass(base, work, work_id, findings=None):
+    from ..tasks.verification import passing_assessment, report_rows
+    from ..validators.artifacts import AC, TEST_ID
+
+    if findings is None:
+        findings = check_work_artifacts(base, work_id)
+    if any(f['severity'] == 'MUST_BLOCK' for f in findings):
+        return False
+    text = (work / 'verification-report.md').read_text(encoding='utf-8')
+    if not passing_assessment(text):
+        return False
+    covered, assessed, executed = set(), set(), set()
+    for row in report_rows(text):
+        key = row[0]
+        if AC.fullmatch(key):
+            if len(row) != 5 or key in assessed or row[3].upper() != 'PASS':
+                return False
+            assessed.add(key)
+        elif TEST_ID.fullmatch(key):
+            if len(row) != 9 or row[2].upper() != 'PASS' or key in executed:
+                return False
+            executed.add(key)
+            covered.update(ac.strip() for ac in row[1].split(','))
+    requirements = work / 'requirements.md'
+    required = set(AC.findall(requirements.read_text(encoding='utf-8'))) if requirements.is_file() else set()
+    return bool(executed) and required.issubset(assessed) and assessed.issubset(covered)
 
 
 def close_check(project: Path | str, work_id: str) -> dict:
@@ -238,16 +250,8 @@ def close_check(project: Path | str, work_id: str) -> dict:
     elif not (work / 'verification-report.md').is_file():
         blockers.append('Missing verification-report.md')
     else:
-        ver_text = (work / 'verification-report.md').read_text(encoding='utf-8', errors='replace')
-        from ..validators.artifacts import TEST_ID
-        ver_states = []
-        for ln in ver_text.splitlines():
-            if ln.strip().startswith('|'):
-                cols = [c.strip().strip('`') for c in ln.strip().strip('|').split('|')]
-                if len(cols) >= 3 and TEST_ID.fullmatch(cols[0]):
-                    ver_states.append(cols[2].upper())
-        if not ver_states or any(st != 'PASS' for st in ver_states):
-            blockers.append('verification-report.md must record executed PASS test rows without FAIL, BLOCKED, or NOT_RUN')
+        if not lightweight_pass(base, work, work_id, findings):
+            blockers.append('verification-report.md requires a passed verdict, both axes PASS and executed PASS test rows without FAIL, BLOCKED, or NOT_RUN')
     req = work / 'requirements.md'
     if req.is_file():
         delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
@@ -380,30 +384,37 @@ def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
         }
         task_summary = None
         stale_tasks = []
+        ready = None
         try:
             task_path = resolve_task_file(folder)
             if task_path.is_file():
-                data, _ = load_task_file(task_path, base)
+                data, token = load_task_file(task_path, base)
+                if data['work_id'] != wid:
+                    raise ValueError('Task ledger work ID mismatch')
+                ready = next_ready_task(data, folder, base, token)
                 counts = {'pending': 0, 'in_progress': 0, 'implemented': 0, 'blocked': 0, 'verified_passed': 0, 'stale': 0}
                 for t in data['tasks']:
                     ex = t['execution']['status']
                     counts[ex] = counts.get(ex, 0) + 1
-                    is_fresh, _ = freshness_details(t, folder, base, _state=(data, folder))
-                    if not is_fresh:
+                    state = ready['verification_states'].get(t['id'])
+                    if state == 'stale':
                         counts['stale'] += 1
                         stale_tasks.append(t['id'])
-                    elif t['verification']['status'] == 'passed':
+                    elif state == 'passed':
                         counts['verified_passed'] += 1
                 task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
-        except ValueError as exc:
+            nxt = next_step(base, wid, _readiness=ready)
+        except (ValueError, OSError) as exc:
             task_summary = {'error': str(exc)}
-        nxt = next_step(base, wid)
+            nxt = {'delivery_status': 'INCONSISTENT', 'reason': str(exc), 'blockers': [str(exc)]}
         items.append({
             'work_id': wid,
             'path': folder.relative_to(base).as_posix(),
             'stages': stages,
             'tasks': task_summary,
             'stale_tasks': stale_tasks,
+            'delivery_status': nxt['delivery_status'], 'action_task_id': nxt.get('action_task_id'),
+            'blockers': nxt['blockers'], 'verification_states': ready['verification_states'] if ready else {},
             'recommended_next_manual_skill': nxt.get('recommended_next_manual_skill'),
             'reason': nxt.get('reason'),
         })

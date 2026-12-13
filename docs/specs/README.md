@@ -14,6 +14,10 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 Run from the kit root with Python 3.9 or later.
 
 ```bash
+# Aggregate: contracts, assessment, tests, dry-run scenarios and both installed layouts (no live models)
+python3 tools/assess_quality.py --offline-suite
+
+# Individual diagnostics
 PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
 python3 tools/assess_quality.py
 python3 -m unittest discover -s tests -v

@@ -87,6 +87,16 @@ There is no DevFlow runtime configuration registry. The canonical repository pro
 
 ## Optional providers and host integration
 
+Start with no providers. Add only the tool that addresses a measured need:
+
+| Need | Setting → provider | Integration |
+|---|---|---|
+| Large tool output | `context-optimization` → [context-mode](../../workspace-assets/project-foundation/providers/context-mode.md) | Local host plugin only. No hosted Gateway, plugin installation or hook management by DevFlow. |
+| Structural dependency analysis | `code-intelligence` → [gitnexus](../../workspace-assets/project-foundation/providers/gitnexus.md) | Explicit CLI actions. Confirm graph freshness against source. |
+| Additional review | `code-review` → [open-code-review](../../workspace-assets/project-foundation/providers/open-code-review.md) | Advisory; evaluate extra findings against cost before adopting. |
+
+`providers list --preferred` shows these three for the bundled catalog. Plain `list` includes compatibility adapters. Existing `review` settings are read as `code-review`; use one key only. Keep older `mcp` settings if needed, but Codebase Memory MCP is deprecated. Move Ruff into project-native checks before switching its historical `code-intelligence` slot to GitNexus. Confirm equivalent lint gates before deselecting it. Upgrades never rewrite project settings. If a project shadows the bundled registry, compare it explicitly before enabling new actions.
+
 Providers are off by default. Adopters select them in `.corebase-devflow/config/tool-providers.md`; the kit source catalogs supported commands in [`shared/schemas/tool-providers-registry.json`](../../shared/schemas/tool-providers-registry.json). Example provider-reference documents are available in [`workspace-assets/project-foundation/providers/`](../../workspace-assets/project-foundation/providers/). They are included in the release but are not copied by normal initialization; the registry's guide paths are optional project-owned destinations.
 
 ```bash
@@ -100,11 +110,11 @@ Providers are off by default. Adopters select them in `.corebase-devflow/config/
 2. Enable it in `.corebase-devflow/config/tool-providers.md`:
    ```yaml
    providers:
-     review:
+     code-review:
        active: open-code-review
        mode: optional   # optional -> DEFERRED if missing; required -> BLOCKED (exit 3)
    ```
-3. During `devflow-quality-verify` (Axis 2), run `delegate-preview` (recommended — zero external API keys; `ocr` prepares diff/rules for your host agent) or `run` (external OCR model) with `--work-id` to save a redacted evidence log + SHA-256:
+3. Only after registry review and permission, during `devflow-quality-verify` (Axis 2), run `delegate-preview` (recommended — zero external API keys; `ocr` prepares diff/rules for your host agent) or `run` (external OCR model; separate consent required) with `--work-id` to save a redacted evidence log + SHA-256:
    ```bash
    ./.corebase-devflow/bin/corebase-devflow providers run --root . --provider open-code-review \
      --action delegate-preview --work-id FEAT-001 --trust-project-registry
@@ -133,4 +143,4 @@ See [integration design](../specs/system-design.md) and [project template](../..
 | A source or requirement changed after review | Downstream artifacts may be stale | Compare source and artifact revisions, mark impacted work for review, and rerun relevant checks |
 | An old `.devflow` manifest or runtime files exist | The new installer does not migrate or remove old installations | Back up and inventory them. Keep them untouched until a person approves a migration or cleanup plan |
 
-The installer preserves project documents and blocks modified or unowned package files. Read [Installation](installation-and-setup.md) for manifest, backup, uninstall, and legacy-install behavior. Do not paste secrets or untrusted project files into external issue reports.
+The installer preserves project documents and blocks modified or unowned package files. Do not paste secrets or untrusted project files into external issue reports.

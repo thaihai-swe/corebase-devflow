@@ -17,6 +17,8 @@ Open the project in Codex or Claude Code. End-users only invoke `devflow-*` skil
 - **Known bug or feature:** invoke `devflow-engineering-specify` with the objective or defect details to allocate a work ID (`FEAT-001` / `BUG-001`) and write measurable acceptance criteria in `requirements.md`.
 - **Resume or check status:** ask in chat for work status or next step; the agent queries the internal runtime without you typing CLI commands.
 
+For a bounded fix, give the expected behavior, the failing example and the files in scope. Reuse existing tests and decisions. For a brownfield change, name the interfaces that must stay compatible. To resume, ask “What did we finish, what still needs verification, and which decision do you need from me?” A failed review needs explicit rework permission; a blocked review needs its missing evidence or prerequisite.
+
 | Developer intent | Use skill |
 |---|---|
 | Orient / discover codebase | `devflow-product-discover` |

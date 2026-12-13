@@ -27,7 +27,8 @@ def assess(root: Path | str) -> dict:
     defined = set(re.findall(r'^\| (DF-[A-Z]+-\d+) \|', baseline, re.M))
     actual = [r['requirement_id'] for r in mapping]
     skills = sorted((root / 'skills').glob('*/SKILL.md'))
-    issues = []
+    from devflow_runtime.validators.contracts import check_package
+    issues = check_package(root)
     if len(actual) != len(set(actual)) or set(actual) != defined:
         issues.append('Requirement mappings are duplicated, missing or orphaned')
     if len(skills) != 16:
@@ -164,11 +165,32 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
     }
 
 
+def offline_suite() -> dict:
+    """Run every offline gate without invoking a host or short-circuiting failures."""
+    checks = {
+        'assessment_and_contracts': ['tools/assess_quality.py'],
+        'context_cost': ['tools/context_cost.py'],
+        'tests': ['-m', 'unittest', 'discover', '-s', 'tests'],
+        'skill_scenarios': ['tools/run_skill_evals.py', '--mode', 'dry-run'],
+        **{host + '_layout': ['tools/assess_quality.py', '--benchmark-feature', '--host', host]
+           for host in ('codex', 'claude')},
+    }
+    outcomes = {}
+    for name, args in checks.items():
+        run = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, check=False)
+        outcomes[name] = 'PASS' if run.returncode == 0 else 'FAIL'
+        if run.returncode or name == 'tests':
+            print(name, run.stdout, run.stderr, file=sys.stderr)
+    return {'scope': 'offline-only', 'checks': outcomes, 'model_executed': False,
+            'quality_gate': 'PASS' if set(outcomes.values()) == {'PASS'} else 'FAIL'}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', default=str(ROOT))
     parser.add_argument('--output')
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--offline-suite', action='store_true', help='Run all offline gates for this checkout')
     mode.add_argument('--skill-inventory', action='store_true')
     mode.add_argument('--benchmark-feature', action='store_true')
     mode.add_argument('--benchmark-transport', action='store_true')
@@ -181,7 +203,11 @@ def main() -> int:
     if args.host and not args.benchmark_feature:
         parser.error('--host requires --benchmark-feature')
     from skill_evaluation import fixture, inventory, prompt_layout
-    if args.prompt_layout:
+    if args.offline_suite:
+        if Path(args.root).resolve() != ROOT:
+            parser.error('--offline-suite runs only against this checkout')
+        result = offline_suite()
+    elif args.prompt_layout:
         result = prompt_layout(args.root, args.project, args.prompt_layout, args.work_id)
     elif args.skill_inventory:
         result = inventory(args.root)

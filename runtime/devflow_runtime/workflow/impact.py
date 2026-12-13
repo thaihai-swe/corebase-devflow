@@ -11,7 +11,8 @@ from collections import deque
 from pathlib import Path
 
 from ..common import bounded_command, load_project_paths, resolve_task_file, valid_identifier
-from ..context.sources import git_snapshot, present, read_source, reference, safe_file
+from ..context.formatters import present
+from ..context.sources import git_snapshot, read_source, reference, safe_file
 from ..context.tasks_proj import verification_freshness
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from ..limits import (

@@ -53,7 +53,7 @@ Reference sequence, with **a separate explicit user invocation for every skill**
 
 Use the shortest safe risk-based flow. Reuse valid existing inputs and explain inapplicable stages. Create applicable records alongside requirements as work occurs; do not scaffold placeholder stages. Code and tests stay in their established repository locations. Never present NOT_RUN checks as PASS or infer approval from stage completion.
 
-A milestone is optional coordination that references this work path. It does not own or move the folder. Release assessment is separate and optional. See [milestone workflow](#optional-milestone-coordination) and [workflow overview](#where-to-start-scenario-first-navigation).
+A milestone is optional coordination that references this work path. It does not own or move the folder. Release assessment is separate and optional. See [milestone workflow](#optional-milestone-coordination) and [workflow overview](#where-each-scenario-is-specified).
 
 #### Offline contract regression boundary
 
@@ -67,7 +67,7 @@ Use `workflow route --profile standard` to view the normal skill path; explicitl
 
 1. Invoke `devflow-engineering-specify` with your feature objective (the skill allocates `FEAT-001` internally via `workflow init-work`). Then invoke `devflow-engineering-design`, `devflow-engineering-tests`, and `devflow-development-tasks` separately to produce the technical design, test plan, and `implementation-tasks.json` (`plan.approval: NOT_APPROVED`).
 2. Review the generated task plan. When ready, invoke `devflow-development-implement` and name the actor and the task (for example: *"Record plan authorization for T001 of FEAT-001 as Alice, then implement it"*). If that statement is missing, the skill pauses. The name is written with `task approve --actor`. That write stores the named actor on the task ledger. It does not prove reviewer identity, and it does not set human approval to `APPROVED`. After the ledger annotation, the skill runs `task start`, captures checks via `task check --run`, and finishes `T001`.
-3. Open a fresh session and invoke `devflow-quality-verify` for `FEAT-001` (`T001`), naming an evaluator distinct from the implementer. The skill inspects the diff and evidence, runs optional enabled review providers (such as `open-code-review`), writes `verification-report.md` first, and updates `tasks[].verification`. Leave human approval `NOT_APPROVED` until an authorized reviewer accepts the work.
+3. Open a fresh session and invoke `devflow-quality-verify` for `FEAT-001` (`T001`), naming an evaluator distinct from the implementer. The skill inspects the diff and evidence, uses optional review only when selected and authorized, writes `verification-report.md` first, and updates `tasks[].verification`. Leave human approval `NOT_APPROVED` until an authorized reviewer accepts the work.
 
 See [CLI & Python API](../reference/cli-and-api.md) for the underlying internal CLI commands executed by these skills.
 

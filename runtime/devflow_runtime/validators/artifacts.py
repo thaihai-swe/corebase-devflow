@@ -64,7 +64,7 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     return omissions
 
 
-def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None) -> list[dict]:
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None) -> list[dict]:
     base = Path(root).resolve()
     findings = []
 
@@ -122,6 +122,14 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                     raise ValueError('Task ledger work ID differs from selected work')
                 for task in task_data['tasks']:
                     is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work))
+                    if trace is not None:
+                        trace.append({'task_id': task['id'], 'ac': task['spec']['ac'], 'tests': task['spec']['tests'],
+                                      'changed_files': task['execution']['changed_files'],
+                                      'execution': task['execution']['status'],
+                                      'verification': task['verification']['status'] if is_fresh else 'stale',
+                                      'report': task['verification']['report'],
+                                      'checks': [{k: c.get(k) for k in ('id', 'result', 'evidence', 'revision')}
+                                                 for c in task['execution']['checks']]})
                     if not is_fresh:
                         detail = '; '.join(f'{r["path"]}: {r["reason"]}' for r in stale_reasons[:3])
                         record(MUST_BLOCK, rel, f'{task["id"]}: stale independent verification ({detail})', 'STALE_VERIFICATION')
@@ -142,8 +150,9 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
         for heading in expected_headings.get(name, []):
             if not re.search(r'^##\s+' + re.escape(heading) + r'\s*$', t, re.M):
                 record(SHOULD_WARN, rel, 'Missing expected section heading: ## ' + heading, 'MISSING_HEADING')
-        unfinished = document_status(t) == 'NOT_STARTED' or document_placeholders(t)
-        if unfinished and document_status(t) in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
+        status = document_status(t)
+        unfinished = status == 'NOT_STARTED' or document_placeholders(t)
+        if unfinished and status in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
             record(MUST_BLOCK, rel, 'Accepted artifact still contains template placeholders', 'PLACEHOLDER_IN_ACCEPTED')
         elif unfinished:
             record(SHOULD_WARN, rel, 'Template placeholders remain; review completeness', 'PLACEHOLDER')
@@ -171,15 +180,7 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
         for ac in sorted(acs - tests):
             record(SHOULD_WARN, rel_base + '/test-specification.md', 'No planned test reference for ' + ac, 'AC_TEST_GAP')
 
-    def rows(doc: str) -> list[list[str]]:
-        out = []
-        for line in texts.get(doc, '').splitlines():
-            if line.lstrip().startswith('|'):
-                fields = [x.strip().strip('`') for x in line.strip().strip('|').split('|')]
-                if not all(set(x) <= set('-: ') for x in fields):
-                    out.append(fields)
-        return out
-
+    from ..tasks.verification import report_rows
     planned = set(TEST_ID.findall(texts.get('test-specification.md', '')))
     if task_data:
         implemented = {tid for task in task_data['tasks'] for tid in task['spec']['tests']}
@@ -187,7 +188,7 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
             record(SHOULD_WARN, rel_base + '/implementation-tasks.json', 'Planned test not linked from any task: ' + test, 'TEST_TASK_GAP')
     seen_tests: dict[str, str] = {}
     utc_re = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$')
-    for fields in rows('verification-report.md'):
+    for fields in report_rows(texts.get('verification-report.md', '')):
         if len(fields) >= 9 and TEST_ID.fullmatch(fields[0]):
             test, _, state, cmd, exitcode, timestamp, environment, revision, ev_path = fields[:9]
             norm_state = state.upper()
@@ -221,9 +222,9 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
     return findings
 
 
-def check_docs(root: Path | str, *, check_okf: bool = False) -> list[dict]:
+def check_docs(root: Path | str, *, check_okf: bool = False, knowledge=None) -> list[dict]:
     """Validate adopter docs/ frontmatter, acceptance hygiene, relative Markdown links, and optional OKF v0.3 rules."""
-    from ..common import document_placeholders, document_status, load_project_paths, project_file
+    from ..common import load_project_paths, project_file
     from ..okf import find_broken_links, parse_yaml_frontmatter, trust_findings, validate_okf_document
 
     base = Path(root).resolve()
@@ -243,12 +244,15 @@ def check_docs(root: Path | str, *, check_okf: bool = False) -> list[dict]:
         text = md.read_text(encoding='utf-8', errors='replace')
         meta, body, parse_err = parse_yaml_frontmatter(text)
         low_meta = {k.lower(): v for k, v in meta.items()} if isinstance(meta, dict) else {}
+        status = document_status(text, metadata=low_meta)
+        if knowledge is not None and not parse_err:
+            knowledge.add(rel, status, low_meta, body)
         if parse_err:
             findings.append({'severity': MUST_BLOCK, 'code': 'OKF_INVALID_YAML', 'path': rel, 'message': parse_err})
         elif not low_meta:
             findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel, 'message': 'Missing YAML frontmatter metadata'})
         else:
-            if document_status(text) == 'ACCEPTED':
+            if status == 'ACCEPTED':
                 if str(low_meta.get('approval') or '').upper() == 'NOT_APPROVED' or document_placeholders(text):
                     findings.append({'severity': MUST_BLOCK, 'code': 'UNSUPPORTED_ACCEPTANCE', 'path': rel,
                                      'message': 'ACCEPTED document still contains NOT_APPROVED or unresolved placeholders'})

@@ -29,12 +29,23 @@ def registry(root: Path) -> list[dict]:
             items = bounded_json(path).get('providers')
             if not isinstance(items, list) or len(items) > 64:
                 raise ValueError('Invalid provider registry')
-            seen = set()
+            seen, preferred = set(), set()
             for item in items:
                 if (not isinstance(item, dict) or not provider_name(item.get('id'))
                         or not provider_name(item.get('category')) or item['id'] in seen
                         or not valid_argument(item.get('executable')) or not isinstance(item.get('actions'), dict)):
                     raise ValueError('Invalid or duplicate provider entry')
+                kind = item.get('integration', 'cli')
+                if kind not in ('cli', 'host-plugin') or item.get('tier', 'custom') not in ('preferred', 'compatibility', 'custom'):
+                    raise ValueError('Invalid provider integration or tier')
+                if item['id'] == 'context-mode' and kind != 'host-plugin':
+                    raise ValueError('Context Mode must be a host plugin')
+                if kind == 'host-plugin' and item['actions']:
+                    raise ValueError('Host plugins cannot declare executable actions')
+                if item.get('tier') == 'preferred':
+                    if item['category'] in preferred:
+                        raise ValueError('Only one preferred provider per category')
+                    preferred.add(item['category'])
                 for name, command in item['actions'].items():
                     if (not provider_name(name) or not isinstance(command, list) or not command
                             or len(command) > 128 or not all(valid_argument(arg) for arg in command)
@@ -92,6 +103,8 @@ def configuration(root: Path) -> dict:
                 or (m[1] == 'mode' and m[2] not in ('optional', 'required'))):
             raise ValueError('Invalid provider setting')
         result[category][m[1]] = m[2]
+    if 'review' in result and 'code-review' in result:
+        raise ValueError('Use only code-review or its legacy review alias, not both')
     return result
 
 
@@ -102,9 +115,16 @@ def inspect_providers(root: Path | str, provider_id: str | None = None) -> list[
     for provider in registry(base):
         if provider_id and provider['id'] != provider_id:
             continue
-        selected = config.get(provider['category'], {})
+        category = provider['category']
+        if provider['id'] == 'open-code-review' and category in ('review', 'code-review'):
+            selected = config.get('code-review', config.get('review', {}))
+        else:
+            selected = config.get(category, {})
+        host_only = provider.get('integration') == 'host-plugin'
         items.append({
             **provider,
+            'integration': 'host-plugin' if host_only else 'cli',
+            'readiness': 'VERIFY_IN_HOST' if host_only else 'EXECUTABLE_ONLY',
             'available': shutil.which(provider['executable']) is not None,
             'active': selected.get('active') == provider['id'],
             'mode': selected.get('mode', 'optional'),
@@ -124,6 +144,8 @@ def run_provider(root: Path | str, provider_id: str, action: str, timeout: int =
         raise ValueError('Invalid provider arguments')
     base = Path(root).resolve()
     provider = inspect_providers(base, provider_id)[0]
+    if provider['integration'] == 'host-plugin':
+        raise ValueError('Host plugin: configure and verify in the coding host; providers run is unavailable')
     if not provider['active']:
         raise ValueError('Provider is not selected in .corebase-devflow/config/tool-providers.md')
     command = provider.get('actions', {}).get(action)
@@ -134,6 +156,11 @@ def run_provider(root: Path | str, provider_id: str, action: str, timeout: int =
     extra = list(extra_args) if extra_args is not None else []
     if len(extra) > 128 or not all(valid_argument(arg) for arg in extra):
         raise ValueError('Invalid provider arguments')
+    if provider_id == 'gitnexus' and action in ('query', 'context', 'impact'):
+        if len(extra) != 1 or not extra[0].strip() or extra[0].lstrip().startswith('-'):
+            raise ValueError('Supply one search string or symbol after --')
+    if provider_id == 'gitnexus' and action in ('status', 'index-only') and extra:
+        raise ValueError('This GitNexus action takes no arguments')
     command = command + extra
     if type(timeout) is not int or not 1 <= timeout <= 600:
         raise ValueError('Timeout must be between 1 and 600 seconds')
@@ -192,6 +219,8 @@ def main(argv=None) -> int:
     for name in ('list', 'check', 'run'):
         p = sub.add_parser(name)
         p.add_argument('--root', default='.')
+        if name == 'list':
+            p.add_argument('--preferred', action='store_true', help='Show one recommended integration per purpose')
         if name in ('check', 'run'):
             p.add_argument('--provider', required=True)
         if name == 'run':
@@ -204,6 +233,8 @@ def main(argv=None) -> int:
     try:
         if args.operation == 'list':
             result = {'status': 'OK', 'providers': inspect_providers(args.root)}
+            if args.preferred:
+                result['providers'] = [p for p in result['providers'] if p.get('tier') == 'preferred']
             listed = result['providers']
         elif args.operation == 'check':
             result = {'status': 'OK', 'provider': inspect_providers(args.root, args.provider)[0]}

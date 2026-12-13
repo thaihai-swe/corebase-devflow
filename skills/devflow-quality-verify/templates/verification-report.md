@@ -1,6 +1,7 @@
 ---
 type: VerificationReport
 work_id: UNKNOWN
+task_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-verify
 sources: []
@@ -15,7 +16,7 @@ approval: NOT_APPROVED
 
 ## Executed evidence
 ### Test execution evidence ledger
-| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Commit/revision and dirty state | Evidence path/immutable URL |
+| Test ID | AC ID | Status | Command or CI job | Exit code | UTC execution timestamp | Environment | Execution revision | Evidence path/immutable URL |
 |---|---|---|---|---|---|---|---|---|
 
 ### Missing, stale, deferred and waived checks
@@ -25,7 +26,7 @@ approval: NOT_APPROVED
 
 ## Independent assessment
 ### Axis 1 — Specification correctness
-| Requirement/AC ID | Expected oracle | Actual evidence/test ID | Result | Gap / impact |
+| Requirement/AC ID | Expected oracle | Test IDs (comma-separated) | Result | Gap / impact |
 |---|---|---|---|---|
 
 ### Axis 2 — Engineering correctness
@@ -33,6 +34,7 @@ approval: NOT_APPROVED
 |---|---|---|---|
 
 ### Gate recommendation (not human approval)
+- Verdict: blocked
 - Specification assessment: BLOCKED / NOT_RUN
 - Engineering assessment: BLOCKED / NOT_RUN
 - Authorized decision: NOT_APPROVED

@@ -69,7 +69,7 @@ python3 tools/evaluate_pilot.py --input /path/to/observations.json --output /pat
 ```
 
 Observations MUST use schema `devflow-pilot-observations-v2`. Each trial row records:
-- Identity: `run_id`, `scenario`, `task_id`, `baseline_revision`, `rubric_digest`, `environment`, `host_model`, `cache_condition`, `approach` (`baseline | devflow`), `status` (`COMPLETE | INCOMPLETE`), `review_outcome` (`ACCEPTED | REJECTED | NOT_REVIEWED`), `attempt_count`.
+- Identity: `run_id`, `scenario`, `task_id`, `baseline_revision`, `rubric_digest`, `environment`, `host_model`, `cache_condition`, `approach` (`baseline | devflow` or `baseline | lightweight | structured`), `status` (`COMPLETE | INCOMPLETE`), `review_outcome` (`ACCEPTED | REJECTED | NOT_REVIEWED`), `attempt_count`.
 - Observations: `acceptance_total`, `acceptance_passed`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_tokens`, `cost_usd`, `output_cost_usd`, `elapsed_ms`, `tool_calls`, `turns`, `human_interventions`.
 
 ### Multi-turn and cost metrics reported by `evaluate_pilot.py`
@@ -80,3 +80,11 @@ In addition to acceptance coverage, cost per accepted task, and token medians, t
 - `output_to_input_cost_share`: output cost share of total cost (`output_cost_usd / cost_usd`) to highlight high-leverage output cost savings (lean templates, concise responses).
 
 Missing metrics stay `NOT_MEASURED`. Never infer billed cost or cache hit rates from local stdout bytes.
+
+### Compare workflow depth
+
+For eligible bounded changes, supply `baseline`, `lightweight` and `structured` under the same trial keys. Missing arms leave the group unmatched. Existing `baseline | devflow` datasets remain supported; do not count a repeated baseline as independent observations. Counterbalance run order and reset worktrees between trials. Never omit required safeguards for comparison. Record rework attempts and independent acceptance before comparing time or billed cost per accepted change. Keep incomplete and rejected runs visible.
+
+### Outcome accounting
+
+For each matched arm report `acceptance_rate` (accepted / all trials), `extra_attempts` (attempts beyond one per trial), and `elapsed_ms_per_accepted_task`, `human_interventions_per_accepted_task`, `tool_calls_per_accepted_task` alongside cost. Record cumulative observations across attempts once per trial. Include incomplete and rejected trials in totals. Zero accepted outcomes or missing observations produce `NOT_MEASURED` for the affected per-outcome ratio. Extra attempts are a retry indicator, not a defect count. Keep lightweight and structured comparisons in separate matched datasets. Validate independent review separately; a caller-provided acceptance label cannot establish it.

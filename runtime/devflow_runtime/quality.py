@@ -20,7 +20,8 @@ from .common import (
     shared_dir,
     validate_structure,
 )
-from .context.sources import git_snapshot, present, read_source, redact, redact_command, safe_file
+from .context.formatters import present
+from .context.sources import git_snapshot, read_source, redact, redact_command, safe_file
 from .errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from .limits import MAX_EVIDENCE_BYTES, MAX_JSON_INPUT_BYTES, MAX_RECEIPT_BYTES, MAX_SOURCE_BYTES
 from .tasks import lifecycle, store

@@ -41,14 +41,20 @@ class DevFlowError(ValueError):
             'error_code': self.code,
             'message': self.message,
         }
-        if self.remediation:
-            payload['remediation'] = self.remediation
+        payload.update(remediation=self.remediation or 'Inspect the reported input and retry after correction.',
+                       next_skill_auto_invoked=False)
         if self.details:
             payload['details'] = self.details
         return payload
 
 
-def classify_error(exc: Exception) -> dict:
+def classify_error(exc: Exception, scope='runtime') -> dict:
+    payload = _classify(exc)
+    payload.update(scope=scope, retryable=payload['error_code'] == 'DF_ERR_STALE_DIGEST')
+    return payload
+
+
+def _classify(exc: Exception) -> dict:
     """Convert any exception into a structured payload with DF_ERR_* code and hint."""
     if isinstance(exc, DevFlowError):
         return exc.to_payload()
@@ -79,8 +85,7 @@ def classify_error(exc: Exception) -> dict:
     elif 'schema' in lower or 'invalid' in lower:
         code = 'DF_ERR_INVALID_SCHEMA'
     payload = {'status': 'ERROR', 'error_code': code, 'error_kind': type(exc).__name__, 'message': msg}
-    if hint:
-        payload['remediation'] = hint
+    payload.update(remediation=hint or 'Inspect the reported input and retry after correction.', next_skill_auto_invoked=False)
     return payload
 
 

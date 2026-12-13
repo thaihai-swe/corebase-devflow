@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow doctor`. If `docs/project/project-profile.md` exists, inspect it with `corebase-devflow context get --file docs/project/project-profile.md --outline --format slim`.
+Use the skill entry once, including the conditional profile outline.
 
 ## Work method
 

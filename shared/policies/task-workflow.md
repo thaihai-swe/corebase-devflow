@@ -11,7 +11,7 @@ Three skills share `implementation-tasks.json` through strict field ownership en
 3. **`devflow-quality-verify`** owns only `tasks[].verification` (`status`: `not_run | passed | failed | blocked | stale`, `report`, `revision`, `actor`, `report_sha256`).
 
 - `implemented` never means `verified`; `passed` never grants human release approval.
-- Every mutating command requires `--expected DIGEST` (optimistic concurrency). On mismatch, the runtime rejects the write and returns the current digest plus a conflict summary of changed tasks.
+- Every ledger mutation requires `--expected DIGEST` (optimistic concurrency). On mismatch, the runtime rejects the write and returns the current digest plus a conflict summary of changed tasks.
 - Verification freshness compares recorded revision and evidence/report SHA-256 digests against live files, returning exact `stale_reasons` (`path`, `reason`) when any input drifts.
 
 ## Runtime commands
@@ -25,7 +25,7 @@ All commands run via `corebase-devflow task <op> --project . --work-id ID`:
 | `next` | Identify the next dependency-ready task to execute |
 | `graph` | Render task dependency DAG (`--format json\|ascii\|mermaid`) |
 | `show` | Project one task (`T001 [--with-deps]`) with current digest and `stale_reasons` |
-| `authorize` | Emit an explicit authorization receipt under `evidence/` (`--skill SKILL --actor NAME --note TEXT`) |
+| `authorize` | Emit an explicit authorization receipt under `evidence/` (`--skill SKILL --task-id T001 --actor NAME --note TEXT`) |
 | `approve` | Record human plan approval (`--actor NAME --note TEXT [--pr-url URL \| --git-ref REF] --expected DIGEST`) |
 | `start` | Transition `pending -> in_progress` (`T001 --expected DIGEST --authorization FILE`) |
 | `progress` | Record changed files (`T001 --changed-file PATH --expected DIGEST --authorization FILE`) |
@@ -50,3 +50,15 @@ Use a fresh reviewer session where supported. The ledger records separate actor 
 
 Task snapshots hash files in chunks and stop at 10,000 files, 20,000 visited entries, 64 MiB per file, or 512 MiB total. Narrow targets when a limit is reached. Task runs reserve their evidence ID before execution. Use a new ID when a run already has a log, including an interrupted run.
 - For small bounded fixes without a structured multi-task plan, retain the lightweight workflow (requirements + stage omission + observed evidence + verification report) without creating a task ledger solely for ceremony.
+
+## Decision boundaries and recovery
+
+Plan approval covers the plan, not permission to edit. Obtain separate execution and review decisions. Name each task with `--task-id`; use `--all-tasks` only for explicit whole-plan permission. Plan revision is plan-wide. Actors are recorded assertions, not authenticated identities.
+
+Read `task next` delivery_status and action_task_id, not execution status alone. For REWORK_REQUIRED obtain a new implementation authorization with `--rework` and named tasks, then start, correct, rerun checks, finish and request independent review. Reopening archives the old checks and review. For VERIFICATION_BLOCKED resolve prerequisites, not code by default. For STALE inspect `task show` stale_reasons. Resume interrupted execution with the current digest and authorized actor; never replay a stale write.
+
+## Verification report contract
+
+Use one report per evaluation. Even without a ledger, closure requires a passed verdict, both axes PASS, passing test rows and passing assessment rows for every declared AC linked to those tests. With a ledger set work_id and task_id, one `Verdict: passed|failed|blocked`, and one five-cell assessment row per task AC (PASS, FAIL, BLOCKED or NOT_RUN). A pass needs both axes PASS. List comma-separated test IDs in each AC row and AC IDs in each nine-cell test row. Each planned task test must pass with observed provenance, execution revision and a work-relative path supplied via `--evidence` (repeat as needed). Use simple pipe tables without embedded pipes. Retain independent findings for failed and blocked outcomes. The report and receipt are archived before the next task replaces the working report. Old snapshots remain historical records, not new evaluations.
+
+For runtime-run checks, `revision` is the scoped content fingerprint (`scope_sha256`), not Git HEAD. Record HEAD and dirty state separately. Never substitute a commit ID for a scoped check revision.

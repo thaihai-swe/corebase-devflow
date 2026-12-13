@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow check --work-id ID` and `workflow close-check --work-id ID` (plus `workflow archive-check --work-id ID` when assessing archival). No milestone prerequisite applies.
+Use the skill entry once and `workflow close-check --work-id ID` (plus `workflow archive-check --work-id ID` when assessing archival). No milestone prerequisite applies.
 
 ## Work method
 

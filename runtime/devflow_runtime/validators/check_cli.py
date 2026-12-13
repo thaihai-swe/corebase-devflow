@@ -1,4 +1,4 @@
-"""Unified `corebase-devflow check` command replacing fragmented validation/preflight/converge/consistency commands (8.1)."""
+"""Structural work and documentation checks with optional diagnostic projections."""
 from __future__ import annotations
 
 import argparse
@@ -23,33 +23,43 @@ from ..workflow.living_specs import preview as delta_preview
 from .artifacts import check_docs, check_work_artifacts
 
 
-def run_check_docs(project: Path | str, *, strict: bool = False, check_okf: bool = False) -> dict:
-    base = Path(project).resolve()
-    findings = check_docs(base, check_okf=check_okf)
-    must_blocks = [f for f in findings if f['severity'] == MUST_BLOCK]
-    warns = [f for f in findings if f['severity'] == SHOULD_WARN]
-    blocked = bool(must_blocks) or (strict and bool(warns))
+def _check_result(base, findings, strict, **fields):
+    counts = {MUST_BLOCK: 0, SHOULD_WARN: 0, 'INFO': 0}
+    for finding in findings:
+        counts[finding['severity']] += 1
+    blocked = counts[MUST_BLOCK] or (strict and counts[SHOULD_WARN])
     return {
-        'schema': 'devflow-check-v2',
-        'scope': 'docs',
+        'schema': 'devflow-check-v2', **fields,
         'status': 'REVIEW_REQUIRED' if blocked else 'STRUCTURALLY_CHECKED',
-        'project_snapshot': git_snapshot(base),
-        'counts': {MUST_BLOCK: len(must_blocks), SHOULD_WARN: len(warns),
-                   'INFO': sum(f['severity'] == 'INFO' for f in findings)},
-        'findings': findings,
+        'project_snapshot': git_snapshot(base), 'counts': counts, 'findings': findings,
         'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
         'next_skill_auto_invoked': False,
     }
 
 
+def run_check_docs(project: Path | str, *, strict: bool = False, check_okf: bool = False, knowledge_map=False, scope=()) -> dict:
+    base = Path(project).resolve()
+    from ..knowledge import KnowledgeMap
+    knowledge = KnowledgeMap(base, scope) if knowledge_map else None
+    findings = check_docs(base, check_okf=check_okf, knowledge=knowledge)
+    if knowledge:
+        findings.extend(knowledge.findings)
+    result = _check_result(base, findings, strict, scope='docs')
+    if knowledge:
+        result['knowledge_map'] = knowledge.result
+    return result
+
+
 def run_check(project: Path | str, work_id: str, *, strict: bool = False,
+              include_docs: bool = False, check_okf: bool = False,
               milestone_id: str | None = None, include_impact: bool = False,
-              include_delta: bool = False, expected_sources: dict | None = None,
+              include_delta: bool = False, include_trace: bool = False, expected_sources: dict | None = None,
               changed_files=(), changed_ids=(), base_revision: str | None = None) -> dict:
     if not valid_identifier(work_id):
         raise ValueError('Invalid work identifier')
     base = Path(project).resolve()
-    findings = check_work_artifacts(base, work_id, milestone_id)
+    trace = [] if include_trace else None
+    findings = check_work_artifacts(base, work_id, milestone_id, trace=trace)
     source_checks = []
     if expected_sources:
         for locator, expected in sorted(expected_sources.items()):
@@ -84,20 +94,11 @@ def run_check(project: Path | str, work_id: str, *, strict: bool = False,
             if delta.get('status') not in ('NOT_DECLARED', 'PREVIEW_ONLY', 'MATCHES_PREVIEW_AS_CHECKED'):
                 findings.append({'severity': MUST_BLOCK, 'code': 'DELTA_REVIEW', 'path': req_file.relative_to(base).as_posix(),
                                  'message': 'Requirement delta requires review: ' + str(delta.get('status'))})
-    must_blocks = [f for f in findings if f['severity'] == MUST_BLOCK]
-    warns = [f for f in findings if f['severity'] == SHOULD_WARN]
-    blocked = bool(must_blocks) or (strict and bool(warns))
-    result = {
-        'schema': 'devflow-check-v2',
-        'status': 'REVIEW_REQUIRED' if blocked else 'STRUCTURALLY_CHECKED',
-        'work_id': work_id,
-        'project_snapshot': git_snapshot(base),
-        'counts': {MUST_BLOCK: len(must_blocks), SHOULD_WARN: len(warns),
-                   'INFO': sum(f['severity'] == 'INFO' for f in findings)},
-        'findings': findings,
-        'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
-        'next_skill_auto_invoked': False,
-    }
+    if include_docs:
+        findings.extend(check_docs(base, check_okf=check_okf))
+    result = _check_result(base, findings, strict, work_id=work_id)
+    if trace is not None:
+        result['task_trace'] = trace
     if source_checks:
         result['source_checks'] = source_checks
     if impact is not None:
@@ -113,9 +114,12 @@ def main(argv=None) -> int:
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id')
     parser.add_argument('--docs', action='store_true', help='Check adopter docs/ frontmatter, acceptance hygiene, and internal links')
+    parser.add_argument('--knowledge-map', action='store_true', help='Project local source drift, links and standards with --docs')
+    parser.add_argument('--scope-path', action='append', default=[], help='Filter convention pointers by project path')
     parser.add_argument('--okf', action='store_true', help='Include Open Knowledge Format (OKF v0.3) conformance checks with --docs')
     parser.add_argument('--milestone-id')
     parser.add_argument('--strict', action='store_true', help='Fail on SHOULD_WARN findings too')
+    parser.add_argument('--trace', action='store_true', help='Include task AC, test, change and evidence links in work JSON')
     parser.add_argument('--impact', action='store_true', help='Include declared dependency impact analysis')
     parser.add_argument('--delta', action='store_true', help='Include living-specification delta preview check')
     parser.add_argument('--expected-sources', help='JSON object mapping relative path -> sha256:digest')
@@ -126,29 +130,33 @@ def main(argv=None) -> int:
     parser.add_argument('--human', action='store_true')
     args = parser.parse_args(argv)
     try:
+        if args.scope_path and not args.knowledge_map:
+            raise ValueError('--scope-path requires --knowledge-map')
+        if args.knowledge_map and (not args.docs or args.work_id):
+            raise ValueError('--knowledge-map requires --docs without --work-id')
+        if args.trace and (not args.work_id or args.format != 'json'):
+            raise ValueError('--trace requires --work-id and JSON output')
         if args.docs and not args.work_id:
-            result = run_check_docs(args.project, strict=args.strict, check_okf=args.okf)
+            result = run_check_docs(args.project, strict=args.strict, check_okf=args.okf,
+                                    knowledge_map=args.knowledge_map, scope=args.scope_path)
         elif args.work_id:
             expected = bounded_json(safe_file(args.project, args.expected_sources, True), 65_536) if args.expected_sources else None
             result = run_check(
                 args.project, args.work_id, strict=args.strict, milestone_id=args.milestone_id,
-                include_impact=args.impact, include_delta=args.delta, expected_sources=expected,
+                include_docs=args.docs, check_okf=args.okf,
+                include_impact=args.impact, include_trace=args.trace, include_delta=args.delta, expected_sources=expected,
                 changed_files=args.changed_file, changed_ids=args.changed_id, base_revision=args.base_revision,
             )
-            if args.docs:
-                doc_findings = check_docs(args.project, check_okf=args.okf)
-                result['findings'].extend(doc_findings)
-                must_blocks = [f for f in result['findings'] if f['severity'] == MUST_BLOCK]
-                warns = [f for f in result['findings'] if f['severity'] == SHOULD_WARN]
-                result['counts'] = {MUST_BLOCK: len(must_blocks), SHOULD_WARN: len(warns),
-                                    'INFO': sum(f['severity'] == 'INFO' for f in result['findings'])}
-                if must_blocks or (args.strict and warns):
-                    result['status'] = 'REVIEW_REQUIRED'
         else:
             raise ValueError('Provide --work-id, --docs, or both')
         if args.format == 'slim':
             c = result['counts']
             lines = [f'# devflow-check-v2 | status={result["status"]} | blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]} info={c["INFO"]}']
+            if 'knowledge_map' in result:
+                graph = result['knowledge_map']
+                lines.append(f'documents={len(graph["documents"])} edges={len(graph["edges"])}')
+                for row in graph['standards']:
+                    lines.append(f'{row["id"]} | {row["use"]} | {row["source"]} | {row["freshness"]}')
             for f in result['findings']:
                 lines.append(f'{f["severity"]} | {f["code"]} | {f["path"]} | {f["message"]}')
             rendered = '\n'.join(lines)
@@ -160,7 +168,7 @@ def main(argv=None) -> int:
         log_telemetry(args.project, 'check', rc, started, len(rendered.encode('utf-8')))
         return rc
     except (ValueError, OSError, KeyError, TypeError) as exc:
-        payload = classify_error(exc)
+        payload = classify_error(exc, 'check')
         rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
         print(rendered)
         log_telemetry(args.project, 'check', EXIT_ERROR, started, len(rendered.encode('utf-8')))

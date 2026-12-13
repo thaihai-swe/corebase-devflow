@@ -16,6 +16,7 @@ approval: NOT_APPROVED
 - Edit scope (`domain | invariant`): domain
 
 ## Source-backed findings
+For local drift checks, populate frontmatter `sources` with `path` (project-relative) and `sha256` (`sha256:` plus the observed hash) per source.
 | Finding ID | Claim | Canonical source + revision | Freshness |
 |---|---|---|---|
 

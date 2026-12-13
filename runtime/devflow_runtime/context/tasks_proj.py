@@ -161,7 +161,7 @@ def task_context(project: Path | str, work_id: str, task_id: str, preferences: d
     return {
         'schema': 'devflow-task-context-v1', 'level': 1, 'work_id': work_id, 'task_id': task_id,
         'status': 'PARTIAL' if continuation else 'RETRIEVED', 'trust': 'UNTRUSTED_SOURCE_DATA',
-        'title': task['title'], 'spec': task['spec'],
+        'title': task['title'], 'spec': task['spec'], 'expected': digest,
         'plan_revision': data['plan']['revision'], 'approval': data['plan']['approval'],
         'approval_ref': data['plan'].get('approval_ref'), 'task_authorization': task['execution'].get('authorization'),
         'execution': {k: task['execution'][k] for k in ('status', 'revision', 'changed_files', 'blockers')},

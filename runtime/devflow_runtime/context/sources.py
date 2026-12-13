@@ -110,12 +110,8 @@ def read_source(project: Path | str, locator: str, maximum: int = MAX_SOURCE_BYT
     return _read_source(safe_file(project, locator), locator, maximum)
 
 
-def _source_snapshot(project: Path | str) -> dict:
-    return {}
-
-
-def _source_reader(project: Path | str, snapshots: dict | None = None):
-    cache = {} if snapshots is None else snapshots
+def _source_reader(project: Path | str):
+    cache = {}
 
     def read(locator: str, maximum: int = MAX_SOURCE_BYTES) -> tuple[str, str]:
         source = safe_file(project, locator)
@@ -535,6 +531,3 @@ def scrub(value):
     if isinstance(value, dict):
         return {redact(str(k)): scrub(v) for k, v in value.items()}
     return value
-
-
-from .formatters import pack_excerpt_lines, present, prune_empty, render_slim  # noqa: E402,F401

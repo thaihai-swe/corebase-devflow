@@ -114,11 +114,11 @@ def update_frontmatter(content: str, updates: dict) -> str:
     return update_yaml_frontmatter(content, updates)
 
 
-def document_status(content: str) -> str | None:
+def document_status(content: str, *, metadata: dict | None = None) -> str | None:
     """Read document status metadata from YAML frontmatter (DevFlow or OKF status) or top-header Status."""
     from .okf import OKF_TO_DEVFLOW_STATUS
 
-    meta = parse_frontmatter(content)
+    meta = parse_frontmatter(content) if metadata is None else metadata
     df_status = meta.get('devflow_status')
     if isinstance(df_status, str) and df_status.strip():
         return df_status.strip().upper()

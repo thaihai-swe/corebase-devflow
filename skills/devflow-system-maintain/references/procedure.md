@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Run `corebase-devflow doctor` (for installed projects) or `PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts` (in source kit).
+Use the skill entry once (for installed projects) or `PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts` (in source kit).
 
 ## Work method
 

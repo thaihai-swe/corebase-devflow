@@ -88,7 +88,7 @@ def main(argv=None) -> int:
                 flags = ''.join(k[0].upper() if st.get(k) else '-' for k in ('requirements', 'design', 'tests', 'verification'))
                 ts = item.get('tasks') or {}
                 tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
-                lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))}')
+                lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
             rendered = '\n'.join(lines)
         else:
             rendered = json.dumps(result, indent=2 if args.human else None,
@@ -98,7 +98,7 @@ def main(argv=None) -> int:
         log_telemetry(args.project, 'workflow ' + op, rc, started, len(rendered.encode('utf-8')))
         return rc
     except (OSError, ValueError, TypeError, KeyError) as exc:
-        payload = classify_error(exc)
+        payload = classify_error(exc, 'workflow')
         rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
         print(rendered)
         log_telemetry(args.project, 'workflow ' + getattr(args, 'operation', 'unknown'), EXIT_ERROR, started, len(rendered.encode('utf-8')))

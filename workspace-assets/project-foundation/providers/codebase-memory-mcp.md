@@ -1,5 +1,7 @@
 # Provider: codebase-memory-mcp
 
+**Deprecated compatibility adapter.** Existing configurations remain supported. For new projects keep engineering knowledge in the repository and use GitNexus only for structural code relationships.
+
 - **Repository**: https://github.com/DeusData/codebase-memory-mcp
 - **Binary**: `codebase-memory-mcp`
 - **Category**: `mcp`

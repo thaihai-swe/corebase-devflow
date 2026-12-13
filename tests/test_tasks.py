@@ -160,8 +160,13 @@ class TasksTests(unittest.TestCase):
             self.assertEqual(next_step['status'], 'ALL_IMPLEMENTED')
             self.assertIn('--task-id T001', next_step['suggested_commands'][0])
 
-            # Write verification report and run task verify --from-report (5.2)
-            (work / 'verification-report.md').write_text('---\nwork_id: FEAT-001\n---\n# Verified\n', encoding='utf-8')
+            report = work / 'verification-report.md'
+            passing = (
+                '---\nwork_id: FEAT-001\ntask_id: T001\n---\nVerdict: passed\n'
+                '- Specification assessment: PASS\n- Engineering assessment: PASS\n'
+                '| AC-001 | true | TEST-001 | PASS | none |\n'
+                f'| TEST-001 | AC-001 | PASS | unittest | 0 | 2026-12-01T00:00:00Z | Python | {check_rev} | {ev_path} |\n'
+            )
             (work / 'evidence/verify-auth.txt').write_text('Verify\n', encoding='utf-8')
             (work / 'evidence/verify-auth.json').write_text(json.dumps({
                 'work_id': 'FEAT-001', 'plan_revision': 1, 'tasks': ['T001'],
@@ -170,33 +175,90 @@ class TasksTests(unittest.TestCase):
                 'evidence': 'artifacts/FEAT-001-demo/evidence/verify-auth.txt',
             }), encoding='utf-8')
 
-            rc, verified = run_task([
-                'verify', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--from-report', '--evidence', ev_path,
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/verify-auth.json',
-            ])
-            self.assertEqual(rc, 0, verified)
-            self.assertEqual(verified['task']['verification']['status'], 'passed')
-
-            init_gates(project, 'python')
             verify_args = [
                 'verify', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--from-report', '--evidence', ev_path,
                 '--authorization', 'artifacts/FEAT-001-demo/evidence/verify-auth.json',
             ]
-            rc, rejected = run_task([*verify_args, '--expected', verified['expected']])
-            self.assertEqual(rc, 1, rejected)
-            self.assertIn('Required project quality gates', str(rejected))
-            token = verified['expected']
-            for verdict in ('failed', 'blocked'):
-                (work / 'verification-report.md').write_text(
-                    f'# Independent verification\n\nVerdict: {verdict}. Required gate has no current PASS.\n',
-                    encoding='utf-8',
-                )
-                rc, recorded = run_task([*verify_args, '--expected', token, '--result', verdict])
+            def assess(token, verdict=None):
+                args = [*verify_args, '--from-report', '--evidence', ev_path, '--expected', token]
+                return run_task(args + (['--result', verdict] if verdict else []))
+
+            report.write_text(passing, encoding='utf-8')
+            self.assertEqual(assess(expected)[0], 1)
+            for invalid in ('# Verified', passing.replace('passed', 'failed'), passing.replace('T001', 'T002'),
+                            passing.replace(' | PASS | none', ' | FAIL | none'), passing.replace('AC-001 | true', 'missing | true'),
+                            passing.replace('assessment: PASS', 'assessment: BLOCKED'), passing.replace(check_rev, 'old'),
+                            passing.replace(ev_path, 'evidence/else.log'), passing.replace('PASS | unittest', 'NOT_RUN | unittest'),
+                            passing.replace('unittest | 0', 'unittest | 1')):
+                report.write_text(invalid, encoding='utf-8')
+                self.assertEqual(assess(expected, 'passed')[0], 1, invalid)
+
+            auth = ['authorize', '--project', tmp, '--work-id', 'FEAT-001', '--actor', 'dev-1',
+                    '--skill', 'devflow-development-implement', '--note', 'Correct T001']
+            self.assertEqual(run_task(auth)[0], 1)
+            self.assertEqual(run_task([*auth, '--all-tasks', '--rework'])[0], 1)
+            for verdict, delivery in [('blocked', 'VERIFICATION_BLOCKED'), ('failed', 'REWORK_REQUIRED')]:
+                outcome = 'FAIL' if verdict == 'failed' else 'BLOCKED'
+                report.write_text(passing.replace('passed', verdict).replace('PASS', outcome), encoding='utf-8')
+                rc, recorded = assess(expected, verdict)
                 self.assertEqual(rc, 0, recorded)
                 self.assertEqual(recorded['task']['verification']['status'], verdict)
-                token = recorded['expected']
+                expected = recorded['expected']
+                rc, nxt = run_task(['next', '--project', tmp, '--work-id', 'FEAT-001'])
+                self.assertEqual(nxt['delivery_status'], delivery)
+                self.assertTrue(nxt['blockers'])
+
+            def change(action, *extra):
+                return run_task([action, 'T001', '--project', tmp, '--work-id', 'FEAT-001',
+                                 '--expected', expected, '--authorization', auth_ref, *extra])
+
+            auth_ref = 'artifacts/FEAT-001-demo/evidence/impl-auth.json'
+            self.assertEqual(change('start')[0], 1)
+            rc, grant = run_task([*auth, '--task-id', 'T001', '--rework'])
+            self.assertEqual(rc, 0, grant)
+            auth_ref = grant['authorization_path']
+            rc, reopened = change('start')
+            self.assertEqual(rc, 0, reopened)
+            self.assertEqual(reopened['task']['execution']['checks'], [])
+            expected = reopened['expected']
+            target.write_bytes(original_source + b'# corrected\n')
+            rc, checked = change('check', '--run', '--', sys.executable, '-c', 'print("corrected")')
+            self.assertEqual(rc, 0, checked)
+            expected = checked['expected']
+            revision = checked['check']['revision']
+            rc, finished = change('finish', '--revision', revision)
+            self.assertEqual(rc, 0, finished)
+            expected = finished['expected']
+            passing = passing.replace(check_rev, revision).replace(ev_path, checked['check']['evidence'])
+            ev_path = checked['check']['evidence']
+            report.write_text(passing, encoding='utf-8')
+            rc, verified = assess(expected, 'passed')
+            self.assertEqual(rc, 0, verified)
+            self.assertEqual(verified['task']['verification']['status'], 'passed')
+            expected = verified['expected']
+            from devflow_runtime.validators.check_cli import run_check
+            trace = run_check(project, 'FEAT-001', include_trace=True)['task_trace'][0]
+            self.assertEqual(trace['verification'], 'passed')
+            self.assertEqual(trace['checks'][0]['evidence'], ev_path)
+            self.assertEqual(change('start')[0], 1, 'A consumed rework grant cannot reopen corrected work')
+            log = work / ev_path
+            original_log = log.read_bytes()
+            log.write_bytes(b'changed')
+            self.assertEqual(run_check(project, 'FEAT-001', include_trace=True)['task_trace'][0]['verification'], 'stale')
+            log.write_bytes(original_log)
+            saved = json.loads((project / verified['task']['verification']['receipt']).read_text())
+            saved['ac']['AC-001'] = 'FAIL'
+            (project / 'conflict.json').write_text(json.dumps(saved))
+            rc, rejected = run_task([*verify_args, '--receipt', 'conflict.json', '--expected', expected])
+            self.assertEqual(rc, 1, rejected)
+            self.assertIn('disagree', rejected['message'])
+            rc, history = run_task(['show', 'T001', '--project', tmp, '--work-id', 'FEAT-001', '--history'])
+            self.assertIn('failed', [v['status'] for v in history['verification']['history']])
+            self.assertEqual(history['execution']['history'][-1]['checks'][0]['id'], 'RUN-001')
+            init_gates(project, 'python')
+            rc, rejected = assess(expected, 'passed')
+            self.assertEqual(rc, 1, rejected)
+            self.assertIn('Required project quality gates', str(rejected))
 
             # Mutate source file -> verify stale_reasons exposed (8.5)
             (project / 'src/app.py').write_text('def ok():\n    return False\n', encoding='utf-8')

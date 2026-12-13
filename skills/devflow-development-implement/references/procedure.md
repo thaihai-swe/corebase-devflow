@@ -2,15 +2,15 @@
 
 ## Required context and entry
 
-Run `corebase-devflow context assemble --work-id ID --skill devflow-development-implement --format slim`. With a ledger, add `--task-id T001` and run `task show T001 --work-id ID`. For a bounded fix without a ledger, bind the scoped decision/tests and save check logs under `evidence/`.
+Use the entry command once. With a ledger, add `--task-id T001` once; reuse `expected`. Use `task show` for details or refresh. For a bounded fix without a ledger, bind the scoped decision/tests and save check logs under `evidence/`.
 
 ## Work method
 
-1. Verify scope/stop conditions. If `plan.approval != APPROVED`, ask user to confirm (unless explicit in prompt); then run `task approve` and `task authorize --skill devflow-development-implement` before `task start`. Never approve silently.
-2. Inspect targeted symbols (`context get --file PATH --symbol NAME --with-imports --format slim`), verify installed APIs from source/manifests (never memory), and record baseline tests.
-3. **Vertical-slice TDD & anti-mock:** Red-Green-Refactor slice by slice via public seams with real fixtures (never mock SUT or assert private call counts). Skip TDD only for spikes/config/visual tweaks (1-line reason).
+1. Confirm scope. `task approve` only on explicit plan approval. Separately `task authorize --work-id ID --skill devflow-development-implement --task-id T001 --actor NAME --note TEXT`; add `--rework` only with explicit rework permission.
+2. Inspect targeted symbols (`context get --file PATH --symbol NAME --with-imports --format slim`), verify installed APIs from source/manifests (never memory), and record baseline.
+3. **Vertical-slice TDD & anti-mock:** Red-Green-Refactor slice by slice with real fixtures (never mock SUT or assert private call counts). Skip TDD only for spikes/config/visual tweaks (1-line reason).
 4. **Bug diagnosis (`BUG-*`):** Reuse `investigation.md` if present; else reproduce → rank 2–3 hypotheses → smallest falsifying probe → regression-red test before patching.
-5. Persist `in_progress` (`task start T001 ...`) and apply the smallest coherent edit in scope (no abstractions <3 uses; note unrelated issues without touching).
+5. Persist `in_progress` (`task start T001 ...`) and make the smallest scoped edit (no abstractions <3 uses; note unrelated issues without touching).
 6. Run checks via `task check T001 --work-id ID --expected DIGEST --authorization FILE --run -- <cmd>` (or `--receipt FILE`) and record files via `task progress`; do not re-run identical checks on unchanged code.
 7. Fix failures in scope. After 2 identical failures, stop—do not guess; emit an Escalation Payload and run `task block T001 --work-id ID --reason TEXT --expected DIGEST --authorization FILE`.
 8. Apply scope review in `.corebase-devflow/shared/policies/task-workflow.md` and run `quality evaluate`. Finish via `task finish T001 --work-id ID --revision REV --expected DIGEST --authorization FILE`.

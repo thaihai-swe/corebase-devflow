@@ -28,6 +28,18 @@ def run_ctx(argv):
 
 
 class ContextAndSlimTests(unittest.TestCase):
+    def test_slim_projected_task_preserves_constraints_and_blockers(self):
+        task = {'task_id': 'T002', 'expected': 'a' * 64, 'spec': {'exclude': ['db'], 'preserve': []},
+                'blockers': ['Needs review'], 'continuation': [{'task_id': 'T001'}]}
+        slim = render_slim({'task_context': task, 'mandatory_context_complete': False})
+        self.assertIn('complete=false', slim)
+        self.assertIn('Needs review', slim)
+        self.assertIn('a' * 64, slim)
+        self.assertIn('T001', slim)
+        self.assertIn('"exclude":["db"]', slim)
+        self.assertNotIn('preserve', slim)
+        self.assertIn('preserve', task['spec'])
+
     def test_transport_and_excerpt_budgets_include_utf8(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

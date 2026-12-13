@@ -1,6 +1,6 @@
-"""Compare externally observed CoreBase DevFlow pilot runs with multi-turn & cost breakdown (10.8, 10.10).
+"""Compare externally observed CoreBase DevFlow pilot runs with multi-turn and cost breakdown.
 
-Legacy v1 schema removed. Never infers host activity or causal superiority.
+Never infers host activity or causal superiority.
 """
 from __future__ import annotations
 
@@ -75,6 +75,12 @@ def summarize_trials(runs: list[dict]) -> dict:
     ]
     return {
         'trial_count': len(runs),
+        'acceptance_rate': accepted / len(runs) if runs else 'NOT_MEASURED',
+        'extra_attempts': sum(run['attempt_count'] - 1 for run in runs),
+        **{field + '_per_accepted_task': (
+            sum(run['observations'][field] for run in runs) / accepted
+            if accepted and metrics[field]['measured_trials'] == len(runs) else 'NOT_MEASURED'
+        ) for field in ('elapsed_ms', 'human_interventions', 'tool_calls')},
         'attempt_count': sum(run['attempt_count'] for run in runs),
         'states': {state: sum(run['status'] == state for run in runs) for state in TRIAL_STATES},
         'review_outcomes': {outcome: sum(run['review_outcome'] == outcome for run in runs) for outcome in REVIEW_OUTCOMES},
@@ -89,7 +95,7 @@ def summarize_trials(runs: list[dict]) -> dict:
 
 def evaluate(data: dict) -> dict:
     if not isinstance(data, dict) or data.get('schema') != TRIAL_SCHEMA:
-        raise ValueError(f'Expected schema {TRIAL_SCHEMA} (legacy v1 removed)')
+        raise ValueError(f'Expected schema {TRIAL_SCHEMA}')
     runs = data.get('runs')
     source = data.get('observation_source', 'external')
     if not isinstance(runs, list) or not runs or source not in ('external', 'synthetic'):
@@ -108,8 +114,8 @@ def evaluate(data: dict) -> dict:
         ids.add(run['run_id'])
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', run['rubric_digest']):
             raise ValueError('rubric_digest must be sha256:<64 hex>')
-        if run.get('approach') not in ('baseline', 'devflow'):
-            raise ValueError('approach must be baseline or devflow')
+        if run.get('approach') not in ('baseline', 'devflow', 'lightweight', 'structured'):
+            raise ValueError('approach must be baseline, devflow, lightweight or structured')
         if run.get('status') not in TRIAL_STATES or run.get('review_outcome') not in REVIEW_OUTCOMES:
             raise ValueError('Invalid trial status or review_outcome')
         attempts = _number(run.get('attempt_count', 1), 'attempt_count')
@@ -120,18 +126,18 @@ def evaluate(data: dict) -> dict:
         if prev_total != obs['acceptance_total']:
             raise ValueError('Conflicting acceptance_total for rubric_digest ' + run['rubric_digest'])
         key = tuple(run[k] for k in TRIAL_KEYS)
-        groups.setdefault(key, {'baseline': [], 'devflow': []})[run['approach']].append(
+        groups.setdefault(key, {}).setdefault(run['approach'], []).append(
             dict(run, attempt_count=attempts, observations=obs)
         )
     matched, unmatched = [], []
     for key, approaches in sorted(groups.items()):
         label = dict(zip(TRIAL_KEYS, key))
-        if not approaches['baseline'] or not approaches['devflow']:
-            unmatched.append(dict(label, baseline_trials=len(approaches['baseline']), devflow_trials=len(approaches['devflow'])))
+        required = {'baseline', 'lightweight', 'structured'} if {'lightweight', 'structured'} & approaches.keys() else {'baseline', 'devflow'}
+        if not required.issubset(approaches):
+            unmatched.append(dict(label, **{name + '_trials': len(approaches.get(name, []))
+                                            for name in sorted(required | approaches.keys())}))
             continue
-        b_sum = summarize_trials(approaches['baseline'])
-        d_sum = summarize_trials(approaches['devflow'])
-        matched.append(dict(label, baseline=b_sum, devflow=d_sum))
+        matched.append(dict(label, **{name: summarize_trials(trials) for name, trials in approaches.items()}))
     return {
         'schema': 'devflow-pilot-comparison-v2',
         'observation_source': source,

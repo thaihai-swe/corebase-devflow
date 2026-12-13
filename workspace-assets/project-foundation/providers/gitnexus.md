@@ -13,7 +13,7 @@
 
 ```bash
 npm install -g gitnexus
-gitnexus analyze && gitnexus setup
+gitnexus analyze --index-only
 ```
 
 ---
@@ -31,7 +31,20 @@ providers:
 
 ---
 
-## 3. Capability Intent Mapping
+## 3. DevFlow CLI and host capabilities
+
+Use `status` before relying on an index. With explicit write permission, `index-only` requests indexing without injecting agent instructions. Existing `refresh` and `setup` actions may change project or host configuration. Do not run them as discovery probes.
+
+```bash
+corebase-devflow providers run --provider gitnexus --action status --trust-project-registry
+corebase-devflow providers run --provider gitnexus --action query --trust-project-registry -- 'order validation'
+corebase-devflow providers run --provider gitnexus --action context --trust-project-registry -- validateOrder
+corebase-devflow providers run --provider gitnexus --action impact --trust-project-registry -- validateOrder
+```
+
+The last three take one positional argument. Query limits processes to 5, context requests 10 results, and upstream impact requests depth 2 and limit 10. Verify version support against the [upstream CLI](https://github.com/abhigyanpatwari/GitNexus/blob/main/gitnexus/src/cli/index.ts). An incomplete graph is not proof of no impact. Confirm call sites and tests against current source.
+
+The following are host MCP examples, not DevFlow provider actions:
 
 | Intent | Tool Action | Purpose |
 | :--- | :--- | :--- |
@@ -51,7 +64,7 @@ providers:
 ./.corebase-devflow/bin/corebase-devflow providers check --root . --provider gitnexus
 
 # Refresh code graph index
-./.corebase-devflow/bin/corebase-devflow providers run --root . --provider gitnexus --action refresh --trust-project-registry
+./.corebase-devflow/bin/corebase-devflow providers run --root . --provider gitnexus --action index-only --trust-project-registry
 ```
 
 ## Execution boundary
