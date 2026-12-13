@@ -9,21 +9,26 @@ import time
 from ..common import resolve_feature_workspace
 from ..context.sources import read_source
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
-from .helpers import archive_check, archive_work, close_check, init_work, next_step, set_delta, set_omission, workspace_status
+from .helpers import archive_check, archive_work, close_check, init_work, next_step, resume, set_delta, set_omission, workspace_status
 from .living_specs import apply_delta, preview as delta_preview
 from .router import route
+from .overview import inventory
 
 
 def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=(
-        'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
+        'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
     ))
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id')
-    parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full'), default='standard')
-    parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production'),
+    parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full', 'auto',
+                                              'lightweight', 'comprehensive'), default='auto')
+    parser.add_argument('--signal', action='append', default=[], choices=(
+        'localized', 'cross-module', 'ambiguous', 'unknown-cause', 'architecture', 'multi-milestone',
+        'limited-tests', 'external-dependency'))
+    parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production', 'billing', 'authorization'),
                         action='append', default=[])
     parser.add_argument('--expected-target')
     parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
@@ -43,7 +48,9 @@ def main(argv=None) -> int:
     try:
         op = args.operation
         if op == 'route':
-            result = route(args.profile, args.risk)
+            result = route(args.profile, args.risk, args.signal)
+        elif op == 'inventory':
+            result = inventory(args.project)
         elif op == 'status':
             result = workspace_status(args.project, args.work_id)
         elif op == 'init-work':
@@ -53,7 +60,9 @@ def main(argv=None) -> int:
         else:
             if not args.work_id:
                 raise ValueError('--work-id required')
-            if op == 'delta-preview':
+            if op == 'resume':
+                result = resume(args.project, args.work_id)
+            elif op == 'delta-preview':
                 work = resolve_feature_workspace(args.project, args.work_id)
                 rel = (work / 'requirements.md').relative_to(Path(args.project).resolve()).as_posix()
                 text, _ = read_source(args.project, rel)
@@ -81,7 +90,7 @@ def main(argv=None) -> int:
                 if not args.delta_file:
                     raise ValueError('workflow set-delta requires --delta-file PATH')
                 result = set_delta(args.project, args.work_id, args.delta_file)
-        if op == 'status' and args.format == 'slim':
+        if op in ('status', 'resume') and args.format == 'slim':
             lines = [f'# workflow-status | active={result["work_count"]}']
             for item in result.get('items', []):
                 st = item['stages']
@@ -89,7 +98,17 @@ def main(argv=None) -> int:
                 ts = item.get('tasks') or {}
                 tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
                 lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
+                if op == 'resume':
+                    lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
+                    lines.append(f"verified={ts.get('verified_passed', 0)} | delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")
+                    for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts',
+                                'task_issues', 'recovery', 'blockers', 'expected'):
+                        if item.get(key):
+                            lines.append(key + '=' + json.dumps(item[key], separators=(',', ':')))
             rendered = '\n'.join(lines)
+            if op == 'resume' and len(rendered.encode()) > 8192:
+                result['status'] = 'REVIEW_REQUIRED'
+                rendered = 'REVIEW_REQUIRED: resume exceeds slim limit; request JSON before continuing'
         else:
             rendered = json.dumps(result, indent=2 if args.human else None,
                                   separators=None if args.human else (',', ':'), ensure_ascii=False)

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the skill entry once, including the conditional profile outline.
+Use entry once with conditional profile outline. Brownfield: `workflow inventory` finds root markers. Verify in source; separate declarations, decisions and inferences.
 
 ## Work method
 

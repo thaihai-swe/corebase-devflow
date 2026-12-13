@@ -6,10 +6,12 @@ This is **documentation for the CoreBase DevFlow kit** (never copied into adopte
 
 | Audience | Entry point |
 |---|---|
+| Choosing depth or resuming work | [Adaptive work](guides/adaptive-work.md) |
+| Example project, scenarios and comparisons | [Reference evaluation](specs/reference-evaluation.md) |
 | New team member (skill-first 16-skill walkthrough) | [Onboarding guide](guides/onboarding.md) |
 | 1-page printable reference card (skills, CLI, states) | [Cheat sheet](guides/cheat-sheet.md) |
 | 5-minute install & first skill | [Quickstart](../QUICKSTART.md) |
-| Host setup, configuration, providers & troubleshooting | [Installation & setup](guides/installation-and-setup.md) |
+| Host setup, configuration, native tools & troubleshooting | [Installation & setup](guides/installation-and-setup.md) |
 | Daily workflows (feature, bug fix, greenfield, brownfield, milestone, recovery) | [Workflow playbook](guides/workflows.md) |
 | Practical CLI recipes & examples | [CLI cookbook](guides/cli-cookbook.md) |
 | Context retrieval, handoffs & knowledge freshness | [Context & memory](guides/context-and-memory.md) |

@@ -39,6 +39,7 @@ python3 tools/run_skill_evals.py --mode dry-run
 python3 tools/assess_quality.py --benchmark-transport --repeats 5
 python3 tools/assess_quality.py --benchmark-feature --host codex
 python3 tools/assess_quality.py --benchmark-feature --host claude
+python3 tools/assess_quality.py --benchmark-feature --host opencode
 ```
 
 Offline fixtures verify deterministic CLI behavior, contract parity, transport byte reductions (`batch_default`, `batch_compact`, `batch_slim_short`), and negative security/staleness paths. They do **not** call an AI model, measure live host tokens, or prove semantic correctness.
@@ -94,3 +95,11 @@ For each matched arm report `acceptance_rate` (accepted / all trials), `extra_at
 For a matched five-arm pilot, use these `approach` values in order: `baseline` (host alone), `devflow` (no extensions), `context_mode` (DevFlow plus local output handling), `gitnexus` (previous arm plus native MCP), `external_review` (previous arm plus separately authorized review). Any extension arm requires all five for a matched group. Keep the existing matching fields identical; record tool versions and setup separately. Isolate sessions, keep cache conditions comparable, and compare adjacent arms, not just endpoints. This measures incremental effects in that order, not standalone effectiveness.
 
 Use small edits, large logs, refactoring, resumed work and independent review. Compare acceptance, input tokens, cost per accepted task including retries, elapsed time, rework and valid additional findings. Audit mandatory context, permissions and original evidence separately. Reject adoption if integrity is lost. Missing observations are not savings. The evaluator only processes supplied records; it does not install or execute tools.
+
+## Methodology comparison and outcome metrics
+
+For a separate six-method study use `baseline`, `devflow`, `superpowers`, `spec_kit`, `openspec`, `gsd`. Supplying any of the four peer IDs requires the complete six-arm group. Do not mix these with integration or workflow-depth runs. Use separate input files, isolated sessions and equivalent task revisions; pin each framework version. See [scenario cards](../specs/reference-evaluation.md). The evaluator reads observations only. Host installations, paid trials, network transfers and external reviews need separate authorization.
+
+`first_pass_acceptance_rate` counts accepted trials whose `attempt_count` is one, divided by all trials. Always supply actual attempts; legacy records default to one. `uncached_input_tokens` is normalized input minus cache reads (includes writes); missing inputs remain unmeasured. Per-accepted-task totals include failed and retried work. Cost requires complete cost observations and at least one accepted result. Keep a separate independent audit for missing required context, unsupported completion, unauthorized mutation, stale reuse, defect detection, recovery and overwritten files. A byte budget or passing layout is not a model measurement.
+
+Proposed thresholds, not results: zero integrity violations; no acceptance regression; at most 5% extra small-change cost; at least 20% lower medium/large cost per accepted task, 25% lower uncached input on context-heavy tasks, 10 percentage points better first-pass acceptance, and 95% successful recovery and critical seeded-defect detection. Establish baselines and report denominators before interpreting changes.

@@ -17,7 +17,7 @@ from devflow_runtime.common import bounded_command, json_object, project_file  #
 from devflow_runtime.context.sources import inspect_excerpt, safe_file  # noqa: E402
 from devflow_runtime.tasks.lifecycle import run_check_command, snapshot  # noqa: E402
 from devflow_runtime.tasks.schema import parse as parse_task_json, validate  # noqa: E402
-from test_tasks import SAMPLE_LEDGER
+from task_support import SAMPLE_LEDGER
 
 
 class SecurityFuzzTests(unittest.TestCase):
@@ -52,7 +52,7 @@ class SecurityFuzzTests(unittest.TestCase):
             })
             for limit, value in (('MAX_SNAPSHOT_FILE_BYTES', 3), ('MAX_SNAPSHOT_TOTAL_BYTES', 7),
                                  ('MAX_SNAPSHOT_ENTRIES', 1), ('MAX_SNAPSHOT_FILES', 1)):
-                with self.subTest(limit=limit), patch('devflow_runtime.tasks.lifecycle.' + limit, value):
+                with self.subTest(limit=limit), patch('devflow_runtime.tasks.evidence.' + limit, value):
                     with self.assertRaisesRegex(ValueError, 'limit'):
                         snapshot(task, root)
             ledger = copy.deepcopy(SAMPLE_LEDGER)

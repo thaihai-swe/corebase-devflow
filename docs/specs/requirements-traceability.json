@@ -11,7 +11,7 @@
     {
       "requirement_id": "DF-PROD-02",
       "owner_skill": "devflow-product-define",
-      "verification": "tests/test_workflow_and_check.py: test_workflow_route_cost_and_risk_escalation; host pilot remains required",
+      "verification": "tests/test_workflow_and_check.py: test_workflow_route_cost_and_risk_escalation; tests/test_adaptive.py: test_adaptive; host pilot remains required",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -151,7 +151,7 @@
     {
       "requirement_id": "DF-CON-05",
       "owner_skill": "devflow-development-tasks",
-      "verification": "tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons, test_task_next_and_task_graph_dag",
+      "verification": "tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons, test_task_next_and_task_graph_dag; tests/test_adaptive.py: test_transitive_block, test_changed_ancestor_after_reverification",
       "verification_kind": "offline-proxy",
       "limitations": "Structural and declared metadata checks only; cannot demonstrate model behavior, real source authority, host invocation enforcement or human approval. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },
@@ -291,7 +291,7 @@
     {
       "requirement_id": "DF-VAL-03",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; partial proxy, semantic two-axis review unverified",
+      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; tests/test_adaptive.py: test_reference_mutations; partial proxy, semantic two-axis review unverified",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },

@@ -357,53 +357,9 @@ def inspect_symbol(project: Path | str, locator: str, symbol: str, max_bytes: in
     if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_SOURCE_BYTES:
         raise ValueError('Invalid symbol source size limit')
     content, digest = _read(locator, max_bytes) if _read else read_source(project, locator, max_bytes)
-    matches = []
-    suffix = Path(locator).suffix.lower()
-    if suffix == '.py':
-        import ast
-        try:
-            tree = ast.parse(content)
-
-            def walk(node, prefix=''):
-                for child in ast.iter_child_nodes(node):
-                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                        name = prefix + child.name
-                        if ('.' in symbol and name == symbol) or ('.' not in symbol and child.name == symbol):
-                            first = min([child.lineno] + [d.lineno for d in child.decorator_list])
-                            matches.append({'kind': type(child).__name__, 'qualified_name': name,
-                                            'start_line': first, 'end_line': child.end_lineno,
-                                            'confidence': 'AST_DEFINITION'})
-                        walk(child, name + '.')
-                    else:
-                        walk(child, prefix)
-            walk(tree)
-        except (SyntaxError, RecursionError):
-            pass
-    elif suffix in _POLYGLOT_PATTERNS:
-        pat = _POLYGLOT_PATTERNS[suffix]
-        target = symbol.rsplit('.', 1)[-1]
-        all_lines = content.splitlines()
-        for number, line in enumerate(all_lines, 1):
-            m = pat.match(line)
-            if m and m.group(1) == target:
-                matches.append({'kind': 'definition', 'qualified_name': m.group(1),
-                                'start_line': number, 'end_line': min(len(all_lines), number + 40),
-                                'confidence': 'HEURISTIC_OUTLINE'})
-    if not matches:
-        for number, line in enumerate(content.splitlines(), 1):
-            if re.search(r'(?<![\w$])' + re.escape(symbol.rsplit('.', 1)[-1]) + r'(?![\w$])', line):
-                matches.append({'kind': 'text-match', 'start_line': number, 'end_line': number,
-                                'confidence': 'TEXT_MATCH_NOT_SEMANTIC'})
-                if len(matches) >= 60:
-                    break
-    bounded = matches[:60]
-    basis = bounded[0]['confidence'] if bounded else 'NONE'
-    result = {
-        'path': locator, 'source': locator, 'symbol': symbol,
-        'status': 'MISSING' if not matches else 'AMBIGUOUS' if len(matches) > 1 else 'RETRIEVED',
-        'retrieval': 'python-ast' if basis == 'AST_DEFINITION' else 'polyglot-outline' if basis == 'HEURISTIC_OUTLINE' else 'bounded-text-fallback',
-        'matches': bounded, 'truncated': len(matches) >= 60, 'sha256': digest,
-    }
+    from .symbols import match_symbol
+    result = match_symbol(content, locator, symbol, digest, _POLYGLOT_PATTERNS)
+    bounded = result['matches']
     if with_imports:
         result['local_imports'] = extract_local_imports(project, locator, content)
     if excerpt_lines is not None and len(bounded) == 1:

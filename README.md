@@ -10,6 +10,8 @@ Install in an existing project:
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
+- [Choose the smallest safe workflow](docs/guides/adaptive-work.md) — start with one intent, resume interrupted work and protect existing projects.
+- [Try the orders example](examples/orders/README.md) — test retries, refunds and rollback locally. See the [evaluation scenarios and source comparisons](docs/specs/reference-evaluation.md).
 - [Quickstart](QUICKSTART.md) — installation, diagnostics, and your first skill.
 - [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
 - [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.

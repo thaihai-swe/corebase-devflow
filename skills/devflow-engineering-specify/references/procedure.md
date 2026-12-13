@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-For new work, run `workflow init-work --type FEAT|BUG|EN --slug NAME` (with `--from-incident PATH` if an incident file is given); for existing work, use the skill entry once.
+New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Existing: use entry once. Size by impact: `workflow route --signal NAME --risk FLAG` as applicable.
 
 ## Work method
 

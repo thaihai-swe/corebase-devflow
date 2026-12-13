@@ -16,6 +16,7 @@ from .lifecycle import (
     freshness_details,
     invalidate,
     revise,
+    require_dependencies,
     run_check_command,
     selected,
     verify,
@@ -162,6 +163,7 @@ def main(argv=None) -> int:
                     raise ValueError('Execution actor or plan revision changed; resume with start')
                 if args.run_id and any(check['id'] == args.run_id for check in task_cur['execution']['checks']):
                     raise ValueError('Check ID already exists; use a new run ID')
+                require_dependencies(task_cur, data, work, project)
                 run_receipt = run_check_command(project, work, task_cur, cmd, args.run_id, args.timeout)
 
             def operation(current):

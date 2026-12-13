@@ -155,7 +155,11 @@ def validate(data: dict, work_root: Path | str, project_root: Path | str | None 
                     raise ValueError('Evidence requires SHA-256')
         verification = task['verification']
         shape(verification, ('status', 'report', 'revision'),
-              ('report_sha256', 'receipt', 'history', 'snapshot', 'actor', 'receipt_sha256'))
+              ('report_sha256', 'receipt', 'history', 'snapshot', 'actor', 'receipt_sha256', 'upstream_digest'))
+        if 'upstream_digest' in verification:
+            text(verification['upstream_digest'], 'upstream_digest')
+            if not re.fullmatch('sha256:[a-f0-9]{64}', verification['upstream_digest']):
+                raise ValueError('Invalid upstream digest')
         if verification['status'] not in VERIFICATION:
             raise ValueError('Invalid verification status')
         for section in (execution, verification):

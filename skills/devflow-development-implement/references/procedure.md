@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the entry command once. With a ledger, add `--task-id T001` once; reuse `expected`. Use `task show` for details or refresh. For a bounded fix without a ledger, bind the scoped decision/tests and save check logs under `evidence/`.
+After interruption: `workflow resume --work-id ID --format slim`; confirm branch, actor and writes. Reload without delta. Enter once with `--task-id T001`; reuse `expected`, refresh via `task show`. Without ledger, bind scope, decision and tests; save logs in `evidence/`.
 
 ## Work method
 

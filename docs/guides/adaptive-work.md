@@ -1,0 +1,47 @@
+# Choose the smallest safe workflow
+
+Start with a single intention. Invoke one skill in your host; the suggestions below are **not** a chain or a grant of authority. Most users never need to run a CLI.
+
+| I want to… | Start here | Example request |
+|---|---|---|
+| Understand an existing repository | `devflow-product-discover` | Find the order boundary, current checks and undocumented decisions. Propose changes only. |
+| Investigate a symptom | `devflow-engineering-investigate` | Reproduce the duplicate inventory release and isolate the cause. |
+| Specify a known change | `devflow-engineering-specify` | Define cancellation behavior for reserved and shipped orders. |
+| Design a solution | `devflow-engineering-design` | Compare ways to make stock updates atomic with refunds. |
+| Plan a change | `devflow-development-tasks` | Map tests, targets and prerequisite tasks to the approved criteria. |
+| Implement or resume | `devflow-development-implement` | Inspect FEAT-001 and resume only the currently authorized task. |
+| Verify | `devflow-quality-verify` | Independently challenge retries and failure paths using original evidence. |
+| Maintain knowledge | `devflow-system-knowledge` | Identify conventions affected by the cancellation change. |
+
+See the [complete skill map](../../QUICKSTART.md). Try the [orders example](../../examples/orders/README.md) in a disposable copy.
+
+## Select depth by impact
+
+- **Lightweight:** known, localized correction, confirmed constraints, no material impact flags. Reproduce, fix and check the applicable behavior. The quick route still requires documented applicability and sources for omissions. It never waives authorization or evidence.
+- **Standard:** default for uncertain scope, dependencies, limited coverage or cross-module behavior. Define observable criteria and a scoped design, task plan and tests. Investigate unknown causes first.
+- **Comprehensive:** architecture, multi-milestone or material changes. Inspect contracts, ownership, migration and rollback. Get the appropriate owner decisions and independent review. A one-line billing edit can qualify.
+
+The host supplies the signals after reading evidence. `route` cannot discover hidden impact. Reassess when scope expands. A route is not permission to generate every possible artifact.
+
+## Adopt without replacing local conventions
+
+1. Inspect existing instructions, index, architecture, manifests, CI and tests. `workflow inventory` checks known root markers and configured docs paths; it does not execute project commands or recursively classify every package. Inspect additional module roots manually.
+2. Distinguish observed facts (source), declarations (documents), approved decisions (owner evidence), inferences, conflicts and unknowns. These are review categories, not new persisted approval states. Missing markers are not proof of absence.
+3. Confirm the actual build/test commands and service boundaries. Ask the owner about conflicts. Propose only necessary additions to the existing profile and link canonical documents. Never treat a starter as an approved fact.
+4. Inspect `check --docs --knowledge-map` for source drift and differing recorded revisions. A mismatch can reflect intentional history; don't silently update hashes. See [living knowledge](living-knowledge.md).
+
+## Continue safely
+
+Ask for the current work ID and an explicit task when multiple scopes are possible. The agent can use `workflow resume --work-id FEAT-001 --format slim` before assembling fresh task context. Inspect the current branch and actual diff; a Git revision does not identify the original branch. `UNKNOWN` is not clean. Status counts are recorded outcomes, not a new execution or an approval.
+
+| Finding | Action |
+|---|---|
+| Missing or mismatched start receipt | Reconfirm current actor, plan revision and approval. Obtain explicit scoped authorization. |
+| Stale ancestor or changed baseline | Reinspect upstream work first, then independently reassess dependent tasks. Rework requires explicit permission. |
+| `INTERRUPTED_WRITE`, `UNFINISHED_CHECK` | Confirm no writer is active. Preserve the temporary file/log and compare the ledger, original evidence and source. Resolve with the owner; never replay side effects. Use a new run ID for an authorized retry. |
+| `UNLINKED_EVIDENCE` | Check independent evidence, receipts and history. Direct ledger links are only a heuristic. Do not delete or adopt the file automatically. |
+| `UNSAFE_EVIDENCE` or `SCAN_LIMIT` | Stop and inspect the directory or scope with the owner. A partial scan cannot establish closure. |
+| `PREVIEW_ONLY`, `STALE_BASE` or `REVIEW_REQUIRED` delta | Inspect added, modified and removed requirement IDs, unchanged constraints and affected references. Rebase where necessary. Reconcile against the reviewed target with review references before closure. |
+| Lost session, compaction or changed checkout | Reload required sources without delta reuse. Never assume that a chat summary or previous command succeeded. |
+
+After reconciliation run `workflow close-check --work-id ID`. A successful check means ready for human review, not accepted or released. No command in this guide automatically repairs evidence or approves work.

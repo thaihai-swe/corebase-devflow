@@ -9,10 +9,10 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 | `devflow_runtime/common.py` | Path containment, `.corebase-devflow/paths.json` & `local.json` resolution, bounded JSON parsing |
 | `devflow_runtime/errors.py` | Structured `DevFlowError` (`DF_ERR_*`), remediation hints, 3-tier severities (`MUST_BLOCK`/`SHOULD_WARN`/`INFO`), exit codes (`0/1/2/3`), opt-in telemetry (`DEVFLOW_TELEMETRY=1`) |
 | `devflow_runtime/limits.py` | Centralized size, line, depth, and file-budget constants |
-| `devflow_runtime/tasks/` | Schema v2 JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions & `freshness_details` (`lifecycle.py`), `task` CLI |
-| `devflow_runtime/context/` | Bounded source/outline/symbol/import/git-diff retrieval (`sources.py`, `retrieval.py`), priority assembly (`assembly.py`), handoff creation/compaction/embedding (`handoff.py`), metrics (`metrics.py`), 4-verb `context` CLI |
+| `devflow_runtime/tasks/` | Schema v2 JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions (`lifecycle.py`), `freshness_details` (`freshness.py`), check capture (`execution.py`), scope/evidence integrity (`evidence.py`), `task` CLI |
+| `devflow_runtime/context/` | Bounded source/outline/symbol/import/git-diff retrieval (`sources.py`, `symbols.py`, `retrieval.py`), priority assembly (`assembly.py`), handoff creation/compaction/embedding (`handoff.py`), metrics (`metrics.py`), 4-verb `context` CLI |
 | `devflow_runtime/validators/` | Skill contracts, handoff graph & parity (`contracts.py`), work artifact validation (`artifacts.py`), inline context checks (`context_records.py`), unified `check` CLI |
-| `devflow_runtime/workflow/` | Cost-aware routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), `workflow` CLI |
+| `devflow_runtime/workflow/` | Cost-aware routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), inventory and resume diagnostics (`overview.py`, `recovery.py`), `workflow` CLI |
 | `devflow_runtime/quality.py` | Stack preset init (`quality init`), gate validation, execution, CI ingestion, evaluation |
 | `devflow_runtime/okf.py` | Open Knowledge Format (OKF v0.3) stdlib YAML 1.2 subset parser, trust/freshness derivation, bundle validator, and exporter |
 | `devflow_runtime/doctor.py` | Installation manifest, version, and starter diagnostics (`--fix-safe`) |
@@ -35,7 +35,7 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
 | `task` | `show`, `list`, `next`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
 | `check` | Unified validator: `--work-id`, `--docs`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `workflow` | `inventory`, `resume`, `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
@@ -58,6 +58,9 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 ```bash
 corebase-devflow workflow init-work --type FEAT --slug oauth-refresh
 corebase-devflow workflow init-work --type BUG --slug refresh-timeout --from-incident incidents/inc-42.md
+corebase-devflow workflow inventory
+corebase-devflow workflow route --profile auto --signal localized
+corebase-devflow workflow resume --work-id FEAT-001 --format slim
 corebase-devflow workflow route --profile standard --risk security
 corebase-devflow workflow next --work-id FEAT-001
 corebase-devflow check --work-id FEAT-001
@@ -104,3 +107,9 @@ Classified runtime failures include `error_code`, `message`, `scope`, `remediati
 ### Optional context efficiency controls
 
 `context get` and `context assemble` accept `--budget auto|scope|engineering|evidence|deep`. Assembly also accepts `--shared-delta` with `--delta --session-id ID` for identical selectors across skills in one uninterrupted work session. See [operation budgets and reuse](../guides/context-and-memory.md#operation-budgets-and-reuse) for scope, limits and freshness caveats.
+
+## Adaptive and recovery commands
+
+- `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
+- `workflow route` defaults to `--profile auto`. With no signals it recommends `standard`. `lightweight` and `comprehensive` alias `quick` and `full`. `--signal` is repeatable: `localized` alone allows quick; `cross-module`, `ambiguous`, `limited-tests` or `external-dependency` preclude quick; `unknown-cause` puts investigation first; `architecture` or `multi-milestone` recommends full. Repeat `--risk` for `security`, `sensitive-data`, `migration`, `public-interface`, `production`, `billing` or `authorization`. Declared risks add safeguards and comprehensive depth even when debugging. This is advisory; it does not set omissions.
+- `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).

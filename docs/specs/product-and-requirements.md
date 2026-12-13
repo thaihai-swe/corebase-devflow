@@ -266,3 +266,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 | DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | Current traceability map; scoped offline coverage, full behavior not established |
 
 The current roadmap adds explicit route escalation, declared living SRS delta validation, bounded assembly with digest checks, and convergence fixtures in `tests/test_workflow_and_check.py`. This supplements existing requirements and does not replace the independent review/evidence requirements.
+
+## Product boundaries and evaluation
+
+DevFlow connects living knowledge, adaptive workflows, sufficient context, reliable execution and evidence-based assurance. A one-line change can require comprehensive review. Small, well-understood corrections should not require unrelated design artifacts. Preserve explicit skill selection and project ownership. The kit does not own model routing, task databases, hosted orchestration, code indexing, language toolchains, deployment or human acceptance. See [adaptive work](../guides/adaptive-work.md) and [reference scenarios](reference-evaluation.md) for examples and evaluation boundaries.

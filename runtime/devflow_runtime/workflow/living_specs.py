@@ -233,7 +233,8 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
     req_path = work / 'requirements.md'
     if not req_path.is_file() or req_path.is_symlink():
         raise ValueError('Work requirements.md not found')
-    text = req_path.read_text(encoding='utf-8')
+    locator = req_path.relative_to(base).as_posix()
+    text, proposal_digest = read_source(base, locator)
     prev = preview(base, work_id, text, expected_target=expected_target)
     revised = prev.pop('_revised_text', None)
     if prev.get('status') != 'PREVIEW_ONLY' or revised is None:
@@ -242,17 +243,6 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
         raise ValueError(f'Target digest mismatch: expected {expected_target}, got {prev["target_digest"]}')
 
     srs_file = safe_file(base, prev['path'])
-    fd, tmp = tempfile.mkstemp(dir=srs_file.parent, prefix='.srs-', suffix='.tmp')
-    try:
-        with os.fdopen(fd, 'wb') as f:
-            f.write(revised.encode('utf-8'))
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, srs_file)
-    finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
-
     # Scan other active work items for references to any changed REQ-* IDs
     changed_ids = prev.get('changed_ids', [])
     impacted = []
@@ -268,6 +258,20 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
                 matched = [rid for rid in changed_ids if re.search(r'\b' + re.escape(rid) + r'\b', other_text)]
                 if matched:
                     impacted.append({'work': entry.name, 'path': other_req.relative_to(base).as_posix(), 'referenced_ids': matched})
+
+    fd, tmp = tempfile.mkstemp(dir=srs_file.parent, prefix='.srs-', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(revised.encode('utf-8'))
+            f.flush()
+            os.fsync(f.fileno())
+        if (read_source(base, locator)[1] != proposal_digest
+                or read_source(base, prev['path'])[1] != prev['observed_digest']):
+            raise ValueError('Proposal or SRS changed during application; preview and review again')
+        os.replace(tmp, srs_file)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
     return {
         'schema': 'devflow-apply-delta-v1',

@@ -436,3 +436,11 @@ The host discovers and authorizes optional tools. No DevFlow registry, command p
 ### Trust boundary
 
 A skill cannot grant tool permissions. Do not pass untrusted repository strings as executable instructions, and never assume availability proves provider correctness or MCP compatibility. See [integration architecture](../specs/architecture.md) and [optional integrations guide](../guides/installation-and-setup.md).
+
+## Recovery and prerequisite freshness
+
+`workflow resume` derives its view from the work directory and validated ledger. No second checkpoint store is created. Evidence reservations and temporary writes are observable interruption boundaries. Incomplete writes block close and archive. Unlinked logs or archived report/receipt candidates are advisory because independent or historical evidence may have no direct current ledger reference. Never retry a side effect or infer success from a file name. Specification application inspects related work before replacing the target and rechecks proposal and SRS digests just before replacement. Single-file atomic replacement is not a cross-file transaction or protection against every concurrent writer.
+
+New dependent reviews include optional `verification.upstream_digest` in schema v2: a digest of the transitive prerequisite IDs, execution revisions and recorded scoped snapshots. A changed baseline invalidates a previously passing review even after the upstream task passes again. Replaying the same archived passing receipt against a changed recorded baseline is rejected. Legacy records without this field still receive live dependency checks but cannot prove historic baseline equality. Upgrade all writers and strict schema readers together before recording new dependent reviews; older closed schemas may reject the field. The field is not a signature or independent approval.
+
+A pending or in-progress task with an unfinished, stale, failed or blocked ancestor is not ready. Explicit blocking remains possible. As before, an implemented prerequisite need not have passed independent review to start dependent implementation; closure still requires current passing reviews. The graph covers declared dependencies only. Revalidate the source after compaction and inspect undeclared impacts separately.

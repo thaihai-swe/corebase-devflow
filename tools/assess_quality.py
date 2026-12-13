@@ -173,7 +173,7 @@ def offline_suite() -> dict:
         'tests': ['-m', 'unittest', 'discover', '-s', 'tests'],
         'skill_scenarios': ['tools/run_skill_evals.py', '--mode', 'dry-run'],
         **{host + '_layout': ['tools/assess_quality.py', '--benchmark-feature', '--host', host]
-           for host in ('codex', 'claude')},
+           for host in ('codex', 'claude', 'opencode')},
     }
     outcomes = {}
     for name, args in checks.items():
@@ -198,7 +198,7 @@ def main() -> int:
     parser.add_argument('--project', default=str(ROOT))
     parser.add_argument('--work-id', default='FEAT-001')
     parser.add_argument('--repeats', type=int, default=5)
-    parser.add_argument('--host', choices=('codex', 'claude'))
+    parser.add_argument('--host', choices=('codex', 'claude', 'opencode'))
     args = parser.parse_args()
     if args.host and not args.benchmark_feature:
         parser.error('--host requires --benchmark-feature')

@@ -12,12 +12,14 @@ from ..common import (
     resolve_feature_workspace,
     resolve_task_file,
 )
-from ..context.sources import read_source, redact, safe_file
+from ..context.sources import git_snapshot, read_source, redact, safe_file
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.lifecycle import freshness_details
 from ..tasks.projections import next_ready_task
 from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
+from .overview import resume_details
+from .recovery import recovery_findings
 from .living_specs import BLOCK as DELTA_BLOCK, parse_delta, preview as delta_preview
 
 _PREFIX_MAP = {'FEAT': 'FEAT', 'BUG': 'BUG', 'EN': 'EN'}
@@ -142,7 +144,7 @@ def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
     from ..common import document_placeholders, document_status
     req_text = ''
     if req.is_file():
-        req_text = req.read_text(encoding='utf-8', errors='replace')
+        req_text, _ = read_source(base, req.relative_to(base).as_posix())
         try:
             omissions = stage_omissions(base, req_text)
         except ValueError:
@@ -257,9 +259,9 @@ def close_check(project: Path | str, work_id: str) -> dict:
         delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
         if delta.get('status') not in ('NOT_DECLARED', 'MATCHES_PREVIEW_AS_CHECKED'):
             blockers.append(f'Living requirement delta not reconciled ({delta.get("status")})')
-    stray = [p.name for p in work.iterdir() if p.name.endswith('.tmp') or p.name.startswith('.task-write-')]
+    stray = [issue['path'] for issue in recovery_findings(work, data) if issue['blocking']]
     if stray:
-        blockers.append('Stray temporary files in workspace: ' + ', '.join(sorted(stray)))
+        blockers.append('Interrupted or unsafe writes in workspace: ' + ', '.join(sorted(stray)))
     return {
         'schema': 'devflow-close-check-v1',
         'status': 'READY_FOR_HUMAN_MERGE_REVIEW' if not blockers else 'REVIEW_REQUIRED',
@@ -353,7 +355,7 @@ def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
     return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'work_id': work_id}
 
 
-def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
+def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False) -> dict:
     """Read-only dashboard summarizing active work items, stage completeness, task progress, and stale flags."""
     base = Path(project).resolve()
     artifacts_rel = load_project_paths(base)['artifacts_root']
@@ -382,6 +384,7 @@ def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
             'tests': (folder / 'test-specification.md').is_file(),
             'verification': (folder / 'verification-report.md').is_file(),
         }
+        data, details = None, {}
         task_summary = None
         stale_tasks = []
         ready = None
@@ -403,14 +406,27 @@ def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
                     elif state == 'passed':
                         counts['verified_passed'] += 1
                 task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
+            if resume:
+                details = resume_details(base, folder, wid, data, ready)
             nxt = next_step(base, wid, _readiness=ready)
+            if resume:
+                for tid, state in details['start_receipts'].items():
+                    if state == 'REVIEW_REQUIRED':
+                        nxt['blockers'].append(tid + ': confirm current actor, approval and start authorization')
+                if any(issue['blocking'] for issue in details['recovery']):
+                    nxt['blockers'].append('Inspect interrupted writes before continuing; do not replay checks')
+                if details['delta'] in ('STALE_BASE', 'REVIEW_REQUIRED'):
+                    nxt['blockers'].append('Resolve living specification drift')
+                if nxt['blockers'] and nxt['delivery_status'] in ('READY', 'IN_PROGRESS', 'VERIFIED'):
+                    nxt.update(delivery_status='REVIEW_REQUIRED', recommended_next_manual_skill=None,
+                               reason=nxt['blockers'][0])
         except (ValueError, OSError) as exc:
             task_summary = {'error': str(exc)}
             nxt = {'delivery_status': 'INCONSISTENT', 'reason': str(exc), 'blockers': [str(exc)]}
         items.append({
             'work_id': wid,
             'path': folder.relative_to(base).as_posix(),
-            'stages': stages,
+            'stages': stages, **details,
             'tasks': task_summary,
             'stale_tasks': stale_tasks,
             'delivery_status': nxt['delivery_status'], 'action_task_id': nxt.get('action_task_id'),
@@ -428,3 +444,13 @@ def workspace_status(project: Path | str, work_id: str | None = None) -> dict:
         'state_mutated': False,
         'next_skill_auto_invoked': False,
     }
+
+
+def resume(project, wid):
+    result = workspace_status(Path(project).resolve(), wid, resume=True)
+    result['git'] = git_snapshot(project)
+    item = result['items'][0]
+    if (item['delivery_status'] in ('INCONSISTENT', 'STALE', 'VERIFICATION_BLOCKED', 'REWORK_REQUIRED')
+            or item['blockers'] or item.get('recovery') or item.get('task_issues')):
+        result['status'] = 'REVIEW_REQUIRED'
+    return result

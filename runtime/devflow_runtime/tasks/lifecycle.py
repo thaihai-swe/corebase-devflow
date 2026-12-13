@@ -1,22 +1,17 @@
-"""Field ownership, task transitions, freshness diff diagnostics, and E2E check/verify helpers."""
+"""Authorized task transitions and independent verification."""
 from __future__ import annotations
-
 import copy
-import datetime
-import hashlib
 import json
-import os
-import re
-import uuid
 from pathlib import Path
-
-from ..common import bounded_command, bounded_read, json_object, resolve_task_file, valid_identifier
+from ..common import json_object
 from ..errors import DevFlowError
-from ..limits import (MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES,
-                      MAX_SNAPSHOT_ENTRIES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_FILE_BYTES, MAX_SNAPSHOT_TOTAL_BYTES)
+from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES
 from .schema import local, shape, text, validate, validate_changed_file
 from .store import atomic, digest
-from .authorization import authorize, receipt, rework_basis
+from .authorization import authorize, rework_basis
+from .evidence import check_scope, current_checks, evidence, file_digest, read_evidence, scope_digest, snapshot
+from .execution import run_check_command
+from .freshness import dependency_problem, freshness, freshness_details, quality_ready, upstream_digest, upstream_problems
 
 IMPLEMENT = 'devflow-development-implement'
 VERIFY = 'devflow-quality-verify'
@@ -42,186 +37,12 @@ def invalidate(task: dict) -> None:
         verification['status'] = 'stale'
 
 
-def snapshot(task: dict, project: Path | str) -> dict:
-    refs = set(task['execution']['changed_files'])
-    base = Path(project).resolve()
-    visited = 0
-    for target in task['spec']['targets']:
-        path = local(base, target)
-        if not path.is_dir():
-            refs.add(target)
-            continue
-        pending = [path]
-        while pending:
-            with os.scandir(pending.pop()) as children:
-                for child in children:
-                    visited += 1
-                    if visited > MAX_SNAPSHOT_ENTRIES:
-                        raise ValueError('Target traversal limit exceeded; narrow task targets')
-                    if child.is_symlink():
-                        raise ValueError('Symlink in scoped target: ' + child.path)
-                    if child.is_dir(follow_symlinks=False):
-                        pending.append(child.path)
-                    elif child.is_file(follow_symlinks=False):
-                        refs.add(Path(child.path).relative_to(base).as_posix())
-                        if len(refs) > MAX_SNAPSHOT_FILES:
-                            raise ValueError('Target scope exceeds file limit; narrow task targets')
-    if len(refs) > MAX_SNAPSHOT_FILES:
-        raise ValueError('Target scope exceeds file limit; narrow task targets')
-    result, remaining = {}, MAX_SNAPSHOT_TOTAL_BYTES
-    for ref in sorted(refs):
-        path = local(base, ref)
-        if not path.is_file():
-            result[ref] = 'MISSING'
-            continue
-        result[ref], consumed = file_digest(path, min(MAX_SNAPSHOT_FILE_BYTES, remaining))
-        remaining -= consumed
-    return result
-
-
-def file_digest(path: Path, maximum: int) -> tuple[str, int]:
-    def identity(st):
-        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
-
-    sha, size = hashlib.sha256(), 0
-    with path.open('rb') as stream:
-        initial = os.fstat(stream.fileno())
-        if initial.st_size > maximum:
-            raise ValueError('File exceeds remaining digest byte limit: ' + path.name)
-        while chunk := stream.read(min(65536, maximum - size + 1)):
-            size += len(chunk)
-            if size > maximum:
-                raise ValueError('File exceeds remaining digest byte limit: ' + path.name)
-            sha.update(chunk)
-        if identity(initial) != identity(os.fstat(stream.fileno())) or identity(initial) != identity(path.stat()):
-            raise ValueError('File changed while hashing: ' + path.name)
-    return sha.hexdigest(), size
-
-
-def scope_digest(files: dict) -> str:
-    return 'sha256:' + digest(json.dumps(files, sort_keys=True).encode('utf-8'))
-
-
-def read_evidence(path: Path, maximum: int = MAX_EVIDENCE_BYTES) -> bytes:
-    raw = bounded_read(path, maximum + 1)
-    if not raw or len(raw) > maximum:
-        raise ValueError('Evidence is empty or exceeds byte limit: ' + path.name)
-    return raw
-
-
-def check_scope(check: dict, current_scope: str) -> None:
-    recorded = check.get('scope_sha256')
-    if (recorded is None and check['evidence'] == f'evidence/{check["id"]}.log'
-            and re.fullmatch(r'sha256:[a-f0-9]{64}', check['revision'])):
-        recorded = check['revision']
-    if recorded is not None and recorded != current_scope:
-        raise ValueError('Passing check is stale for the current task scope; rerun the check')
-
-
-def current_checks(execution: dict, revision: str) -> list[dict]:
-    latest = {}
-    for check in execution['checks']:
-        if check['revision'] == revision:
-            latest[check['command']] = check
-    return list(latest.values())
-
-
-def evidence(work: Path | str, check: dict, maximum: int = MAX_EVIDENCE_BYTES) -> int:
-    if check['evidence'] is None:
-        raise ValueError('Missing execution evidence')
-    path = local(work, check['evidence'], True)
-    observed, size = file_digest(path, min(maximum, MAX_EVIDENCE_BYTES))
-    if not size or observed != check['sha256']:
-        raise ValueError('Missing, empty or changed execution evidence: ' + check['evidence'])
-    return size
-
-
-def quality_ready(project: Path | str, work_id: str, identifier: str, *, _state=None) -> bool:
-    config = local(project, '.corebase-devflow/config/quality-gates.json')
-    if not config.is_file():
-        return True
-    from ..quality import evaluate
-    result = evaluate(project, work_id, task_id=identifier, check_verification=False, _state=_state)
-    required = [g for g in result.get('gates', []) if g['applicability'] == 'required']
-    return not required or result['status'] == 'PASS'
-
-
-def freshness_details(task: dict, work: Path | str, project: Path | str, *, _state=None) -> tuple[bool, list[dict]]:
-    """Return (is_fresh, stale_reasons) identifying exact files/digests that invalidated verification."""
-    verification = task['verification']
-    if verification['status'] not in ('passed', 'failed', 'blocked'):
-        return True, []
-    reasons = []
-    try:
-        if verification['status'] == 'passed' and local(project, '.corebase-devflow/config/quality-gates.json').is_file():
-            if _state is None:
-                from .store import load
-                data, _ = load(resolve_task_file(work), project)
-                _state = (data, work)
-            data, _ = _state
-            if not quality_ready(project, data['work_id'], task['id'], _state=_state):
-                reasons.append({'path': '.corebase-devflow/config/quality-gates.json', 'reason': 'Required quality gate is not current PASS'})
-        if verification['revision'] != task['execution']['revision']:
-            reasons.append({'path': 'execution.revision', 'reason': 'Execution revision changed',
-                            'expected': verification['revision'], 'actual': task['execution']['revision']})
-        expected_snap = verification.get('snapshot') or {}
-        actual_snap = snapshot(task, project)
-        if expected_snap != actual_snap:
-            for path in sorted(set(expected_snap) | set(actual_snap)):
-                if expected_snap.get(path) != actual_snap.get(path):
-                    reasons.append({'path': path, 'reason': 'Scoped file changed since verification',
-                                    'expected': expected_snap.get(path, 'ABSENT'), 'actual': actual_snap.get(path, 'ABSENT')})
-        current_scope = scope_digest(actual_snap)
-        for check in current_checks(task['execution'], verification['revision']):
-            if check['result'] == 'PASS':
-                try:
-                    check_scope(check, current_scope)
-                except ValueError as exc:
-                    reasons.append({'path': check['evidence'], 'reason': str(exc)})
-        report = local(work, verification['report'], True)
-        obs_report, total = file_digest(report, MAX_EVIDENCE_BYTES)
-        if obs_report != verification.get('report_sha256'):
-            reasons.append({'path': verification['report'], 'reason': 'Verification report digest changed',
-                            'expected': verification.get('report_sha256'), 'actual': obs_report})
-        receipt_path = local(project, verification['receipt'], True)
-        obs_receipt, size = file_digest(receipt_path, MAX_RECEIPT_BYTES)
-        total += size
-        if obs_receipt != verification.get('receipt_sha256'):
-            reasons.append({'path': verification['receipt'], 'reason': 'Evaluation receipt digest changed',
-                            'expected': verification.get('receipt_sha256'), 'actual': obs_receipt})
-        evaluation = receipt(project, verification['receipt'])
-        entries = evaluation.get('evidence', [])
-        executed = [check for check in task['execution']['checks'] if check['result'] in ('PASS', 'FAIL')]
-        if len(entries) + len(executed) > MAX_FRESHNESS_ENTRIES:
-            raise ValueError('Evidence freshness entry limit exceeded')
-        for entry in entries:
-            independent = local(work, entry['path'], True)
-            obs, size = file_digest(independent, min(MAX_EVIDENCE_BYTES, MAX_FRESHNESS_TOTAL_BYTES - total))
-            total += size
-            if obs != entry['sha256']:
-                reasons.append({'path': entry['path'], 'reason': 'Independent evidence digest changed',
-                                'expected': entry['sha256'], 'actual': obs})
-        for check in executed:
-            try:
-                total += evidence(work, check, MAX_FRESHNESS_TOTAL_BYTES - total)
-            except (ValueError, OSError) as exc:
-                reasons.append({'path': str(check.get('evidence')), 'reason': str(exc)})
-    except (ValueError, OSError) as exc:
-        reasons.append({'path': str(work), 'reason': str(exc)})
-    return (not reasons), reasons
-
-
-def freshness(task: dict, work: Path | str, project: Path | str, *, _state=None) -> bool:
-    is_fresh, _ = freshness_details(task, work, project, _state=_state)
-    return is_fresh
-
-
-def dependency_problem(task, state):
-    if task['execution']['status'] != 'implemented':
-        return 'Dependency not implemented'
-    if state in ('failed', 'blocked', 'stale'):
-        return 'Dependency verification is ' + state
-    return None
+def require_dependencies(task, data, work, project):
+    problems = upstream_problems(task, data, work, project)
+    if problems:
+        issue = problems[0]
+        raise DevFlowError('DF_ERR_DEPENDENCY', issue['reason'] + ': ' + issue['path'],
+                           'Resolve the upstream task first.')
 
 
 def execution_update(data: dict, identifier: str, action: str, project: Path | str, work: Path | str,
@@ -233,6 +54,8 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
     authorize(data, identifier, project, data['plan']['approval_ref'], 'approve', 'reviewer')
     execution = task['execution']
     state = execution['status']
+    if action in ('start', 'progress', 'check', 'finish'):
+        require_dependencies(task, data, work, project)
     if action == 'start':
         if state == 'in_progress':
             if execution.get('actor') != auth['actor']:
@@ -247,12 +70,6 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
                                'Obtain explicit rework permission for the current named task.')
         if not task['spec']['targets'] or not task['spec']['ac'] or not task['spec']['tests']:
             raise ValueError('Task readiness requires bounded targets and resolved AC/test references')
-        for dep in task['spec']['depends_on']:
-            parent = selected(data, dep)
-            review = parent['verification']['status'] if freshness(parent, work, project, _state=(data, work)) else 'stale'
-            problem = dependency_problem(parent, review)
-            if problem:
-                raise DevFlowError('DF_ERR_DEPENDENCY', problem + ': ' + dep, 'Resolve the upstream task first.')
         previous_plan_revision = execution.get('plan_revision')
         archive(execution)
         invalidate(task)
@@ -308,66 +125,6 @@ def execution_update(data: dict, identifier: str, action: str, project: Path | s
             execution.update(status='implemented', revision=values['revision'], snapshot=current_snapshot)
     else:
         raise ValueError('Unknown execution action')
-
-
-def run_check_command(project: Path | str, work: Path, task: dict, command: list[str],
-                      run_id: str | None = None, timeout: int = 120) -> dict:
-    """Execute an authorized non-shell command, capture log, and build a check receipt."""
-    import platform
-    import shlex
-    from ..context.sources import redact, redact_command
-
-    if not isinstance(command, list) or not command or not all(isinstance(arg, str) for arg in command) or not command[0]:
-        raise ValueError('Provide a command after -- for task check --run')
-    if Path(command[0]).name.lower() in ('sh', 'bash', 'zsh', 'fish', 'cmd', 'cmd.exe', 'powershell', 'pwsh'):
-        raise ValueError('Direct shell execution is unsupported; pass the test executable directly')
-    if any(any(tok in arg for tok in ('\x00', '\n', '`', '$(', '&&', '||', ';', '>', '<')) for arg in command):
-        raise ValueError('Shell metacharacters are unsupported in task check --run')
-    if type(timeout) is not int or not 1 <= timeout <= 600:
-        raise ValueError('Timeout must be 1..600 seconds')
-    cid = run_id or ('RUN-' + uuid.uuid4().hex[:8].upper())
-    if not valid_identifier(cid):
-        raise ValueError('Invalid run ID')
-    snap_digest = scope_digest(snapshot(task, project))
-    timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
-    log_rel = f'evidence/{cid}.log'
-    log_path = local(work, log_rel)
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        with log_path.open('xb') as reserved:
-            reserved.write(b'Check reserved; execution evidence not finalized.\n')
-    except FileExistsError as exc:
-        raise ValueError('Check evidence already exists; use a new run ID') from exc
-    outcome, exit_code = 'BLOCKED', None
-    try:
-        capture = bounded_command(command, project, timeout=timeout, maximum=MAX_EVIDENCE_BYTES, merge=True)
-        exit_code, reason = capture.exit_code, capture.interruption
-        output = capture.stdout.decode('utf-8', errors='replace')
-        if reason is None:
-            try:
-                if scope_digest(snapshot(task, project)) != snap_digest:
-                    reason = 'TASK_SCOPE_CHANGED'
-            except (ValueError, OSError):
-                reason = 'TASK_SCOPE_UNAVAILABLE'
-        if reason is None:
-            outcome = 'PASS' if exit_code == 0 else 'FAIL'
-    except OSError:
-        reason, output = 'COMMAND_UNAVAILABLE', ''
-    message = (f'interruption={reason}\n' if reason else '') + (output or f'exit_code={exit_code}\n')
-    raw = redact(message).encode('utf-8')[:MAX_EVIDENCE_BYTES].decode('utf-8', errors='ignore').encode('utf-8')
-    atomic(log_path, raw)
-    return {
-        'id': cid,
-        'command': shlex.join(redact_command(command)),
-        'exit_code': exit_code,
-        'result': outcome,
-        'revision': snap_digest,
-        'scope_sha256': snap_digest,
-        'environment': f'{platform.system()} Python {platform.python_version()}',
-        'timestamp': timestamp,
-        'evidence': log_rel,
-        'sha256': digest(raw),
-    }
 
 
 def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
@@ -427,6 +184,7 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         raise ValueError('Report and receipt AC outcomes disagree')
     text(evaluation['findings'], 'independent findings')
     if evaluation['result'] == 'passed':
+        require_dependencies(task, data, work, project)
         from ..validators.artifacts import check_work_artifacts
         problems = [f['message'] for f in check_work_artifacts(project, data['work_id'])
                     if f['severity'] == 'MUST_BLOCK' and f['path'].endswith('/verification-report.md')]
@@ -447,6 +205,12 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
     eval_digest = digest(eval_bytes)
     if verification.get('receipt_sha256') == eval_digest and verification['status'] == evaluation['result'] and freshness(task, work, project, _state=(data, work)):
         return
+    if evaluation['result'] == 'passed' and task['spec']['depends_on']:
+        baseline = upstream_digest(task, data)
+        for record in [verification, *verification.get('history', [])]:
+            if (isinstance(record, dict) and record.get('receipt_sha256') == eval_digest
+                    and record.get('upstream_digest', baseline) != baseline):
+                raise ValueError('Upstream implementation changed; provide fresh independent evidence')
     report_snapshot = 'evidence/verification-' + report_digest + '.md'
     archive_path = local(work, report_snapshot)
     archive_path.parent.mkdir(exist_ok=True)
@@ -471,6 +235,8 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
         actor=auth['actor'],
         snapshot=task_files,
     )
+    if task['spec']['depends_on']:
+        verification['upstream_digest'] = upstream_digest(task, data)
     if not freshness(task, work, project, _state=(data, work)):
         raise ValueError('Evidence or source changed during evaluation; reload and re-evaluate')
 

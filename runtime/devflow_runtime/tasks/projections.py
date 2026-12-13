@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .lifecycle import IMPLEMENT, VERIFY, dependency_problem, freshness, freshness_details, selected
+from .lifecycle import IMPLEMENT, VERIFY, selected
+from .freshness import freshness_details, upstream_problems
 
 
 def view(data: dict, task: dict, token: str, work: Path, project: Path,
@@ -36,21 +37,23 @@ def view(data: dict, task: dict, token: str, work: Path, project: Path,
 
 def next_ready_task(data: dict, work: Path | str, project: Path | str, token: str = '') -> dict:
     """Deterministically select the next unblocked task (in_progress first, else first ready pending task)."""
-    by_id = {t['id']: t for t in data['tasks']}
-    reviews = {t['id']: t['verification']['status'] if freshness(t, work, project, _state=(data, work)) else 'stale'
-               for t in data['tasks'] if t['execution']['status'] == 'implemented'}
-    in_progress = [t for t in data['tasks'] if t['execution']['status'] == 'in_progress']
-    ready_pending = [
-        t for t in data['tasks']
-        if t['execution']['status'] == 'pending'
-        and all(not dependency_problem(by_id[dep], reviews.get(dep)) for dep in t['spec']['depends_on'])
-    ]
-    ready_ids = {t['id'] for t in ready_pending}
-    blocked_ids = [
-        t['id'] for t in data['tasks']
-        if t['execution']['status'] == 'blocked'
-        or (t['execution']['status'] == 'pending' and t['id'] not in ready_ids)
-    ]
+    cache = {}
+    reviews, ready_pending, in_progress, blocked_ids, issues = {}, [], [], [], {}
+    for task in data['tasks']:
+        tid = task['id']
+        state = task['execution']['status']
+        if state == 'implemented':
+            fresh, reasons = freshness_details(task, work, project, _state=(data, work), _cache=cache)
+            reviews[tid] = task['verification']['status'] if fresh else 'stale'
+            if reasons:
+                issues[tid] = reasons
+            continue
+        problems = upstream_problems(task, data, work, project, cache)
+        if problems or state == 'blocked':
+            blocked_ids.append(tid)
+            issues[tid] = problems or [{'path': tid, 'reason': msg} for msg in task['execution']['blockers']]
+        else:
+            (in_progress if state == 'in_progress' else ready_pending).append(task)
     all_done = len(reviews) == len(data['tasks'])
     chosen = in_progress[0] if in_progress else (ready_pending[0] if ready_pending else None)
     blockers = []
@@ -89,9 +92,8 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
             suggested.append(f'corebase-devflow task check {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE --run -- <test-cmd>')
     elif not all_done and not {'blocked', 'stale'}.intersection(reviews.values()):
         delivery = 'BLOCKED'
-        blocked = next(t for t in data['tasks'] if t['execution']['status'] == 'blocked')
-        action_id = blocked['id']
-        reason = action_id + ': resolve blocker before resuming: ' + '; '.join(blocked['execution']['blockers'])
+        action_id = next((t['id'] for t in data['tasks'] if t['execution']['status'] == 'blocked'), blocked_ids[0])
+        reason = action_id + ': resolve blocker before resuming: ' + '; '.join(row['reason'] for row in issues[action_id])
         blockers.append(reason)
     else:
         delivery, skill, reason = 'VERIFIED', 'devflow-quality-release', 'All tasks have current independent PASS; release not authorized'
@@ -119,7 +121,7 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
         'title': chosen['title'] if chosen else None,
         'execution_status': chosen['execution']['status'] if chosen else None,
         'ready_tasks': [t['id'] for t in in_progress + ready_pending],
-        'blocked_tasks': blocked_ids,
+        'blocked_tasks': blocked_ids, 'task_issues': issues,
         'blockers': blockers,
         'suggested_commands': suggested,
         'approval': 'NOT_EVALUATED',

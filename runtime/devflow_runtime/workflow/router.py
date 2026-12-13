@@ -11,7 +11,7 @@ PROFILES = {
     'quick': {
         'skills': ['devflow-engineering-specify', 'devflow-development-implement', 'devflow-quality-verify'],
         'estimated_artifact_count': 2,
-        'recommended_scope': 'Localized change (<3 files), clear cause, no security/data/public-contract risk',
+        'recommended_scope': 'Localized change with confirmed scope, clear cause, no security/data/public-contract risk',
     },
     'standard': {
         'skills': ['devflow-engineering-specify', 'devflow-engineering-design', 'devflow-engineering-tests',
@@ -36,15 +36,29 @@ PROFILES = {
 }
 
 
-def route(profile: str, risk_flags=()) -> dict:
-    if profile not in PROFILES:
+def route(profile: str, risk_flags=(), signals=()) -> dict:
+    if profile not in (*PROFILES, 'auto', 'lightweight', 'comprehensive'):
         raise ValueError('Unknown workflow profile')
+    requested = profile
+    signals = sorted(set(signals))
+    profile = {'lightweight': 'quick', 'comprehensive': 'full'}.get(profile, profile)
+    if profile == 'auto':
+        profile = 'quick' if signals == ['localized'] else 'standard'
+    if 'unknown-cause' in signals:
+        profile = 'debug' if profile not in ('full', 'high-risk') else profile
+    if 'architecture' in signals or 'multi-milestone' in signals:
+        profile = 'full'
+    if profile == 'quick' and set(signals) - {'localized'}:
+        profile = 'standard'
     risks = sorted(set(risk_flags))
     selected = 'high-risk' if risks and profile in ('quick', 'standard') else profile
     meta = PROFILES[selected]
-    high_risk = bool(risks) or profile == 'high-risk'
+    high_risk = bool(risks) or requested == 'high-risk'
     skills = list(meta['skills'])
     artifact_count = meta['estimated_artifact_count']
+    if 'unknown-cause' in signals and selected != 'debug':
+        skills.insert(0, 'devflow-engineering-investigate')
+        artifact_count += 1
     if high_risk and profile == 'debug':
         skills = skills[:1] + PROFILES['high-risk']['skills']
         artifact_count = PROFILES['high-risk']['estimated_artifact_count'] + 1
@@ -59,7 +73,9 @@ def route(profile: str, risk_flags=()) -> dict:
                                'when': 'The work is part of an intended release or production rollout'})
     return {
         'schema': 'devflow-workflow-route-v2',
-        'requested': profile,
+        'requested': requested, 'signals': signals,
+        'depth': ('comprehensive' if high_risk or selected == 'full' else
+                  'lightweight' if selected == 'quick' else 'standard'),
         'recommended': selected,
         'skills': skills,
         'expected_manual_invocations': len(skills),

@@ -9,12 +9,14 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 | Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |
 | Adopter project layout & artifacts | [Artifacts & adopter layout](../reference/artifacts.md) |
 
+See [reference evaluation](reference-evaluation.md) for the local example, upstream comparisons and scenario rubrics.
+
 ## Verify changes
 
 Run from the kit root with Python 3.9 or later.
 
 ```bash
-# Aggregate: contracts, assessment, tests, dry-run scenarios and both installed layouts (no live models)
+# Aggregate: contracts, assessment, tests, dry-run scenarios and Codex, Claude and OpenCode installed layouts (no live models)
 python3 tools/assess_quality.py --offline-suite
 
 # Individual diagnostics

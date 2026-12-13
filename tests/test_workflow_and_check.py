@@ -160,6 +160,22 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(prev['status'], 'PREVIEW_ONLY')
             self.assertIn('30 days', prev['diff'])
 
+            # A concurrent edit after preview must survive an attempted apply.
+            from unittest.mock import patch
+            from devflow_runtime.workflow import living_specs
+            work_req.write_text(req_doc, encoding='utf-8')
+
+            def edit_after_preview(*args, **kwargs):
+                proposal = delta_preview(*args, **kwargs)
+                srs.write_text(srs_text + 'Concurrent edit.\n', encoding='utf-8')
+                return proposal
+
+            with patch.object(living_specs, 'preview', edit_after_preview):
+                with self.assertRaisesRegex(ValueError, 'changed during application'):
+                    living_specs.apply_delta(p, 'FEAT-001', 'reviewer')
+            self.assertIn('Concurrent edit.', srs.read_text())
+            self.assertFalse(list(srs.parent.glob('.srs-*.tmp')))
+
             # Stale base SHA rejected
             stale = delta_preview(tmp, 'FEAT-001', req_doc.replace(base_sha, 'sha256:' + '0' * 64))
             self.assertEqual(stale['status'], 'STALE_BASE')

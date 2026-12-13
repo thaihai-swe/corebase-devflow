@@ -20,6 +20,7 @@ class KnowledgeMap:
         for path in paths:
             safe_file(self.base, path, False)
         self.digests = {}
+        self.declarations = {}
         self.findings = []
         self.result = {'documents': [], 'edges': [], 'standards': [], 'approval': 'NOT_EVALUATED'}
 
@@ -50,6 +51,10 @@ class KnowledgeMap:
             state = 'UNKNOWN'
         else:
             state = 'CURRENT_AS_CHECKED' if observed == expected else 'CHANGED'
+            first_doc, first_digest = self.declarations.setdefault(path, (doc, expected))
+            if first_digest != expected:
+                self.warn(doc, 'KNOWLEDGE_BASELINE_CONFLICT',
+                          f'{path}: different recorded revision in {first_doc}; reconcile with owners')
         self.edge(doc, path, kind, state, observed)
         if state != 'CURRENT_AS_CHECKED':
             self.warn(doc, 'KNOWLEDGE_' + state, f'{path}: review source and dependent claims with the document owner')

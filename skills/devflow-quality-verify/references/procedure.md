@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Add `--check` to the entry command. With a ledger, add `--task-id T001` (only if unknown, select via `task list --work-id ID --verification-pending`). Without a ledger, bind scoped code and evidence.
+Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --work-id ID --verification-pending`). Otherwise bind code and evidence. Challenge each AC independently: check negative cases, retries, rollback and side effects, including zero-value writes.
 
 ## Work method
 

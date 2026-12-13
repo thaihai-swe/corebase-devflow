@@ -22,6 +22,7 @@ INTEGER_FIELDS = {
     'turns', 'elapsed_ms', 'tool_calls', 'human_interventions',
     'acceptance_passed', 'acceptance_total', 'attempt_count',
 }
+METHOD_ARMS = ('baseline', 'devflow', 'superpowers', 'spec_kit', 'openspec', 'gsd')
 INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
 TRIAL_KEYS = ('scenario', 'task_id', 'baseline_revision', 'rubric_digest', 'environment', 'host_model', 'cache_condition')
 REVIEW_OUTCOMES = ('ACCEPTED', 'REJECTED', 'NOT_REVIEWED')
@@ -56,13 +57,16 @@ def trial_observations(run: dict) -> dict:
         raise ValueError('Disjoint cache reads and writes cannot exceed normalized total input')
     if observed['output_cost_usd'] is not None and observed['cost_usd'] is not None and observed['output_cost_usd'] > observed['cost_usd']:
         raise ValueError('output_cost_usd cannot exceed total cost_usd')
+    observed['uncached_input_tokens'] = (observed['input_tokens'] - observed['cached_input_tokens']
+                                         if observed['input_tokens'] is not None and observed['cached_input_tokens'] is not None
+                                         else None)
     return observed
 
 
 def summarize_trials(runs: list[dict]) -> dict:
     accepted = sum(run['review_outcome'] == 'ACCEPTED' for run in runs)
     metrics = {}
-    for field in TRIAL_FIELDS:
+    for field in (*TRIAL_FIELDS, 'uncached_input_tokens'):
         values = [run['observations'][field] for run in runs if run['observations'][field] is not None]
         metrics[field] = {'measured_trials': len(values), 'median': statistics.median(values) if values else 'NOT_MEASURED'}
     costs = [run['observations']['cost_usd'] for run in runs]
@@ -76,12 +80,14 @@ def summarize_trials(runs: list[dict]) -> dict:
     ]
     return {
         'trial_count': len(runs),
+        'first_pass_acceptance_rate': sum(r['review_outcome'] == 'ACCEPTED' and r['attempt_count'] == 1
+                                          for r in runs) / len(runs) if runs else 'NOT_MEASURED',
         'acceptance_rate': accepted / len(runs) if runs else 'NOT_MEASURED',
         'extra_attempts': sum(run['attempt_count'] - 1 for run in runs),
         **{field + '_per_accepted_task': (
             sum(run['observations'][field] for run in runs) / accepted
             if accepted and metrics[field]['measured_trials'] == len(runs) else 'NOT_MEASURED'
-        ) for field in ('elapsed_ms', 'human_interventions', 'tool_calls')},
+        ) for field in ('elapsed_ms', 'human_interventions', 'tool_calls', 'uncached_input_tokens')},
         'attempt_count': sum(run['attempt_count'] for run in runs),
         'states': {state: sum(run['status'] == state for run in runs) for state in TRIAL_STATES},
         'review_outcomes': {outcome: sum(run['review_outcome'] == outcome for run in runs) for outcome in REVIEW_OUTCOMES},
@@ -115,7 +121,7 @@ def evaluate(data: dict) -> dict:
         ids.add(run['run_id'])
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', run['rubric_digest']):
             raise ValueError('rubric_digest must be sha256:<64 hex>')
-        if run.get('approach') not in INTEGRATION_ARMS + ('lightweight', 'structured'):
+        if run.get('approach') not in INTEGRATION_ARMS + METHOD_ARMS + ('lightweight', 'structured'):
             raise ValueError('Unknown pilot approach')
         if run.get('status') not in TRIAL_STATES or run.get('review_outcome') not in REVIEW_OUTCOMES:
             raise ValueError('Invalid trial status or review_outcome')
@@ -138,6 +144,8 @@ def evaluate(data: dict) -> dict:
             required = {'baseline', 'lightweight', 'structured'}
         if set(INTEGRATION_ARMS[2:]) & approaches.keys():
             required.update(INTEGRATION_ARMS)
+        if set(METHOD_ARMS[2:]) & approaches.keys():
+            required.update(METHOD_ARMS)
         if not required.issubset(approaches):
             unmatched.append(dict(label, **{name + '_trials': len(approaches.get(name, []))
                                             for name in sorted(required | approaches.keys())}))
