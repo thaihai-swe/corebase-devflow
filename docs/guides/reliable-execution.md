@@ -15,3 +15,15 @@ Dependencies ready? → targets distinct? → authority current?
 ```
 
 [Related diagrams and sources](../visualizations/README.md#06-artifacts-and-traceability)
+
+## Engineering status
+
+Ask: “Show engineering status for FEAT-001. Which criteria lack fresh verification, and what should I review first?” From the installed project root:
+
+```bash
+./.corebase-devflow/bin/corebase-devflow workflow status --work-id FEAT-001 --engineering --format slim
+```
+
+Read the specification counts first. Then compare planned tests with fresh passes. If one of two criteria has a passing task and the other has no task, ledger coverage can show **1/1** while the engineering view shows **passed=1, unmapped=1**. A missing task is not a failed test. Inspect the scope before creating more work.
+
+Omit `--format slim` for the full map and findings. Project knowledge covers the repository, not just this feature. Add `--release R1-books` only for an applicable release folder. Absent release input means **not evaluated**. This view runs no tests and grants no approval. See [status semantics](../reference/cli-and-api.md#engineering-status).

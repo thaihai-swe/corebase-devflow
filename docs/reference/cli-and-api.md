@@ -140,3 +140,13 @@ Blocking findings return exit 3. A structural pass does not establish business c
 ### Operational review
 
 `check --release R1-books` reads `artifacts/releases/R1-books/release-readiness.md` under the configured artifacts root. Fill the **Operational evidence** table with owners, evidence references and observed outcomes for deployment rehearsal, rollback, migration, monitoring, alerting, support, security and smoke tests. After separately authorized deployment, add `--post-release` to require the deployed revision, observed behavior, incidents and knowledge reconciliation. Only migration and incidents permit `NOT_APPLICABLE` with a reason. The check examines declarations, not evidence contents. Exit 3 means missing or unresolved evidence. It never deploys, changes release state or grants sign-off.
+
+## Engineering status
+
+`check --work-id ID --spec` includes `specification` for resolved work: requirement IDs, uncovered requirements, open decisions, plan presence and criterion-to-requirement/test links. Only structurally valid test rows contribute links. Semantic review stays `NOT_EVALUATED`.
+
+`workflow status --work-id ID --engineering [--release FOLDER] [--format slim]` joins this map with ledger state in `items[0].engineering`. Without the flag, standard status is unchanged. The release argument selects a single directory under the configured releases root; it does not establish that this work belongs to that release.
+
+- `planned` counts declared criteria with a planned test, not executed tests. `verification` groups all declared criteria. Failed takes precedence over stale, then blocked, then not run. A pass requires all linked tasks to have fresh passing verification. No tasks means unmapped. Undeclared ledger IDs are reported separately.
+- `project_knowledge` lists repository-wide changed sources and diagnostics. No observed links is not proof of freshness. `release` is a structural pre-release check only; use `check --release FOLDER --post-release` for subsequent observations.
+- Exit 3 signals review of blocking findings, conflicting ledger references, existing blockers, verification issues, uncovered task mappings in an existing ledger or release gaps. Read `next_action` and inspect all findings before continuing. Exit 0 is not acceptance or permission to deploy. Invalid inputs return an error. No task, approval or evidence is written.

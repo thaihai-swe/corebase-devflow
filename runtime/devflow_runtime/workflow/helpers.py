@@ -355,11 +355,13 @@ def set_delta(project: Path | str, work_id: str, delta_file: str) -> dict:
     return {'status': 'UPDATED', 'path': req.relative_to(base).as_posix(), 'work_id': work_id}
 
 
-def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False) -> dict:
+def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False, engineering=False, release=None) -> dict:
     """Read-only dashboard summarizing active work items, stage completeness, task progress, and stale flags."""
     base = Path(project).resolve()
     artifacts_rel = load_project_paths(base)['artifacts_root']
     artifacts_dir = base / artifacts_rel
+    if engineering and (not work_id or resume):
+        raise ValueError('Engineering status requires a single work ID')
     items = []
     if work_id:
         folders = [resolve_feature_workspace(base, work_id)]
@@ -440,9 +442,25 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
             'recommended_next_manual_skill': nxt.get('recommended_next_manual_skill'),
             'reason': nxt.get('reason'),
         })
+    status = 'OK'
+    if engineering:
+        from .overview import engineering_action, engineering_status
+        item = items[0]
+        if task_summary and 'error' in task_summary:
+            raise ValueError(task_summary['error'])
+        report = engineering_status(base, wid, data, item['verification_states'], release)
+        item['engineering'] = report
+        action = engineering_action(report, item)
+        report['next_action'] = action or item['reason']
+        if action:
+            status = 'REVIEW_REQUIRED'
+            item.update(delivery_status=status, recommended_next_manual_skill=None,
+                        action_task_id=None, reason=action)
+            if action not in item['blockers']:
+                item['blockers'].append(action)
     return {
         'schema': 'devflow-workspace-status-v1',
-        'status': 'OK',
+        'status': status,
         'artifacts_root': artifacts_rel,
         'work_count': len(items),
         'items': items,

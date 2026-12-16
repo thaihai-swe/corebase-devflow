@@ -22,6 +22,8 @@ def main(argv=None) -> int:
         'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
     ))
     parser.add_argument('--project', default='.')
+    parser.add_argument('--engineering', action='store_true', help='Review a single work item against declared criteria')
+    parser.add_argument('--release', help='Include pre-release evidence for the named release folder')
     parser.add_argument('--module', help='Project-relative directory for targeted inventory')
     parser.add_argument('--work-id')
     parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full', 'auto',
@@ -49,6 +51,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         op = args.operation
+        if args.engineering and (op != 'status' or not args.work_id):
+            raise ValueError('--engineering requires status --work-id ID')
+        if args.release is not None and (not args.engineering or not args.release):
+            raise ValueError('--release requires --engineering and a release directory name')
         if args.module is not None and (op != 'inventory' or not args.module):
             raise ValueError('--module requires inventory and a directory')
         if args.intent and op != 'route':
@@ -58,7 +64,7 @@ def main(argv=None) -> int:
         elif op == 'inventory':
             result = inventory(args.project, args.module)
         elif op == 'status':
-            result = workspace_status(args.project, args.work_id)
+            result = workspace_status(args.project, args.work_id, engineering=args.engineering, release=args.release)
         elif op == 'init-work':
             if not args.work_type or not args.slug:
                 raise ValueError('workflow init-work requires --type FEAT|BUG|EN and --slug NAME')
@@ -109,6 +115,18 @@ def main(argv=None) -> int:
                     lines.append(f"mapped_ac_verified={ts['mapped_acs_verified']}/{ts['mapped_acs']} | "
                                  f"plan={ts['plan_approval']} | eligible_pending={parallel['eligible_pending']} | "
                                  f"overlaps={len(parallel['conflicts'])} | next={item['recommended_next_manual_skill']}")
+                if 'engineering' in item:
+                    report = item['engineering']
+                    spec = report['specification']
+                    total = len(spec['criteria'])
+                    lines.extend([
+                        f"spec: requirements={len(spec['requirements'])} criteria={total} "
+                        f"decisions={len(spec['open_decisions'])} planned={report['planned']}/{total}",
+                        'verification: ' + ' '.join(f'{k}={len(v)}' for k, v in report['verification'].items()),
+                        f"project_knowledge: changed={len(report['project_knowledge']['changed'])} "
+                        f"findings={len(report['project_knowledge']['findings'])}",
+                        f"release={report['release']['status']} | next_action={report['next_action']}",
+                    ])
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
                     lines.append(f"verified={ts.get('verified_passed', 0)} | delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")

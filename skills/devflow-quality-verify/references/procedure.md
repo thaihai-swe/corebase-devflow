@@ -6,7 +6,8 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 
 ## Work method
 
-1. **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
+1. Use `workflow status --work-id ID --engineering` to identify gaps, not as independent evidence.
+   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
 2. **Axis 1 — Specification:** Verify accepted requirements/ACs match objective and constraints; map each AC to planned tests and observed evidence.
 3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/project/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
 4. **Evidence & test adequacy:** Verify commands, exit codes, logs, revisions, boundaries, and AC assertions (not mocked SUT/tautologies); flag stale/missing evidence.

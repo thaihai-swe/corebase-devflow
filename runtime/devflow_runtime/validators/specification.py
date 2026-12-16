@@ -32,6 +32,7 @@ def check_spec(texts, base, record, task_data):
 
     path = base + '/requirements.md'
     requirements, criteria = set(), {}
+    decisions = []
     for section, cells in rows(texts.get('requirements.md', '')):
         key = cells[0]
         if not key or re.fullmatch(r':?-+:?', key):
@@ -52,6 +53,7 @@ def check_spec(texts, base, record, task_data):
             criteria[key] = set(cells[4].replace(',', ' ').split()) if len(cells) == 5 else set()
         elif section == 'risks, assumptions and blockers' and key != 'Issue / Unknown':
             if len(cells) != 5 or missing(cells[3]) or cells[4].upper() not in ('RESOLVED', 'ACCEPTED', 'MITIGATED'):
+                decisions.append(key)
                 record(MUST_BLOCK, path, key + ': review owner and unresolved decision', 'SPEC_DECISION')
     if not requirements or not criteria:
         record(MUST_BLOCK, path, 'Declare requirements and acceptance criteria in the work tables', 'SPEC_EMPTY')
@@ -65,9 +67,16 @@ def check_spec(texts, base, record, task_data):
 
     check_design(texts, base, record, requirements, criteria, task_data)
 
+    review = {
+        'requirements': sorted(requirements), 'uncovered_requirements': sorted(requirements - covered),
+        'open_decisions': decisions, 'plan_present': 'test-specification.md' in texts,
+        'criteria': {ac: {'requirements': sorted(links), 'tests': []}
+                     for ac, links in sorted(criteria.items())},
+        'semantic_review': 'NOT_EVALUATED',
+    }
     # Before test planning, the specification can be reviewed on its own.
-    if 'test-specification.md' not in texts:
-        return
+    if not review['plan_present']:
+        return review
     path = base + '/test-specification.md'
     tested, tests = set(), set()
     for section, cells in rows(texts['test-specification.md']):
@@ -85,9 +94,12 @@ def check_spec(texts, base, record, task_data):
         links = set(cells[1].replace(',', ' ').split())
         if not links or links - criteria.keys():
             record(MUST_BLOCK, path, key + ': link only declared AC IDs', 'SPEC_UNKNOWN_AC')
+        for ac in sorted(links & criteria.keys()):
+            review['criteria'][ac]['tests'].append(key)
         tested.update(links)
     for key in sorted(criteria.keys() - tested):
         record(MUST_BLOCK, path, key + ': missing planned test with oracle', 'SPEC_TEST_GAP')
+    return review
 
 
 def check_design(texts, base, record, requirements, criteria, task_data):

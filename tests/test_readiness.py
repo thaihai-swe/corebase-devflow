@@ -36,6 +36,20 @@ class ReadinessTests(unittest.TestCase):
         self.assertIn('SPEC_SOURCE', self.codes(SPEC.replace('Owner interview', 'TBD')))
         self.assertIn('SPEC_DECISION', self.codes(SPEC + '| Limits | owner | price | Sam | OPEN |'))
 
+    def test_spec_review(self):
+        self.codes(SPEC + '| Limits | owner | price | Sam | OPEN |')
+        def review():
+            return run_check(self.root, 'FEAT-001', include_spec=True)['specification']
+        self.assertEqual(review()['open_decisions'], ['Limits'])
+        self.assertFalse(review()['plan_present'])
+        self.assertEqual(review()['criteria']['AC-1'], {'requirements': ['REQ-1'], 'tests': []})
+        plan = self.work / 'test-specification.md'
+        plan.write_text('## Acceptance criteria coverage\n| TEST-1 | AC-1 | unit | Cancel | TBD | reset | NOT_RUN |')
+        self.assertEqual(review()['criteria']['AC-1']['tests'], [])
+        plan.write_text(plan.read_text().replace('TBD', 'Stock +3'))
+        self.assertEqual(review()['criteria']['AC-1']['tests'], ['TEST-1'])
+        self.assertNotIn('specification', run_check(self.root, 'FEAT-001'))
+
     def test_links(self):
         self.assertEqual(self.codes(SPEC.replace('REQ-1 |\n##', 'REQ-2 |\n##')),
                          {'SPEC_UNKNOWN_REQUIREMENT', 'SPEC_AC_GAP'})
@@ -178,6 +192,17 @@ sources:
         with self.assertRaises(ValueError):
             run_check_docs(self.root, knowledge_map=True, team='../outside')
 
+    def test_engineering_coverage(self):
+        from devflow_runtime.workflow.overview import engineering_status
+        self.codes(SPEC.replace('## Risks', '| AC-2 | Retry | Twice | Count | REQ-1 |\n## Risks'))
+        data = {'tasks': [{'id': name, 'spec': {'ac': ['AC-1', 'AC-9']}} for name in ('T001', 'T002')]}
+        for state in ('passed', 'failed', 'stale', 'blocked', 'not_run'):
+            report = engineering_status(self.root, 'FEAT-001', data, {'T001': 'passed', 'T002': state})
+            self.assertEqual(report['verification'][state], ['AC-1'])
+            self.assertEqual(report['verification']['unmapped'], ['AC-2'])
+            self.assertEqual(report['undeclared_criteria'], ['AC-9'])
+            self.assertEqual(report['release']['status'], 'NOT_EVALUATED')
+
     def test_installed_commands(self):
         import json
         import subprocess
@@ -200,3 +225,14 @@ sources:
         report.parent.mkdir(parents=True)
         report.write_text('## Operational evidence\n')
         self.assertFalse(run('check', '--release', 'R1-books', code=3)['evidence_verified'])
+        args = ('workflow', 'status', '--engineering', '--work-id', 'FEAT-001')
+        before = {p: p.read_bytes() for p in self.work.iterdir()}
+        result = run(*args, '--release', 'R1-books', code=3)
+        item = result['items'][0]
+        self.assertEqual(item['engineering']['release']['status'], 'REVIEW_REQUIRED')
+        self.assertEqual(item['engineering']['verification']['not_run'], ['AC-001'])
+        self.assertIsNone(item['recommended_next_manual_skill'])
+        self.assertFalse(result['state_mutated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in self.work.iterdir()})
+        run('workflow', 'status', '--engineering', code=1)
+        run(*args, '--release', '../outside', code=1)

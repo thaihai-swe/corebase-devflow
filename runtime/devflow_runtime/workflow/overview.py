@@ -73,3 +73,57 @@ def resume_details(project, work, wid, data, ready):
     return {'delta': delta, 'recovery': findings, 'recorded_checks': checks, 'start_receipts': permissions,
             'ready_tasks': ready['ready_tasks'] if ready else [], 'blocked_tasks': ready['blocked_tasks'] if ready else [],
             'task_issues': ready['task_issues'] if ready else {}, 'expected': ready['expected'] if ready else None}
+
+
+def engineering_status(project, wid, data, states, release=None):
+    """Join declared criteria to ledger evidence without inferring approval."""
+    from ..validators.check_cli import run_check, run_check_docs
+    from ..validators.release import check_release
+
+    check = run_check(project, wid, include_spec=True)
+    spec = check['specification']
+    criteria = spec['criteria']
+    tasks = {}
+    for task in (data or {}).get('tasks', []):
+        for ac in task['spec']['ac']:
+            tasks.setdefault(ac, []).append(task['id'])
+    verification = {key: [] for key in ('failed', 'stale', 'blocked', 'not_run', 'passed', 'unmapped')}
+    for ac, row in criteria.items():
+        row['tasks'] = tasks.get(ac, [])
+        results = {states.get(tid, 'not_run') for tid in row['tasks']}
+        outcome = next((key for key in ('failed', 'stale', 'blocked') if key in results), None)
+        if not outcome:
+            outcome = 'passed' if results == {'passed'} else ('not_run' if results else 'unmapped')
+        verification[outcome].append(ac)
+    knowledge = run_check_docs(project, knowledge_map=True)
+    edges = knowledge['knowledge_map']['edges']
+    operational = {'status': 'NOT_EVALUATED'}
+    if release:
+        issues, digest = check_release(project, release)
+        operational = {'status': 'REVIEW_REQUIRED' if issues else 'STRUCTURALLY_CHECKED',
+                       'folder': release, 'digest': digest, 'findings': issues, 'evidence_verified': False}
+    return {'specification': spec, 'verification': verification,
+            'planned': sum(bool(row['tests']) for row in criteria.values()),
+            'undeclared_criteria': sorted(tasks.keys() - criteria.keys()),
+            'findings': check['findings'], 'release': operational,
+            'project_knowledge': {'edges_checked': len(edges), 'findings': knowledge['findings'],
+                                  'changed': sorted({e['to'] for e in edges if e['state'] == 'CHANGED'})}}
+
+
+def engineering_action(report, item):
+    for finding in report['findings']:
+        if finding['severity'] == 'MUST_BLOCK':
+            return finding['code'] + ': ' + finding['message']
+    if report['undeclared_criteria']:
+        return 'Reconcile undeclared ledger criterion ' + report['undeclared_criteria'][0]
+    if item['blockers']:
+        return item['blockers'][0]
+    for state, verb in [('failed', 'Review failure for'), ('stale', 'Reverify'),
+                        ('blocked', 'Resolve verification blocker for')]:
+        if report['verification'][state]:
+            return verb + ' ' + report['verification'][state][0]
+    if item['tasks'] and report['verification']['unmapped']:
+        return 'Review missing task coverage for ' + report['verification']['unmapped'][0]
+    if report['release']['status'] == 'REVIEW_REQUIRED':
+        return 'Review release evidence: ' + report['release']['findings'][0]['message']
+    return None

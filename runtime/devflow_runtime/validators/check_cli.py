@@ -59,7 +59,8 @@ def run_check(project: Path | str, work_id: str, *, strict: bool = False,
         raise ValueError('Invalid work identifier')
     base = Path(project).resolve()
     trace = [] if include_trace else None
-    findings = check_work_artifacts(base, work_id, milestone_id, trace=trace, spec=include_spec)
+    review = {} if include_spec else None
+    findings = check_work_artifacts(base, work_id, milestone_id, trace=trace, spec=include_spec, review=review)
     source_checks = []
     if expected_sources:
         for locator, expected in sorted(expected_sources.items()):
@@ -97,6 +98,8 @@ def run_check(project: Path | str, work_id: str, *, strict: bool = False,
     if include_docs:
         findings.extend(check_docs(base, check_okf=check_okf))
     result = _check_result(base, findings, strict, work_id=work_id)
+    if review:
+        result['specification'] = review
     if trace is not None:
         result['task_trace'] = trace
     if source_checks:

@@ -2,6 +2,23 @@
 
 A request starts a conversation. A specification lets another engineer tell whether the change worked without asking the author what they meant. Keep it next to the code and revisit it when behavior changes.
 
+## Start with a review, not a blank document
+
+Select `devflow-engineering-specify` in an installed project and try:
+
+> Specify paid order cancellation against the current policy. Show the source, requirement, acceptance criterion and planned test together. Ask me the highest-impact open question first. Do not implement.
+
+Review `check --work-id FEAT-001 --spec` with the actual ID. Its `specification` map separates uncovered requirements and open decisions from planned coverage. For example, a reviewer might see:
+
+| Requirement | Criterion | Observable result | Planned test |
+|---|---|---|---|
+| REQ-1 | AC-1 | Cancelling three items twice restores three units once | TEST-1 |
+| REQ-1 | AC-2 | Event failure preserves all four tables | Not planned |
+
+Ask another reviewer to predict stock and refund counts **before** seeing the proposed test. If the owner says “one refund per order” but the criterion allows one per request, resolve the disagreement before planning. The checker verifies links, not the meaning of those statements. A missing test plan is normal during drafting; a plan that skips AC-2 needs review.
+
+Use [engineering status](reliable-execution.md#engineering-status) after planning to see which criteria still lack tasks or current evidence.
+
 ## From intent to a testable decision
 
 “Cancel a paid order” leaves retries, stock and partial failure unresolved. In the [orders exercise](first-workflow.md), read the current policy before proposing a new one. Distinguish a refund **request** from money actually returned. Ask the owner about missing rules, such as the cancellation window. Never derive an approval from existing code.

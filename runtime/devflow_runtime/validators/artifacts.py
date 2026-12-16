@@ -64,7 +64,7 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     return omissions
 
 
-def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False) -> list[dict]:
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False, review=None) -> list[dict]:
     base = Path(root).resolve()
     findings = []
 
@@ -176,7 +176,9 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
 
     if spec:
         from .specification import check_spec
-        check_spec(texts, rel_base, record, task_data)
+        summary = check_spec(texts, rel_base, record, task_data)
+        if review is not None:
+            review.update(summary)
 
     if 'requirements.md' in texts and 'test-specification.md' in texts:
         acs = set(AC.findall(texts['requirements.md']))

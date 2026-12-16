@@ -152,6 +152,10 @@ const featuredDiagrams = [
   </div>
 
   <div class="cb-callout">
+    <a class="cb-guide-link" :href="withBase('/docs/guides/specification-driven-development')">Specify a change</a> and <a class="cb-guide-link" :href="withBase('/docs/guides/reliable-execution#engineering-status')">inspect engineering status</a> to find missing tests, unmapped criteria and stale verification.
+  </div>
+
+  <div class="cb-callout">
     <strong>How do we measure specification quality?</strong> Review the first spec before coding, then test the implementation independently. The <a class="cb-guide-link" :href="withBase('/docs/guides/live-pilot-evaluation#paired-specification-study')">paired study guide</a> explains how to compare DevFlow with GitHub Spec Kit. Live comparative results are not yet available.
   </div>
 </section>

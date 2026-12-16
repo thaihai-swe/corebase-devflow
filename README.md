@@ -17,6 +17,8 @@ The [five pillars](docs/specs/product-and-requirements.md#product-identity-and-p
 
 You invoke one of 16 skills at a time. The skills use a **zero-dependency Python 3.9+ runtime** to assemble relevant context, apply templates, and track tasks in JSON ledgers. You don’t need to run internal CLI commands. Your coding host provides the model, file tools, and execution permissions.
 
+**Try the [specification workflow](docs/guides/specification-driven-development.md).** Ask the agent to turn one request into observable criteria, identify the most consequential unanswered question and stop before coding. Then [inspect engineering status](docs/guides/reliable-execution.md#engineering-status) to see which criteria have tests, tasks and fresh verification.
+
 Install in an existing project:
 
 ```bash

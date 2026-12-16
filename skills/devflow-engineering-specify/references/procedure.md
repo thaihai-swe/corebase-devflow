@@ -6,18 +6,19 @@ New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-inci
 
 ## Work method
 
-1. Inspect existing artifacts/IDs (`investigation.md` if present). Preserve IDs/paths; allocate unused `FEAT-001`, `BUG-001`, or `EN-001`.
+1. Inspect artifacts including `investigation.md`. Preserve IDs/paths; allocate unused IDs.
 2. **Socratic Gate (`grill-with-docs`):** Audit `Scope`, `Edge/Failure`, `Contracts`, `Security`, `Oracles`, and `docs/project/conventions.md` (Constitution). Ask 1 question at a time (up to 3–5) with defaults, then give 2–3 options with trade-offs; finalize when Resolved or Assumption + Owner.
 3. Record objective, V1 scope vs. exclusions, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without copying SRS text.
-4. For brownfield work, inspect current behavior (`context get --file PATH --outline --format slim`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
+4. Brownfield: inspect behavior (`context get --file PATH --outline --format slim`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
-6. If modifying a governing SRS, declare an inline delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
-7. For bounded work omitting design or task stages, record an explicit omission via `workflow set-omission`.
+6. For SRS changes declare a delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
+7. Record bounded design/task omissions with `workflow set-omission`.
 8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `check --work-id ID --spec` (legacy: check and review manually).
+   Show REQ → AC → tests and gaps. Ask the highest-impact question first. Compare ACs to independently predicted failures; flag contradictions.
 
 ## Decision rules and boundaries
 
-- Sole owner of `artifacts/work/{work-id-and-name}/requirements.md`. Never prescribe internal implementation details, edit milestone plans, infer approval, scaffold downstream placeholders, or write vague ACs ("works properly") when a prompt is brief—resolve or mark `BLOCKED`.
+- Own requirements only. No implementation prescriptions, milestone edits, inferred approval, downstream placeholders or vague ACs. Clarify or mark `BLOCKED`.
 
 Example:
 - Good: `AC-001: POST /tokens with expired refresh token returns HTTP 401 and error code TOKEN_EXPIRED without minting a session.`
