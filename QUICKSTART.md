@@ -6,13 +6,13 @@ Install the kit once into your project with Python 3.9 or later:
 bash /path/to/corebase-devflow/install.sh --target /path/to/project --host codex
 ```
 
-For Claude Code, pass `--host claude`.
+For Claude Code, replace `--host codex` with `--host claude`. For OpenCode, use `--host opencode`.
 
 ## Start using DevFlow (skills only — no manual CLI required)
 
 Try one request: “Inspect this existing project and propose only missing essentials” with `devflow-product-discover`, or “Check what changed and resume only the authorized task” with `devflow-development-implement`. See [adaptive work](docs/guides/adaptive-work.md) for small fixes, features and interrupted sessions.
 
-Open the project in Codex or Claude Code. End-users only invoke `devflow-*` skills (`$devflow-*` in Codex, `/devflow-*` in Claude Code); skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
+Open the project in your host. Select a `devflow-*` skill using `$devflow-*` in Codex, `/devflow-*` in Claude Code or OpenCode’s skill interface. Skills run `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
 
 - **New or existing repository:** invoke `devflow-product-discover` to inspect the workspace and reconcile `docs/project/project-profile.md`.
 - **Unknown bug or incident:** invoke `devflow-engineering-investigate` with the symptom, stack trace, or incident file path to reproduce and isolate root cause into `investigation.md`.

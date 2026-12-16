@@ -9,7 +9,7 @@ import { withBase } from 'vitepress'
 
 # Engineering Case Study: CoreBase DevFlow
 
-<span class="cb-eyebrow">Portfolio Use Case · Systems & AI Tooling</span>
+<span class="cb-eyebrow">Specification-driven development</span>
 
 **CoreBase DevFlow** is a repository-native AI engineering harness built to make AI coding agents predictable, grounded, and auditable in real brownfield codebases—without introducing cloud lock-in, background daemons, or third-party runtime dependencies.
 
@@ -17,7 +17,7 @@ import { withBase } from 'vitepress'
   <div class="cb-metric-card">
     <div class="cb-metric-value">0 Deps</div>
     <div class="cb-metric-label">Python 3.9+ Standard Library</div>
-    <div class="cb-metric-detail">Installs into any local or enterprise repository without pip, npm, Docker, or external services.</div>
+    <div class="cb-metric-detail">The local runtime uses the Python standard library. Your host provides the model and tools.</div>
   </div>
   <div class="cb-metric-card">
     <div class="cb-metric-value">52 / 52</div>
@@ -52,7 +52,7 @@ Teams adopting AI coding agents in existing repositories run into four recurring
 ## 2. Core Constraints & Architectural Decisions
 
 ### Decision A: Explicit Host vs. Runtime Trust Boundary
-Rather than wrapping or replacing the coding host (Codex or Claude Code), DevFlow keeps **model execution, file tools, and execution permissions** strictly inside the host. The local `corebase-devflow` Python runtime handles deterministic operations: context assembly, template scaffolding, schema validation, and JSON task state transitions.
+Rather than wrapping or replacing the coding host (Codex, Claude Code or OpenCode), DevFlow keeps **model execution, file tools, and execution permissions** strictly inside the host. The local `corebase-devflow` Python runtime handles deterministic operations: context assembly, template scaffolding, schema validation, and JSON task state transitions.
 
 <figure class="cb-figure">
   <img :src="withBase('/visualizations/02-architecture/05-host-trust-boundaries.webp')" alt="Host Trust Boundaries" loading="lazy" />
@@ -90,7 +90,19 @@ Each of the 16 skills declares an explicit `references/contract.json` specifying
 | Skill boundary & rubric evals (16 skills) | `python3 tools/run_skill_evals.py --mode dry-run` | **52 / 52 PASS** (offline synthetic boundary checks) |
 | Context transport (8-source fixture, 5 repeats) | `python3 tools/assess_quality.py --benchmark-transport` | `individual_default`: **8,726 B / 8 calls / 380.62 ms** → `batch_slim`: **1,925 B / 1 call / 52.86 ms** (**-77.9% bytes**, **-86.1% latency**) |
 | Scripted feature context selection | `python3 tools/assess_quality.py --benchmark-feature` | **113 B** selected from **3,754 B** full source (`~57.35 ms` fresh assembly) |
-| Live pilot comparator | `python3 tools/evaluate_pilot.py` | Normalizes externally observed `baseline` vs. `devflow` runs across tokens, cache reads/writes, turns, cost, and acceptance pass rates |
+
+### Measuring a specification separately from its implementation
+
+Consider an order cancellation. A specification can say “restore inventory” without saying whether a retry may restore it twice. Before coding, reviewers use the first specification to predict the outcome. After delivery, they replay the request and independently inspect stock and refund records. A later fix does not erase a missed requirement in the first review.
+
+The [paired study](/docs/guides/live-pilot-evaluation#paired-specification-study) compares methods on the same tasks and project revisions. Run this from the kit root to generate a blank worksheet for DevFlow and GitHub Spec Kit:
+
+```bash
+python3 tools/evaluate_pilot.py --worksheet devflow spec_kit --output study.json
+```
+
+The 30 records represent five scenarios, three repetitions and two methods. They are **not completed trials**. The evaluator reports specification and delivery outcomes separately, retains failed attempts and withholds paired differences when a method is missing.
+
 
 ::: info Explicit Verification Scope
 Dry-run evaluations and offline benchmarks verify deterministic file-boundary invariants and payload sizes (`model_executed: false`, `actual_model_tokens: NOT_MEASURED`, `semantic_review: NOT_EVALUATED`). Structural `PASS` (`exit 0`) never certifies semantic correctness or production readiness; live model token/cost outcomes require external pilot runs.

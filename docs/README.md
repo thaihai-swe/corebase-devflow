@@ -6,8 +6,10 @@ This is **documentation for the CoreBase DevFlow kit** (never copied into adopte
 
 | Audience | Entry point |
 |---|---|
+| Specification-driven development and comparative evaluation | [What makes DevFlow different?](guides/what-makes-devflow-different.md) |
 | Choosing depth or resuming work | [Adaptive work](guides/adaptive-work.md) |
-| Example project, scenarios and comparisons | [Reference evaluation](specs/reference-evaluation.md) |
+| How the host, skills and runtime work together | [Architecture overview](guides/architecture-overview.md) |
+| Pilot scenarios and source comparisons | [Reference evaluation](specs/reference-evaluation.md) |
 | New team member (skill-first 16-skill walkthrough) | [Onboarding guide](guides/onboarding.md) |
 | 1-page printable reference card (skills, CLI, states) | [Cheat sheet](guides/cheat-sheet.md) |
 | 5-minute install & first skill | [Quickstart](../QUICKSTART.md) |

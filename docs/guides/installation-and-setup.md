@@ -63,25 +63,11 @@ Keep PR diffs focused on application code and work artifacts by marking generate
 4. Run `corebase-devflow doctor` after cloning or upgrading to confirm runtime integrity and kit version alignment across hosts.
 5. For upgrades across teams, one maintainer runs `install.sh --target . --upgrade` for each registered host and commits the resulting diff.
 
-### Maintainer commands
-
-From the kit source repository (plain Python 3.9+, zero dependencies):
-
-```bash
-PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
-python3 tools/assess_quality.py
-python3 -m unittest discover -s tests -v
-```
-
-Maintainer-only assessment, pilot evaluation, and test suites stay in the source kit and are not copied into adopter repositories.
-
----
-
 ## Configuration and ownership
 
-**Install flags:** `--target` (default current directory); `--host codex|claude|opencode|custom-project-relative-path`; `--apply` (default), `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`; `--init` (default), `--no-init`; `--host-policy` (default), `--no-host-policy`. `PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper.
+`PYTHON` chooses an installed Python 3.9+ executable for the shell wrapper. See [installer options](#installer-options) for defaults and [maintainer checks](../specs/README.md#verify-changes) for source-only diagnostics.
 
-There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [installation](installation-and-setup.md), [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
+There is no DevFlow runtime configuration registry. The canonical repository profile lives in `docs/project/project-profile.md`; managed asset ownership in `.corebase-devflow/manifest.json`. The latter is a checksum manifest, not a project workflow state file. If the project already has its own documents, the installer preserves them. See [target layout](../reference/artifacts.md) and [host integration](../specs/system-design.md).
 
 ---
 
@@ -94,7 +80,7 @@ DevFlow works with native search, editing and project checks alone. Configure op
 
 ### Migration from the provider CLI
 
-**Breaking change:** `providers list`, `check`, `run` and the Python provider module are retired, including custom registry execution. Before upgrading, inventory old scripts, CI, `.corebase-devflow/config/tool-providers.md` and custom registries. Existing project files and historical receipts remain project-owned, but their settings are no longer interpreted. Host plugins remain independently configured.
+**Breaking change:** `providers list`, `providers check`, `providers run` and the Python provider module are retired, including custom registry execution. Before upgrading, inventory old scripts, CI, `.corebase-devflow/config/tool-providers.md` and custom registries. Existing project files and historical receipts remain project-owned, but their settings are no longer interpreted. Host plugins remain independently configured.
 
 1. Move required commands (including any Ruff checks) into project build scripts or CI. Preserve scope, failure behavior and evidence using authorized task checks. Verify parity before upgrading; do not silently drop required gates.
 2. Replace codebase-memory-mcp indexing with native search or GitNexus where useful. Disable redundant servers in the host only with permission.

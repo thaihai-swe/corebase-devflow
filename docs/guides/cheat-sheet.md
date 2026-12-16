@@ -30,36 +30,22 @@
 | Small bounded fix (`--quick`) | `devflow-engineering-specify` | `specify` → `implement` → `verify` |
 | Standard feature | `devflow-engineering-specify` | `specify` → `design` → `tests` → `tasks` → `implement` → `verify` |
 | High-risk / architecture change | `devflow-architecture-decision` | `specify` → `design` (+ `architecture-decision`) → `tests` → `tasks` → `implement` → `verify` → `release` |
-| Resume / check status | Ask in chat (`workflow next`) | `workflow next` → `context assemble` |
+| Resume / check status | Ask in chat (`workflow resume`) | `workflow resume` → `workflow next` → `context assemble` |
 
 ## Internal runtime commands
 
-Skills call these on your behalf. Maintainers can run them directly. A user does not need to type them to do the work. `task approve --actor` stores the named actor on the task ledger. It does not prove reviewer identity, and it does not set human approval to `APPROVED`.
+Skills call the runtime on your behalf. These read-only examples use the [project launcher](installation-and-setup.md#installed-layout-and-ownership) on `PATH`. Replace `FEAT-001` with your work ID.
 
 ```bash
-# Start work (use --quick to fast-track localized fixes, or --from-incident FILE)
-corebase-devflow workflow init-work --type FEAT|BUG|EN --slug short-name [--quick]
-
-# Assemble bounded context (delta mode omits unchanged excerpts delivered to the continuing session)
-corebase-devflow context assemble --work-id ID --skill <skill> --format slim [--delta --session-id ID] [--check]
-
-# Inspect & advance work
-corebase-devflow workflow status --format slim
-corebase-devflow workflow next --work-id ID
-corebase-devflow task list --work-id ID --format slim
-corebase-devflow task next --work-id ID
-
-# Approve, run checks, verify
-corebase-devflow task approve --work-id ID --actor "Name" --note "Approved" --expected DIGEST
-corebase-devflow task check T001 --work-id ID --expected DIGEST --authorization AUTH --run -- <cmd>
-corebase-devflow task verify T001 --work-id ID --from-report --result passed --evidence evidence/test.log --expected DIGEST --authorization AUTH
-
-# Validate, apply SRS delta, archive, and check overall health
-corebase-devflow check --work-id ID --docs --format slim
-corebase-devflow workflow apply-delta --work-id ID --actor "Name" --note "Approved" --expected-target DIGEST
-corebase-devflow workflow archive --work-id ID --actor "Name" --apply
 corebase-devflow doctor --check-all
+corebase-devflow workflow inventory
+corebase-devflow workflow resume --work-id FEAT-001 --format slim
+corebase-devflow workflow next --work-id FEAT-001
+corebase-devflow task next --work-id FEAT-001
+corebase-devflow check --work-id FEAT-001 --trace
 ```
+
+For changes, follow the [CLI cookbook](cli-cookbook.md). Recording a named actor does not authenticate a reviewer. Plan approval, task authorization and independent verification are separate steps.
 
 ## Orthogonal States
 

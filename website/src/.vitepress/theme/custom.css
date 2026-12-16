@@ -674,3 +674,61 @@
   background: var(--vp-c-bg);
   color: var(--vp-c-text-2);
 }
+
+/* Specification walkthrough */
+.cb-intro {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  padding-top: clamp(3rem, 7vw, 6rem);
+}
+.cb-intro h1 {
+  margin: 0.65rem 0 1.4rem;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+.cb-intro em { color: var(--vp-c-brand-1); font-style: normal; }
+.cb-intro .cb-cta-actions { margin-top: 1.6rem; }
+.cb-example {
+  background: linear-gradient(135deg, var(--vp-c-brand-soft), var(--vp-c-bg-soft));
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+  padding: clamp(1.2rem, 3vw, 2rem);
+}
+.cb-example header, .cb-pillars span {
+  font: 600 0.8rem var(--vp-font-family-mono);
+  color: var(--vp-c-brand-1);
+}
+.cb-example ol { margin: 1.3rem 0 0 0.25rem; padding: 0; list-style: none; }
+.cb-example li { position: relative; padding: 0 0 1rem 1.4rem; line-height: 1.5; font-size: .92rem; }
+.cb-example li:last-child { padding-bottom: 0; }
+.cb-example li:not(:last-child)::before {
+  content: ''; position: absolute; left: 0; top: .7rem; bottom: -.7rem; border-left: 1px solid var(--vp-c-brand-2);
+}
+.cb-example li::after {
+  content: ''; position: absolute; left: -4px; top: .4rem; width: 9px; height: 9px;
+  background: var(--vp-c-brand-1); border-radius: 50%;
+}
+.cb-example strong, .cb-pillars strong { display: block; color: var(--vp-c-text-1); }
+.cb-pillars > div { display: grid; gap: .8rem; margin: 1.5rem 0; }
+.cb-pillars > div a {
+  background: var(--vp-c-bg-soft); border-radius: 12px; padding: 1.15rem;
+  font-size: .9rem; line-height: 1.55; color: var(--vp-c-text-2);
+}
+.cb-pillars > div a:hover { background: var(--vp-c-brand-soft); }
+.cb-pillars strong { margin: .75rem 0 .4rem; font-size: 1rem; }
+.cb-guide-link { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 3px; }
+.cb-hosts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.cb-install-box p, .cb-hosts span { font-size: .88rem; margin-top: .6rem; color: var(--vp-c-text-2); }
+.cb-install-box pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#install { scroll-margin-top: 64px; }
+@media (min-width: 640px) {
+  .cb-pillars > div { grid-template-columns: repeat(2, 1fr); }
+  .cb-hosts .cb-replay-btn { margin-left: auto; }
+}
+@media (min-width: 900px) {
+  .cb-intro { grid-template-columns: 1.15fr 1fr; }
+  .cb-pillars > div { grid-template-columns: repeat(5, 1fr); }
+}

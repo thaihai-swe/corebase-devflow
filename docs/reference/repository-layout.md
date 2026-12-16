@@ -7,6 +7,8 @@ CoreBase DevFlow kit source structure and shared terminology.
 ```text
 corebase-devflow/
 ├── README.md                 # User entry point
+├── QUICKSTART.md             # Installation and first skill
+├── bootstrap.sh              # Download the kit and forward installer arguments
 ├── AGENTS.md                 # Guidance for working on the kit
 ├── install.sh                # Shell wrapper for installer
 ├── pyproject.toml            # Python 3.9+ stdlib-only metadata (zero dependencies)
@@ -18,6 +20,7 @@ corebase-devflow/
 ├── evals/skills/         # 16 behavioral skill evaluation specs
 ├── skills/               # 16 canonical SKILL.md bundles
 ├── shared/               # Canonical multi-skill policies (`policies/`) and schemas (`schemas/`)
+├── website/              # VitePress site and documentation sync script
 ├── workspace-assets/     # Installed project-owned foundations
 ├── runtime/              # Pure-stdlib devflow_runtime package and POSIX/Windows launchers
 ├── tests/                # Zero-dependency unit, integration, and security fuzz suites

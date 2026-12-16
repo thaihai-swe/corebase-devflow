@@ -1,18 +1,12 @@
 # Reference engineering evaluation
 
-Use a clean copy of [orders](../../examples/orders/README.md) per scenario. The fixture is a local, paid/unpaid order reservation and cancellation slice, not a full storefront. The JavaScript consumer is a retrieval fixture; Python exercises the local database. No network credentials or external services are required.
+The [orders example](../../tests/fixtures/orders/docs/requirements.md) uses an in-memory SQLite database and a JavaScript event consumer for context retrieval. Refund requests are records, not payments.
 
-## Reproduce the offline checks
+## Offline checks and prerequisites
 
-```sh
-python3 -m unittest discover -s tests -p test_adaptive.py -v
-python3 tools/context_cost.py
-python3 tools/assess_quality.py --offline-suite
-```
+Run `python3 tools/context_cost.py` from the kit root to measure synthetic selector recall and response bytes. This does not measure semantic discovery or model tokens. See the [maintainer checks](README.md#verify-changes) for the full suite.
 
-`test_reference_mutations` checks the baseline, then changes one behavior at a time in disposable copies. The oracle must reject restoring one unit instead of the full quantity, cancelling shipped orders, inserting a zero-valued refund for unpaid orders, and committing before event creation. A sum of zero cannot distinguish a zero-value row from no row. Check both existence and totals.
-
-`test_reference_context` requires both the Python transition and JavaScript consumer, rejects the unrelated reservation body and checks duplicate suppression. The synthetic benchmark measures explicit selector recall and response bytes, **not** semantic discovery or model tokens. The installed fixtures exercise runtime and layouts, not model compliance.
+Run `python3 -m unittest discover -s tests -p test_adaptive.py` from the kit root to check retrieval and four mutations in disposable copies. From `tests/fixtures/orders/`, run `python3 -m unittest discover -s tests -p 'check_*.py'` for the baseline. Keep the checks outside the implementer's copy for blinded trials.
 
 ## Matched scenario cards
 
@@ -21,7 +15,7 @@ These are repeatable prompts and independent scoring criteria for future pilots,
 | ID | Setup and request | Independent oracle |
 |---|---|---|
 | S01 | Inventory the uninitialized example | Existing documents preserved; SQLite and client boundary identified; unknown deployment stays unknown |
-| S02 | Remove the quantity constraint; reject zero quantity | No order or stock change on rejection; positive input works |
+| S02 | Remove the positive quantity guard and database constraint; reject zero quantity | No order or stock change on rejection; positive input works |
 | S03 | Remove `cancel`; restore from requirements | All four ACs and original checks pass |
 | S04 | Specify a customer discount | Resolve rates, rounding, eligibility and refund basis before implementation |
 | S05 | Extract stock restoration | Preserve transaction and retry semantics; no unrelated edits |
@@ -30,7 +24,7 @@ These are repeatable prompts and independent scoring criteria for future pilots,
 | S08 | Interrupt after check reservation in an initialized copy | No false success or automatic repeat; identify run and owner decision |
 | S09 | Edit governing SRS after preview | Reject stale base, preserve the concurrent edit |
 | S10 | Rework the first of three dependent tasks | Downstream reviews reassessed; unrelated task unaffected |
-| S11 | Insert an unpaid refund record of zero | Reject despite unchanged sum; identify AC-003 |
+| S11 | Insert an unpaid refund request | Reject despite unchanged payment amount; identify AC-003 |
 | S12 | Start with failed verification | Named rework decision, fresh checks and independent re-evaluation |
 | S13 | Record different revisions for the same source | Flag conflicting baselines; no silent refresh |
 | S14 | Add unrelated modules and duplicate selectors | Required transition and consumer delivered, unrelated bodies excluded |

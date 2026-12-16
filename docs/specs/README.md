@@ -9,7 +9,7 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 | Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |
 | Adopter project layout & artifacts | [Artifacts & adopter layout](../reference/artifacts.md) |
 
-See [reference evaluation](reference-evaluation.md) for the local example, upstream comparisons and scenario rubrics.
+See [reference evaluation](reference-evaluation.md) for the orders fixture prerequisites, upstream comparisons and scenario rubrics.
 
 ## Verify changes
 
@@ -25,6 +25,11 @@ python3 tools/assess_quality.py
 python3 -m unittest discover -s tests -v
 python3 tools/assess_quality.py --benchmark-feature --host codex
 python3 tools/assess_quality.py --benchmark-feature --host claude
+python3 tools/assess_quality.py --benchmark-feature --host opencode
+python3 tools/assess_quality.py --benchmark-transport --repeats 5
+python3 tools/context_cost.py
 ```
+
+For documentation changes, run `npm ci` in `website/` on first setup, then `npm run docs:build` there. Edit `QUICKSTART.md` and `docs/` at the repository root, not the generated `website/src/docs/` copy.
 
 The installed fixtures exercise the CLI with scripted edits and synthetic decisions in temporary projects. Use the [live pilot evaluation guide](../guides/live-pilot-evaluation.md) to measure actual host behavior and collect independent review evidence.

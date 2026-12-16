@@ -26,12 +26,14 @@ corebase-devflow lifecycle --file docs/product/product-definition.md
 ### 2. Workflow helpers (`workflow`)
 
 ```bash
+corebase-devflow workflow inventory
 corebase-devflow workflow status --human
 corebase-devflow workflow route --profile standard --risk security --human
 corebase-devflow workflow init-work --type FEAT --slug session-timeout
 corebase-devflow workflow set-omission --work-id FEAT-001 --stage technical-design.md --reason "Localized fix" --source-ref src/session.py
 corebase-devflow workflow set-delta --work-id FEAT-001 --delta-file /tmp/srs-delta.json
 corebase-devflow workflow delta-preview --work-id FEAT-001 --human
+corebase-devflow workflow resume --work-id FEAT-001 --format slim
 corebase-devflow workflow next --work-id FEAT-001 --human
 corebase-devflow workflow close-check --work-id FEAT-001 --human
 corebase-devflow workflow archive-check --work-id FEAT-001 --human
@@ -106,15 +108,7 @@ corebase-devflow quality evaluate --work-id FEAT-001 --task-id T001
 
 ### 6. Maintainer commands (source kit only)
 
-```bash
-PYTHONPATH=runtime python3 -m devflow_runtime.validators.contracts
-python3 tools/assess_quality.py
-python3 -m unittest discover -s tests -v
-python3 tools/assess_quality.py --benchmark-transport --repeats 5
-python3 tools/assess_quality.py --benchmark-feature --host codex
-python3 tools/assess_quality.py --benchmark-feature --host claude
-python3 tools/evaluate_pilot.py --dry-run
-```
+See [maintainer checks](../specs/README.md#verify-changes) for offline diagnostics and benchmarks. Use the [pilot guide](live-pilot-evaluation.md) for externally observed runs.
 
 ---
 
@@ -159,7 +153,7 @@ Under all three variations, milestones can reference the canonical work item, an
 
 ### Standalone defect or enhancement
 
-“Use `devflow-engineering-specify` for BUG-001 session expiry. Record the behavior delta, reproduction, and regression criteria in `artifacts/BUG-001-session-expiry/requirements.md`. Preserve existing project IDs and approved sources. Do not create a maintenance milestone.” Use `EN-001` for an independently identified enhancement or enabler when consistent with project conventions.
+“Use `devflow-engineering-specify` for BUG-001 session expiry. Record the behavior delta, reproduction, and regression criteria in `artifacts/work/BUG-001-session-expiry/requirements.md`. Preserve existing project IDs and approved sources. Do not create a maintenance milestone.” Use `EN-001` for an independently identified enhancement or enabler when consistent with project conventions.
 
 ### Optional milestone and independent release
 
@@ -246,13 +240,13 @@ Each step below is a separate manual invocation; CLI commands run from the adopt
    corebase-devflow workflow route --profile quick
    corebase-devflow workflow init-work --type BUG --slug token-expiry-boundary
    ```
-2. **Manual invoke `devflow-engineering-specify`:** Writes `artifacts/BUG-014-token-expiry-boundary/requirements.md` with `AC-001` (token expires strictly at `now >= exp`). Records explicit stage omissions for design and multi-task ledger:
+2. **Manual invoke `devflow-engineering-specify`:** Writes `artifacts/work/BUG-014-token-expiry-boundary/requirements.md` with `AC-001` (token expires strictly at `now >= exp`). Records explicit stage omissions for design and multi-task ledger:
    ```bash
    corebase-devflow workflow set-omission --work-id BUG-014 --stage technical-design.md --reason "Single comparison operator fix; no interface change" --source-ref src/auth/tokens.py
    corebase-devflow workflow set-omission --work-id BUG-014 --stage implementation-tasks.json --reason "Bounded single-file defect fix" --source-ref src/auth/tokens.py
    corebase-devflow check --work-id BUG-014
    ```
-3. **Manual invoke `devflow-development-implement`:** Reproduces failing boundary test first, fixes `>` to `>=` in `src/auth/tokens.py`, captures unit test log under `artifacts/BUG-014-token-expiry-boundary/evidence/pytest.log`.
+3. **Manual invoke `devflow-development-implement`:** Reproduces failing boundary test first, fixes `>` to `>=` in `src/auth/tokens.py`, captures unit test log under `artifacts/work/BUG-014-token-expiry-boundary/evidence/pytest.log`.
 4. **Manual invoke `devflow-quality-verify`:** Runs `context assemble --work-id BUG-014 --skill devflow-quality-verify --format slim` (auto-binds diff & evidence), writes `verification-report.md` with Axis 1 & Axis 2 findings, runs `corebase-devflow check --work-id BUG-014` (`exit 0`). Human reviews and merges.
 
 #### 2. Standard Brownfield Feature (`FEAT-021` — CSV export with SRS delta)

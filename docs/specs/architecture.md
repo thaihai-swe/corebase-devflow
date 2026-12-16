@@ -1,6 +1,6 @@
 # Architecture Specification
 
-Harness architecture overview, component breakdown, host integration boundaries, and architecture decisions.
+Start with the [architecture overview](../guides/architecture-overview.md) for a worked example. This specification defines components, host boundaries and design decisions.
 
 ## CoreBase DevFlow — Current architecture
 

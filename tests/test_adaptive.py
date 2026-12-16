@@ -121,7 +121,7 @@ class AdaptiveTests(unittest.TestCase):
         self.assertFalse(evaluate(data)['matched_groups'])
 
     def test_reference_context(self):
-        root = ROOT / 'examples/orders'
+        root = ROOT / 'tests/fixtures/orders'
         self.assertIn('docs/requirements.md', inventory(root)['observed']['knowledge'])
         selected = [{'path': 'src/orders.py', 'symbol': 'cancel', 'reason': 'transition'},
                     {'path': 'src/client.js', 'symbol': 'cancellationNotice', 'reason': 'consumer'}]
@@ -135,7 +135,7 @@ class AdaptiveTests(unittest.TestCase):
 
     def test_reference_mutations(self):
         project = self.root / 'orders'
-        shutil.copytree(ROOT / 'examples/orders', project)
+        shutil.copytree(ROOT / 'tests/fixtures/orders', project)
         source = project / 'src/orders.py'
         baseline = source.read_text()
         for old, new, failure in [('', '', ''),

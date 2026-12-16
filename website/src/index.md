@@ -1,53 +1,34 @@
 ---
 layout: home
-title: CoreBase DevFlow — Repository-Native AI Engineering Harness
-description: Plan, implement, and verify software changes with 16 explicit skills, bounded context retrieval, and deterministic JSON task ledgers.
-
-hero:
-  name: CoreBase DevFlow
-  text: Repository-Native AI Engineering Harness
-  tagline: Ground AI coding agents in your repository's code, contracts, and executed evidence — with zero runtime dependencies and explicit human gates.
-  image:
-    src: /visualizations/01-product/01-product-overview.webp
-    alt: CoreBase DevFlow Product Overview
-  actions:
-    - theme: brand
-      text: Get Started (5 min)
-      link: /docs/quickstart
-    - theme: alt
-      text: Engineering Case Study
-      link: /case-study
-    - theme: alt
-      text: Explore Docs
-      link: /docs/
-
-features:
-  - title: 16 Explicit, Manually Invoked Skills
-    details: Invoke one bounded devflow-* skill at a time in Codex or Claude Code. Skills never auto-chain behind your back, keeping every phase auditable.
-  - title: Zero-Dependency Python 3.9+ Runtime
-    details: Runs entirely on the Python standard library. No cloud backend, no telemetry, no external daemon, and no adopter lock-in.
-  - title: Canonical JSON Task Ledger (v2)
-    details: Track task DAGs, CAS-locked updates, explicit approvals, and executed verification reports in implementation-tasks.json instead of drifting Markdown checklists.
-  - title: Bounded Context Retrieval
-    details: Assemble only the slices a skill contract requires using progressive disclosure and slim batch transport — cutting synthetic transport payloads by 77.9%.
+title: Specification-driven development for AI coding agents
+description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-const installSnippet = `curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-devflow/main/bootstrap.sh | bash -s -- --target . --host codex`
-
-const copied = ref(false)
+const hosts = { codex: 'Codex', claude: 'Claude Code', opencode: 'OpenCode' }
+const host = ref('codex')
+const installSnippet = computed(() => `curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-devflow/main/bootstrap.sh | bash -s -- --target . --host ${host.value}`)
+const copyStatus = ref('')
 async function copyInstall() {
+  const command = installSnippet.value
   try {
-    await navigator.clipboard.writeText(installSnippet)
-    copied.value = true
-    setTimeout(() => { copied.value = false }, 1800)
+    await navigator.clipboard.writeText(command)
+    if (command === installSnippet.value) copyStatus.value = 'Copied'
   } catch {
-    copied.value = false
+    copyStatus.value = 'Select the command to copy it manually.'
   }
 }
+
+const pillars = [
+  ['Living knowledge', 'Keep project rules current as requirements change.', 'living-knowledge'],
+  ['Adaptive workflow', 'Choose the checks a change needs, from a small fix to a migration.', 'adaptive-work'],
+  ['Context engineering', 'Give the agent relevant code, constraints and decisions.', 'context-and-memory'],
+  ['Reliable execution', 'Resume from saved tasks and evidence after an interruption.', 'workflows'],
+  ['Engineering assurance', 'Review the spec and the delivered behavior separately.', 'live-pilot-evaluation']
+]
 
 const metrics = [
   {
@@ -94,39 +75,60 @@ const featuredDiagrams = [
 ]
 </script>
 
-<section class="cb-section">
-  <div class="cb-section-header">
-    <span class="cb-eyebrow">Quick Install</span>
-    <h2 class="cb-section-title">Install into any existing repository in one command</h2>
-    <p class="cb-section-lead">
-      Installs the 16 <code>devflow-*</code> skills and local Python runtime for Codex or Claude Code while preserving all existing project files. Kit documentation is never copied into adopter repositories.
-    </p>
-  </div>
-
-  <div class="cb-install-box">
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--vp-c-text-2);">
-      <span>
-        Run inside your target project · Requires Python 3.9+ · Supports <code>--host codex</code> or <code>--host claude</code>
-      </span>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <a href="https://github.com/thaihai-swe/corebase-devflow" target="_blank" rel="noopener noreferrer" class="cb-pill">
-          View Repo on GitHub ↗
-        </a>
-        <button type="button" class="cb-replay-btn" @click="copyInstall">
-          {{ copied ? 'Copied ✓' : 'Copy Command' }}
-        </button>
-      </div>
+<section class="cb-section cb-intro">
+  <div>
+    <span class="cb-eyebrow">Specification-driven development</span>
+    <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
+    <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
+    <div class="cb-cta-actions">
+      <a class="cb-btn-primary" :href="withBase('/docs/quickstart')">Get started →</a>
+      <a class="cb-btn-secondary" href="#install">Install DevFlow</a>
     </div>
-    <pre><code>{{ installSnippet }}</code></pre>
+  </div>
+  <article class="cb-example">
+    <header>Example · Order cancellation</header>
+    <ol>
+      <li><strong>Request</strong>“Let customers cancel paid orders.”</li>
+      <li><strong>Clarify</strong>What if the customer retries?</li>
+      <li><strong>Acceptance criterion · AC-001</strong>For a three-item reservation, two cancellation requests restore three items and issue one refund request in total.</li>
+      <li><strong>Verify</strong>Replay the request. Check stock and count refund records.</li>
+    </ol>
+  </article>
+</section>
+
+<section class="cb-section cb-pillars">
+  <h2 class="cb-section-title">From the first requirement to the next change</h2>
+  <div>
+    <a v-for="([title, detail, slug], i) in pillars" :key="slug" :href="withBase('/docs/guides/' + slug)">
+      <span>0{{ i + 1 }} ↗</span><strong>{{ title }}</strong>{{ detail }}
+    </a>
+  </div>
+  <a class="cb-guide-link" :href="withBase('/docs/guides/what-makes-devflow-different')">What makes DevFlow different? →</a>
+</section>
+
+<section id="install" class="cb-section">
+  <div class="cb-section-header">
+    <span class="cb-eyebrow">Quick install</span>
+    <h2 class="cb-section-title">Choose your coding host</h2>
+    <p class="cb-section-lead">Run from your project root with Bash and Python 3.9+. The local runtime uses only the Python standard library. Invoke one of 16 skills at a time.</p>
+  </div>
+  <div class="cb-install-box">
+    <div class="cb-hosts" role="group" aria-label="Coding host">
+      <button v-for="(name, key) in hosts" :key="key" type="button" class="cb-pill" :class="{ active: host === key }" :aria-pressed="host === key" @click="host = key; copyStatus = ''">{{ name }}</button>
+      <button type="button" class="cb-replay-btn" @click="copyInstall">Copy command</button>
+      <span role="status">{{ copyStatus }}</span>
+    </div>
+    <pre tabindex="0"><code>{{ installSnippet }}</code></pre>
+    <p>This runs the installer from the main branch. <a class="cb-guide-link" href="https://github.com/thaihai-swe/corebase-devflow/blob/main/bootstrap.sh">Review the script</a> or <a class="cb-guide-link" :href="withBase('/docs/guides/installation-and-setup')">install from a local checkout</a>.</p>
   </div>
 </section>
 
 <section class="cb-section">
   <div class="cb-section-header">
-    <span class="cb-eyebrow">Verified Metrics</span>
-    <h2 class="cb-section-title">Deterministic benchmarks with transparent scope</h2>
+    <span class="cb-eyebrow">Offline benchmarks</span>
+    <h2 class="cb-section-title">What the offline checks measure</h2>
     <p class="cb-section-lead">
-      Every number below comes directly from offline scripts shipped in the repository (<code>tools/run_skill_evals.py</code> and <code>tools/assess_quality.py</code>).
+      These checks cover skill boundaries and data sent by the local runtime. They do not measure live model cost or prove one method produces better code.
     </p>
   </div>
 
@@ -139,16 +141,16 @@ const featuredDiagrams = [
   </div>
 
   <div class="cb-callout">
-    <strong>Scope Note:</strong> Dry-run evals and offline benchmarks measure deterministic file-boundary invariants and payload sizes (<code>model_executed: false</code>, <code>actual_model_tokens: NOT_MEASURED</code>, <code>semantic_review: NOT_EVALUATED</code>). Live model token/cost and semantic quality require external pilot runs via <code>tools/evaluate_pilot.py</code>.
+    <strong>How do we measure specification quality?</strong> Review the first spec before coding, then test the implementation independently. The <a class="cb-guide-link" :href="withBase('/docs/guides/live-pilot-evaluation#paired-specification-study')">paired study guide</a> explains how to compare DevFlow with GitHub Spec Kit. Live comparative results are not yet available.
   </div>
 </section>
 
 <section id="simulator" class="cb-section">
   <div class="cb-section-header">
     <span class="cb-eyebrow">Interactive Walkthrough</span>
-    <h2 class="cb-section-title">Inspect a v2 harness run end to end</h2>
+    <h2 class="cb-section-title">Walk through a change</h2>
     <p class="cb-section-lead">
-      Switch between feature delivery, root-cause impact refresh, and slim batch context benchmarks to inspect terminal traces, diffs, and canonical JSON ledger receipts.
+      Explore simulated terminal sessions for a feature, a bug investigation and a context benchmark. These examples do not run commands in your project.
     </p>
   </div>
 
@@ -160,7 +162,7 @@ const featuredDiagrams = [
     <span class="cb-eyebrow">16-Skill Catalog</span>
     <h2 class="cb-section-title">One bounded skill per developer intent</h2>
     <p class="cb-section-lead">
-      End-users only invoke <code>devflow-*</code> skills (<code>$devflow-*</code> in Codex, <code>/devflow-*</code> in Claude Code). Filter by domain or click any skill to view its full contract.
+      Use <code>$devflow-*</code> in Codex, <code>/devflow-*</code> in Claude Code or the OpenCode skill interface. Select a skill to inspect its contract.
     </p>
   </div>
 
@@ -198,9 +200,9 @@ const featuredDiagrams = [
 <section class="cb-section">
   <div class="cb-cta-banner">
     <div style="max-width: 620px;">
-      <h2 class="cb-section-title" style="margin-bottom: 0.4rem;">Visiting from a portfolio or resume?</h2>
+      <h2 class="cb-section-title" style="margin-bottom: 0.4rem;">Explore the engineering decisions</h2>
       <p class="cb-section-lead">
-        Read the focused engineering case study covering problem framing, zero-dependency trade-offs, context transport benchmarks, and verification architecture.
+        See how DevFlow separates host permissions, repository state and independent verification.
       </p>
     </div>
     <div class="cb-cta-actions">

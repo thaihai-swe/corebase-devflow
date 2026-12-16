@@ -1,14 +1,14 @@
 import { defineConfig } from 'vitepress';
 
 const GITHUB_URL = 'https://github.com/thaihai-swe/corebase-devflow';
+const DESCRIPTION = 'Keep specifications, implementation and verification evidence together in your repository with Codex, Claude Code or OpenCode.';
 const SITE_BASE = process.env.SITE_BASE ?? '/corebase-devflow/';
 const SITE_ORIGIN = 'https://thaihai-swe.github.io';
 const OG_IMAGE = `${SITE_ORIGIN}${SITE_BASE}visualizations/01-product/01-product-overview.webp`;
 
 export default defineConfig({
   title: 'CoreBase DevFlow',
-  description:
-    'Repository-native AI engineering harness: 16 explicit skills, zero-dependency Python 3.9+ runtime, and canonical JSON task ledgers.',
+  description: DESCRIPTION,
   base: SITE_BASE,
   cleanUrls: true,
   lastUpdated: true,
@@ -18,24 +18,22 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CoreBase DevFlow' }],
-    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
+    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Specification-driven development for AI coding agents' }],
     [
       'meta',
       {
         property: 'og:description',
-        content:
-          'Plan, implement, and verify software changes using 16 explicit skills, bounded context retrieval, and deterministic JSON task ledgers.',
+        content: DESCRIPTION,
       },
     ],
     ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
+    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Specification-driven development for AI coding agents' }],
     [
       'meta',
       {
         name: 'twitter:description',
-        content:
-          'Zero-dependency Python 3.9+ AI engineering harness with 52/52 offline skill boundary evals and 77.9% slim context transport reduction.',
+        content: DESCRIPTION,
       },
     ],
     ['meta', { name: 'twitter:image', content: OG_IMAGE }],
@@ -47,6 +45,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Product', link: '/' },
+      { text: 'How it works', link: '/docs/guides/what-makes-devflow-different' },
       { text: 'Case Study', link: '/case-study' },
       { text: 'Docs', link: '/docs/quickstart', activeMatch: '^/docs/' },
       { text: 'Diagrams', link: '/visualizations' },
@@ -68,6 +67,9 @@ export default defineConfig({
         {
           text: 'Workflow Guides',
           items: [
+            { text: 'What Makes DevFlow Different?', link: '/docs/guides/what-makes-devflow-different' },
+            { text: 'Architecture Overview', link: '/docs/guides/architecture-overview' },
+            { text: 'Adaptive Work', link: '/docs/guides/adaptive-work' },
             { text: 'Workflow Playbook', link: '/docs/guides/workflows' },
             { text: 'Context & Memory', link: '/docs/guides/context-and-memory' },
             { text: 'Living Knowledge', link: '/docs/guides/living-knowledge' },
@@ -92,6 +94,7 @@ export default defineConfig({
             { text: 'Product & Requirements', link: '/docs/specs/product-and-requirements' },
             { text: 'Architecture Specification', link: '/docs/specs/architecture' },
             { text: 'System Design Specification', link: '/docs/specs/system-design' },
+            { text: 'Reference Evaluation', link: '/docs/specs/reference-evaluation' },
             { text: 'Visualization Index (33)', link: '/docs/visualizations/' },
           ],
         },
@@ -105,7 +108,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: GITHUB_URL }],
 
     footer: {
-      message: 'CoreBase DevFlow — Repository-Native AI Engineering Harness (Python 3.9+ stdlib only)',
+      message: 'CoreBase DevFlow — Specification-driven development for AI coding agents (Python 3.9+ stdlib only)',
       copyright: 'Built for grounded, auditable software engineering.',
     },
 

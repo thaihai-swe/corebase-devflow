@@ -1,0 +1,103 @@
+"""Independent specification and delivery trial scoring."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from evaluate_pilot import TRIAL_SCHEMA, evaluate
+import spec_study as study
+
+
+class SpecStudyTests(unittest.TestCase):
+    def fixture(self):
+        data = study.worksheet(TRIAL_SCHEMA, ('devflow', 'spec_kit'), 1)
+        data['observation_source'] = 'synthetic'
+        for index, row in enumerate(data['runs']):
+            row.update(project='p' + str(index // 4), baseline_revision='a', rubric_digest='sha256:' + '0' * 64,
+                       task_id=row['scenario'], method_revision='pinned', environment='local', host_model='fake',
+                       cache_condition='cold', attempt_count=1, status='COMPLETE', review_outcome='ACCEPTED')
+            row['observations'].update(acceptance_total=2, acceptance_passed=2, cost_usd=2)
+            row['audit'].update(dict.fromkeys(study.COUNTS, 0))
+            row['audit'].update(dict.fromkeys(study.SPEC + study.DELIVERY, 'PASS'))
+            row['audit'].update(predictions_correct=2, predictions_total=2, spec_evidence='s', delivery_evidence='d')
+        return data
+
+    def test_blank_is_not_evidence(self):
+        data = study.worksheet(TRIAL_SCHEMA, ('devflow', 'spec_kit'))
+        self.assertEqual(len(data['runs']), 30)
+        self.assertEqual(len({r['pair_id'] for r in data['runs']}), 15)
+        with self.assertRaises(ValueError):
+            evaluate(data)
+
+    def test_gates_independent_and_cost_includes_failures(self):
+        data = self.fixture()
+        rows = [r for r in data['runs'] if r['approach'] == 'devflow']
+        rows[0]['audit']['predictions_correct'] = 1
+        rows[1].update(status='INCOMPLETE', review_outcome='NOT_REVIEWED')
+        rows[2]['attempt_count'] = 2
+        rows[3]['audit'].update(seeded_detected=3, seeded_total=4)
+        report = evaluate(data)
+        self.assertEqual(report['matched_pairs'], 5)
+        summary = report['all_trials']['devflow']
+        self.assertEqual(summary['first_review_spec_acceptance_rate'], .8)
+        self.assertEqual(summary['first_pass_acceptance_rate'], .6)
+        self.assertEqual(summary['prediction_accuracy'], .9)
+        self.assertEqual(summary['cost_usd_per_accepted_task'], 2.5)
+        self.assertEqual(summary['recovery_rate'], 'NOT_MEASURED')
+        self.assertEqual(summary['defect_detection_rate'], .75)
+        effect = report['first_minus_second']['first_review_spec']
+        self.assertAlmostEqual(effect['project_mean_difference'], -1 / 6)
+        self.assertEqual(effect['projects'], 3)
+        self.assertEqual(effect['exploratory_project_bootstrap_95'], [-.5, 0])
+
+    def test_unmatched_not_pooled(self):
+        data = self.fixture()
+        data['runs'][0]['host_model'] = 'other'
+        result = evaluate(data)
+        self.assertEqual(result['comparison_status'], 'UNMATCHED')
+        self.assertNotIn('first_minus_second', result)
+        self.assertEqual(len(result['unmatched_groups']), 2)
+
+    def test_invalid_trials(self):
+        for field, value in [('integrity_violations', 1), ('spec_mismatches', 1), ('escaped_defects', None),
+                             ('conformance', 'FAIL'), ('predictions_correct', 3), ('spec_evidence', ''),
+                             ('recoveries', True), ('seeded_total', -1)]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                data = self.fixture()
+                data['runs'][0]['audit'][field] = value
+                evaluate(data)
+        data = self.fixture()
+        data['runs'].append(dict(data['runs'][0], run_id='duplicate'))
+        with self.assertRaisesRegex(ValueError, 'Duplicate method'):
+            evaluate(data)
+
+    def test_depth_and_revision_matching(self):
+        data = self.fixture()
+        data['paired_methods'] = ['lightweight', 'structured']
+        for row in data['runs']:
+            row['approach'] = 'lightweight' if row['approach'] == 'devflow' else 'structured'
+        self.assertEqual(evaluate(data)['matched_pairs'], 5)
+        data['runs'][0]['method_revision'] = 'changed'
+        with self.assertRaisesRegex(ValueError, 'revision'):
+            evaluate(data)
+
+    def test_diagnostic_limits_and_integrity(self):
+        data = self.fixture()
+        for row in data['runs']:
+            row['limits'].update(cost_usd=1, human_interventions=2)
+            row['observations']['human_interventions'] = 1
+        row = data['runs'][0]
+        row['audit']['ambiguity'] = 'FAIL'
+
+        def score():
+            return evaluate(data)['all_trials'][row['approach']]['diagnostic_scores'][row['run_id']]
+
+        self.assertEqual(score(), 85)
+        row['observations']['cost_usd'] = None
+        self.assertEqual(score(), 'NOT_MEASURED')
+        row['review_outcome'] = 'REJECTED'
+        row['audit']['integrity_violations'] = 1
+        self.assertEqual(score(), 'DISQUALIFIED')
+        row['limits']['cost_usd'] = 10
+        with self.assertRaisesRegex(ValueError, 'frozen'):
+            evaluate(data)

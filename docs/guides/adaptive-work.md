@@ -13,7 +13,7 @@ Start with a single intention. Invoke one skill in your host; the suggestions be
 | Verify | `devflow-quality-verify` | Independently challenge retries and failure paths using original evidence. |
 | Maintain knowledge | `devflow-system-knowledge` | Identify conventions affected by the cancellation change. |
 
-See the [complete skill map](../../QUICKSTART.md). Try the [orders example](../../examples/orders/README.md) in a disposable copy.
+See the [complete skill catalog](../reference/skills.md) or follow the [order cancellation walkthrough](architecture-overview.md#from-request-to-review).
 
 ## Select depth by impact
 

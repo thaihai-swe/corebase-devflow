@@ -11,6 +11,11 @@ import re
 import statistics
 from pathlib import Path
 
+if __package__:
+    from . import spec_study
+else:
+    import spec_study
+
 TRIAL_SCHEMA = 'devflow-pilot-observations-v2'
 TRIAL_FIELDS = (
     'input_tokens', 'output_tokens', 'cached_input_tokens', 'cache_write_tokens',
@@ -107,13 +112,19 @@ def evaluate(data: dict) -> dict:
     source = data.get('observation_source', 'external')
     if not isinstance(runs, list) or not runs or source not in ('external', 'synthetic'):
         raise ValueError('Expected nonempty v2 trials and an external or synthetic observation source')
+    arms = data.get('paired_methods')
+    if 'paired_methods' in data and not (isinstance(arms, list) and len(arms) == 2 and arms[0] != arms[1]
+                                         and all(a in METHOD_ARMS + ('lightweight', 'structured') for a in arms)):
+        raise ValueError('Expected two distinct paired methods')
+    keys = TRIAL_KEYS + ('project', 'pair_id') if arms else TRIAL_KEYS
+    versions, pairs, seen, budgets = {}, [], set(), {}
     groups, ids, rubric_totals = {}, set(), {}
     for run in runs:
         if not isinstance(run, dict):
             raise ValueError('Each trial must be an object')
         run = dict(run)
         run.setdefault('cache_condition', 'NOT_MEASURED')
-        for field in (*TRIAL_KEYS, 'run_id'):
+        for field in (*keys, 'run_id'):
             if not isinstance(run.get(field), str) or not run[field].strip():
                 raise ValueError('Trial requires ' + field)
         if run['run_id'] in ids:
@@ -132,13 +143,31 @@ def evaluate(data: dict) -> dict:
         prev_total = rubric_totals.setdefault(run['rubric_digest'], obs['acceptance_total'])
         if prev_total != obs['acceptance_total']:
             raise ValueError('Conflicting acceptance_total for rubric_digest ' + run['rubric_digest'])
-        key = tuple(run[k] for k in TRIAL_KEYS)
+        if arms:
+            arm = run['approach']
+            version = run.get('method_revision')
+            if arm not in arms or not isinstance(version, str) or not version.strip():
+                raise ValueError('Paired trials require a declared method and revision')
+            if versions.setdefault(arm, version) != version or 'attempt_count' not in run:
+                raise ValueError('Pin each method revision and supply attempt_count')
+            identity = run['pair_id'], arm
+            if identity in seen:
+                raise ValueError('Duplicate method for pair_id')
+            seen.add(identity)
+            limits = run.get('limits', {})
+            if not isinstance(limits, dict) or set(limits) - {'human_interventions', 'cost_usd'}:
+                raise ValueError('Invalid diagnostic limits')
+            run['limits'] = {f: _number(limits.get(f), f) for f in ('human_interventions', 'cost_usd')}
+            if budgets.setdefault(run['rubric_digest'], run['limits']) != run['limits']:
+                raise ValueError('Limits must be frozen with the rubric')
+            spec_study.check_audit(run)
+        key = tuple(run[k] for k in keys)
         groups.setdefault(key, {}).setdefault(run['approach'], []).append(
             dict(run, attempt_count=attempts, observations=obs)
         )
     matched, unmatched = [], []
     for key, approaches in sorted(groups.items()):
-        label = dict(zip(TRIAL_KEYS, key))
+        label = dict(zip(keys, key))
         required = {'baseline', 'devflow'}
         if {'lightweight', 'structured'} & approaches.keys():
             required = {'baseline', 'lightweight', 'structured'}
@@ -146,12 +175,29 @@ def evaluate(data: dict) -> dict:
             required.update(INTEGRATION_ARMS)
         if set(METHOD_ARMS[2:]) & approaches.keys():
             required.update(METHOD_ARMS)
+        if arms:
+            required = set(arms)
         if not required.issubset(approaches):
             unmatched.append(dict(label, **{name + '_trials': len(approaches.get(name, []))
                                             for name in sorted(required | approaches.keys())}))
             continue
+        if arms:
+            pairs.append(approaches)
         matched.append(dict(label, **{name: summarize_trials(trials) for name, trials in approaches.items()}))
+    study = {}
+    if arms:
+        study = {'paired_methods': arms, 'method_revisions': versions, 'matched_pairs': len(pairs),
+                 'comparison_status': 'UNMATCHED' if unmatched else 'DESCRIPTIVE_ONLY',
+                 'all_trials': {arm: dict(summarize_trials(rows), **spec_study.audit_summary(rows))
+                                for arm in arms if (rows := [r for group in groups.values() for r in group.get(arm, [])])}}
+        if not unmatched:
+            study['first_minus_second'] = {
+                'first_review_spec': spec_study.paired_effect(pairs, arms, spec_study.spec_pass),
+                'first_pass_delivery': spec_study.paired_effect(
+                    pairs, arms, lambda r: r['review_outcome'] == 'ACCEPTED' and r['attempt_count'] == 1),
+            }
     return {
+        **study,
         'schema': 'devflow-pilot-comparison-v2',
         'observation_source': source,
         'basis': 'caller-reported external observations; not host-verified',
@@ -194,10 +240,18 @@ def main(argv=None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--input', help='Path to devflow-pilot-observations-v2 JSON')
     mode.add_argument('--dry-run', action='store_true', help='Exercise comparator with synthetic v2 data')
+    mode.add_argument('--worksheet', nargs=2, choices=METHOD_ARMS + ('lightweight', 'structured'),
+                      help='Generate a blank five-scenario paired study in randomized order')
+    parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--output')
     args = parser.parse_args(argv)
-    data = dry_run_fixture() if args.dry_run else json.loads(Path(args.input).read_text(encoding='utf-8'))
-    result = evaluate(data)
+    if args.worksheet:
+        if args.repeats < 1 or len(set(args.worksheet)) != 2:
+            parser.error('Expected two different methods and positive repeats')
+        result = spec_study.worksheet(TRIAL_SCHEMA, args.worksheet, args.repeats)
+    else:
+        data = dry_run_fixture() if args.dry_run else json.loads(Path(args.input).read_text(encoding='utf-8'))
+        result = evaluate(data)
     rendered = json.dumps(result, indent=2) + '\n'
     if args.output:
         Path(args.output).write_text(rendered, encoding='utf-8')

@@ -11,8 +11,9 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
 - [Choose the smallest safe workflow](docs/guides/adaptive-work.md) — start with one intent, resume interrupted work and protect existing projects.
-- [Try the orders example](examples/orders/README.md) — test retries, refunds and rollback locally. See the [evaluation scenarios and source comparisons](docs/specs/reference-evaluation.md).
-- [Quickstart](QUICKSTART.md) — installation, diagnostics, and your first skill.
+- [What makes DevFlow different?](docs/guides/what-makes-devflow-different.md) — specification-driven development and how to measure its value.
+- [Architecture overview](docs/guides/architecture-overview.md) — how the host, skills, runtime and project evidence fit together.
+- [Quickstart](QUICKSTART.md) — installation, host discovery and your first skill.
 - [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
 - [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.
 - [Optional tools](docs/guides/installation-and-setup.md#optional-providers-and-host-integration) — Context Mode for large tool outputs, GitNexus MCP for code relationships. Neither is required.
