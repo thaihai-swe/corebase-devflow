@@ -1,6 +1,6 @@
 ---
 layout: home
-title: Specification-driven development for AI coding agents
+title: Repository-Native Specification-Driven Engineering Harness
 description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
@@ -8,17 +8,27 @@ description: Turn requirements into testable behavior with CoreBase DevFlow. Kee
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
+import advisor from './docs/advisor.json'
+
+const intent = ref('feature')
+const scope = ref('')
+const risk = ref('')
+const advice = computed(() => advisor.routes[`${intent.value}:${scope.value}:${risk.value}`])
+const prompt = computed(() => ({ codex: '$', claude: '/', opencode: '' }[host.value] + advice.value.starting_prompt))
 const hosts = { codex: 'Codex', claude: 'Claude Code', opencode: 'OpenCode' }
 const host = ref('codex')
 const installSnippet = computed(() => `curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-devflow/main/bootstrap.sh | bash -s -- --target . --host ${host.value}`)
 const copyStatus = ref('')
-async function copyInstall() {
-  const command = installSnippet.value
+const promptStatus = ref('')
+async function copyText(isPrompt = false) {
+  const source = isPrompt ? prompt : installSnippet
+  const status = isPrompt ? promptStatus : copyStatus
+  const command = source.value
   try {
     await navigator.clipboard.writeText(command)
-    if (command === installSnippet.value) copyStatus.value = 'Copied'
+    if (command === source.value) status.value = 'Copied'
   } catch {
-    copyStatus.value = 'Select the command to copy it manually.'
+    status.value = 'Select the text to copy it manually.'
   }
 }
 
@@ -77,12 +87,13 @@ const featuredDiagrams = [
 
 <section class="cb-section cb-intro">
   <div>
-    <span class="cb-eyebrow">Specification-driven development</span>
+    <span class="cb-eyebrow">Repository-Native Specification-Driven Engineering Harness</span>
     <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
     <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
     <div class="cb-cta-actions">
       <a class="cb-btn-primary" :href="withBase('/docs/quickstart')">Get started →</a>
       <a class="cb-btn-secondary" href="#install">Install DevFlow</a>
+      <a class="cb-btn-secondary" href="#advisor">Find a skill</a>
     </div>
   </div>
   <article class="cb-example">
@@ -114,8 +125,8 @@ const featuredDiagrams = [
   </div>
   <div class="cb-install-box">
     <div class="cb-hosts" role="group" aria-label="Coding host">
-      <button v-for="(name, key) in hosts" :key="key" type="button" class="cb-pill" :class="{ active: host === key }" :aria-pressed="host === key" @click="host = key; copyStatus = ''">{{ name }}</button>
-      <button type="button" class="cb-replay-btn" @click="copyInstall">Copy command</button>
+      <button v-for="(name, key) in hosts" :key="key" type="button" class="cb-pill" :class="{ active: host === key }" :aria-pressed="host === key" @click="host = key; copyStatus = promptStatus = ''">{{ name }}</button>
+      <button type="button" class="cb-replay-btn" @click="copyText()">Copy command</button>
       <span role="status">{{ copyStatus }}</span>
     </div>
     <pre tabindex="0"><code>{{ installSnippet }}</code></pre>
@@ -142,6 +153,24 @@ const featuredDiagrams = [
 
   <div class="cb-callout">
     <strong>How do we measure specification quality?</strong> Review the first spec before coding, then test the implementation independently. The <a class="cb-guide-link" :href="withBase('/docs/guides/live-pilot-evaluation#paired-specification-study')">paired study guide</a> explains how to compare DevFlow with GitHub Spec Kit. Live comparative results are not yet available.
+  </div>
+</section>
+
+<section id="advisor" class="cb-section">
+  <h2 class="cb-section-title">Choose your first skill</h2>
+  <p class="cb-section-lead">Preview a starting prompt for {{ hosts[host] }}. Change the host under <a href="#install" class="cb-guide-link">Quick install</a>. Nothing runs here.</p>
+  <div class="cb-install-box" @change="promptStatus = ''">
+    <div class="cb-hosts">
+      <label>Goal <select v-model="intent"><option v-for="(label, key) in advisor.intents" :key="key" :value="key">{{ label }}</option></select></label>
+      <label>Scope <select v-model="scope"><option v-for="s in advisor.scopes" :key="s" :value="s">{{ s || 'uncertain' }}</option></select></label>
+      <label>Additional risk <select v-model="risk"><option v-for="r in advisor.risks" :key="r" :value="r">{{ r || 'none declared' }}</option></select></label>
+    </div>
+    <div aria-live="polite">
+      <p>Suggested depth: <strong>{{ advice.depth }}</strong>. Replace the placeholder and list any other constraints before sending.</p>
+      <pre>{{ prompt }}</pre>
+    </div>
+    <button class="cb-replay-btn" type="button" @click="copyText(true)">Copy starting prompt</button>
+    <span role="status">{{ promptStatus }}</span>
   </div>
 </section>
 

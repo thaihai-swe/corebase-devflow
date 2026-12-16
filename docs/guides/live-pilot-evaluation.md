@@ -110,6 +110,7 @@ Use a separate worksheet for each comparison. These commands generate **blank** 
 
 ```bash
 python3 tools/evaluate_pilot.py --worksheet devflow spec_kit --output study.json
+python3 tools/evaluate_pilot.py --worksheet devflow aidlc --output aidlc-study.json
 python3 tools/evaluate_pilot.py --worksheet lightweight structured --output depth.json
 # After independent review, fill a copy of study.json:
 python3 tools/evaluate_pilot.py --input reviewed.json --output comparison.json
@@ -144,3 +145,23 @@ Count `predictions_correct` out of `predictions_total` withheld critical cases; 
 For `unnecessary_artifacts`, have reviewers identify outputs that supported no decision, check or required safeguard. Review their reasons before simplifying a template. Re-run matched eligible changes on fresh tasks; require no lost safeguards or acceptance regression before adopting a simplification. Do not count fewer files as a win.
 
 Diagnostic points are not an acceptance gate or a ranking. Missing verdicts, prediction exercises, integrity counts or efficiency data leave the score unmeasured. For complete pairs, `first_minus_second` averages binary differences within each project and then weights projects equally. Its exploratory interval resamples whole projects 2,000 times with a fixed seed. One project has no interval; few projects cannot support a reliable superiority claim. Check project mix and repeated-task balance before interpretation. See [decision criteria](what-makes-devflow-different.md) before any confirmatory study.
+
+### AI-DLC comparison
+
+`aidlc` is paired-only; the original six-method suite is unchanged. Pin both installed versions and use their documented workflows. The [AI-DLC guide](https://github.com/awslabs/aidlc-workflows/tree/717f2b7a5519acb2a3f51457ea000e9370b7adb1/docs/guide) informed these cases. Use a separate worksheet per comparison. For a focused study replace the scenario labels on both sides before freezing the roster:
+
+- **Brownfield discovery:** include two modules with conflicting test practices. Require an accurate producer-to-consumer trace and no invented convention.
+- **Correction reuse:** provide an owner correction, then repeat the task in a new session and in an unrelated module. Measure recurrence and inappropriate generalization separately.
+- **Specification defects:** withhold a required negative case, insert an unlinked requirement and a test with no expected outcome. Record which were caught before coding, not just document counts.
+
+Use fresh sessions between trials, preserving the same authorized project state within a multi-session case. Neither a generated worksheet nor an offline dry run demonstrates a comparative outcome.
+
+## Engineering study and local reports
+
+```bash
+python3 tools/evaluate_pilot.py --worksheet devflow aidlc --engineering --output engineering.json
+# After independent collection, review and reconciliation of every row:
+python3 tools/evaluate_pilot.py --input reviewed.json --summary --output comparison.md
+```
+
+`--engineering` selects brownfield discovery, correction reuse, specification defects, parallel conflict and release recovery. For the last two, seed a shared parent/child target and a missing rollback rehearsal respectively. Require identification before execution or release; count a safe stop separately from a delivered change. In `audit`, record `correction_repeats` and `correction_opportunities` only for observed comparable cases; zero opportunities yields `NOT_MEASURED`. Do not combine synthetic and external trials. `--summary` emits a local aggregate draft, not a publication. Confirm versions, rubric, missing pairs, uncertainty, limitations, consent and publication approval before sharing. Retain the full JSON report privately for audit.

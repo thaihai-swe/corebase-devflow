@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,6 +114,9 @@ function sanitizeForVue(markdown) {
 async function syncMarkdown() {
   await fs.rm(DOCS_OUT, { recursive: true, force: true });
   await fs.mkdir(DOCS_OUT, { recursive: true });
+
+  const advisor = execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'advisor.py')]);
+  await fs.writeFile(path.join(DOCS_OUT, 'advisor.json'), advisor);
 
   // 1. Stage QUICKSTART.md -> website/src/docs/quickstart.md
   const quickstartSrc = path.join(REPO_ROOT, 'QUICKSTART.md');

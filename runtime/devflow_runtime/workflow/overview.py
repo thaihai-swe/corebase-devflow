@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 from ..common import load_project_paths, project_file
-from ..context.sources import read_source
+from ..context.sources import read_source, safe_file
 from ..tasks.authorization import authorize
 from ..tasks.lifecycle import IMPLEMENT
 from .living_specs import preview
 from .recovery import recovery_findings
 
 
-def inventory(project):
+def inventory(project, module=None):
     docs = load_project_paths(project)['docs_root']
     groups = {
         'guidance': ('AGENTS.md', 'CONTRIBUTING.md', 'README.md', '.editorconfig'),
@@ -21,6 +21,13 @@ def inventory(project):
         'automation': ('.github/workflows', '.gitlab-ci.yml', 'Jenkinsfile', '.corebase-devflow/config/quality-gates.json'),
         'boundaries': ('src', 'apps', 'packages', 'services', 'modules', 'tests', 'migrations', 'api'),
     }
+    if module:
+        if not safe_file(project, module, False).is_dir():
+            raise ValueError('Expected an existing module directory')
+        groups['contracts'] = ('openapi.yaml', 'openapi.json', 'schema.graphql', 'proto', 'contracts')
+        groups['practices'] = ('pytest.ini', 'ruff.toml', '.prettierrc', 'eslint.config.js', 'tsconfig.json',
+                               'CODEOWNERS', '.github/CODEOWNERS')
+        groups = {group: tuple(module + '/' + ref for ref in refs) for group, refs in groups.items()}
     observed, unknown = {}, []
     for group, refs in groups.items():
         observed[group] = []
@@ -33,7 +40,8 @@ def inventory(project):
                 unknown.append(ref)
     return {'schema': 'devflow-inventory-v1', 'observed': observed, 'unknown': unknown,
             'not_observed': [k for k, values in observed.items() if not values],
-            'scope': 'Known root markers only; confirm owners, commands and boundaries from source.',
+            'scope': ('Known root markers only' if not module else 'Known markers under ' + module)
+                     + '; confirm owners, commands and boundaries from source.',
             'state_mutated': False, 'approval': 'NOT_EVALUATED'}
 
 

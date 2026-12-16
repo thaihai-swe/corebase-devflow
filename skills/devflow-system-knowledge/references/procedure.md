@@ -10,6 +10,8 @@ Use the skill entry once. Inspect `docs/project/memory/index.md` (or legacy `IND
 2. Run `corebase-devflow check --docs --knowledge-map --scope-path PATH --format slim` for matching standards and drift (omit scope for all; JSON for links). Review affected consumers; propose corrections to owners, never silently refresh hashes. Read the canonical source with revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
 3. Check glossary, conventions, and `docs/project/memory/index.md` for aliases, duplicates, stale examples, or contradictions.
 4. Record reusable lessons as `(Cue, Lesson, Evidence)` triples (exact trigger, what to do/avoid, source path + revision).
+   - Keep one-off corrections in the work record. For a recurring issue, cite the source and digest, check conflicting practices and propose a scoped prevention (convention, decision or regression test) with an owner. Leave it PROPOSED until separately reviewed. Do not install checks or change permissions.
+   - Reassess recurrence and drift with the owner (see template).
 5. Route **Domain-specific** lessons to `conventions.md` / `memory/` and **Invariant** kit-wide lessons to `devflow-system-maintain`.
 6. Keep OKF v0.3 frontmatter (`type: KnowledgeRecord`, `sources`, `tags`, optional `generated`/`verified`/`stale_after`) alongside DevFlow `work_id`/`status`/`approval`. Record standards and glossary entries as navigational pointers with bounded context and supersession.
 7. Update `docs/project/memory/index.md` (`| Domain | Cue | Scope | Record path | Status |`) and preserve `SUPERSEDED` links; log durable doc changes in `docs/log.md`.

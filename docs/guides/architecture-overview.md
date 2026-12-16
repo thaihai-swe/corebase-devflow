@@ -24,7 +24,7 @@ DevFlow connects a developer’s request to repository changes and reviewable ev
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
 │                     COREBASE DEVFLOW                         │
-│              Repository-Native Engineering Harness           │
+│   Repository-Native Specification-Driven Engineering Harness  │
 │                                                              │
 │  ┌────────────────────────────────────────────────────────┐  │
 │  │                 16 ENGINEERING SKILLS                  │  │
@@ -95,6 +95,24 @@ Consider a change to cancel a paid order. Each step below is a decision point, n
 3. **Context engineering.** Load the selected skill’s required inputs, then retrieve the cancellation handler and its consumers. After a session reset, reload mandatory sources rather than relying on a summary. [Select context](context-and-memory.md).
 4. **Reliable execution.** For a structured plan, record dependencies in `implementation-tasks.json`. Check plan approval and task authorization separately. After interruption, inspect the ledger and evidence before repeating a check. [Resume safely](adaptive-work.md#continue-safely).
 5. **Engineering assurance.** Independently check whether retries restore stock only once and whether a failed refund leaves consistent state. Link observations to acceptance criteria. A valid ledger cannot establish these outcomes. [Review the workflow](workflows.md).
+
+## How the specification stays current
+
+```text
+Owner decision → Requirement → Acceptance criterion → Planned test
+                                      │                    │
+                                      └── Task and change ─┘
+                                                │
+                                   Independent verification
+                                                │
+                                    Release readiness review
+                                                │
+                                  External deployment, if approved
+                                                │
+                              Observations → Owner reassessment
+```
+
+These arrows describe evidence links, not automatic execution. For the cancellation example, a plan can cover every criterion while still missing the effect of a retry. The [orders workshop](workshop.md) shows how to challenge the implementation. If a retry defect recurs, record the correction and its scope for review. Change the governing specification only when the intended behavior changes.
 
 ## Where to look next
 

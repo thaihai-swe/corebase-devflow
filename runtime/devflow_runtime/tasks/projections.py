@@ -159,3 +159,38 @@ def task_graph(data: dict, work: Path | str, project: Path | str) -> dict:
         'approval': 'NOT_EVALUATED',
         'next_skill_auto_invoked': False,
     }
+
+
+def parallel_ready(data, work, project, token='', ready=None):
+    """Conservative, advisory pending set. Active work still occupies declared targets."""
+    from ..workflow.recovery import recovery_findings
+    ready = ready or next_ready_task(data, work, project, token)
+    blockers = list(ready['blockers'])
+    blockers.extend(i['code'] for i in recovery_findings(Path(work), data) if i['blocking'])
+    pending, occupied = [], {}
+    for task in data['tasks']:
+        tid = task['id']
+        if task['execution']['status'] == 'pending' and tid in ready['ready_tasks']:
+            pending.append(tid)
+        elif task['execution']['status'] != 'in_progress':
+            continue
+        targets = task['spec']['targets']
+        if not targets:
+            blockers.append(tid + ': undeclared targets')
+        for target in targets:
+            occupied.setdefault(target.rstrip('/').casefold(), set()).add(tid)
+    conflicts, excluded = [], set()
+    for target, owners in sorted(occupied.items()):
+        shared = owners.copy()
+        parent = target
+        while '/' in parent:
+            parent = parent.rsplit('/', 1)[0]
+            shared.update(occupied.get(parent, ()))
+        if len(shared) > 1:
+            excluded.update(shared)
+            conflicts.append({'target': target, 'tasks': sorted(shared)})
+    return {'schema': 'devflow-parallel-review-v1', 'work_id': data['work_id'], 'expected': token,
+            'status': 'REVIEW_REQUIRED' if blockers or conflicts else 'ADVISORY',
+            'eligible_pending': [] if blockers else [t for t in pending if t not in excluded],
+            'blocked_tasks': ready['blocked_tasks'], 'conflicts': conflicts, 'blockers': blockers,
+            'authorization': 'NOT_EVALUATED', 'state_mutated': False, 'next_skill_auto_invoked': False}

@@ -1,6 +1,15 @@
-# CoreBase DevFlow — Repository-Native AI Engineering Harness
+# CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness
 
-CoreBase DevFlow helps developers and AI coding agents plan, implement, and verify changes using the code, documentation, and evidence in their repository. It runs locally and keeps project knowledge alongside the code it describes.
+| Identity | Meaning |
+| --- | --- |
+| **Repository-Native** | Engineering knowledge and work records remain in the customer's repository. |
+| **Specification-Driven** | Requirements and observable behavior guide implementation and verification. |
+| **Engineering** | We cover the software lifecycle, not just code generation. |
+| **Harness** | We provide structure and deterministic utilities around existing AI coding hosts rather than replacing them. |
+
+CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
+
+> The AI provides intelligence. DevFlow provides engineering discipline. The repository preserves knowledge. Evidence establishes confidence. Humans retain authority.
 
 You invoke one of 16 skills at a time. The skills use a **zero-dependency Python 3.9+ runtime** to assemble relevant context, apply templates, and track tasks in JSON ledgers. You don’t need to run internal CLI commands. Your coding host provides the model, file tools, and execution permissions.
 

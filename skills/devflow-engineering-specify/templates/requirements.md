@@ -19,8 +19,21 @@ approval: NOT_APPROVED
 
 ## Behavioral specification
 ### Functional & non-functional requirements
+For new work, give each requirement a `REQ-*` or `NFR-*` ID and source. Link ACs to local IDs in the final column. State measurable constraints, affected consumers and compatibility checks where relevant. Record decisions with owner and status; never invent thresholds.
 | ID | Requirement / Observable behavior | Priority | Source / Parent REQ |
 |---|---|---|---|
+
+### Quality targets
+For applicable performance, reliability, accessibility, privacy, recovery or cost constraints, link each NFR to an owner-sourced threshold. Keep unresolved targets blocked.
+
+| NFR ID | Operating conditions | Metric | Target | Measurement method |
+|---|---|---|---|---|
+
+### Related repositories
+Only for cross-repository changes. Record identifiers, not credentials or checkout paths. Each owner verifies their own revision independently.
+
+| Repository | Work ID | Pinned revision | Shared contract | Owner |
+|---|---|---|---|---|
 
 ### Interfaces, constraints and brownfield delta
 - Affected interfaces/data/security constraints: UNKNOWN
@@ -31,8 +44,8 @@ approval: NOT_APPROVED
   - `REMOVED`: UNKNOWN
 
 ### Acceptance criteria
-| AC ID | Scenario (Given / When / Then) | Negative / boundary rule | Verification method |
-|---|---|---|---|
+| AC ID | Scenario (Given / When / Then) | Negative / boundary rule | Verification method | Requirement IDs |
+|---|---|---|---|---|
 
 ## Risks, assumptions and blockers
 | Issue / Unknown | Source | Impact | Owner | Status |

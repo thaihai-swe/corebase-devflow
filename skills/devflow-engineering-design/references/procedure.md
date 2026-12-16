@@ -13,6 +13,8 @@ Use the skill entry once.
 5. **ADR Promotion Trigger:** Evaluate whether any decision changes system-wide architecture, introduces a new external dependency, breaks a public contract, or alters a security/trust boundary. If yes, set frontmatter `promote_to_adr: true`, name the proposed ADR question, and recommend `devflow-architecture-decision` in handoff; otherwise set `promote_to_adr: false`.
 6. Map every design decision to AC IDs, affected code locations, and migration/rollback effects; record unresolved decisions as blockers.
 
+For interface changes trace producer and consumers; plan compatibility checks and rollback. For larger changes group by independently verifiable delivery units and name integration seams. Review `check --work-id ID --spec` on current layouts.
+
 ## Decision rules and boundaries
 
 - Reference canonical shared designs and ADRs by path/ID; do not replace system architecture, edit code, or silently resolve requirement ambiguity.

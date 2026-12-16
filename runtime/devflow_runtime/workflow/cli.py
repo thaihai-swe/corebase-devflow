@@ -11,7 +11,7 @@ from ..context.sources import read_source
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
 from .helpers import archive_check, archive_work, close_check, init_work, next_step, resume, set_delta, set_omission, workspace_status
 from .living_specs import apply_delta, preview as delta_preview
-from .router import route
+from .router import INTENTS, RISKS, route
 from .overview import inventory
 
 
@@ -22,13 +22,15 @@ def main(argv=None) -> int:
         'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
     ))
     parser.add_argument('--project', default='.')
+    parser.add_argument('--module', help='Project-relative directory for targeted inventory')
     parser.add_argument('--work-id')
     parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full', 'auto',
                                               'lightweight', 'comprehensive'), default='auto')
+    parser.add_argument('--intent', choices=tuple(INTENTS))
     parser.add_argument('--signal', action='append', default=[], choices=(
         'localized', 'cross-module', 'ambiguous', 'unknown-cause', 'architecture', 'multi-milestone',
         'limited-tests', 'external-dependency'))
-    parser.add_argument('--risk', choices=('security', 'sensitive-data', 'migration', 'public-interface', 'production', 'billing', 'authorization'),
+    parser.add_argument('--risk', choices=RISKS,
                         action='append', default=[])
     parser.add_argument('--expected-target')
     parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
@@ -47,10 +49,14 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         op = args.operation
+        if args.module is not None and (op != 'inventory' or not args.module):
+            raise ValueError('--module requires inventory and a directory')
+        if args.intent and op != 'route':
+            raise ValueError('--intent requires route')
         if op == 'route':
-            result = route(args.profile, args.risk, args.signal)
+            result = route(args.profile, args.risk, args.signal, args.intent)
         elif op == 'inventory':
-            result = inventory(args.project)
+            result = inventory(args.project, args.module)
         elif op == 'status':
             result = workspace_status(args.project, args.work_id)
         elif op == 'init-work':
@@ -98,6 +104,11 @@ def main(argv=None) -> int:
                 ts = item.get('tasks') or {}
                 tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
                 lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
+                if 'parallel' in item:
+                    parallel = item['parallel']
+                    lines.append(f"mapped_ac_verified={ts['mapped_acs_verified']}/{ts['mapped_acs']} | "
+                                 f"plan={ts['plan_approval']} | eligible_pending={parallel['eligible_pending']} | "
+                                 f"overlaps={len(parallel['conflicts'])} | next={item['recommended_next_manual_skill']}")
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
                     lines.append(f"verified={ts.get('verified_passed', 0)} | delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")

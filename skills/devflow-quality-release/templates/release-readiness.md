@@ -22,6 +22,24 @@ approval: NOT_APPROVED
 | Check | Source / evidence | Risk | Result |
 |---|---|---|---|
 
+## Operational evidence
+Record the candidate/environment and cite original evidence. For migration and incidents only, `NOT_APPLICABLE` requires a reason. Post-release rows remain `NOT_RUN` until external observations are available. Reconcile changed behavior with the specification owner and link follow-up work. Do not deploy.
+
+| Gate | Owner | Evidence or reason | Outcome |
+|---|---|---|---|
+| deployment | UNKNOWN | UNKNOWN | NOT_RUN |
+| rollback | UNKNOWN | UNKNOWN | NOT_RUN |
+| migration | UNKNOWN | UNKNOWN | NOT_RUN |
+| monitoring | UNKNOWN | UNKNOWN | NOT_RUN |
+| alerting | UNKNOWN | UNKNOWN | NOT_RUN |
+| support | UNKNOWN | UNKNOWN | NOT_RUN |
+| security | UNKNOWN | UNKNOWN | NOT_RUN |
+| smoke-test | UNKNOWN | UNKNOWN | NOT_RUN |
+| deployed-revision | UNKNOWN | UNKNOWN | NOT_RUN |
+| observed-behavior | UNKNOWN | UNKNOWN | NOT_RUN |
+| incidents | UNKNOWN | UNKNOWN | NOT_RUN |
+| knowledge-reconciliation | UNKNOWN | UNKNOWN | NOT_RUN |
+
 ## Blockers, accepted risks and advisory recommendation
 - Blockers / open waivers: NONE
 - Advisory recommendation: `GO | NO-GO | CONDITIONAL`

@@ -1,12 +1,15 @@
 # CoreBase DevFlow — Documentation
 
-This is **documentation for the CoreBase DevFlow kit** (never copied into adopter projects).
+**Repository-Native Specification-Driven Engineering Harness**
+
+Start with the [product purpose and principles](specs/product-and-requirements.md#purpose) or the [architecture overview](guides/architecture-overview.md). These kit documents are not installed into adopter projects.
 
 ## Start here
 
 | Audience | Entry point |
 |---|---|
 | Specification-driven development and comparative evaluation | [What makes DevFlow different?](guides/what-makes-devflow-different.md) |
+| Hands-on training | [Workshop: prevent a duplicate refund](guides/workshop.md) |
 | Choosing depth or resuming work | [Adaptive work](guides/adaptive-work.md) |
 | How the host, skills and runtime work together | [Architecture overview](guides/architecture-overview.md) |
 | Pilot scenarios and source comparisons | [Reference evaluation](specs/reference-evaluation.md) |

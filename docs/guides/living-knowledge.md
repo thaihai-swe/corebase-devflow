@@ -35,3 +35,20 @@ Use exact paths, trailing-slash directory prefixes or `*`. An exemplar shows an 
 - **Next:** Ask the API owner to confirm the contract; no skill invoked.
 
 See [runtime reference](../reference/cli-and-api.md#knowledge-and-recovery) for limits and [context selection](context-and-memory.md) for retrieval.
+
+## From correction to prevention
+
+Keep one-off fixes in the work record. For a reusable correction, explicitly select `devflow-system-knowledge`. Use the existing knowledge record with a `type: KnowledgeRecord` header and source path/digest, and document evidence for each observed opportunity. Example:
+
+```markdown
+## Correction follow-up
+| Cue | Scope | Proposed prevention | Owner | Repeats | Opportunities |
+|---|---|---|---|---|---|
+| Cancellation retries | services/orders/ | Check stock after replay | Orders team | 1 | 3 |
+```
+
+Run `check --docs --knowledge-map --scope-path services/orders/cancel.py`. Counts are reviewer observations, not inferred telemetry. Zero opportunities means no measurement. A repeated defect, missing review or stale source calls for owner reassessment. `INSPECT_SOURCE` means inspect current evidence, never execute a rule. Changing a convention or adding tests requires separate authorization.
+
+## Team standards
+
+For a team-specific standards index, use `docs/project/teams/orders/conventions.md` with `team: orders` in frontmatter and the same seven-column Standards Index as the project conventions. Use the same team field on scoped memory records. Leave project-wide rules untagged. Run `check --docs --knowledge-map --team orders --scope-path services/orders/cancel.py`. The graph includes untagged and selected-team documents. Duplicate standard IDs require reconciliation, not team precedence. This filter is for relevance, **not access control**: repository files and structural validation findings remain visible. Omit the team filter for a cross-team review.

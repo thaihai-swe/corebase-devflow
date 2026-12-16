@@ -1,6 +1,6 @@
 # Current skill catalogue
 
-DevFlow provides 16 Markdown skills. Skills are the sole user interface—each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf to assemble bounded context, store task state, and evaluate configured gates. The host supplies model access and tools for each explicit skill invocation.
+DevFlow provides 16 Markdown skills. Skills are the primary interface for engineering work—each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf to assemble bounded context, store task state, and evaluate configured gates. The host supplies model access and tools for each explicit skill invocation.
 
 ## Delivery workflow
 

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use entry once with conditional profile outline. Brownfield: `workflow inventory` finds root markers. Verify in source; separate declarations, decisions and inferences.
+Use entry once with conditional profile outline. Verify `workflow inventory` markers against source.
 
 ## Work method
 
@@ -18,6 +18,7 @@ Use entry once with conditional profile outline. Brownfield: `workflow inventory
 
 6. Frame discovery questions, stakeholders, scope, and evidence criteria before investigating.
 7. Inspect minimal docs, source outlines (`context get --file PATH --outline --format slim`), observed behaviors, and user statements with origin and revision.
+   - For nested services use `workflow inventory --module PATH`; follow the template for tracing and practices.
 8. Separate current observed behavior from desired behavior and speculative explanations.
 9. Record findings with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`); surface disagreements between stakeholder claims and code.
 10. Rank problems, constraints, opportunities, and open questions by impact with the evidence needed to settle each.

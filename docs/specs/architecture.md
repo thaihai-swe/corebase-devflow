@@ -8,7 +8,7 @@ Start with the [architecture overview](../guides/architecture-overview.md) for a
 
 ### Components and trust boundaries
 1. **Host (external):** model, context budget, filesystem tools, shell permissions, chat state, optional MCP integration. It does not inherit permission from a skill.
-2. **Skill catalog:** 16 explicitly user-invoked `skills/devflow-*/SKILL.md` instructions and stage-specific `references/` and `templates/`. Skills are the sole user interface; each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf, reads project sources selectively, and writes only its owned work product.
+2. **Skill catalog:** 16 explicitly user-invoked `skills/devflow-*/SKILL.md` instructions and stage-specific `references/` and `templates/`. Skills are the primary interface for engineering work; each skill invokes the internal `./.corebase-devflow/bin/corebase-devflow` runtime on the user's behalf, reads project sources selectively, and writes only its owned work product.
 3. **Shared contracts:** `shared/` defines naming, source lineage, input/context rules, source authority vs instruction trust, review states, acceptance evidence and resumption-ready handoffs. Rules are advisory until verified through project tooling and authorized review.
 4. **Installer:** `install.sh` delegates to `tools/install_skills.py`; creates package-owned host files plus non-overwriting project scaffolds. The `.corebase-devflow/manifest.json` manifest tracks *installed kit assets only*.
 5. **Validation runtime:** `runtime/devflow_runtime/validators/contracts.py` checks distributed files; `runtime/devflow_runtime/validators/artifacts.py` checks metadata and references in generated artifacts when invoked. Neither executes application tests nor grants approval.
@@ -62,7 +62,7 @@ Engineering workflow guidance recommends adaptive manual routes; the context har
 ### Authority and boundaries
 
 The shared Context Engineer is a capability within the explicitly selected skill, not a new actor or autonomous service. Read-only context assembly, scoped symbol fallback and freshness checks live in `runtime/devflow_runtime/context/`; structural evidence validation lives in `runtime/devflow_runtime/validators/`. The contract and project repository remain authoritative; selected context and receipts are derived observations.
-The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls inference, context-window allocation and tool execution; a skills package cannot assert that permissions were granted. Each manually invoked `SKILL.md` follows its `references/contract.json`, and cross-skill context and provenance rules are defined in `shared/`. Project standards and domain indexes point to canonical rules by scope and bounded context; examples and knowledge notes never become instruction authority. The project retains canonical requirements, decisions, tests and knowledge. Deterministic Python utilities can inspect sources, validate structure, update authorized canonical task state, execute explicitly trusted configured quality/provider commands, and evaluate recorded evidence; they do not prove semantic correctness, grant host permissions, or approve engineering outcomes. Instruction trust and engineering-source authority are distinct (see [context design](../specs/system-design.md)).
+The project repository owns requirements, code, verification and approvals. DevFlow owns skill instructions and installer-managed files identified by SHA-256. Host permission controls inference, context-window allocation and tool execution; a skills package cannot assert that permissions were granted. Each manually invoked `SKILL.md` follows its `references/contract.json`, and cross-skill context and provenance rules are defined in `shared/`. Project standards and domain indexes point to canonical rules by scope and bounded context; examples and knowledge notes never become instruction authority. The project retains canonical requirements, decisions, tests and knowledge. Deterministic Python utilities can inspect sources, validate structure, update authorized canonical task state, run explicitly authorized project checks, and evaluate recorded evidence; they do not prove semantic correctness, grant host permissions, or approve engineering outcomes. Instruction trust and engineering-source authority are distinct (see [context design](../specs/system-design.md)).
 
 ### Configuration precedence
 Explicit install flags take precedence over documented defaults. Named host aliases are normalized to a dedicated project-relative host directory. Existing adopter documents are preserved, never overwritten by scaffolding. There is no independent kit configuration registry.
@@ -84,7 +84,7 @@ Runtime implementations live under `runtime/` in the same layout used by install
 
 #### Workflow, living specification and context assembly interfaces
 
-`runtime/devflow_runtime/workflow/router.py` is a thin read-only adapter over the existing artifact/assurance checks and route definitions. `runtime/devflow_runtime/workflow/living_specs.py` validates optional inline deltas and generates digest-bound previews for the existing project SRS; ownership and authorization stay with the project. `runtime/devflow_runtime/context/cli.py` composes the existing auto-handoff resolver and bounded retrieval into `context assemble`. These functions are installed as part of the deterministic runtime, not new services. The dependency direction remains host → selected skill → utility → project sources. The project SRS, canonical task JSON and evidence remain authoritative; derived handoff receipts remain disposable.
+`runtime/devflow_runtime/workflow/router.py` combines declared intent, signals and risks into an advisory route. `runtime/devflow_runtime/workflow/living_specs.py` validates optional inline deltas and generates digest-bound previews for the existing project SRS; ownership and authorization stay with the project. `runtime/devflow_runtime/context/cli.py` composes the existing auto-handoff resolver and bounded retrieval into `context assemble`. These functions are installed as part of the deterministic runtime, not new services. The dependency direction remains host → selected skill → utility → project sources. The project SRS, canonical task JSON and evidence remain authoritative; derived handoff receipts remain disposable.
 
 #### Shared path-safety boundary
 
@@ -130,6 +130,21 @@ The installer may create missing project foundations; after creation those files
 Python/OS portability is tested locally and CI where run. Real-host discovery, third-party provider command compatibility, complete project outcomes and authorized review require separate observed evidence. See the [installation guide](../guides/installation-and-setup.md).
 
 ---
+
+## Specification and evidence boundaries
+
+The specification describes expected behavior. The task ledger records planned and executed work. Verification compares actual outcomes with the specification. These records have different owners; a change to one does not silently update or approve the others.
+
+| Boundary | Information passed across it | What stays outside DevFlow |
+|---|---|---|
+| Website → coding host | `website/scripts/advisor.py` generates example routes from the Python router at build time. The developer edits and submits a prompt. | Project inspection, host permissions and the decision to invoke a skill |
+| Discovery → specification | Module markers, scoped team standards, corrections and source revisions inform the selected skill. | Resolving conflicting requirements and promoting observations to policy |
+| Design → task ledger | Declared contracts, consumers and delivery units guide task planning. Read-only projections flag dependencies and overlapping targets. | Authorization to change a file or execute work concurrently |
+| Repository → related repository | Local records name the related work, owner, contract and reviewed revision. | Remote access, revision verification and approval by the other repository’s owner |
+| Verification → operations | Pre-release evidence and post-release observations share the project’s release record. | Deployment, production access and release sign-off |
+| Project → evaluation | Maintainers supply reviewed observations to offline comparison tools. | Model execution, independent adjudication and publication decisions |
+
+See [system design](system-design.md#specification-and-delivery-checks) for the corresponding code paths and [the workshop](../guides/workshop.md) for a worked example.
 
 ## Current architectural decisions
 

@@ -11,7 +11,9 @@ import { withBase } from 'vitepress'
 
 <span class="cb-eyebrow">Specification-driven development</span>
 
-**CoreBase DevFlow** is a repository-native AI engineering harness built to make AI coding agents predictable, grounded, and auditable in real brownfield codebases—without introducing cloud lock-in, background daemons, or third-party runtime dependencies.
+**CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness**
+
+CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 
 <div class="cb-metrics">
   <div class="cb-metric-card">

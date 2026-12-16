@@ -732,3 +732,16 @@
   .cb-intro { grid-template-columns: 1.15fr 1fr; }
   .cb-pillars > div { grid-template-columns: repeat(5, 1fr); }
 }
+
+#advisor { scroll-margin-top: 64px; }
+#advisor select {
+  display: block;
+  appearance: auto;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: .5rem;
+  max-width: 100%;
+}
+#advisor label { min-width: 0; font-size: .9rem; }
+#advisor pre { margin-bottom: 1rem; }

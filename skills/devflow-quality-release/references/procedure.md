@@ -14,6 +14,8 @@ Use the skill entry once and `workflow close-check --work-id ID` (plus `workflow
 6. **Retro Capture:** Record 3 concise bullets: (a) root cause of any surprise/rework, (b) guardrail/test preventing recurrence, (c) pointer to update `docs/project/conventions.md` or `docs/project/memory/` via `devflow-system-knowledge` if warranted.
 7. Produce an advisory `GO | NO-GO | CONDITIONAL` recommendation linked to evidence, residual risks, and authorized decision owner; leave sign-off `NOT_APPROVED` until granted.
 
+For current layouts run `check --release FOLDER` for plans and rehearsal evidence. Only after external deployment, add `--post-release` and refer drift to the specification owner. Never infer sign-off.
+
 ## Decision rules and boundaries
 
 - Read-only assessment: never deploy, publish, push, merge, close work, or substitute an advisory recommendation for authorized human sign-off. Do not auto-suggest `devflow-system-maintain`.

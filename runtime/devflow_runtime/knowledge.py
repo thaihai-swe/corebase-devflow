@@ -6,14 +6,17 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
-from .common import load_project_paths, relative_parts
+from .common import load_project_paths, relative_parts, valid_identifier
 from .context.sources import read_source, safe_file
 from .errors import SHOULD_WARN
 from .limits import IMPACT_MAX_NODES, MAX_FRESHNESS_ENTRIES
 
 
 class KnowledgeMap:
-    def __init__(self, project, paths=()):
+    def __init__(self, project, paths=(), team=None):
+        if team is not None and not valid_identifier(team):
+            raise ValueError('Expected a team identifier')
+        self.team = team
         self.base = Path(project).resolve()
         self.docs = load_project_paths(self.base)['docs_root']
         self.paths = paths
@@ -66,6 +69,11 @@ class KnowledgeMap:
         self.result['edges'].append({'from': doc, 'to': path, 'kind': kind, 'state': state, 'observed': observed})
 
     def add(self, doc, status, meta, body):
+        owner_team = meta.get('team')
+        if owner_team is not None and not valid_identifier(owner_team):
+            self.warn(doc, 'TEAM_INVALID', 'Expected a team identifier')
+        elif self.team and owner_team and self.team != owner_team:
+            return
         if len(self.result['documents']) >= IMPACT_MAX_NODES:
             raise ValueError('Knowledge document limit exceeded')
         self.result['documents'].append({'path': doc, 'status': status, 'owner': meta.get('owner') or meta.get('owner_skill') or 'UNKNOWN'})
@@ -91,12 +99,47 @@ class KnowledgeMap:
                 self.warn(doc, 'KNOWLEDGE_UNKNOWN', 'Unsafe local link; inspect the document')
                 continue
             self.edge(doc, target, 'link', 'PRESENT' if linked.exists() else 'MISSING')
-        if doc == self.docs + '/project/conventions.md' and status not in ('NOT_STARTED', 'SUPERSEDED'):
+        if (doc.startswith(self.docs + '/project/memory/') and meta.get('type') == 'KnowledgeRecord'
+                and status not in ('SUPERSEDED', 'NOT_STARTED')):
+            self.corrections(doc, body, status, meta.get('approval'))
+        team_index = (valid_identifier(owner_team) and
+                      doc == f'{self.docs}/project/teams/{owner_team}/conventions.md')
+        if (doc == self.docs + '/project/conventions.md' or team_index) and status not in ('NOT_STARTED', 'SUPERSEDED'):
             self.standards(doc, body, status, meta.get('approval'))
+
+    def corrections(self, doc, body, status, approval):
+        from .validators.specification import missing, rows
+        for section, cells in rows(body):
+            if section != 'correction follow-up' or cells[0] == 'Cue' or not cells[0].strip('-: '):
+                continue
+            if len(cells) != 6 or any(missing(c) for c in cells[:4]):
+                self.warn(doc, 'CORRECTION_INVALID', 'Expected cue, scope, prevention, owner and follow-up counts')
+                continue
+            cue, scope, prevention, owner, repeats, opportunities = cells
+            try:
+                relative_parts(scope.rstrip('/'))
+            except ValueError:
+                self.warn(doc, 'CORRECTION_INVALID', 'Expected project-relative scope')
+                continue
+            if self.paths and not any(p == scope or (scope.endswith('/') and p.startswith(scope)) for p in self.paths):
+                continue
+            if not all(re.fullmatch(r'[0-9]{1,9}', x) for x in (repeats, opportunities)) or int(repeats) > int(opportunities):
+                self.warn(doc, 'CORRECTION_INVALID', 'Expected repeat count within observed opportunities')
+                continue
+            sources = [e for e in self.result['edges'] if e['from'] == doc and e['kind'] == 'source']
+            reviewed = (status == 'ACCEPTED' and approval == 'APPROVED' and sources
+                        and all(e['state'] == 'CURRENT_AS_CHECKED' for e in sources))
+            self.result.setdefault('corrections', []).append({
+                'record': doc, 'cue': cue, 'scope': scope, 'prevention': prevention, 'owner': owner,
+                'repeats': int(repeats), 'opportunities': int(opportunities),
+                'use': 'INSPECT_SOURCE' if reviewed and not int(repeats) else 'REVIEW_REQUIRED',
+            })
+            if int(repeats):
+                self.warn(doc, 'CORRECTION_RECURRED', 'Reassess prevention with the owner: ' + cue)
 
     def standards(self, doc, body, status, approval):
         active = False
-        seen = {}
+        seen = {r['id']: r for r in self.result['standards']}
         for line in body.splitlines():
             if line.startswith('## '):
                 active = line.startswith('## Standards Index')

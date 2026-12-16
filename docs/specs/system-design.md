@@ -367,7 +367,22 @@ Installation planning hashes each existing managed file once per pass and reuses
 |---|---|---|---|
 | `python3 -m devflow_runtime.validators.contracts` | Kit Markdown, 16 JSON contracts, install parity, handoff graph, CLI doc parity | Broken links, malformed or mismatched contracts, output owner, budgets, unsupported references | Fixed supported schema subset only; no semantic behavior or live host test |
 | `tools/assess_quality.py` | Kit requirement mapping, baseline, skill sections and documented locations | JSON structural PASS/FAIL plus mapping counts; numeric score unset | Cannot infer quality score from structural completeness |
-| `corebase-devflow check --work-id ID` | Adopter repository and `--work-id` (or `--lifecycle FILE`); 3-tier severities | Local source and scope safety, required headings, traceability, freshness, context records | Never executes declared commands or validates semantic truth |
+| `corebase-devflow check --work-id ID` | Adopter repository and `--work-id`; 3-tier severities | Local source and scope safety, required headings, traceability, freshness, context records | Never executes declared commands or validates semantic truth |
+
+### Specification and delivery checks
+
+The CLI combines observations from existing records. It does not persist a second workflow state. See the [CLI reference](../reference/cli-and-api.md#specification-readiness-and-planning-coverage) for table formats and findings.
+
+| Operation | Implementation and timing | Interpretation |
+|---|---|---|
+| `workflow inventory --module PATH` | `workflow/overview.py` inspects known markers under a selected project directory. | Missing markers are not proof of absence. Inspect source before recording a practice. |
+| `workflow route --intent …` | `workflow/router.py` combines implied and explicit signals and risk flags. | A starting prompt is a suggestion, not execution authority. |
+| `check --work-id ID --spec` | `validators/specification.py` reads current-format work tables. It checks requirement and AC links first, declared NFR targets and design references when applicable, and test rows once the test plan exists. | No test plan means no assertion of test coverage. Legacy layouts retain the ordinary check and manual review. |
+| `task parallel-ready` and `workflow status` | `tasks/projections.py` combines dependency readiness, plan approval, active targets and recovery findings. `workflow/helpers.py` counts a mapped AC as verified only if all its linked tasks have fresh passing reviews. | Unmapped criteria and undeclared shared dependencies are outside these counts. The projection takes no execution lock. |
+| `check --release FOLDER [--post-release]` | `validators/release.py` reads the operational evidence table. The second pass adds deployed revision, observed behavior, incidents and knowledge reconciliation. | Missing or unresolved records require review. A recorded pass is not authentication of external evidence. |
+| `check --docs --knowledge-map --team TEAM` | `knowledge.py` selects shared and team-tagged records. Scoped correction rows report observed repeats and opportunities; source drift and recurrence require owner review. | Filtering is not access control. Zero opportunities do not demonstrate prevention. |
+
+`tools/spec_study.py` and `tools/evaluate_pilot.py` are maintainer tools, not installed execution gates. The [engineering study](../guides/live-pilot-evaluation.md#engineering-study-and-local-reports) uses paired observations and can generate a local aggregate report. Compare against the original roster before interpreting results.
 
 ### Failure reporting
 

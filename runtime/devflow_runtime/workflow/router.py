@@ -36,7 +36,25 @@ PROFILES = {
 }
 
 
-def route(profile: str, risk_flags=(), signals=()) -> dict:
+INTENTS = {
+    'feature': ('Add a feature', (), ()),
+    'fix': ('Fix a known defect', (), ()),
+    'investigate': ('Investigate an unknown cause', ('unknown-cause',), ()),
+    'refactor': ('Refactor existing behavior', (), ()),
+    'api': ('Change a public API', (), ('public-interface',)),
+    'migration': ('Migrate data', (), ('migration',)),
+    'new-product': ('Start a new product', ('architecture',), ()),
+}
+RISKS = ('security', 'sensitive-data', 'migration', 'public-interface', 'production', 'billing', 'authorization')
+
+
+def route(profile: str, risk_flags=(), signals=(), intent=None) -> dict:
+    if intent is not None:
+        if intent not in INTENTS:
+            raise ValueError('Unknown work intent')
+        label, implied_signals, implied_risks = INTENTS[intent]
+        signals = set(signals).union(implied_signals)
+        risk_flags = set(risk_flags).union(implied_risks)
     if profile not in (*PROFILES, 'auto', 'lightweight', 'comprehensive'):
         raise ValueError('Unknown workflow profile')
     requested = profile
@@ -71,7 +89,15 @@ def route(profile: str, risk_flags=(), signals=()) -> dict:
         if 'devflow-quality-release' not in skills:
             safeguards.append({'skill': 'devflow-quality-release',
                                'when': 'The work is part of an intended release or production rollout'})
+    advice = {}
+    if intent:
+        reasons = signals + risks or ['scope not confirmed as localized']
+        advice = {'intent': intent, 'first_skill': skills[0], 'reasons': reasons,
+                  'starting_prompt': f'{skills[0]}: {label}. Scope: [describe the change]. '
+                                     f'Consider: {", ".join(reasons)}. Inspect applicable sources and clarify open decisions. '
+                                     'Do not implement, approve or invoke the next skill.'}
     return {
+        **advice,
         'schema': 'devflow-workflow-route-v2',
         'requested': requested, 'signals': signals,
         'depth': ('comprehensive' if high_risk or selected == 'full' else

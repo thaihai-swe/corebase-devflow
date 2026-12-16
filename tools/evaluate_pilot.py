@@ -28,6 +28,7 @@ INTEGER_FIELDS = {
     'acceptance_passed', 'acceptance_total', 'attempt_count',
 }
 METHOD_ARMS = ('baseline', 'devflow', 'superpowers', 'spec_kit', 'openspec', 'gsd')
+PAIRED_ARMS = METHOD_ARMS + ('lightweight', 'structured', 'aidlc')
 INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
 TRIAL_KEYS = ('scenario', 'task_id', 'baseline_revision', 'rubric_digest', 'environment', 'host_model', 'cache_condition')
 REVIEW_OUTCOMES = ('ACCEPTED', 'REJECTED', 'NOT_REVIEWED')
@@ -114,7 +115,7 @@ def evaluate(data: dict) -> dict:
         raise ValueError('Expected nonempty v2 trials and an external or synthetic observation source')
     arms = data.get('paired_methods')
     if 'paired_methods' in data and not (isinstance(arms, list) and len(arms) == 2 and arms[0] != arms[1]
-                                         and all(a in METHOD_ARMS + ('lightweight', 'structured') for a in arms)):
+                                         and all(a in PAIRED_ARMS for a in arms)):
         raise ValueError('Expected two distinct paired methods')
     keys = TRIAL_KEYS + ('project', 'pair_id') if arms else TRIAL_KEYS
     versions, pairs, seen, budgets = {}, [], set(), {}
@@ -132,7 +133,7 @@ def evaluate(data: dict) -> dict:
         ids.add(run['run_id'])
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', run['rubric_digest']):
             raise ValueError('rubric_digest must be sha256:<64 hex>')
-        if run.get('approach') not in INTEGRATION_ARMS + METHOD_ARMS + ('lightweight', 'structured'):
+        if run.get('approach') not in INTEGRATION_ARMS + PAIRED_ARMS or (run.get('approach') == 'aidlc' and not arms):
             raise ValueError('Unknown pilot approach')
         if run.get('status') not in TRIAL_STATES or run.get('review_outcome') not in REVIEW_OUTCOMES:
             raise ValueError('Invalid trial status or review_outcome')
@@ -240,19 +241,26 @@ def main(argv=None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--input', help='Path to devflow-pilot-observations-v2 JSON')
     mode.add_argument('--dry-run', action='store_true', help='Exercise comparator with synthetic v2 data')
-    mode.add_argument('--worksheet', nargs=2, choices=METHOD_ARMS + ('lightweight', 'structured'),
+    mode.add_argument('--worksheet', nargs=2, choices=PAIRED_ARMS,
                       help='Generate a blank five-scenario paired study in randomized order')
+    parser.add_argument('--engineering', action='store_true', help='Use the engineering workflow benchmark cases')
+    parser.add_argument('--summary', action='store_true', help='Print a paired study Markdown summary instead of raw JSON')
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--output')
     args = parser.parse_args(argv)
+    if args.engineering and not args.worksheet:
+        parser.error('--engineering requires --worksheet')
+    if args.summary and not args.input:
+        parser.error('--summary requires --input')
     if args.worksheet:
         if args.repeats < 1 or len(set(args.worksheet)) != 2:
             parser.error('Expected two different methods and positive repeats')
-        result = spec_study.worksheet(TRIAL_SCHEMA, args.worksheet, args.repeats)
+        result = spec_study.worksheet(TRIAL_SCHEMA, args.worksheet, args.repeats,
+                                      cases=spec_study.ENGINEERING_CASES if args.engineering else spec_study.CASES)
     else:
         data = dry_run_fixture() if args.dry_run else json.loads(Path(args.input).read_text(encoding='utf-8'))
         result = evaluate(data)
-    rendered = json.dumps(result, indent=2) + '\n'
+    rendered = spec_study.summary(result) if args.summary else json.dumps(result, indent=2) + '\n'
     if args.output:
         Path(args.output).write_text(rendered, encoding='utf-8')
     print(rendered, end='')

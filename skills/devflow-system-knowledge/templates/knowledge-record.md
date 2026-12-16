@@ -24,6 +24,13 @@ For local drift checks, populate frontmatter `sources` with `path` (project-rela
 | Domain | Cue (when to apply) | Lesson (what to do / avoid) | Scope (`domain \| invariant`) | Evidence (path + revision) |
 |---|---|---|---|---|
 
+## Correction follow-up
+- On subsequent applicable work, inspect the source again. Record one opportunity per reviewed change and one repeat if the same defect recurred, with evidence references. Zero opportunities is not success. Return recurrence or drift to the owner for reassessment.
+Optional for reusable corrections. Scope is a project-relative file or directory ending in `/`. Counts are observed, not estimated.
+
+| Cue | Scope | Proposed prevention | Owner | Repeats | Opportunities |
+|---|---|---|---|---|---|
+
 ## Standards and glossary pointers
 | ID / Term | Bounded context | Canonical link | Exemplar / Supersedes | Review trigger |
 |---|---|---|---|---|

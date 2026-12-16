@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from ..common import bounded_read, resolve_feature_workspace, resolve_task_file
-from ..errors import EXIT_ERROR, EXIT_OK, DevFlowError, classify_error, log_telemetry
+from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, DevFlowError, classify_error, log_telemetry
 from ..limits import MAX_TASK_BYTES
 from .lifecycle import (
     VERIFY,
@@ -24,14 +24,14 @@ from .lifecycle import (
 from .schema import EXECUTION, local, parse
 from .store import load, mutate
 from .authorization import authorize, issue_authorization, receipt
-from .projections import next_ready_task, task_graph, view
+from .projections import next_ready_task, parallel_ready, task_graph, view
 
 
 def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
-    actions = ('show', 'list', 'next', 'graph', 'validate', 'authorize', 'start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise')
+    actions = ('show', 'list', 'next', 'parallel-ready', 'graph', 'validate', 'authorize', 'start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise')
     for name in actions:
         p = sub.add_parser(name)
         p.add_argument('--project', default=str(Path.cwd()), help='Project root; defaults to current directory')
@@ -102,11 +102,13 @@ def main(argv=None) -> int:
         data, token = load(path, project)
         if data['work_id'] != args.work_id:
             raise ValueError('Task file work_id differs from selected work')
-        if args.action in ('show', 'list', 'next', 'graph', 'validate'):
+        if args.action in ('show', 'list', 'next', 'parallel-ready', 'graph', 'validate'):
             if args.action == 'show':
                 result = view(data, selected(data, args.task_id), token, work, project, args.with_deps, args.history)
             elif args.action == 'next':
                 result = next_ready_task(data, work, project, token)
+            elif args.action == 'parallel-ready':
+                result = parallel_ready(data, work, project, token)
             elif args.action == 'graph':
                 result = task_graph(data, work, project)
                 if args.format in ('ascii', 'mermaid'):
@@ -240,8 +242,9 @@ def main(argv=None) -> int:
             rendered = json.dumps(result, indent=2 if args.human else None,
                                   separators=None if args.human else (',', ':'), ensure_ascii=False)
         print(rendered)
-        log_telemetry(project_arg, 'task ' + args.action, EXIT_OK, started, len(rendered.encode('utf-8')))
-        return EXIT_OK
+        rc = EXIT_REVIEW if args.action == 'parallel-ready' and result['status'] == 'REVIEW_REQUIRED' else EXIT_OK
+        log_telemetry(project_arg, 'task ' + args.action, rc, started, len(rendered.encode('utf-8')))
+        return rc
     except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
         payload = classify_error(exc, 'task')
         rendered = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))

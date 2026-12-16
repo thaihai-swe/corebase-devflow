@@ -64,7 +64,7 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     return omissions
 
 
-def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None) -> list[dict]:
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False) -> list[dict]:
     base = Path(root).resolve()
     findings = []
 
@@ -173,6 +173,10 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                 continue
             if not (f.parent / dest).exists():
                 record(SHOULD_WARN, rel, 'Broken local Markdown link: ' + dest, 'BROKEN_LINK')
+
+    if spec:
+        from .specification import check_spec
+        check_spec(texts, rel_base, record, task_data)
 
     if 'requirements.md' in texts and 'test-specification.md' in texts:
         acs = set(AC.findall(texts['requirements.md']))

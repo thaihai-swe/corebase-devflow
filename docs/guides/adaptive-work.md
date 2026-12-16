@@ -45,3 +45,11 @@ Ask for the current work ID and an explicit task when multiple scopes are possib
 | Lost session, compaction or changed checkout | Reload required sources without delta reuse. Never assume that a chat summary or previous command succeeded. |
 
 After reconciliation run `workflow close-check --work-id ID`. A successful check means ready for human review, not accepted or released. No command in this guide automatically repairs evidence or approves work.
+
+## Start with intent
+
+`workflow route --intent feature` adds a first skill, routing signals and an editable prompt. Supported intents: `feature`, `fix`, `investigate`, `refactor`, `api`, `migration`, `new-product`. Supply actual scope with `--signal` and repeat `--risk` for each material constraint. A known defect is not automatically localized. API changes and migrations imply safeguards. Investigation comes first for an unknown cause. Use `workflow resume` for existing work instead of starting over.
+
+The website advisor renders a subset of these CLI choices at build time using Python 3.9+. It does not inspect your project. Replace placeholders and disclose additional constraints before invoking a skill.
+
+For a nested service, run `workflow inventory` at the root and `workflow inventory --module services/orders` for the service. Compare the local contract, test and practice markers with root instructions. Trace one path from request to consumer and test. Label observed patterns separately from owner-approved conventions. Inventory lists known markers only, never executes project commands or establishes that a practice is required.

@@ -48,6 +48,7 @@ CLAUDE_TOOL_PROFILES = {
     'code_and_tests': 'Read, Glob, Grep, Edit, Write, Bash',
 }
 # Data-driven host surface registry (paths, aliases, and frontmatter policy per host).
+PREVIEW_HOSTS = {'copilot': '.github', 'cursor': '.cursor', 'kiro': '.kiro', 'kiro-cli': '.kiro'}
 HOST_SURFACES = {
     '.agents': {
         'aliases': ('codex',),
@@ -473,7 +474,9 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', default='.')
-    parser.add_argument('--host', default='codex')
+    hosts = parser.add_mutually_exclusive_group()
+    hosts.add_argument('--host', default='codex')
+    hosts.add_argument('--preview-host', choices=tuple(PREVIEW_HOSTS), help='Install a preview skill layout; discovery not verified')
     modes = parser.add_mutually_exclusive_group()
     for name in ('apply', 'upgrade', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
@@ -484,7 +487,7 @@ def main() -> None:
     parser.set_defaults(mode='apply', initialize=True, host_policy=None)
     a = parser.parse_args()
     try:
-        print(json.dumps(install(a.target, a.host, a.mode, a.initialize, a.host_policy), indent=2))
+        print(json.dumps(install(a.target, PREVIEW_HOSTS.get(a.preview_host, a.host), a.mode, a.initialize, a.host_policy), indent=2))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + '\n')
 

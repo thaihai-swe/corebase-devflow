@@ -101,3 +101,31 @@ class SpecStudyTests(unittest.TestCase):
         row['limits']['cost_usd'] = 10
         with self.assertRaisesRegex(ValueError, 'frozen'):
             evaluate(data)
+
+    def test_aidlc_pair_only(self):
+        data = self.fixture()
+        data['paired_methods'] = ['devflow', 'aidlc']
+        for row in data['runs']:
+            if row['approach'] == 'spec_kit':
+                row['approach'] = 'aidlc'
+        self.assertEqual(evaluate(data)['matched_pairs'], 5)
+        del data['paired_methods']
+        with self.assertRaisesRegex(ValueError, 'approach'):
+            evaluate(data)
+
+    def test_engineering_suite_and_summary(self):
+        worksheet = study.worksheet(TRIAL_SCHEMA, ['devflow', 'aidlc'], cases=study.ENGINEERING_CASES)
+        self.assertEqual(len(worksheet['runs']), 30)
+        self.assertIn('correction-reuse', {r['scenario'] for r in worksheet['runs']})
+        data = self.fixture()
+        trial = data['runs'][0]
+        trial['audit'].update(correction_repeats=1, correction_opportunities=4, spec_evidence='private/path')
+        result = evaluate(data)
+        self.assertEqual(result['all_trials'][trial['approach']]['correction_recurrence_rate'], .25)
+        text = study.summary(result)
+        self.assertIn('synthetic', text)
+        self.assertNotIn('private/path', text)
+        self.assertIn('Matched pairs: 5', text)
+        trial['audit']['correction_repeats'] = 5
+        with self.assertRaises(ValueError):
+            evaluate(data)

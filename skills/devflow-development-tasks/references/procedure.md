@@ -14,6 +14,8 @@ Use the skill entry once.
 6. Validate with `corebase-devflow task validate --work-id ID`. For authorized revisions to an existing ledger, use `task revise --proposal FILE --expected DIGEST --authorization FILE` while preserving execution/verification history.
 7. Leave `plan.approval` as `NOT_APPROVED`. Present a concise plan summary and ask the user to review and explicitly approve it in chat when invoking `devflow-development-implement` (do not ask the user to run CLI commands manually).
 
+Respect delivery-unit dependencies and shared contracts. Return missing task links to the design owner; never edit the design. Use `task parallel-ready --work-id ID` to review target overlap, not as authority to start work.
+
 ## Decision rules and boundaries
 
 - Do not create a second roadmap, edit code while planning, bundle unrelated cleanup/refactors into task `targets`, reset unrelated execution/verification fields, or infer approval.

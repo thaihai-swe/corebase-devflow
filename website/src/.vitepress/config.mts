@@ -18,7 +18,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CoreBase DevFlow' }],
-    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Specification-driven development for AI coding agents' }],
+    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness' }],
     [
       'meta',
       {
@@ -28,7 +28,7 @@ export default defineConfig({
     ],
     ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Specification-driven development for AI coding agents' }],
+    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness' }],
     [
       'meta',
       {
@@ -60,6 +60,7 @@ export default defineConfig({
             { text: 'Documentation Index', link: '/docs/' },
             { text: 'Quickstart (5-min)', link: '/docs/quickstart' },
             { text: 'Installation & Setup', link: '/docs/guides/installation-and-setup' },
+            { text: 'Hands-on Workshop', link: '/docs/guides/workshop' },
             { text: 'Onboarding Guide (16 Skills)', link: '/docs/guides/onboarding' },
             { text: '1-Page Cheat Sheet', link: '/docs/guides/cheat-sheet' },
           ],
@@ -108,7 +109,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: GITHUB_URL }],
 
     footer: {
-      message: 'CoreBase DevFlow — Specification-driven development for AI coding agents (Python 3.9+ stdlib only)',
+      message: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness (Python 3.9+ stdlib only)',
       copyright: 'Built for grounded, auditable software engineering.',
     },
 

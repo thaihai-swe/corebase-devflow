@@ -7,7 +7,11 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-CoreBase DevFlow is a local-first, repository-native AI engineering harness for engineering workflows, living documentation, context engineering and evidence-based assurance. It helps coding hosts and human developers maintain project knowledge and turn requests into source-grounded requirements, architecture, scoped tasks, implementation work and evidence-based verification. Eight reusable documentation starters provide a foundation without inventing project facts; selective retrieval keeps comprehensive documentation compatible with bounded task context.
+**CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness**
+
+CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
+
+A specification connects a user’s intent to observable behavior. Keep it current when that behavior changes. For a small fix, reuse the existing specification and add the missing regression check. For a change spanning services, identify affected consumers, compatibility constraints and owner decisions before implementation. [See one change through all five capabilities](../guides/what-makes-devflow-different.md#five-capabilities-one-change).
 
 ### Intended users
 - Engineers using a supported coding host: Codex (`.agents`), Claude Code (`.claude`), or OpenCode (`.opencode`). A custom host root must be a safe project-relative path.
@@ -79,7 +83,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 | Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
-| Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root | Real host discovery is not independently established |
+| Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root; [preview layouts](../guides/installation-and-setup.md#preview-host-layouts) for Copilot, Cursor and Kiro | Real host discovery is not independently established |
 | Provider integration | Host-native plugin and MCP use | No automatic provider install, authentication or sandbox |
 | Package and artifact checks | Local-link/skill checks and opt-in generated artifact validator | PASS does not imply tests or approval |
 | Reproducible distribution | Stable ZIP metadata and filtered caches | Reproducibility depends on unchanged input files |
@@ -89,9 +93,12 @@ New capabilities must have a user need, an accountable contract and measurable a
 
 Read-only change intelligence traverses declared work relationships and proposes revalidation; unknown and undeclared dependencies remain review items. Optional project quality gates bind observed execution or host-verified CI evidence to task scope, constrain verification PASS, and preserve independent engineering and human decisions. See [impact rules](../../shared/policies/change-impact-rules.md) and [gate behavior](../../shared/policies/quality-gates.md).
 
-### Roadmap enhancements in the current package
+### Specification-driven delivery
 
-Adaptive manual route guidance, digest-bound living specification previews, automatic-receipt-aware bounded context assembly, combined convergence diagnostics, evidence-oriented release review and a maintainer CI recipe support the existing engineering, context, knowledge and assurance capabilities. These are local tools and instructions rather than an autonomous orchestration system. Provider token/cache metrics and competitive effectiveness remain unmeasured until host pilots are conducted.
+- **Understand the change.** The [advisor](../guides/adaptive-work.md#start-with-intent) suggests a first skill from the declared intent, scope and risks. Targeted discovery helps distinguish observed practices from approved constraints.
+- **Specify and plan.** Connect requirements to acceptance criteria and test scenarios. Add measurable quality targets, contracts, delivery units and related repository references only where applicable.
+- **Deliver and learn.** Review task dependencies and shared targets before starting work. Assess operational readiness separately from post-release observations. Route recurring mistakes to the [appropriate knowledge owner](../guides/living-knowledge.md#from-correction-to-prevention).
+- **Measure outcomes.** The [pilot protocol](../guides/live-pilot-evaluation.md) separates first-review specification quality from first-pass delivery. Offline checks do not establish live model performance or a competitive advantage.
 
 ---
 

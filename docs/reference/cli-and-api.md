@@ -33,9 +33,9 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | Command group | Operations | Module |
 |---|---|---|
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
-| `task` | `show`, `list`, `next`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
-| `check` | Unified validator: `--work-id`, `--docs`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `inventory`, `resume`, `status`, `route`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `task` | `show`, `list`, `next`, `parallel-ready`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
+| `check` | Unified validator: `--work-id`, `--spec`, `--release`, `--post-release`, `--docs`, `--knowledge-map`, `--team`, `--scope-path`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
+| `workflow` | `inventory [--module PATH]`, `resume`, `status`, `route [--intent INTENT]`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
@@ -113,3 +113,30 @@ Classified runtime failures include `error_code`, `message`, `scope`, `remediati
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
 - `workflow route` defaults to `--profile auto`. With no signals it recommends `standard`. `lightweight` and `comprehensive` alias `quick` and `full`. `--signal` is repeatable: `localized` alone allows quick; `cross-module`, `ambiguous`, `limited-tests` or `external-dependency` preclude quick; `unknown-cause` puts investigation first; `architecture` or `multi-milestone` recommends full. Repeat `--risk` for `security`, `sensitive-data`, `migration`, `public-interface`, `production`, `billing` or `authorization`. Declared risks add safeguards and comprehensive depth even when debugging. This is advisory; it does not set omissions.
 - `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
+
+### Specification readiness and planning coverage
+
+Run `corebase-devflow check --work-id FEAT-001 --spec` after specification and again after test planning. This opt-in extension to the existing work check reads the current skill tables. Older projects can keep the ordinary check and review links manually. To migrate, preserve existing IDs and sources and add a final **Requirement IDs** column to the AC table. Escape literal pipes as `\|`.
+
+- In **Functional & non-functional requirements**, use unique `REQ-*` or `NFR-*` IDs, behavior, priority and source. In **Acceptance criteria**, provide unique `AC-*` IDs, scenario, boundary, verification method and comma- or space-separated local requirement IDs. Every requirement needs a criterion. Missing boundary details warn; `--strict` escalates all warnings, including absent later stages.
+- In **Risks, assumptions and blockers**, name the owner. Anything other than `RESOLVED`, `MITIGATED` or `ACCEPTED` requires review. These labels do not grant authorization.
+- Once `test-specification.md` exists, each criterion needs a `TEST-*` row with action and expected result in **Acceptance criteria coverage** or **Negative and boundary scenarios**. A prose reference is insufficient. Before that, no planned coverage is implied. Use `--trace` for recorded task and evidence links.
+
+Blocking findings return exit 3. A structural pass does not establish business correctness, source authenticity, independent tests or approval.
+
+### Conditional design and delivery checks
+
+`check --spec --work-id ID` uses the current requirement and design templates. Do not invent a migration or add delivery units for a trivial change.
+
+- Every declared `NFR-*` requires a **Quality targets** row with conditions, metric, target and measurement method. The reviewer confirms units and authorized thresholds.
+- **Contract changes** rows name the contract, producer, consumers, `COMPATIBLE` or `BREAKING`, one declared AC and the rollout check. Breaking changes warn. Confirm compatibility in the actual consumers; the validator cannot infer undisclosed contracts.
+- **Delivery units** use unique `UNIT-*` IDs, one AC, comma-separated dependencies or `NONE`, task IDs and an integration check. The validator rejects cycles, unknown units and unlinked tasks when a ledger exists. Unit planning does not change the execution DAG.
+- **Related repositories** names a repository, work ID, reviewed revision, contract and owner. Use immutable commit IDs, never credentials. Reviewers independently confirm each external revision. No remote is contacted and no cross-repo authorization is implied.
+
+`task parallel-ready --work-id ID` lists dependency-ready pending tasks, excluding equal or nested targets shared with other candidates or active work. It conservatively folds case. Exit 3 indicates conflicts or blockers. Missing approval or interrupted writes suppress suggestions. It does not reserve files, inspect undocumented shared state or grant execution permission. Check contract, migration, generated-file and cross-work collisions separately.
+
+`workflow status --work-id ID --format slim` shows plan approval, overlap count, eligible pending tasks, next manual skill and fresh passing verification across **ledger-mapped** ACs only. A criterion counts only when every linked task has fresh passing verification. Use JSON for conflict details and `workflow resume` before continuing interrupted work.
+
+### Operational review
+
+`check --release R1-books` reads `artifacts/releases/R1-books/release-readiness.md` under the configured artifacts root. Fill the **Operational evidence** table with owners, evidence references and observed outcomes for deployment rehearsal, rollback, migration, monitoring, alerting, support, security and smoke tests. After separately authorized deployment, add `--post-release` to require the deployed revision, observed behavior, incidents and knowledge reconciliation. Only migration and incidents permit `NOT_APPLICABLE` with a reason. The check examines declarations, not evidence contents. Exit 3 means missing or unresolved evidence. It never deploys, changes release state or grants sign-off.

@@ -13,7 +13,7 @@ New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-inci
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. If modifying a governing SRS, declare an inline delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
 7. For bounded work omitting design or task stages, record an explicit omission via `workflow set-omission`.
-8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `check --work-id ID`.
+8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `check --work-id ID --spec` (legacy: check and review manually).
 
 ## Decision rules and boundaries
 

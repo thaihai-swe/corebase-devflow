@@ -15,7 +15,7 @@ from ..common import (
 from ..context.sources import git_snapshot, read_source, redact, safe_file
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.lifecycle import freshness_details
-from ..tasks.projections import next_ready_task
+from ..tasks.projections import next_ready_task, parallel_ready
 from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
 from .overview import resume_details
@@ -405,6 +405,12 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                         stale_tasks.append(t['id'])
                     elif state == 'passed':
                         counts['verified_passed'] += 1
+                mapped = {ac for t in data['tasks'] for ac in t['spec']['ac']}
+                outstanding = {ac for t in data['tasks'] if ready['verification_states'].get(t['id']) != 'passed'
+                               for ac in t['spec']['ac']}
+                counts.update(mapped_acs=len(mapped), mapped_acs_verified=len(mapped - outstanding))
+                if not resume:
+                    details['parallel'] = parallel_ready(data, folder, base, token, ready)
                 task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
             if resume:
                 details = resume_details(base, folder, wid, data, ready)

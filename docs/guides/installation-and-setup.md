@@ -102,3 +102,15 @@ DevFlow works with native search, editing and project checks alone. Configure op
 | An old `.devflow` manifest or runtime files exist | The new installer does not migrate or remove old installations | Back up and inventory them. Keep them untouched until a person approves a migration or cleanup plan |
 
 The installer preserves project documents and blocks modified or unowned package files. Do not paste secrets or untrusted project files into external issue reports.
+
+## Preview host layouts
+
+`bash install.sh --target /path/to/project --preview-host cursor --dry-run` previews files without enabling a host integration. Replace `--dry-run` with `--apply` only after reviewing ownership. Use the same selector with `--validate`, `--upgrade` or `--uninstall`. Do not combine with `--host`.
+
+| Selector | Project skill directory |
+|---|---|
+| `copilot` | `.github/skills/` |
+| `cursor` | `.cursor/skills/` |
+| `kiro` or `kiro-cli` | `.kiro/skills/` (one shared installation; uninstall affects both) |
+
+Only managed-file behavior is tested. Check discovery, invocation, permissions and a bounded read-only skill in your exact host version before adopting. Existing custom `--host` names retain their original directory meaning. No host settings or hooks are required by this installer.

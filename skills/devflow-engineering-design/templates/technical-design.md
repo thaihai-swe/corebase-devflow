@@ -23,6 +23,18 @@ promote_to_adr: false
 | Module / Symbol | Signature or contract | Preconditions / Errors | Compatibility | Evidence (`OBSERVED\|INFERRED\|ASSUMED\|UNKNOWN`) |
 |---|---|---|---|---|
 
+### Contract changes
+For changed public interfaces cite the canonical schema, not a copy. For breaking changes name the transition, rollback and consumer check.
+
+| Contract | Producer | Consumers | Compatibility | AC ID | Rollout and verification |
+|---|---|---|---|---|---|
+
+### Delivery units
+Only for independently deliverable slices. Identify data ownership and an integration check. Use `UNIT-*`, `NONE` for no dependencies and `UNPLANNED` until task IDs exist. The task ledger governs execution.
+
+| Unit ID | Responsibility and ownership | AC ID | Dependencies | Task IDs | Integration check |
+|---|---|---|---|---|---|
+
 ## Verification and risks
 - **Testable seams (I/O, DB, network, clock isolation):** UNKNOWN
 

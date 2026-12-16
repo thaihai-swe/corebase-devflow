@@ -23,7 +23,7 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/test-specification.md` at `artifacts/work/{work-id-and-name}/test-specification.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
+Populate `templates/test-specification.md` at `artifacts/work/{work-id-and-name}/test-specification.md`. For current work tables, run `check --work-id ID --spec` after filling AC links and independent oracles. Review legacy layouts manually. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-tests` and suggest `devflow-development-tasks` manually.
 
 ## Acceptance checklist
 

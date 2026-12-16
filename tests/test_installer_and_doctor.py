@@ -115,6 +115,20 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertEqual(rc, 0, un)
             self.assertFalse((p / '.corebase-devflow/manifest.json').exists())
 
+    def test_preview_host_ownership(self):
+        for host, directory in [('copilot', '.github'), ('cursor', '.cursor'), ('kiro', '.kiro'), ('kiro-cli', '.kiro')]:
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / directory
+                root.mkdir()
+                settings = root / 'settings.json'
+                settings.write_text('{}')
+                for mode in ('apply', 'validate', 'upgrade', 'uninstall'):
+                    rc, result = run_installer(['--target', tmp, '--preview-host', host, '--' + mode])
+                    self.assertEqual(rc, 0, result)
+                    self.assertEqual(result['host'], directory)
+                    self.assertEqual(settings.read_text(), '{}')
+                    self.assertEqual(len(list(root.glob('skills/devflow-*/SKILL.md'))), 0 if mode == 'uninstall' else 16)
+
     def test_custom_paths_json_and_local_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

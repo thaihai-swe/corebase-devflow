@@ -5,19 +5,21 @@ import random
 import statistics
 
 CASES = ('new-feature', 'ambiguous-request', 'bounded-fix', 'compatibility', 'revised-requirement')
+ENGINEERING_CASES = ('brownfield-discovery', 'correction-reuse', 'specification-defects', 'parallel-conflict', 'release-recovery')
 SPEC = ('correctness', 'completeness', 'ambiguity', 'testability')
 DELIVERY = ('conformance', 'regression', 'evolution', 'traceability')
 WEIGHTS = dict(zip(SPEC + DELIVERY, (15, 10, 10, 10, 20, 10, 10, 5)))
 COUNTS = ('predictions_correct', 'predictions_total', 'escaped_defects', 'spec_mismatches', 'unnecessary_artifacts',
-          'seeded_detected', 'seeded_total', 'recoveries', 'interruptions', 'integrity_violations')
+          'seeded_detected', 'seeded_total', 'recoveries', 'interruptions', 'integrity_violations',
+          'correction_repeats', 'correction_opportunities')
 
 
-def worksheet(schema, arms, repeats=3, seed=1):
+def worksheet(schema, arms, repeats=3, seed=1, cases=CASES):
     if repeats < 1:
         raise ValueError('Specify at least one repetition')
     rng = random.Random(seed)
     runs = []
-    for scenario in CASES:
+    for scenario in cases:
         for index in range(repeats):
             order = rng.sample(arms, len(arms))
             pair = f'{scenario}-{index + 1}'
@@ -48,7 +50,7 @@ def check_audit(run):
         if value is not None and (type(value) is not int or value < 0):
             raise ValueError('Invalid audit count: ' + field)
     for first, total in [('predictions_correct', 'predictions_total'), ('recoveries', 'interruptions'),
-                         ('seeded_detected', 'seeded_total')]:
+                         ('seeded_detected', 'seeded_total'), ('correction_repeats', 'correction_opportunities')]:
         x, n = audit.get(first), audit.get(total)
         if (x is None) != (n is None) or (x is not None and x > n):
             raise ValueError('Inconsistent audit counts: ' + first)
@@ -96,7 +98,8 @@ def audit_summary(runs):
     counts['diagnostic_scores'] = {r['run_id']: diagnostic_score(r) for r in runs}
     for field, num, den in [('prediction_accuracy', 'predictions_correct', 'predictions_total'),
                             ('recovery_rate', 'recoveries', 'interruptions'),
-                            ('defect_detection_rate', 'seeded_detected', 'seeded_total')]:
+                            ('defect_detection_rate', 'seeded_detected', 'seeded_total'),
+                            ('correction_recurrence_rate', 'correction_repeats', 'correction_opportunities')]:
         counts[field] = counts[num] / counts[den] if isinstance(counts[den], int) and counts[den] else 'NOT_MEASURED'
     return dict(counts, first_review_spec_acceptance_rate=sum(map(spec_pass, runs)) / len(runs),
                 review_pass_rates={f: sum(r['audit'][f] == 'PASS' for r in runs) / len(runs) for f in SPEC + DELIVERY})
@@ -116,3 +119,28 @@ def paired_effect(pairs, arms, endpoint):
         interval = [samples[49], samples[1949]]
     return {'projects': len(means), 'project_mean_difference': statistics.mean(means),
             'exploratory_project_bootstrap_95': interval}
+
+
+def summary(report):
+    """Aggregate only. Omit user-provided paths, prompts, revision strings and identifiers."""
+    if not report.get('paired_methods'):
+        raise ValueError('Summary requires a paired-method study')
+    lines = ['# Paired engineering study', '',
+             f"Source: {report['observation_source']} (caller supplied). Status: {report['comparison_status']}.",
+             f"Matched pairs: {report['matched_pairs']}. Unmatched groups: {len(report['unmatched_groups'])}.",
+             'All submitted trials included. Independent review and causal superiority are not established.', '',
+             '| Method | Trials | First spec | First delivery | Retry attempts | Cost USD / accepted | Integrity violations |',
+             '|---|---:|---:|---:|---:|---:|---:|']
+    for arm in report['paired_methods']:
+        row = report['all_trials'].get(arm)
+        if not row:
+            lines.append(f'| {arm} | 0 | — | — | — | — | — |')
+            continue
+        lines.append(f"| {arm} | {row['trial_count']} | {row['first_review_spec_acceptance_rate']:.1%} | "
+                     f"{row['first_pass_acceptance_rate']:.1%} | {row['extra_attempts']} | "
+                     f"{row['cost_usd_per_accepted_task']} | {row['integrity_violations']} |")
+    for name, result in report.get('first_minus_second', {}).items():
+        lines.append(f"\n{name} (first minus second, {result['projects']} projects): "
+                     f"{result['project_mean_difference']:.1%}; exploratory 95% interval (fractions): "
+                     f"{result['exploratory_project_bootstrap_95']}.")
+    return '\n'.join(lines) + '\n'
