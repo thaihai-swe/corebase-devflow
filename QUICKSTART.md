@@ -35,4 +35,4 @@ Invoke each subsequent skill separately (never auto-chained). If skills do not a
 
 Try the [orders workshop](docs/guides/workshop.md) in a temporary project without a live model.
 
-Continue with the [onboarding guide](docs/guides/onboarding.md) or [workflow playbook](docs/guides/workflows.md). See the [documentation index](docs/README.md) for reference and maintainer specifications.
+Try [your first workflow](docs/guides/first-workflow.md) or check [host compatibility](docs/guides/hosts/README.md). Continue with the [onboarding guide](docs/guides/onboarding.md) or [workflow playbook](docs/guides/workflows.md). See the [documentation index](docs/README.md) for reference and maintainer specifications.

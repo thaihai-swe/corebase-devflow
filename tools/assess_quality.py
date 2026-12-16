@@ -74,7 +74,7 @@ def assess(root: Path | str) -> dict:
             issues.append('Missing documentation ' + name)
     required_domains = {'guides', 'reference', 'specs'}
     current_domains = {p.name for p in (root / 'docs').iterdir() if p.is_dir()} if (root / 'docs').is_dir() else set()
-    unsupported = current_domains - required_domains - {'visualizations'}
+    unsupported = current_domains - required_domains - {'visualizations', 'examples', 'engineering', 'evaluation'}
     missing = required_domains - current_domains
     if unsupported or missing:
         issues.append('Unexpected/missing documentation domains: ' + repr(sorted(unsupported | missing)))

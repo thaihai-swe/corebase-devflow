@@ -13,6 +13,11 @@ corebase-devflow/
 ├── install.sh                # Shell wrapper for installer
 ├── pyproject.toml            # Python 3.9+ stdlib-only metadata (zero dependencies)
 ├── docs/                     # Maintainer documents, grouped by plain category names
+│   ├── evaluation/       # Outcome comparisons and evidence limits
+
+│   ├── examples/         # Worked scenarios
+│   ├── engineering/      # Kit contribution and release
+
 │   ├── guides/           # Adopter onboarding, setup, workflows, CLI cookbook, context, pilot
 │   ├── reference/        # Skills catalog, CLI & API, artifacts & adopter layout, repo layout
 │   ├── specs/            # Maintainer product/requirements, architecture, system design

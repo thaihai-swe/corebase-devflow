@@ -191,3 +191,5 @@ Use `check --work-id` to inspect declared artifact and delta consistency; the re
 Check scope and idempotent ownership, source references, negative/error cases, source revision, test-to-AC mapping, change-impact links, evidence provenance, and rollback/recovery consequences. Condensing steps does not waive mandatory security or verification checks.
 
 Structured task recovery preserves task JSON execution checks, blockers and prior verification snapshots. Use the task runtime with a fresh expected digest; rework needs current explicit authorization. See [task recovery protocol](../../shared/policies/task-workflow.md).
+
+See the [engineering cookbook](../examples/README.md) for scenario prompts and expected observations.

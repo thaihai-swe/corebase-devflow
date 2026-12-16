@@ -301,6 +301,62 @@
       "verification": "tests/test_contracts_and_evals.py: test_assess_quality_cli_modes; tools/assess_quality.py --benchmark-transport; actual host performance remains unmeasured",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
+    },
+    {
+      "requirement_id": "DF-VAL-04",
+      "owner_skill": "devflow-engineering-specify",
+      "verification": "tests/test_readiness.py: test_spec, test_links",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-VAL-05",
+      "owner_skill": "devflow-engineering-design",
+      "verification": "tests/test_readiness.py: test_conditional_design",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-PROD-04",
+      "owner_skill": "devflow-product-discover",
+      "verification": "tests/test_readiness.py: test_scoped_inventory, test_intents",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-KNOW-04",
+      "owner_skill": "devflow-system-knowledge",
+      "verification": "tests/test_readiness.py: test_learning_review, test_team_projection",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-VAL-06",
+      "owner_skill": "devflow-development-tasks",
+      "verification": "tests/test_readiness.py: test_parallel, test_installed_commands",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-VAL-07",
+      "owner_skill": "devflow-quality-release",
+      "verification": "tests/test_readiness.py: test_release",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-INST-04",
+      "owner_skill": "devflow-system-maintain",
+      "verification": "tests/test_installer_and_doctor.py: test_preview_host_ownership",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-EVAL-01",
+      "owner_skill": "devflow-system-maintain",
+      "verification": "tests/test_spec_study.py: test_engineering_suite_and_summary, test_unmatched_not_pooled",
+      "verification_kind": "offline-proxy",
+      "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
     }
   ]
 }

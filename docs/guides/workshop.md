@@ -33,3 +33,7 @@ Use an authorized coding host only if you want to try the skills. The facilitato
 Give two groups the API producer and JavaScript consumer. Propose renaming `order_id`. Each owner records their revision and consumer constraint. Compare the [contract and unit checks](../reference/cli-and-api.md#conditional-design-and-delivery-checks) before planning. Have both tasks declare the same schema target; inspect the overlap before splitting ownership. Do not start tasks from this recommendation.
 
 Close by recording a proposed retry lesson and asking a different team to explain where it should **not** apply. Use the [learning loop](living-knowledge.md#from-correction-to-prevention). For evaluation on real repositories use the [pilot guide](live-pilot-evaluation.md), not this public rehearsal as a hidden benchmark.
+
+## Facilitator debrief
+
+Have each group name one missing assertion and demonstrate a failure the current suite would miss. Compare with the [cookbook](../examples/README.md). Separate mistakes in the rule from mistakes in the implementation. Record whether the exercise changed a decision.

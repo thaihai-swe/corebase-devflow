@@ -13,6 +13,20 @@ CoreBase DevFlow helps AI coding agents understand existing systems, produce tes
 
 A specification connects a user’s intent to observable behavior. Keep it current when that behavior changes. For a small fix, reuse the existing specification and add the missing regression check. For a change spanning services, identify affected consumers, compatibility constraints and owner decisions before implementation. [See one change through all five capabilities](../guides/what-makes-devflow-different.md#five-capabilities-one-change).
 
+### Product identity and positioning
+
+**Keep the code in sync with the spec.**
+
+The AI provides intelligence. DevFlow provides engineering discipline. The repository preserves knowledge. Evidence establishes confidence. Humans retain authority.
+
+| Pillar | Question |
+|---|---|
+| Living Knowledge | What do we know, and is it still correct? |
+| Adaptive Workflow | What engineering process does this change require? |
+| Context Engineering | What information is necessary right now? |
+| Reliable Execution | How do we complete and resume work safely? |
+| Engineering Assurance | How do we know the result is correct? |
+
 ### Intended users
 - Engineers using a supported coding host: Codex (`.agents`), Claude Code (`.claude`), or OpenCode (`.opencode`). A custom host root must be a safe project-relative path.
 - Technical leads and reviewers requiring traceable, reviewable artifacts.
@@ -172,6 +186,14 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-ART-04 | SHOULD | Record specification deltas and affected/unknown dependency edges in existing artifacts without a shadow change store | Current traceability map; scoped coverage only |
 | DF-VAL-03 | MUST | Assess specification correctness and engineering correctness separately, requiring evidence for either PASS claim | Current traceability map; scoped coverage only |
 | DF-CTX-17 | SHOULD | Benchmark three comparable context-selection strategies with mandatory coverage, precision and token provenance distinguished from byte proxies | Current traceability map; scoped coverage only |
+| DF-VAL-04 | SHOULD | Report missing specification sources, AC links and planned test oracles when requested | Traceability matrix; offline proxy |
+| DF-VAL-05 | SHOULD | Check declared quality targets, contracts, units and related work references | Traceability matrix; offline proxy |
+| DF-PROD-04 | SHOULD | Support scoped inventory and intent-based recommendations without invoking a skill | Traceability matrix; offline proxy |
+| DF-KNOW-04 | SHOULD | Project team standards and recurrence evidence without granting authority | Traceability matrix; offline proxy |
+| DF-VAL-06 | SHOULD | Review shared targets, pending eligibility and recorded progress without starting tasks | Traceability matrix; offline proxy |
+| DF-VAL-07 | SHOULD | Distinguish readiness evidence from post-release observations | Traceability matrix; offline proxy |
+| DF-INST-04 | SHOULD | Preserve project-owned settings through preview host lifecycles | Traceability matrix; offline proxy |
+| DF-EVAL-01 | SHOULD | Support paired engineering study summaries with source labels and unmatched trials | Traceability matrix; offline proxy |
 
 ### Boundary conditions
 - Skill behavior is normative guidance; CI and human review are the enforcement boundary.

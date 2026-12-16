@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,29 @@ from devflow_runtime.validators.contracts import (  # noqa: E402
 
 
 class ContractsAndEvalsTests(unittest.TestCase):
+    def test_docs_navigation_and_reference_parity(self):
+        from devflow_runtime.workflow.router import PROFILES
+
+        docs = ROOT / 'docs'
+        config = (ROOT / 'website/src/.vitepress/config.mts').read_text(encoding='utf-8')
+        routes = {'/docs/quickstart'}
+        for page in docs.rglob('*.md'):
+            relative = page.relative_to(ROOT).as_posix()
+            routes.add('/' + relative.removesuffix('.md').removesuffix('README'))
+        self.assertEqual(set(re.findall(r"link: '(/docs/[^']*)'", config)), routes)
+
+        def table_keys(name):
+            text = (docs / 'reference' / name).read_text(encoding='utf-8')
+            return re.findall(r'^\| `([^`]+)`', text, re.M)
+
+        self.assertCountEqual(table_keys('workflow-profiles.md'), PROFILES.keys())
+        codes = table_keys('diagnostics.md')
+        self.assertTrue(codes)
+        runtime = (ROOT / 'runtime/devflow_runtime').rglob('*.py')
+        literals = set(re.findall(r'\b[A-Z][A-Z_]+\b', '\n'.join(
+            source.read_text(encoding='utf-8') for source in runtime)))
+        self.assertFalse(set(codes) - literals)
+
     def test_package_contracts_and_parity_pass(self):
         self.assertEqual(check_package(ROOT), [])
         self.assertEqual(check_install_parity(ROOT), [])

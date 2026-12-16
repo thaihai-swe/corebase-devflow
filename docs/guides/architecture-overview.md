@@ -119,3 +119,7 @@ These arrows describe evidence links, not automatic execution. For the cancellat
 - [Skill catalog](../reference/skills.md): which skill owns each output.
 - [Architecture specification](../specs/architecture.md): component boundaries, trust and design decisions.
 - [System design](../specs/system-design.md): contracts, state transitions and validation.
+
+## Follow one change through the five pillars
+
+[Living Knowledge](living-knowledge.md) identifies the current refund policy. [Adaptive Workflow](adaptive-work.md) distinguishes investigation from a known change. [Context Engineering](context-and-memory.md) selects the policy, code and tests that matter. [Reliable Execution](reliable-execution.md) coordinates writes. [Engineering Assurance](engineering-assurance.md) challenges the result. See the [worked specification](specification-driven-development.md) and [team rollout](team-adoption.md).

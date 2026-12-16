@@ -1,5 +1,7 @@
 # CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness
 
+**Keep the code in sync with the spec.**
+
 | Identity | Meaning |
 | --- | --- |
 | **Repository-Native** | Engineering knowledge and work records remain in the customer's repository. |
@@ -10,6 +12,8 @@
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 
 > The AI provides intelligence. DevFlow provides engineering discipline. The repository preserves knowledge. Evidence establishes confidence. Humans retain authority.
+
+The [five pillars](docs/specs/product-and-requirements.md#product-identity-and-positioning) are Living Knowledge, Adaptive Workflow, Context Engineering, Reliable Execution and Engineering Assurance.
 
 You invoke one of 16 skills at a time. The skills use a **zero-dependency Python 3.9+ runtime** to assemble relevant context, apply templates, and track tasks in JSON ledgers. You don’t need to run internal CLI commands. Your coding host provides the model, file tools, and execution permissions.
 

@@ -2,7 +2,21 @@
 
 **Repository-Native Specification-Driven Engineering Harness**
 
-Start with the [product purpose and principles](specs/product-and-requirements.md#purpose) or the [architecture overview](guides/architecture-overview.md). These kit documents are not installed into adopter projects.
+## Choose a path
+
+- **First visit:** [Introduction](guides/introduction.md) → [Quickstart](../QUICKSTART.md) → [First workflow](guides/first-workflow.md).
+- **Set up a host:** [Compatibility](guides/hosts/README.md) → [Installation](guides/installation-and-setup.md) → [Troubleshooting](guides/troubleshooting.md).
+- **Daily work:** [Write a request](guides/writing-effective-inputs.md) → [Choose depth](guides/adaptive-work.md) → [Workflow playbook](guides/workflows.md).
+- **Maintain or evaluate:** [Product principles](specs/product-and-requirements.md#purpose) → [Architecture](guides/architecture-overview.md) → [Pilot guide](guides/live-pilot-evaluation.md).
+
+Kit documentation is not installed into adopter projects.
+
+## Learn the method
+
+[Engineering cookbook: 13 scenarios](examples/README.md)
+
+
+[Specification-driven development](guides/specification-driven-development.md) · [Reliable execution](guides/reliable-execution.md) · [Session recovery](guides/session-management.md) · [Engineering assurance](guides/engineering-assurance.md) · [Team adoption](guides/team-adoption.md)
 
 ## Start here
 
@@ -24,6 +38,13 @@ Start with the [product purpose and principles](specs/product-and-requirements.m
 | Running live pilot evaluations | [Live pilot evaluation](guides/live-pilot-evaluation.md) |
 
 ## Reference
+
+[Evaluation methodology and benchmark catalog](evaluation/README.md)
+
+
+- [Profiles](reference/workflow-profiles.md) · [Diagnostics and lifecycle](reference/diagnostics.md) · [Configuration](guides/installation-and-setup.md#configuration-and-ownership) · [Glossary](reference/repository-layout.md#glossary)
+- [Contributor engineering and release](engineering/README.md)
+
 
 - [Skills catalog](reference/skills.md) — all 16 `devflow-*` skills, inputs, outputs, and tool profiles.
 - [CLI & Python API](reference/cli-and-api.md) — `corebase-devflow` command groups, flags, and exit codes.
