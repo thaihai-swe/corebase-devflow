@@ -20,7 +20,7 @@ Use the skill entry once. Milestone planning is optional for standalone work.
 
 ## Output and handoff
 
-Populate `templates/milestone-plan.md` (and `templates/milestone-requirements.md` only when applicable). Return the minimum portable handoff; suggest `devflow-engineering-specify` manually when work requirements are needed.
+Populate `templates/milestone-plan.md` (and `templates/milestone-requirements.md` only when applicable). Handoff: scope and exit criteria; suggest `devflow-engineering-specify` manually when work requirements are needed.
 
 ## Acceptance checklist
 

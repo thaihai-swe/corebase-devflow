@@ -22,7 +22,7 @@ Respect delivery-unit dependencies and shared contracts. Return missing task lin
 
 ## Output and handoff
 
-Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Run `context handoff --create --validate --work-id ID --skill devflow-development-tasks` and suggest `devflow-development-implement` manually.
+Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Handoff: task, prerequisites. `context handoff --create --validate --format slim --work-id ID --skill devflow-development-tasks`; suggest `devflow-development-implement`.
 
 ## Acceptance checklist
 

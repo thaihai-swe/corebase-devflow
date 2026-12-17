@@ -22,7 +22,7 @@ Use the skill entry once.
 
 ## Output and handoff
 
-Populate `templates/product-requirements.md` at `docs/product/product-definition.md` (and `docs/product/requirements.md` when applicable). Return the minimum portable handoff; suggest `devflow-architecture-design` or `devflow-planning-roadmap` manually.
+Populate `templates/product-requirements.md` at `docs/product/product-definition.md` (and `docs/product/requirements.md` when applicable). Handoff: REQ IDs and open decisions; suggest `devflow-architecture-design` or `devflow-planning-roadmap` manually.
 
 ## Acceptance checklist
 

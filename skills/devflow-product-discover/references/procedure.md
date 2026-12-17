@@ -29,7 +29,7 @@ Use entry once with conditional profile outline. Verify `workflow inventory` mar
 
 ## Output and handoff
 
-Populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Return the minimum portable handoff; suggest `devflow-product-define` or `devflow-engineering-specify` manually.
+Populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Handoff: gaps and conflicts; suggest `devflow-product-define` or `devflow-engineering-specify` manually.
 
 ## Acceptance checklist
 

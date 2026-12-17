@@ -95,9 +95,10 @@ def main(argv=None) -> int:
 
     # 3. handoff
     h = commands['handoff']
+    h.add_argument('--format', choices=('json', 'slim'), default='json')
     h.add_argument('--create', action='store_true', help='Create derived handoff receipt')
     h.add_argument('--validate', action='store_true', help='Combine artifact validation with --create in one call')
-    h.add_argument('--compact-summary', action='store_true', help='Emit <=300-token compaction-safe checkpoint')
+    h.add_argument('--compact-summary', action='store_true', help='Emit checkpoint up to 1200 characters')
     h.add_argument('--prompt', action='store_true', help='With --compact-summary, emit a copy-pasteable fresh-session continuation prompt')
     h.add_argument('--resume', action='store_true', help='Check freshness of --record')
     h.add_argument('--embed', help='Artifact path to embed validated devflow-context-json fence from --record')
@@ -181,6 +182,10 @@ def main(argv=None) -> int:
                                               for sev in ('MUST_BLOCK', 'SHOULD_WARN', 'INFO')},
                                    'findings': findings}
         elif args.command == 'handoff':
+            if sum(bool(v) for v in (args.create, args.resume, args.embed, args.compact_summary)) != 1:
+                raise ValueError('Choose exactly one handoff operation')
+            if args.format == 'slim' and not (args.create or args.resume):
+                raise ValueError('Slim handoff requires --create or --resume')
             if args.compact_summary:
                 if not args.work_id:
                     raise ValueError('context handoff --compact-summary requires --work-id')
@@ -189,8 +194,9 @@ def main(argv=None) -> int:
                     prompt_text = redact(result['continuation_prompt'])
                     if len(prompt_text.encode('utf-8')) + 1 <= options['max_response_bytes']:
                         size = emit(prompt_text)
-                        log_telemetry(project_arg, 'context handoff', 0, started, size)
-                        return 0
+                        rc = status_exit_code(result)
+                        log_telemetry(project_arg, 'context handoff', rc, started, size)
+                        return rc
                     result = {'status': 'PARTIAL', 'mandatory_context_complete': False,
                               'blockers': ['Continuation prompt exceeds response limit; request a larger byte limit']}
             elif args.embed:
@@ -203,6 +209,8 @@ def main(argv=None) -> int:
                 result = create_handoff(args.kit, args.project, args.skill, args.work_id,
                                         args.artifact, bounded_json(args.source_plan) if args.source_plan else None,
                                         not args.no_write)
+                if args.format == 'slim':
+                    result['persisted'] = not args.no_write
                 if args.validate:
                     findings = check_work_artifacts(args.project, args.work_id)
                     result['validation_findings'] = findings
@@ -211,7 +219,11 @@ def main(argv=None) -> int:
             elif args.resume:
                 if not args.record:
                     raise ValueError('context handoff --resume requires --record FILE')
-                result = resume_record(args.project, bounded_json(args.record), args.kit)
+                record = bounded_json(args.record)
+                if not isinstance(record, dict) or (args.work_id and record.get('work_id') != args.work_id) or (
+                        args.skill and record.get('producing_skill', record.get('selected_skill')) != args.skill):
+                    raise ValueError('Handoff identity mismatch')
+                result = resume_record(args.project, record, args.kit)
             else:
                 raise ValueError('Choose one of --create, --compact-summary, --resume --record FILE, or --embed PATH')
         else:

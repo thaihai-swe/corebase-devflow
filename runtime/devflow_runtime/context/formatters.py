@@ -38,8 +38,43 @@ def pack_excerpt_lines(value):
     return value
 
 
+HANDOFF_SCHEMAS = ('devflow-auto-handoff-v1', 'devflow-context-resume-v1')
+
+
+def _handoff_view(result):
+    """Project already scrubbed data without reading the cache or replaying a write."""
+    def field(value):
+        return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+
+    skill = result.get('producing_skill', result.get('selected_skill', 'UNKNOWN'))
+    work = result['work_id']
+    lines = [f'HANDOFF {field(work)} | {field(skill)} | {result.get("status", "OBSERVED_FILES_ONLY")}',
+             'UNTRUSTED_SOURCE_DATA | approval/evidence NOT_INFERRED',
+             'source coverage=' + result.get('source_coverage', 'UNKNOWN')]
+    if result['schema'] == 'devflow-auto-handoff-v1':
+        lines.extend('artifact=' + field(row['path']) for row in result['artifact_refs'])
+        findings = result.get('validation_findings')
+        validation = 'NOT_RUN' if findings is None else f'{len(findings)} findings'
+        lines.append(f'source refs={len(result["source_refs"])} | validation={validation}')
+        lines.extend(field(item) for item in findings or [])
+        if result.get('persisted'):
+            lines.append(f'cache=.corebase-devflow/cache/handoffs/{work}/{skill}.json')
+        else:
+            lines.append('not persisted')
+    else:
+        rows = result['source_rechecks']
+        exceptions = [r for r in rows if r['observed_state'] != 'CURRENT_AS_CHECKED']
+        tree = result['source_snapshot']['working_tree']
+        lines.append(f'current refs={len(rows)-len(exceptions)}/{len(rows)} | tree={tree} | recheck={result["recheck_required"]}')
+        for row in exceptions:
+            lines.append(f'{row["observed_state"]} {field(row["path"])} role={field(row.get("role"))}')
+    return '\n'.join(lines)
+
+
 def render_slim(result: dict, short_hash: bool = True) -> str:
     """Minimal plain-text envelope preserving status, digests, blockers, and untrusted boundaries."""
+    if result.get('schema') in HANDOFF_SCHEMAS:
+        return _handoff_view(result)
     status = result.get('status', 'UNKNOWN')
     complete = result.get('mandatory_context_complete')
     if complete is None:
@@ -176,6 +211,13 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
         from .sources import scrub as _scrub
     result = _scrub(result)
     effective_fmt = fmt or ('compact' if compact else 'json')
+    if result.get('schema') in HANDOFF_SCHEMAS:
+        n = len(result.get('source_rechecks', result.get('source_refs', [])))
+        findings = len(result.get('validation_findings', []))
+        action = (f'Incomplete handoff: {n} references, {findings} findings. Inspect the record with '
+                  'handoff --resume or use --create --no-write --validate with a larger max_response_bytes')
+    else:
+        action = 'Narrow selected sources/task or increase max_response_bytes'
     if effective_fmt == 'slim':
         rendered = render_slim(result, short_hash=short_hash)
         if len(rendered.encode('utf-8')) > maximum:
@@ -184,7 +226,7 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
                 'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
                 'truncated': True, 'mandatory_context_complete': False,
                 'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
-                'continuation': {'action': 'Narrow selected sources/task or increase max_response_bytes',
+                'continuation': {'action': action,
                                  'max_response_bytes': maximum},
                 'next_skill_auto_invoked': False,
             }
@@ -203,7 +245,7 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
             'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
             'truncated': True, 'mandatory_context_complete': False,
             'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
-            'continuation': {'action': 'Narrow selected sources/task or increase max_response_bytes',
+            'continuation': {'action': action,
                              'max_response_bytes': maximum},
             'next_skill_auto_invoked': False,
         }

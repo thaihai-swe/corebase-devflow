@@ -11,7 +11,7 @@ Every CoreBase DevFlow skill is invoked explicitly and independently by the user
 
 ## Minimum portable handoff fields
 
-Every invocation records these eight fields once (inline or via `context handoff --create --validate`):
+Merge these eight fields into the final reply once. Use a resolvable reference for a detailed source list in the same repository; otherwise expand it. Do not repeat YAML headers or machine receipts:
 - `work_id`, `producing_skill`, `artifact_path`, `sources` (path, authority, digest or `UNKNOWN`, state), `output_status` (`DONE_WITH_EVIDENCE | PARTIAL | BLOCKED`), `evidence_status`, `blockers`, and `suggested_next_manual_skill`.
 
 ## Scope-adaptive working paths
@@ -27,7 +27,7 @@ No profile waives acceptance coverage, observed test evidence, or human approval
 
 ## Cross-skill context reuse boundary
 
-- Run `corebase-devflow context handoff --create --validate --work-id ID --skill SKILL` after writing an artifact to emit a derived receipt in `.corebase-devflow/cache/handoffs/` (including `payload_stats`).
-- Use `context handoff --compact-summary --work-id ID --skill SKILL` to emit a ≤300-token summary for chat handoff, or `--embed PATH --work-id ID --record FILE` to update the fenced `devflow-context-json` block in the artifact.
+- For work outputs where instructed, use `corebase-devflow context handoff --create --validate --format slim --work-id ID --skill SKILL`. For blocked work without an output or implementation without a ledger, hand off inline instead. Add `--source-plan FILE` when an existing matching plan is available; never fabricate one. The replaceable cache records observed files only, not validation findings, authority, completion or approval. Resolve missing inputs and validation blockers separately.
+- `context handoff --resume --record FILE --work-id ID --skill PRODUCER --format slim` checks recorded references only. Unchanged bytes are not delivery. For recovery prefer `workflow resume`; for orientation use `context handoff --compact-summary --work-id ID` (1,200 characters, not tokens). Review omitted details before proceeding. `--embed PATH --work-id ID --record FILE` is for validated context records only, never embed a self-hashing receipt.
 - Run `corebase-devflow context assemble --work-id ID --skill NEXT_SKILL --format slim` in the next invocation. Assembly re-verifies every live file SHA-256 digest before reuse, auto-binds `implemented_change` and `actual_execution_evidence` for `devflow-quality-verify`, and never imports prior skill instructions.
 - Use `corebase-devflow workflow next --work-id ID` to inspect current artifact completeness and the deterministic next recommended manual skill.

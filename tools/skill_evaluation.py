@@ -48,6 +48,8 @@ class InstalledFeature:
         self.env = dict(os.environ, PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1')
         self.cli = str(project / '.corebase-devflow/bin/corebase-devflow')
         self.cli_calls = 0
+        self.context_transport = {}
+        self.scenario = 'standard'
         subprocess.run(['bash', str(kit / 'install.sh'), '--target', str(project), '--host', host, '--apply'],
                        capture_output=True, check=True, timeout=30, env=self.env)
         self.invoke('doctor')
@@ -64,6 +66,11 @@ class InstalledFeature:
         if run.returncode != expected_exit:
             diag = (run.stderr or run.stdout).decode('utf-8', errors='replace')
             raise ValueError(f'Fixture command {args}: exit {run.returncode}, expected {expected_exit}: {diag}')
+        if args[0] == 'context':
+            key = self.scenario + ':' + args[1]
+            item = self.context_transport.setdefault(key, {'calls': 0, 'stdout_bytes': 0})
+            item['calls'] += 1
+            item['stdout_bytes'] += len(run.stdout)
         return json.loads(run.stdout), len(run.stdout)
 
     def handoff(self, skill: str) -> None:
@@ -229,10 +236,12 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         flow.handoff(verify)
         code_sha256 = digest(code)
         code.write_text('def clamp(quantity):\n    return 0\n', encoding='utf-8')
+        flow.scenario = 'stale_recheck'
         stale, _ = flow.assemble(verify, verify, *verify_args, expected_exit=3)
         if stale['task_context']['verification']['status'] != 'stale' or not stale['task_context']['verification'].get('stale_reasons'):
             raise ValueError('Changed implementation did not report stale verification with stale_reasons')
 
+        flow.scenario = 'lightweight'
         bug, _ = flow.invoke('workflow', 'init-work', '--type', 'BUG', '--slug', 'empty-label')
         bug_dir = flow.project / bug['workspace']
         (bug_dir / 'evidence').mkdir()
@@ -283,6 +292,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
 
         return {
             'schema': 'devflow-scripted-feature-v2',
+            'context_invoke_transport': flow.context_transport,
             'basis': 'installed v2 CLI with scripted edit and synthetic approval/evaluation',
             'installed_host_layout': host, 'work_id': flow.work_id, 'cli_calls': flow.cli_calls,
             'required_acceptance_fragments': len(criteria), 'source_sha256': digest(req),

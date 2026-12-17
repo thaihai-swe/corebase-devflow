@@ -35,12 +35,18 @@ Run from the adopter project root using `./.corebase-devflow/bin/corebase-devflo
 ./.corebase-devflow/bin/corebase-devflow context assemble --work-id FEAT-001 --skill devflow-engineering-design --format slim
 
 # Handoff creation, validation, compact summary, and resumption freshness check
-./.corebase-devflow/bin/corebase-devflow context handoff --create --validate --work-id FEAT-001 --skill devflow-engineering-specify
+./.corebase-devflow/bin/corebase-devflow context handoff --create --validate --format slim --work-id FEAT-001 --skill devflow-engineering-specify
 ./.corebase-devflow/bin/corebase-devflow context handoff --compact-summary --work-id FEAT-001
-./.corebase-devflow/bin/corebase-devflow context handoff --resume --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
+./.corebase-devflow/bin/corebase-devflow context handoff --resume --format slim --work-id FEAT-001 --skill devflow-engineering-specify --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
 ```
 
 Exit codes: `0` = retrieved/checked, `1` = invalid input/error, `2` = CLI usage error, `3` = partial/missing/stale/review required. `context assemble` includes deterministic `runtime_metrics`, honors `.corebase-devflow/paths.json` (`docs_root`), scopes `--delta --session-id ID` cache entries per continuing host session, skill, and excerpt selection, and surfaces a lightweight `memory_index` pointer when `{docs_root}/project/memory/INDEX.md` has content. Output redaction is best-effort; host secret controls remain essential.
+
+### One portable reply, two machine views
+
+Use `--format slim` on create/resume for a short acknowledgement or exception list. Omit it for JSON including full references. A receipt cache is replaceable and not a verified report. A missing source plan is `NOT_SUPPLIED`; resume checks the artifact but returns review required (3). Check the original inputs with fresh assembly. Do not invent a source plan to get a clean result. Include the eight [portable fields](../../shared/policies/workflow-and-handoffs.md) once, with a resolvable detailed source reference or inline sources. Never paste the complete receipt as a second reply.
+
+For actual interruption use `workflow resume`, not a stack of status commands. The compact summary is for orientation; it reports recorded states, not new verification. On omitted details, resolve review findings before acting. See the [handoff design and benchmarks](../specs/handoff-optimization.md).
 
 ## Resolve a missing input
 
@@ -80,3 +86,13 @@ JSON `runtime_metrics` records requested selectors, returned excerpts, selected 
 Run `python3 tools/context_cost.py` for a synthetic 1,000-file explicit-selector benchmark and per-skill entry sizes (core protocol + skill + procedure, excluding templates). `--files 10000` increases tree size. The gate checks exact symbol content, absence of distractor bodies, deduplication, a 1 KiB slim fixture limit and 12 KiB per entry. The installed feature fixture separately caps selected-task slim stdout at 1,100 bytes. These thresholds are fixture-specific, not universal context ceilings.
 
 Optional `--model MODEL` counts the three instruction files separately using a user-installed `tiktoken`; its encoding data may require network access on first use. No tokenizer runs in the default suite. Counts exclude host wrappers, tools and history; they are not provider usage. For actual cache accounting supply host telemetry with `host_id`, `provider_id`, `model_id`, normalized `input_tokens`, disjoint `cached_tokens` and `cache_write_tokens`, and `cache_accounting: total-input` to `context metrics`. Missing observations remain unmeasured.
+
+## Avoid paying for the same context twice
+
+Read the selected skill, shared protocol and procedure. In a continuing session, do not request another copy of unchanged instructions still visible to the host. Never assume visibility across hosts, independent reviews or compaction. Reload if uncertain. For state definitions consult `engineering-integrity.md` → `States and evidence` on demand.
+
+- Start with one slim assembly including the selected task. Use its `expected` digest rather than immediately repeating `task show`. Refresh after mutations or a concurrency conflict.
+- Use `workflow resume` for interrupted work; request a separate handoff summary only if needed. Recheck original evidence and permissions, not just summaries.
+- Expand by unresolved requirement, symbol or failing check. Do not load every template, serialize the whole task ledger, or replay entire logs as a default. Never omit required context to fit a budget.
+
+`python3 tools/context_cost.py` reports `instruction_workflow` for five example manual selections (specify, design, tasks, implement, verify). `cold_bytes` counts all three instruction files at every entry; the regression ceiling is 31,000 bytes. `single_protocol_read_bytes` models a single shared protocol read, not a reason to share sessions with an independent reviewer. Neither includes project bodies, templates, host prompts, tool output, conversation replay, retries or generated text. Measure actual uncached input and cost per accepted task with the [pilot protocol](live-pilot-evaluation.md).

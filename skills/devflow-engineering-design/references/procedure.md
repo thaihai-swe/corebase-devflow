@@ -21,7 +21,7 @@ For interface changes trace producer and consumers; plan compatibility checks an
 
 ## Output and handoff
 
-Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-design` and suggest `devflow-engineering-tests` (or `devflow-architecture-decision` when `promote_to_adr: true`).
+Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Handoff: interfaces, ADRs. `context handoff --create --validate --format slim --work-id ID --skill devflow-engineering-design`; suggest `devflow-engineering-tests` (or `devflow-architecture-decision` when `promote_to_adr: true`).
 
 ## Acceptance checklist
 

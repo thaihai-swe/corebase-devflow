@@ -20,7 +20,7 @@ Use the skill entry once.
 
 ## Output and handoff
 
-Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{work_id}.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-architecture-design` or `devflow-engineering-design` manually.
+Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{work_id}.md` (or reconciled equivalent). Handoff: ADR state and consequences; suggest `devflow-architecture-design` or `devflow-engineering-design` manually.
 
 ## Acceptance checklist
 

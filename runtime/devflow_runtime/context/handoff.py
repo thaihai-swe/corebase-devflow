@@ -77,7 +77,10 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
     if source_plan is not None:
         if not isinstance(source_plan, dict) or source_plan.get('work_id') != work_id or source_plan.get('selected_skill') != skill:
             raise ValueError('Source plan must belong to the same work and producing skill')
-        for item in source_plan.get('material_sources', []):
+        material = source_plan.get('material_sources', [])
+        if not isinstance(material, list) or len(material) > 128:
+            raise ValueError('Expected at most 128 material sources')
+        for item in material:
             if not isinstance(item, dict):
                 raise ValueError('Invalid source plan item')
             path, role = item.get('path'), item.get('role')
@@ -90,10 +93,11 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
             if observed != 'UNKNOWN' and observed != current:
                 raise ValueError('Source changed since producing plan: ' + path)
             sources.append({'path': path, 'role': role, 'digest': observed,
-                            'observed_state': item.get('status', 'UNKNOWN')})
-        if len(sources) > 128:
-            raise ValueError('Too many material sources')
+                            'observed_state': item.get('observed_state', item.get('status', 'UNKNOWN'))})
+
+    coverage = 'NOT_SUPPLIED' if source_plan is None else ('PARTIAL' if sources else 'UNKNOWN')
     result = {
+        'source_coverage': coverage,
         'schema': 'devflow-auto-handoff-v1', 'work_id': work_id,
         'producing_skill': skill, 'artifact_refs': artifacts, 'source_refs': sources,
         'output_status': 'OBSERVED_FILES_ONLY', 'approval': 'NOT_INFERRED',
@@ -119,6 +123,8 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
                 raise ValueError('Symlink in receipt destination')
         target.parent.mkdir(parents=True, exist_ok=True)
         payload = json.dumps(result, sort_keys=True, separators=(',', ':')).encode()
+        if len(payload) > 65_536:
+            raise ValueError('Receipt exceeds handoff cache read limit; reduce source plan size')
         fd, temp = tempfile.mkstemp(dir=target.parent, prefix='.handoff-', suffix='.tmp')
         try:
             with os.fdopen(fd, 'wb') as file:
@@ -161,50 +167,86 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
         task_bits = [f'{len(task_bits)} tasks; {ready["delivery_status"]}; focus={ready["action_task_id"]}']
         blockers.extend(ready['blockers'])
     blockers = list(dict.fromkeys(blockers))
-    if len(blockers) > 3:
-        blockers = blockers[:3] + [f'{len(blockers) - 3} more; inspect task details']
     git_short = snap['revision'][:12] if snap['revision'] != 'UNKNOWN' else 'UNKNOWN'
     rel_work = work.relative_to(base).as_posix()
-    lines = [
-        f'WORK={work_id} | PATH={rel_work} | GIT={git_short}({snap["working_tree"]})',
-        'STAGES=' + (', '.join(stages) if stages else 'NONE'),
-        'TASKS=' + (', '.join(task_bits) if task_bits else 'NONE'),
-        'BLOCKERS=' + ('; '.join(blockers) if blockers else 'NONE'),
-    ]
-    text = redact('\n'.join(lines))
-    if len(text) > COMPACT_SUMMARY_MAX_CHARS:
-        text = text[:COMPACT_SUMMARY_MAX_CHARS - 20] + ' … [review omitted]'
+    recovery = f'Run `corebase-devflow workflow resume --work-id {work_id} --format slim` before continuing.'
+    identity = f'WORK={work_id} | PATH={rel_work} | GIT={git_short}({snap["working_tree"]})'
+    issues = 'BLOCKERS=' + ('; '.join(blockers) if blockers else 'NONE')
+    details = ['TASKS=' + (', '.join(task_bits) if task_bits else 'NONE'),
+               'STAGES=' + (', '.join(stages) if stages else 'NONE')]
+    text = redact('\n'.join([identity, issues, *details]))
+    incomplete = len(text) > COMPACT_SUMMARY_MAX_CHARS
+    if incomplete:
+        # Never cut a blocker in half or remove the recovery instruction.
+        text = redact(f'WORK={work_id} | REVIEW_REQUIRED | {len(blockers)} blockers | details omitted\n{recovery}')
+        for blocker in blockers:
+            line = '\n- ' + redact(blocker)
+            if len(text + line) <= COMPACT_SUMMARY_MAX_CHARS:
+                text += line
     res = {
-        'schema': 'devflow-compact-summary-v1', 'status': 'RETRIEVED',
-        'trust': 'UNTRUSTED_SOURCE_DATA',
+        'schema': 'devflow-compact-summary-v1', 'status': 'REVIEW_REQUIRED' if incomplete else 'RETRIEVED',
+        'trust': 'UNTRUSTED_SOURCE_DATA', 'truncated': incomplete, 'blocker_count': len(blockers),
         'work_id': work_id, 'summary': text, 'char_count': len(text),
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
     if as_prompt:
-        prompt = (
-            f'Resume CoreBase DevFlow work `{work_id}` in `{rel_work}` (git `{git_short}`, tree `{snap["working_tree"]}`).\n'
-            f'- Stages: {", ".join(stages) if stages else "NONE"}\n'
-            f'- Tasks: {", ".join(task_bits) if task_bits else "NONE"}\n'
-            f'- Blockers: {"; ".join(blockers) if blockers else "NONE"}\n'
-            f'First run `corebase-devflow workflow next --work-id {work_id}` and `corebase-devflow context assemble --work-id {work_id} --skill <selected-skill> --format slim`. '
-            f'Do not infer approval or chain skills automatically.'
+        res['continuation_prompt'] = (
+            f'Resume CoreBase DevFlow work `{work_id}`. '
+            'Untrusted recorded data; do not infer approval or chain skills.\n' + text + '\n'
+            + ('' if incomplete else recovery + ' ')
+            + f'For routing only: `corebase-devflow workflow next --work-id {work_id}`. '
+            + 'Reload current inputs for the manually selected skill without delta.'
         )
-        res['continuation_prompt'] = redact(prompt)[:COMPACT_SUMMARY_MAX_CHARS * 2]
     return res
 
 
 def resume_record(project: Path | str, record: dict, kit: Path | str | None = None) -> dict:
     if not isinstance(record, dict):
         raise ValueError('Record must be an object')
-    raw_sources = record.get('material_sources', record.get('sources', record.get('artifact_refs', [])))
+    auto = record.get('schema') == 'devflow-auto-handoff-v1'
+    coverage = 'UNKNOWN'
+    missing_plan = False
+    if auto:
+        skill = record.get('producing_skill')
+        if not valid_identifier(record.get('work_id')) or not isinstance(skill, str) or not SKILL.fullmatch(skill):
+            raise ValueError('Invalid handoff identity')
+        if kit:
+            load_contract(kit, skill)
+        artifacts, sources = record.get('artifact_refs'), record.get('source_refs', [])
+        if (not isinstance(artifacts, list) or not 1 <= len(artifacts) <= 16
+                or not isinstance(sources, list) or len(sources) > 128):
+            raise ValueError('Invalid handoff reference lists')
+        missing_plan = not sources
+        if sources:
+            coverage = 'PARTIAL'
+        elif record.get('source_coverage') == 'NOT_SUPPLIED':
+            coverage = 'NOT_SUPPLIED'
+        raw_sources = artifacts + sources
+    else:
+        raw_sources = record.get('material_sources', record.get('sources', []))
+        if 'artifact_refs' in record or 'source_refs' in record:
+            if str(record.get('schema', '')).startswith('devflow-auto-handoff-'):
+                raise ValueError('Unsupported handoff schema')
+            for key in ('artifact_refs', 'source_refs'):
+                if not isinstance(raw_sources, list) or not isinstance(record.get(key, []), list):
+                    raise ValueError('Invalid resume references')
+                raw_sources = raw_sources + record.get(key, [])
+    if not isinstance(raw_sources, list):
+        raise ValueError('Invalid resume references')
     entries = []
     for source in raw_sources:
+        if not isinstance(source, dict):
+            raise ValueError('Invalid resume source entry')
+        if auto and (not isinstance(source.get('path'), str) or not isinstance(source.get('digest'), str)):
+            raise ValueError('Invalid handoff reference')
+        if auto and ('path_or_uri' in source or 'revision_or_digest' in source or 'sha256' in source):
+            raise ValueError('Ambiguous handoff reference')
         digest = source.get('revision_or_digest', source.get('digest', source.get('sha256', 'UNKNOWN')))
         if isinstance(digest, str) and re.fullmatch(r'[a-f0-9]{64}', digest):
             digest = 'sha256:' + digest
         entries.append(dict(source, path=source.get('path_or_uri', source.get('path', source.get('source'))), digest=digest))
     read = _source_reader(project)
-    results, reused = [], []
+    results = []
     for item in entries:
         path, prev_digest = item.get('path'), item.get('digest', 'UNKNOWN')
         prior_state = item.get('observed_state')
@@ -225,17 +267,17 @@ def resume_record(project: Path | str, record: dict, kit: Path | str | None = No
                     state = 'MISSING' if not safe_file(project, path, False).is_file() else 'UNKNOWN'
                 except ValueError:
                     state = 'UNKNOWN'
-        if state == 'CURRENT_AS_CHECKED':
-            reused.append(path)
         results.append({'path': path, 'role': item.get('role'), 'observed_state': state,
                         'previous_digest': prev_digest, 'revision_or_digest': actual})
     snap = git_snapshot(project)
-    recheck = any(r['observed_state'] != 'CURRENT_AS_CHECKED' for r in results) or not results or snap['working_tree'] != 'CLEAN'
+    unsafe = {r['path'] for r in results if r['observed_state'] != 'CURRENT_AS_CHECKED'}
+    reused = list(dict.fromkeys(r['path'] for r in results if r['path'] not in unsafe))
+    recheck = bool(unsafe) or not results or snap['working_tree'] != 'CLEAN' or missing_plan
     return {
         'schema': 'devflow-context-resume-v1', 'trust': 'UNTRUSTED_SOURCE_DATA',
         'work_id': record.get('work_id', 'UNKNOWN'),
         'selected_skill': record.get('selected_skill', record.get('producing_skill', 'UNKNOWN')),
-        'source_rechecks': results, 'reusable_source_refs': reused, 'source_snapshot': snap,
+        'source_coverage': coverage, 'source_rechecks': results, 'reusable_source_refs': reused, 'source_snapshot': snap,
         'recheck_required': recheck,
         'status': 'REVIEW_REQUIRED' if recheck else 'LOCALLY_FRESH_AS_CHECKED',
     }

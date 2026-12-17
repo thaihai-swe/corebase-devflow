@@ -22,7 +22,7 @@ For current layouts run `check --release FOLDER` for plans and rehearsal evidenc
 
 ## Output and handoff
 
-Populate `templates/release-readiness.md` at `artifacts/releases/{release-id-and-name}/release-readiness.md` (and `templates/milestone-verification.md` only for applicable milestone closure). Return the minimum portable handoff; suggest no automatic next skill.
+Populate `templates/release-readiness.md` at `artifacts/releases/{release-id-and-name}/release-readiness.md` (and `templates/milestone-verification.md` only for applicable milestone closure). Handoff: gates and decisions; no auto-step.
 
 ## Acceptance checklist
 

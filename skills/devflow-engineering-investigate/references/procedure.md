@@ -21,7 +21,7 @@ If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `-
 
 ## Output and handoff
 
-Populate `templates/investigation.md` at `artifacts/work/{work-id-and-name}/investigation.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-investigate` and suggest `devflow-engineering-specify` (or `devflow-engineering-tests` if expected behavior is already unambiguous).
+Populate `templates/investigation.md` at `artifacts/work/{work-id-and-name}/investigation.md`. Handoff: reproducer, cause. `context handoff --create --validate --format slim --work-id ID --skill devflow-engineering-investigate`; suggest `devflow-engineering-specify` (or `devflow-engineering-tests` if expected behavior is already unambiguous).
 
 ## Acceptance checklist
 

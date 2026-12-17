@@ -20,7 +20,7 @@ Use the skill entry once.
 
 ## Output and handoff
 
-Populate `templates/roadmap.md` at `docs/delivery/milestone-roadmap.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-planning-milestone` manually.
+Populate `templates/roadmap.md` at `docs/delivery/milestone-roadmap.md` (or reconciled equivalent). Handoff: milestone dependencies; suggest `devflow-planning-milestone` manually.
 
 ## Acceptance checklist
 

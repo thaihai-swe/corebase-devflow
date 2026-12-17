@@ -22,7 +22,7 @@ After interruption: `workflow resume --work-id ID --format slim`; confirm branch
 
 ## Output and handoff
 
-Update `tasks[].execution` if a ledger exists. Run `context handoff --create --validate --work-id ID --skill devflow-development-implement`; suggest `devflow-quality-verify` manually.
+Handoff: revision, run IDs. No ledger: inline only. With ledger update `tasks[].execution`; `context handoff --create --validate --format slim --work-id ID --skill devflow-development-implement`; suggest `devflow-quality-verify`.
 
 ## Acceptance checklist
 

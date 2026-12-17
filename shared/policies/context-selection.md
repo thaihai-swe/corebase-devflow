@@ -16,7 +16,7 @@ CoreBase DevFlow uses bounded, deterministic retrieval so each manual skill invo
 5. **Expand:** Fetch additional references only for a named unresolved dependency or conflict.
 6. **Reconcile:** Record conflicts, stale digests, and missing mandatory sources as `BLOCKED`; never invent missing authority.
 7. **Produce:** Write only contract-owned outputs.
-8. **Handoff:** Record minimum portable handoff fields and optionally run `context handoff --create --validate`.
+8. **Handoff:** Include portable fields once in the reply. A derived receipt supplements but never replaces them.
 
 ## Context necessity and stop rule
 

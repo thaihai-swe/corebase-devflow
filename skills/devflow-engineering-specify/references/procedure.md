@@ -26,7 +26,7 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requirements.md`. Run `context handoff --create --validate --work-id ID --skill devflow-engineering-specify` and suggest `devflow-engineering-design` or `devflow-engineering-tests`.
+Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requirements.md`. Handoff: REQ/AC changes. `context handoff --create --validate --format slim --work-id ID --skill devflow-engineering-specify`; suggest `devflow-engineering-design` or `devflow-engineering-tests`.
 
 ## Acceptance checklist
 

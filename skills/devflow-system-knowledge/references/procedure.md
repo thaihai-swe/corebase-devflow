@@ -22,7 +22,7 @@ Use the skill entry once. Inspect `docs/project/memory/index.md` (or legacy `IND
 
 ## Output and handoff
 
-Write `docs/project/memory/{work_id}.md` from `templates/knowledge-record.md` and update `docs/project/memory/index.md`. Optionally run `corebase-devflow okf validate --format slim`. Return the minimum portable handoff; suggest no automatic next skill.
+Write `docs/project/memory/{work_id}.md` from `templates/knowledge-record.md` and update `docs/project/memory/index.md`. Optionally run `corebase-devflow okf validate --format slim`. Handoff: changed IDs and conflicts; no auto-step.
 
 ## Acceptance checklist
 

@@ -24,7 +24,7 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 
 ## Output and handoff
 
-Populate `templates/verification-report.md` at `artifacts/work/{work-id-and-name}/verification-report.md`. Run `context handoff --create --validate --work-id ID --skill devflow-quality-verify`; suggest `devflow-quality-release` or `devflow-development-implement`.
+Write `artifacts/work/{work-id-and-name}/verification-report.md`. Handoff: axes, AC gaps. `context handoff --create --validate --format slim --work-id ID --skill devflow-quality-verify`; suggest `devflow-quality-release` or `devflow-development-implement`.
 
 ## Acceptance checklist
 

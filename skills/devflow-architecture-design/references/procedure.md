@@ -20,7 +20,7 @@ Use the skill entry once.
 
 ## Output and handoff
 
-Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Return the minimum portable handoff; suggest `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design` manually.
+Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Handoff: boundaries and contracts; suggest `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design` manually.
 
 ## Acceptance checklist
 

@@ -114,6 +114,7 @@ export default defineConfig({
             { text: 'Product & Requirements', link: '/docs/specs/product-and-requirements' },
             { text: 'Architecture Specification', link: '/docs/specs/architecture' },
             { text: 'System Design Specification', link: '/docs/specs/system-design' },
+            { text: 'Handoff Optimization', link: '/docs/specs/handoff-optimization' },
             { text: 'Reference Evaluation', link: '/docs/specs/reference-evaluation' },
             { text: 'Visualization Index (33)', link: '/docs/visualizations/' },
           ],

@@ -5,6 +5,7 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 | Area | Entry point |
 |---|---|
 | Product intent and required behavior | [Product & requirements specification](product-and-requirements.md) and [traceability matrix](requirements-traceability.json) |
+| Handoff formats, freshness and benchmarks | [Handoff optimization](handoff-optimization.md) |
 | Harness and host boundaries | [Architecture specification](architecture.md) |
 | Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |
 | Adopter project layout & artifacts | [Artifacts & adopter layout](../reference/artifacts.md) |

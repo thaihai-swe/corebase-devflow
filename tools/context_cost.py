@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import tempfile
 from pathlib import Path
 
 from skill_evaluation import ROOT, inventory
-from devflow_runtime.context.formatters import render_slim
+from devflow_runtime.context.formatters import present, render_slim
+from devflow_runtime.context.handoff import create_handoff, resume_record
 from devflow_runtime.context.retrieval import retrieve_sources
 
 
@@ -24,6 +26,17 @@ def profiles(encoder=None):
     return rows
 
 
+def workflow_cost(rows):
+    """Static instruction reads only; not host cache hits or billed tokens."""
+    sizes = {row['skill']: row['entry_bytes'] for row in rows}
+    shared = (ROOT / 'shared/policies/core-protocol.md').stat().st_size
+    stages = ['engineering-specify', 'engineering-design', 'development-tasks',
+              'development-implement', 'quality-verify']
+    cold = sum(sizes['devflow-' + stage] for stage in stages)
+    return {'stages': stages, 'protocol_bytes': shared, 'cold_bytes': cold,
+            'single_protocol_read_bytes': cold - shared * (len(stages) - 1)}
+
+
 def benchmark(root, count):
     # Fixed selectors, scattered across a tree. Not a search or semantic relevance benchmark.
     expected = {0, count // 2, count - 1}
@@ -37,6 +50,43 @@ def benchmark(root, count):
     return {'repository_files': count, 'explicit_selector_recall': hits / len(expected),
             'deduplicated': len(result['deduplicated']), 'irrelevant_bodies': slim.count('def unrelated'),
             'slim_bytes': len(slim.encode()), 'complete': result['mandatory_context_complete']}
+
+
+def handoff_cost(root):
+    """Measure actual serialized views, including the cost of a changed-source follow-up."""
+    work = root / 'artifacts/work/FEAT-001-demo'
+    work.mkdir(parents=True)
+    (work / 'requirements.md').write_bytes(b'# Requirements\n')
+    skill = 'devflow-engineering-specify'
+    refs = []
+    plan = {'work_id': 'FEAT-001', 'selected_skill': skill, 'material_sources': refs}
+    metrics = []
+    for count in (0, 8, 32, 128):
+        while len(refs) < count:
+            name = f'source-{len(refs):03}.md'
+            (root / name).write_bytes(b'example')
+            refs.append({'path': name, 'role': 'requirements',
+                         'digest': 'sha256:' + hashlib.sha256(b'example').hexdigest()})
+        receipt = create_handoff(ROOT, root, skill, 'FEAT-001', source_plan=plan, persist=False)
+        resumed = resume_record(root, receipt)
+        row = {'sources': count}
+        for op, result in [('create', receipt), ('resume', resumed)]:
+            for fmt in ('json', 'slim'):
+                output, text = present(result, fmt=fmt)
+                if output.get('truncated'):
+                    raise ValueError('Unexpected benchmark clipping')
+                row[f'{op}_{fmt}_bytes'] = len(text.encode())
+        metrics.append(row)
+    name = refs[0]['path']
+    (root / name).write_bytes(b'changed')
+    changed = resume_record(root, receipt)
+    follow = retrieve_sources(root, [{'path': name, 'reason': 'changed source'}])
+    if name not in present(changed, fmt='slim')[1] or 'changed' not in render_slim(follow):
+        raise ValueError('Missing changed source or follow-up content')
+    recovery = {'operations': 2}
+    for fmt in ('json', 'slim'):
+        recovery[fmt + '_bytes'] = sum(len(present(op, fmt=fmt)[1].encode()) for op in (changed, follow))
+    return {'views': metrics, 'changed_and_follow_up': recovery}
 
 
 def main():
@@ -56,10 +106,13 @@ def main():
     rows = profiles(encoder)
     with tempfile.TemporaryDirectory() as tmp:
         observed = benchmark(Path(tmp), args.files)
-    ok = (len(rows) == 16 and max(r['entry_bytes'] for r in rows) <= 12288 and
+        handoffs = handoff_cost(Path(tmp))
+    workflow = workflow_cost(rows)
+    ok = (all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
+              for r in handoffs['views']) and workflow['cold_bytes'] <= 31000 and len(rows) == 16 and max(r['entry_bytes'] for r in rows) <= 12288 and
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
           observed['deduplicated'] == 3 and not observed['irrelevant_bodies'] and observed['slim_bytes'] <= 1024)
-    print(json.dumps({'gate': 'PASS' if ok else 'FAIL', 'retrieval': observed, 'profiles': rows,
+    print(json.dumps({'gate': 'PASS' if ok else 'FAIL', 'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
                       'tokenizer_model': args.model, 'host_tokens': 'NOT_MEASURED'}, indent=2))
     return 0 if ok else 1
 

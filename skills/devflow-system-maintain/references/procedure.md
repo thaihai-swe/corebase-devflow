@@ -19,7 +19,7 @@ Use the skill entry once (for installed projects) or `PYTHONPATH=runtime python3
 
 ## Output and handoff
 
-Populate `templates/skill-diagnostics.md` at `docs/project/maintenance/{work_id}/skill-diagnostics.md`. Return the minimum portable handoff; suggest no automatic next skill.
+Populate `templates/skill-diagnostics.md` at `docs/project/maintenance/{work_id}/skill-diagnostics.md`. Handoff: failures and remedies; no auto-step.
 
 ## Acceptance checklist
 

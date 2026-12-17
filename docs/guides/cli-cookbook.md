@@ -48,7 +48,7 @@ corebase-devflow workflow archive-check --work-id FEAT-001 --human
 corebase-devflow context get --file src/session.py --outline --format slim
 corebase-devflow context get --file src/session.py --symbol validate_token --with-imports --format slim
 corebase-devflow context get --section artifacts/work/FEAT-001-session-timeout/requirements.md#Behavioral\ specification --format slim
-corebase-devflow context get --policy core-protocol.md --heading "4. Progressive context & stop rule" --format slim
+corebase-devflow context get --policy core-protocol.md --heading "3. Progressive context & stop rule" --format slim
 corebase-devflow context get --git-diff HEAD --format slim
 
 # Task & evidence projections
