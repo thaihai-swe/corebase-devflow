@@ -27,7 +27,7 @@
 |---|---|---|
 | New / existing repo onboarding | `devflow-product-discover` | `discover` → `define` / `specify` |
 | Unknown bug / incident | `devflow-engineering-investigate` | `investigate` → `specify` → `implement` → `verify` |
-| Small bounded fix (`--quick`) | `devflow-engineering-specify` | `specify` → `implement` → `verify` |
+| Small bounded fix | `devflow-engineering-specify` | `specify` → `implement` → `verify` |
 | Standard feature | `devflow-engineering-specify` | `specify` → `design` → `tests` → `tasks` → `implement` → `verify` |
 | High-risk / architecture change | `devflow-architecture-decision` | `specify` → `design` (+ `architecture-decision`) → `tests` → `tasks` → `implement` → `verify` → `release` |
 | Resume / check status | Ask in chat (`workflow resume`) | `workflow resume` → `workflow next` → `context assemble` |

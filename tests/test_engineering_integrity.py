@@ -127,7 +127,40 @@ Done
         self.report.write_text(self.report.read_text() + block)
         self.assertFalse(resume(self.base, self.wid)['items'][0]['recovery'])
         pending = self.log.with_name('pending.log')
+        self.assertIsNone(next_step(self.base, self.wid)['recommended_next_manual_skill'])
         pending.write_bytes(RESERVATION)
+        advice = next_step(self.base, self.wid)
+        self.assertEqual(advice['delivery_status'], 'REVIEW_REQUIRED')
+        self.assertIsNone(advice['suggested_command'])
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        from devflow_runtime.workflow.cli import main
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(main(['resume', '--work-id', self.wid, '--project', str(self.base), '--prompt']), 3)
+        self.assertIn('pending.log', output.getvalue())
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+            main(['next', '--apply'])
+        self.assertEqual(error.exception.code, 2)
+        self.assertEqual(advice['blockers'], close_check(self.base, self.wid)['blockers'])
         self.assertEqual(resume(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
         self.assertEqual(close_check(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
         self.assertEqual(pending.read_bytes(), RESERVATION)
+
+    def test_applicability_and_draft_gate(self):
+        from devflow_runtime.workflow.helpers import set_omission
+        self.report.unlink()
+        stages = ['technical-design.md', 'test-specification.md']
+        old = self.req.read_bytes()
+        with self.assertRaises(ValueError):
+            set_omission(self.base, self.wid, stages + ['invalid'], 'Existing tests', ['app.py'])
+        self.assertEqual(old, self.req.read_bytes())
+        result = set_omission(self.base, self.wid, stages, 'Existing coverage', ['app.py'])
+        self.assertTrue(all(result['omissions'][s]['reason'] == 'Existing coverage' for s in stages))
+        self.req.write_text(self.req.read_text().replace('ACCEPTED', 'DRAFT'))
+        nxt = next_step(self.base, self.wid)
+        self.assertEqual(nxt['delivery_status'], 'REVIEW_REQUIRED')
+        self.assertIsNone(nxt['suggested_command'])
+        self.assertEqual(nxt['applicability'], resume(self.base, self.wid)['items'][0]['applicability'])
+        self.req.write_text(self.req.read_text().replace('status: DRAFT', ''))
+        self.assertIsNone(next_step(self.base, self.wid)['recommended_next_manual_skill'])

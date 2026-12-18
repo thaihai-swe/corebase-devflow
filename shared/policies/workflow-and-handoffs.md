@@ -7,11 +7,11 @@ Every CoreBase DevFlow skill is invoked explicitly and independently by the user
 1. Read `SKILL.md` and `shared/policies/core-protocol.md`, and run the skill's `entry_command` (`context assemble --format slim`) instead of reading raw `contract.json`.
 2. Resolve required and applicable conditional inputs; stop and report `BLOCKED` if mandatory authority is missing or stale.
 3. Write only contract-owned outputs. Never modify another skill's artifact or infer human approval.
-4. Emit a compact portable handoff and recommend—never invoke—the next manual skill.
+4. Merge continuity into the reply. Recommend a manual action only when justified; stopping is valid.
 
-## Minimum portable handoff fields
+## Continuity for a work transfer
 
-Merge these eight fields into the final reply once. Use a resolvable reference for a detailed source list in the same repository; otherwise expand it. Do not repeat YAML headers or machine receipts:
+Keep these fields for structured transfers. In human replies use the core protocol; omit inapplicable metadata and never invent a next skill. Use a resolvable reference for a detailed source list in the same repository; otherwise expand it. Do not repeat YAML headers or machine receipts:
 - `work_id`, `producing_skill`, `artifact_path`, `sources` (path, authority, digest or `UNKNOWN`, state), `output_status` (`DONE_WITH_EVIDENCE | PARTIAL | BLOCKED`), `evidence_status`, `blockers`, and `suggested_next_manual_skill`.
 
 ## Assess applicability

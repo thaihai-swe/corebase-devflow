@@ -96,7 +96,7 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
         reason = action_id + ': resolve blocker before resuming: ' + '; '.join(row['reason'] for row in issues[action_id])
         blockers.append(reason)
     else:
-        delivery, skill, reason = 'VERIFIED', 'devflow-quality-release', 'All tasks have current independent PASS; release not authorized'
+        delivery, skill, reason = 'VERIFIED', None, 'All tasks have current independent PASS; release not authorized'
         for state, outcome, message in (
             ('blocked', 'VERIFICATION_BLOCKED', 'resolve verification prerequisites'),
             ('stale', 'STALE', 'inspect stale inputs and reassess; changed implementation requires authorized rework'),

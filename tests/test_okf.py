@@ -237,7 +237,7 @@ class OkfTests(unittest.TestCase):
             inc = p / 'incidents/inc-1.log'
             inc.parent.mkdir(parents=True)
             inc.write_text('Timeout on /v1/token\n', encoding='utf-8')
-            rc_q, _ = run_mod('devflow_runtime.workflow.cli', ['init-work', '--project', tmp, '--type', 'FEAT', '--slug', 'fast', '--quick'])
+            rc_q, _ = run_mod('devflow_runtime.workflow.cli', ['init-work', '--project', tmp, '--type', 'FEAT', '--slug', 'fast', '--from-incident', 'incidents/inc-1.log'])
             self.assertEqual(rc_q, 0)
             rc_i, _ = run_mod('devflow_runtime.workflow.cli', ['init-work', '--project', tmp, '--type', 'BUG', '--slug', 'timeout', '--from-incident', 'incidents/inc-1.log'])
             self.assertEqual(rc_i, 0)

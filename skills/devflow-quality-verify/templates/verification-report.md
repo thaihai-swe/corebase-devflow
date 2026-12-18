@@ -41,4 +41,4 @@ approval: NOT_APPROVED
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-quality-release` or `devflow-development-implement`
+- Suggested next manual skill: none pending human review; release only by explicit request, rework only with authorization

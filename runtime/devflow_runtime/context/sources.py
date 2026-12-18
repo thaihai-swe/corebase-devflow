@@ -97,6 +97,14 @@ def instruction_paths(project: Path | str, scope=()) -> list[str]:
     return [p for p in dict.fromkeys(candidates) if safe_file(project, p, False).is_file()]
 
 
+def bounded_digest(source: Path, maximum: int = MAX_SOURCE_BYTES) -> str | None:
+    """Fingerprint a path already checked by safe_file; do not decode binary artifacts."""
+    if source.stat().st_size > maximum:
+        return None
+    raw = bounded_read(source, maximum + 1)
+    return 'sha256:' + hashlib.sha256(raw).hexdigest() if len(raw) <= maximum else None
+
+
 def _read_source(source: Path, locator: str, maximum: int) -> tuple[str, str]:
     if source.suffix.lower() not in READABLE_SUFFIX:
         raise ValueError('Unsupported source file type: ' + locator)

@@ -202,6 +202,9 @@ class TasksTests(unittest.TestCase):
             rc, verified = assess(expected, 'passed')
             self.assertEqual(rc, 0, verified)
             self.assertEqual(verified['task']['verification']['status'], 'passed')
+            _, done = run_task(['next', '--project', tmp, '--work-id', 'FEAT-001'])
+            self.assertEqual(done['delivery_status'], 'VERIFIED')
+            self.assertIsNone(done['recommended_next_manual_skill'])
             expected = verified['expected']
             from devflow_runtime.validators.check_cli import run_check
             trace = run_check(project, 'FEAT-001', include_trace=True)['task_trace'][0]

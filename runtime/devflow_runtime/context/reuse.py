@@ -1,7 +1,6 @@
 """Cross-skill contract resolution, digest verification, and automatic verify-input binding."""
 from __future__ import annotations
 
-import hashlib
 import re
 from pathlib import Path
 
@@ -18,7 +17,7 @@ from ..common import (
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.store import load_work
 from ..validators.contracts import load_contract
-from .sources import safe_file
+from .sources import bounded_digest, safe_file
 
 DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
 SKILL = re.compile(r'^devflow-[a-z0-9-]+$')
@@ -72,12 +71,8 @@ def _hash_source(project: Path | str, path: str) -> tuple[str, str | None]:
     source = safe_file(project, path, must_exist=False)
     if not source.is_file():
         return 'MISSING', None
-    if source.stat().st_size > MAX_SOURCE_BYTES:
-        return 'UNSUPPORTED', None
-    raw = bounded_read(source, MAX_SOURCE_BYTES + 1)
-    if len(raw) > MAX_SOURCE_BYTES:
-        return 'UNSUPPORTED', None
-    return 'CURRENT', 'sha256:' + hashlib.sha256(raw).hexdigest()
+    digest = bounded_digest(source)
+    return ('CURRENT', digest) if digest else ('UNSUPPORTED', None)
 
 
 def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: str,

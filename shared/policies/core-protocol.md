@@ -13,11 +13,10 @@ Use scoped native search/edit. If allowed: GitNexus MCP for impact (verify again
 
 ## 4. States, escalation & handoff
 Escalate: blocked_by_skill, missing_or_conflicting_artifact, specific_question, proposed_default, blocking_severity.
-Reply briefly: Outcome (skill/work/status) | Changes (artifact) | Verification (checks) | Remaining (approval/blockers) | Next (manual). Expand conflicts/failures.
-Merge handoff into reply once (receipt ≠ evidence). Cite resolvable sources, not raw JSON: work_id, producing_skill, artifact_path, sources (path, authority, digest/UNKNOWN, state), output_status (DONE_WITH_EVIDENCE|PARTIAL|BLOCKED), evidence_status, blockers, suggested_next_manual_skill.
+Reply once in plain language: Outcome (status), Changes (if any), Verification (evidence or NOT_RUN), Remaining (blockers/decisions), Next (manual) only when justified. Omit empty fields. Cite applicable work, artifacts and sources. Expand failures and conflicts; receipts are not evidence.
 
 ## 5. Shared completion checks
 `## Acceptance checklist`:
 - Mandatory inputs resolved or BLOCKED; owned template and scope respected.
 - Cite decisions and evidence by ID/path. Preserve exact states; never promote NOT_RUN, UNKNOWN or NOT_APPROVED to PASS.
-- No inferred approval (including starters or structural PASS). Emit portable handoff; no auto-invocation.
+- No inferred approval (including starters or structural PASS). Preserve continuity; no auto-invocation.

@@ -78,7 +78,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             # Write requirements.md before recording stage omissions
             req = p / 'artifacts/work/BUG-001-off-by-one/requirements.md'
             req.write_text(
-                '---\nwork_id: BUG-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n---\n\n'
+                '---\nwork_id: BUG-001\nstatus: ACCEPTED\napproval: APPROVED\nowner_skill: devflow-engineering-specify\n---\n\n'
                 '# BUG-001\n\n## Work identity and scope\nFix\n\n## Behavioral specification\nAC-001\n\n'
                 '## Risks, assumptions and blockers\nNone\n\n## Review and evidence status\nNOT_RUN\n\n'
                 '## Portable handoff\nReady\n',
@@ -94,7 +94,9 @@ class WorkflowAndCheckTests(unittest.TestCase):
 
             rc, nxt = run_mod('devflow_runtime.workflow.cli', ['next', '--project', tmp, '--work-id', 'BUG-001'])
             self.assertEqual(rc, 0, nxt)
-            self.assertEqual(nxt['recommended_next_manual_skill'], 'devflow-engineering-tests')
+            self.assertEqual(nxt['applicability']['test-specification.md'], 'UNRESOLVED')
+            self.assertEqual(nxt['applicability']['implementation-tasks.json'], 'UNRESOLVED')
+            self.assertEqual(nxt['recommended_next_manual_skill'], 'devflow-engineering-specify')
 
             rc, chk = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--work-id', 'BUG-001'])
             self.assertEqual(rc, 0, chk)
@@ -318,11 +320,13 @@ class WorkflowAndCheckTests(unittest.TestCase):
             (p / 'docs/project/project-profile.md').write_text('# Profile\n', encoding='utf-8')
             (p / 'src').mkdir()
             (p / 'src/app.py').write_text('def ok(): return True\n', encoding='utf-8')
-            init_q = init_work(p, 'BUG', 'quick-typo', quick=True)
+            init_q = init_work(p, 'BUG', 'quick-typo')
             wid = init_q['work_id']
+            req = p / init_q['workspace'] / 'requirements.md'
+            req.write_text('---\nstatus: NOT_STARTED\n---\n')
             set_omission(p, wid, 'test-specification.md', 'Bounded quick fix', ['src/app.py'])
 
-            # 1. Quick-mode DRAFT requirements -> next_step recommends specify
+            # 1. Unstarted requirements -> next_step recommends specify
             nxt1 = next_step(p, wid)
             self.assertEqual(nxt1['recommended_next_manual_skill'], 'devflow-engineering-specify')
 
@@ -332,7 +336,6 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(pt_dec['decision'], 'EXCLUDE')
 
             # 3. ACCEPTED requirements without ledger or report -> next_step recommends implement
-            req = p / init_q['seeded_requirements']
             req.write_text(
                 f'---\nwork_id: {wid}\nstatus: ACCEPTED\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: APPROVED\n---\n'
                 '## Work identity and scope\n- Fix typo\n## Behavioral specification\n- AC-001: Fixed\n'

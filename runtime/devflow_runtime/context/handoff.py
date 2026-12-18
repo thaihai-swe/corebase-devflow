@@ -1,7 +1,6 @@
 """Cross-skill handoff receipts, role reuse planning, compaction summaries, and embedded fence helpers."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re
@@ -25,17 +24,15 @@ from .reuse import (
     _receipt_path,
     _work_folder,
 )
-from .sources import _source_reader, git_snapshot, redact, safe_file
+from .sources import bounded_digest, _source_reader, git_snapshot, redact, safe_file
 
 
 def _fingerprint(project: Path | str, path: str) -> str:
     source = safe_file(project, path)
-    if source.stat().st_size > MAX_SOURCE_BYTES:
+    digest = bounded_digest(source)
+    if digest is None:
         raise ValueError('Handoff source is larger than bounded file size: ' + path)
-    raw = bounded_read(source, MAX_SOURCE_BYTES + 1)
-    if len(raw) > MAX_SOURCE_BYTES:
-        raise ValueError('Handoff source grew beyond bounded file size: ' + path)
-    return 'sha256:' + hashlib.sha256(raw).hexdigest()
+    return digest
 
 
 def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: str,

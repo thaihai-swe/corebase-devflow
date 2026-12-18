@@ -47,7 +47,7 @@ def main(argv=None) -> int:
         if name in ('get', 'assemble'):
             p.add_argument('--budget', choices=['auto', *BUDGETS], help='Select a bounded operation profile')
             p.add_argument('--format', choices=('json', 'compact', 'slim'), default=None,
-                           help='Output format (default: local.json default_format or json)')
+                           help='Prefer json or slim; compact retained for compatibility')
             p.add_argument('--short-hash', action='store_true', help='Display 12-char SHA-256 prefix in slim output (default in slim)')
             p.add_argument('--full-hash', action='store_true', help='Display full 64-char SHA-256 digest in slim output')
             p.add_argument('--max-lines', type=int, default=None)
@@ -86,6 +86,7 @@ def main(argv=None) -> int:
     for flag in ('not-applicable', 'source', 'heading', 'reference', 'symbol'):
         a.add_argument('--' + flag, action='append', default=[])
     a.add_argument('--host-context-asserted', action='store_true')
+    a.add_argument('--reuse-session', help='Reuse unchanged selectors only in this intact continuing session')
     a.add_argument('--delta', action='store_true',
                    help='Omit unchanged excerpts delivered to the same --session-id')
     a.add_argument('--shared-delta', action='store_true', help='Reuse identical selectors across skills in this continuing session')
@@ -117,6 +118,11 @@ def main(argv=None) -> int:
     project_arg = getattr(args, 'project', None)
     maximum = DEFAULT_CONTEXT_LIMITS['max_response_bytes']
     try:
+        if args.command == 'assemble' and args.reuse_session is not None:
+            if not args.reuse_session or args.session_id is not None or args.delta or args.shared_delta:
+                raise ValueError('Use --reuse-session ID alone, without legacy delta options')
+            args.session_id = args.reuse_session
+            args.delta = args.shared_delta = True
         delivered = {}
         session = getattr(args, 'session_id', None) if getattr(args, 'delta', False) else None
         local_cfg = load_local_settings(args.project)

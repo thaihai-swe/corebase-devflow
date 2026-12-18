@@ -23,6 +23,19 @@ See the [complete skill catalog](../reference/skills.md) or follow the [order ca
 
 The host supplies the signals after reading evidence. `route` cannot discover hidden impact. Reassess when scope expands. A route is not permission to generate every possible artifact.
 
+### One reason can cover several decisions
+
+If existing tests already define the expected behavior and a design change is unnecessary, cite that evidence once. For example, during specification:
+
+```bash
+corebase-devflow workflow set-omission --work-id BUG-001 \
+  --stage technical-design.md --stage test-specification.md \
+  --reason "Only correct the displayed label; existing tests cover it and the interface is unchanged" \
+  --source-ref tests/labels.py
+```
+
+Use real paths and review the updated requirements. This replaces neither approval nor verification. If the reasons differ, record them separately. A missing document is an open question, not an omission. An existing task plan still governs execution.
+
 ## Adopt without replacing local conventions
 
 1. Inspect existing instructions, index, architecture, manifests, CI and tests. `workflow inventory` checks known root markers and configured docs paths; it does not execute project commands or recursively classify every package. Inspect additional module roots manually.
@@ -43,6 +56,8 @@ Ask for the current work ID and an explicit task when multiple scopes are possib
 | `UNSAFE_EVIDENCE` or `SCAN_LIMIT` | Stop and inspect the directory or scope with the owner. A partial scan cannot establish closure. |
 | `PREVIEW_ONLY`, `STALE_BASE` or `REVIEW_REQUIRED` delta | Inspect added, modified and removed requirement IDs, unchanged constraints and affected references. Rebase where necessary. Reconcile against the reviewed target with review references before closure. |
 | Lost session, compaction or changed checkout | Reload required sources without delta reuse. Never assume that a chat summary or previous command succeeded. |
+
+For a new conversation, `workflow resume --work-id FEAT-001 --prompt` prepares a short request to inspect the work again. It does not restore model memory.
 
 After reconciliation run `workflow close-check --work-id ID`. A successful check means ready for human review, not accepted or released. No command in this guide automatically repairs evidence or approves work.
 

@@ -265,6 +265,10 @@ class ExtendedCoverageTests(unittest.TestCase):
             limited = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check', '--max-response-bytes', '2048', '--format', 'compact')
             self.assertNotIn('marker-one', limited)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())
+            self.assertIn('marker-one', assemble(tmp, '--reuse-session', 'active'))
+            self.assertIn('unchanged_since_last_assemble=', assemble(tmp, '--reuse-session', 'active'))
+            self.assertIn('marker-one', assemble(tmp, '--reuse-session', 'new'))
+            self.assertIn('without legacy', assemble(tmp, '--reuse-session', 'active', '--delta'))
             first = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check')
             self.assertIn('marker-one', first)
             self.assertIn('# check blocks=0', first)
@@ -280,7 +284,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertIn('marker-two', third)
             self.assertNotIn('unchanged_since_last_assemble', third)
 
-    def test_e2_apply_delta_archive_quick_init_doctor_check_all_and_empty_evidence(self):
+    def test_e2_apply_delta_archive_init_doctor_check_all_and_empty_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             # Install full foundation (includes .corebase-devflow/config/README.md)
@@ -291,14 +295,21 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
             self.assertTrue((p / '.corebase-devflow/config/README.md').is_file())
 
-            # Quick init-work pre-seeds requirements.md with technical-design.md omission
+            # Initialization makes no engineering decisions
             rc, qw = run_mod('devflow_runtime.workflow.cli', [
-                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'fast-fix', '--quick',
+                'init-work', '--project', tmp, '--type', 'BUG', '--slug', 'fast-fix',
             ])
             self.assertEqual(rc, 0, qw)
-            self.assertTrue(qw['quick_mode'])
-            req_path = p / qw['seeded_requirements']
-            self.assertIn('technical-design.md', req_path.read_text(encoding='utf-8'))
+            req_path = p / qw['workspace'] / 'requirements.md'
+            self.assertFalse(req_path.exists())
+            (p / 'session.py').write_text('TIMEOUT_DAYS = 30\n')
+            req_path.write_text('---\nwork_id: BUG-001\nstatus: ACCEPTED\napproval: APPROVED\n---\n'
+                                '## Work identity and scope\nSession\n## Behavioral specification\nAC-001: expires\n'
+                                '## Risks, assumptions and blockers\nNone\n## Review and evidence status\nReviewed\n'
+                                '## Portable handoff\nReady\n')
+            from devflow_runtime.workflow.helpers import set_omission
+            for stage in ('technical-design.md', 'implementation-tasks.json'):
+                set_omission(p, 'BUG-001', stage, 'Single timeout constant', ['session.py'])
 
             # doctor --check-all combines doctor + docs + workspace status
             rc, doc_all = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp, '--check-all'])
@@ -351,7 +362,7 @@ class ExtendedCoverageTests(unittest.TestCase):
                     'before': '- REQ-001: Sessions expire after 90 days.',
                     'after': '- REQ-001: Sessions expire after 30 days.',
                     'reason': 'Tighten timeout',
-                    'affected_refs': [qw['seeded_requirements']],
+                    'affected_refs': [req_path.relative_to(p).as_posix()],
                 }],
             })
             req_path.write_text(req_path.read_text(encoding='utf-8') + f'\n```devflow-requirement-delta-json\n{delta_block}\n```\n', encoding='utf-8')
@@ -381,7 +392,9 @@ class ExtendedCoverageTests(unittest.TestCase):
             ])
             self.assertEqual(rc, 3, legacy)
             self.assertIn('baseline', str(legacy['blockers']))
-            (p / 'session.py').write_text('TIMEOUT_DAYS = 30\n')
+            self.assertIn('test-specification.md: resolve document status', str(legacy['blockers']))
+            spec = work_dir / 'test-specification.md'
+            spec.write_text(spec.read_text().replace('status: DRAFT', 'status: ACCEPTED\napproval: APPROVED'))
             rc, observed = run_mod('devflow_runtime.workflow.cli', [
                 'baseline', '--project', tmp, '--work-id', 'BUG-001', '--implementation', 'session.py',
             ])

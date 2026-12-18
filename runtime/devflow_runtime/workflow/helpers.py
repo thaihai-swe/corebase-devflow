@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .baseline import baseline_issue
+from .applicability import OWNERS, planning_needs
 from ..common import (
     atomic_write,
     load_project_paths,
@@ -20,7 +21,6 @@ from ..tasks.projections import next_ready_task, parallel_ready
 from ..tasks.store import load as load_task_file, load_work
 from ..validators.artifacts import APPLICABILITY_BLOCK, check_work_artifacts, stage_omissions
 from .overview import resume_details
-from .recovery import recovery_findings
 from .living_specs import BLOCK as DELTA_BLOCK, parse_delta, preview as delta_preview
 
 _PREFIX_MAP = {'FEAT': 'FEAT', 'BUG': 'BUG', 'EN': 'EN'}
@@ -55,8 +55,7 @@ def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str,
     )
 
 
-def init_work(project: Path | str, kind: str, slug: str, from_incident: str | None = None,
-              quick: bool = False) -> dict:
+def init_work(project: Path | str, kind: str, slug: str, from_incident: str | None = None) -> dict:
     """Allocate the next unused FEAT/BUG/EN ID and create its canonical workspace folder (5.3)."""
     prefix = _PREFIX_MAP.get(kind.upper())
     if not prefix:
@@ -94,31 +93,6 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
         'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',
         'next_skill_auto_invoked': False,
     }
-    if quick and incident_payload is None:
-        req_file = folder / 'requirements.md'
-        docs_root = load_project_paths(base)['docs_root']
-        omission_json = json.dumps({
-            'technical-design.md': {
-                'reason': f'Quick {prefix} fast-track: localized change; record source_refs during devflow-engineering-specify',
-                'source_refs': [f'{docs_root}/project/project-profile.md'],
-            },
-        }, indent=2)
-        atomic_write(
-            req_file,
-            (
-                f'---\ntype: WorkRequirements\nwork_id: {work_id}\nstatus: DRAFT\n'
-                f'owner_skill: devflow-engineering-specify\nsources: []\napproval: NOT_APPROVED\n---\n\n'
-                f'# Work Requirements — {work_id}\n\n'
-                '## Work identity and scope\n- Objective & scope: UNKNOWN\n\n'
-                '## Behavioral specification\n- AC-001: UNKNOWN\n\n'
-                '## Stage applicability\n```devflow-stage-applicability-json\n' + omission_json + '\n```\n\n'
-                '## Risks, assumptions and blockers\n- Fast-track omission of technical-design.md requires source_refs verification.\n\n'
-                '## Review and evidence status\n- Checks executed: NOT_RUN\n- Approval: NOT_APPROVED\n\n'
-                '## Portable handoff\n- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unfinished spec\n'
-            ).encode('utf-8'),
-        )
-        result['quick_mode'] = True
-        result['seeded_requirements'] = req_file.relative_to(base).as_posix()
     if incident_payload is not None:
         incident_rel, incident_sha, excerpt = incident_payload
         req_path = folder / 'requirements.md'
@@ -132,44 +106,35 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
     return result
 
 
-def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
+def observation_blockers(details):
+    issues = [tid + ': confirm current actor, approval and start authorization'
+              for tid, state in details['start_receipts'].items() if state == 'REVIEW_REQUIRED']
+    stray = [entry['path'] for entry in details['recovery'] if entry['blocking']]
+    if stray:
+        issues.append('Interrupted or unsafe writes in workspace: ' + ', '.join(sorted(stray)))
+    if details['delta'] not in ('NOT_DECLARED', 'MATCHES_PREVIEW_AS_CHECKED', 'MISSING_REQUIREMENTS'):
+        issues.append('Living requirement delta not reconciled (' + details['delta'] + ')')
+    return issues
+
+
+def next_step(project: Path | str, work_id: str, *, _readiness=None, _details=None) -> dict:
     """Read-only advisor inspecting artifacts, tasks, and freshness to recommend the exact next manual skill."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
-    req = work / 'requirements.md'
-    design = work / 'technical-design.md'
-    tests = work / 'test-specification.md'
-    task_file = resolve_task_file(work)
+    if _details is None:
+        data, token, _ = load_work(base, work_id)
+        _readiness = next_ready_task(data, work, base, token) if data else None
+        _details = resume_details(base, work, work_id, data, _readiness)
     verif = work / 'verification-report.md'
-    omissions = {}
-    from ..common import document_placeholders, document_status
-    req_text = ''
-    if req.is_file():
-        req_text, _ = read_source(base, req.relative_to(base).as_posix())
-        try:
-            omissions = stage_omissions(base, req_text)
-        except ValueError:
-            omissions = {}
-
+    states, issues = planning_needs(base, work)
+    unresolved = [name for name, state in states.items() if state == 'UNRESOLVED']
     blockers = []
     delivery, action_id = 'NOT_READY', None
-    if not req.is_file() or document_status(req_text) == 'NOT_STARTED' or document_placeholders(req_text):
-        skill = 'devflow-engineering-specify'
-        reason = 'Canonical requirements.md missing, NOT_STARTED, or contains unresolved placeholders'
-    elif not design.is_file() and 'technical-design.md' not in omissions:
-        skill = 'devflow-engineering-design'
-        reason = 'requirements.md exists; technical-design.md missing and not omitted'
-    elif not tests.is_file() and 'test-specification.md' not in omissions:
-        skill = 'devflow-engineering-tests'
-        reason = 'test-specification.md missing and not omitted'
-    elif not task_file.is_file() and 'implementation-tasks.json' not in omissions:
-        skill = 'devflow-development-tasks'
-        reason = 'Canonical task plan missing and not omitted'
+    if unresolved:
+        skill = OWNERS[unresolved[0]] if len(unresolved) == 1 else 'devflow-engineering-specify'
+        reason = 'Resolve applicability or provide current sources: ' + ', '.join(unresolved)
     else:
         ready = _readiness
-        if ready is None and task_file.is_file():
-            data, token, _ = load_work(base, work_id)
-            ready = next_ready_task(data, work, base, token)
         if ready:
             delivery, action_id = ready['delivery_status'], ready['action_task_id']
             skill, reason, blockers = ready['recommended_next_manual_skill'], ready['reason'], ready['blockers']
@@ -188,15 +153,22 @@ def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
                     reason = issue
                     blockers = [reason]
                 else:
-                    delivery, skill = 'AWAITING_HUMAN_REVIEW', 'devflow-quality-release'
+                    delivery, skill = 'AWAITING_HUMAN_REVIEW', None
                     reason = 'Lightweight route: passing evidence recorded; release not authorized'
 
-    task_arg = f' --task-id {action_id}' if action_id else ''
-    cmd = (f'corebase-devflow context assemble --work-id {work_id} --skill {skill}{task_arg} --format slim'
-           if skill.startswith('devflow-') else f'corebase-devflow task approve --work-id {work_id} --expected <DIGEST> --actor <NAME> --note "<DECISION>"')
+    issues.extend(observation_blockers(_details))
+    if issues:
+        blockers = issues + blockers
+        delivery, skill, action_id, reason = 'REVIEW_REQUIRED', None, None, issues[0]
+    cmd = None
+    if skill and skill.startswith('devflow-'):
+        task_arg = f' --task-id {action_id}' if action_id else ''
+        cmd = f'corebase-devflow context assemble --work-id {work_id} --skill {skill}{task_arg} --format slim'
+    elif skill == 'human-plan-approval':
+        cmd = _readiness['suggested_commands'][0]
     return {
         'schema': 'devflow-workflow-next-v1', 'status': 'REVIEW_REQUIRED' if blockers else 'ADVISORY',
-        'delivery_status': delivery, 'action_task_id': action_id,
+        'delivery_status': delivery, 'action_task_id': action_id, 'applicability': states,
         'work_id': work_id, 'recommended_next_manual_skill': skill, 'reason': reason,
         'suggested_command': cmd, 'blockers': blockers,
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
@@ -260,21 +232,17 @@ def close_check(project: Path | str, work_id: str, *, engineering=False) -> dict
         issue = lightweight_issue(base, work, work_id, findings)
         if issue:
             blockers.append(issue)
-    req = work / 'requirements.md'
-    if req.is_file():
-        delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
-        if delta.get('status') not in ('NOT_DECLARED', 'MATCHES_PREVIEW_AS_CHECKED'):
-            blockers.append(f'Living requirement delta not reconciled ({delta.get("status")})')
-    stray = [issue['path'] for issue in recovery_findings(work, data) if issue['blocking']]
-    if stray:
-        blockers.append('Interrupted or unsafe writes in workspace: ' + ', '.join(sorted(stray)))
+    states, issues = planning_needs(base, work)
+    blockers.extend(issues)
+    blockers.extend('Unresolved applicability: ' + name for name, state in states.items() if state == 'UNRESOLVED')
+    blockers.extend(observation_blockers(resume_details(base, work, work_id, data, None)))
     extra = {}
     if engineering:
         from ..validators.check_cli import run_check_docs
         from .overview import reconciliation
         extra['reconciliation'] = reconciliation(run_check_docs(base, knowledge_map=True))
     return {
-        **extra, 'schema': 'devflow-close-check-v1',
+        **extra, 'applicability': states, 'schema': 'devflow-close-check-v1',
         'status': 'READY_FOR_HUMAN_MERGE_REVIEW' if not blockers else 'REVIEW_REQUIRED',
         'work_id': work_id, 'blockers': blockers,
         'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
@@ -329,15 +297,16 @@ def archive_work(project: Path | str, work_id: str, actor: str, apply: bool = Fa
     }
 
 
-def set_omission(project: Path | str, work_id: str, stage: str, reason: str, source_refs: list[str]) -> dict:
+def set_omission(project: Path | str, work_id: str, stage: str | list[str], reason: str, source_refs: list[str]) -> dict:
     """CLI fence generator for ```devflow-stage-applicability-json``` inside requirements.md (2.3)."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
     req = project_file(work, 'requirements.md', required=True)
     text = req.read_text(encoding='utf-8')
-    existing = stage_omissions(base, text) if APPLICABILITY_BLOCK.search(text) else {}
+    existing = stage_omissions(base, text)
     candidate = dict(existing)
-    candidate[stage] = {'reason': reason, 'source_refs': list(source_refs)}
+    for name in [stage] if isinstance(stage, str) else stage:
+        candidate[name] = {'reason': reason, 'source_refs': list(source_refs)}
     fence = '```devflow-stage-applicability-json\n' + json.dumps(candidate, indent=2, ensure_ascii=False) + '\n```'
     stage_omissions(base, fence)  # Validate atomically before writing
     if APPLICABILITY_BLOCK.search(text):
@@ -425,27 +394,17 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                 if not resume:
                     details['parallel'] = parallel_ready(data, folder, base, token, ready)
                 task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
+            observations = resume_details(base, folder, wid, data, ready)
             if resume:
-                details = resume_details(base, folder, wid, data, ready)
-            nxt = next_step(base, wid, _readiness=ready)
-            if resume:
-                for tid, state in details['start_receipts'].items():
-                    if state == 'REVIEW_REQUIRED':
-                        nxt['blockers'].append(tid + ': confirm current actor, approval and start authorization')
-                if any(issue['blocking'] for issue in details['recovery']):
-                    nxt['blockers'].append('Inspect interrupted writes before continuing; do not replay checks')
-                if details['delta'] in ('STALE_BASE', 'REVIEW_REQUIRED'):
-                    nxt['blockers'].append('Resolve living specification drift')
-                if nxt['blockers'] and nxt['delivery_status'] in ('READY', 'IN_PROGRESS', 'VERIFIED', 'AWAITING_HUMAN_REVIEW'):
-                    nxt.update(delivery_status='REVIEW_REQUIRED', recommended_next_manual_skill=None,
-                               reason=nxt['blockers'][0])
+                details = observations
+            nxt = next_step(base, wid, _readiness=ready, _details=observations)
         except (ValueError, OSError) as exc:
             task_summary = {'error': str(exc)}
             nxt = {'delivery_status': 'INCONSISTENT', 'reason': str(exc), 'blockers': [str(exc)]}
         items.append({
             'work_id': wid,
             'path': folder.relative_to(base).as_posix(),
-            'stages': stages, **details,
+            'stages': stages, 'applicability': nxt.get('applicability', {}), **details,
             'tasks': task_summary,
             'stale_tasks': stale_tasks,
             'delivery_status': nxt['delivery_status'], 'action_task_id': nxt.get('action_task_id'),

@@ -65,8 +65,8 @@ export default defineConfig({
             { text: 'Quickstart (5-min)', link: '/docs/quickstart' },
             { text: 'Installation & Setup', link: '/docs/guides/installation-and-setup' },
             { text: 'Host Compatibility', link: '/docs/guides/hosts/' },
-            { text: 'Workflow Advisor', link: '/#advisor' },
-            { text: 'Your First Workflow', link: '/docs/guides/first-workflow' },
+            { text: 'Start a Change', link: '/#advisor' },
+            { text: 'Walk Through a Change', link: '/docs/guides/first-workflow' },
             { text: 'Writing Effective Inputs', link: '/docs/guides/writing-effective-inputs' },
             { text: 'Troubleshooting', link: '/docs/guides/troubleshooting' },
             { text: 'Hands-on Workshop', link: '/docs/guides/workshop' },
@@ -75,7 +75,7 @@ export default defineConfig({
           ],
         },
         {
-          text: 'Workflow Guides',
+          text: 'Engineering Guides',
           items: [
             { text: 'What Makes DevFlow Different?', link: '/docs/guides/what-makes-devflow-different' },
             { text: 'Architecture Overview', link: '/docs/guides/architecture-overview' },

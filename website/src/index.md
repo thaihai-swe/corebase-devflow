@@ -93,7 +93,7 @@ const featuredDiagrams = [
     <div class="cb-cta-actions">
       <a class="cb-btn-primary" :href="withBase('/docs/quickstart')">Get started →</a>
       <a class="cb-btn-secondary" href="#install">Install DevFlow</a>
-      <a class="cb-btn-secondary" href="#advisor">Find a skill</a>
+      <a class="cb-btn-secondary" href="#advisor">Start a change</a>
     </div>
   </div>
   <article class="cb-example">
@@ -161,8 +161,8 @@ const featuredDiagrams = [
 </section>
 
 <section id="advisor" class="cb-section">
-  <h2 class="cb-section-title">Choose your first skill</h2>
-  <p class="cb-section-lead">Preview a starting prompt for {{ hosts[host] }}. Change the host under <a href="#install" class="cb-guide-link">Quick install</a>. Nothing runs here.</p>
+  <h2 class="cb-section-title">What do you want to change?</h2>
+  <p class="cb-section-lead">If you know the symptom but not the cause, start with investigation. Preview a prompt for {{ hosts[host] }}. Change the host under <a href="#install" class="cb-guide-link">Quick install</a>. Nothing runs here.</p>
   <div class="cb-install-box" @change="promptStatus = ''">
     <div class="cb-hosts">
       <label>Goal <select v-model="intent"><option v-for="(label, key) in advisor.intents" :key="key" :value="key">{{ label }}</option></select></label>
@@ -194,7 +194,7 @@ const featuredDiagrams = [
 <section id="skills" class="cb-section">
   <div class="cb-section-header">
     <span class="cb-eyebrow">16-Skill Catalog</span>
-    <h2 class="cb-section-title">One bounded skill per developer intent</h2>
+    <h2 class="cb-section-title">Pick one skill for the job</h2>
     <p class="cb-section-lead">
       Use <code>$devflow-*</code> in Codex, <code>/devflow-*</code> in Claude Code or the OpenCode skill interface. Select a skill to inspect its contract.
     </p>

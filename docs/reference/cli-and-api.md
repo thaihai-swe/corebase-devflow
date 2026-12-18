@@ -12,7 +12,7 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 | `devflow_runtime/tasks/` | Schema v2 JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions (`lifecycle.py`), `freshness_details` (`freshness.py`), check capture (`execution.py`), scope/evidence integrity (`evidence.py`), `task` CLI |
 | `devflow_runtime/context/` | Bounded source/outline/symbol/import/git-diff retrieval (`sources.py`, `symbols.py`, `retrieval.py`), priority assembly (`assembly.py`), handoff creation/compaction/embedding (`handoff.py`), metrics (`metrics.py`), 4-verb `context` CLI |
 | `devflow_runtime/validators/` | Skill contracts, handoff graph & parity (`contracts.py`), work artifact validation (`artifacts.py`), inline context checks (`context_records.py`), unified `check` CLI |
-| `devflow_runtime/workflow/` | Cost-aware routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), inventory and resume diagnostics (`overview.py`, `recovery.py`), `workflow` CLI |
+| `devflow_runtime/workflow/` | Intent and safeguard routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), inventory and resume diagnostics (`overview.py`, `recovery.py`), `workflow` CLI |
 | `devflow_runtime/quality.py` | Stack preset init (`quality init`), gate validation, execution, CI ingestion, evaluation |
 | `devflow_runtime/okf.py` | Open Knowledge Format (OKF v0.3) stdlib YAML 1.2 subset parser, trust/freshness derivation, bundle validator, and exporter |
 | `devflow_runtime/doctor.py` | Installation manifest, version, and starter diagnostics (`--fix-safe`) |
@@ -35,7 +35,7 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
 | `task` | `show`, `list`, `next`, `parallel-ready`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
 | `check` | Unified validator: `--work-id`, `--spec`, `--release`, `--post-release`, `--docs`, `--knowledge-map`, `--team`, `--scope-path`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `baseline --work-id ID --implementation PATH`, `inventory [--module PATH]`, `resume`, `status`, `route [--intent INTENT] [--signal SIGNAL] [--risk RISK]`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check [--engineering]`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `workflow` | `baseline --work-id ID --implementation PATH`, `inventory [--module PATH]`, `resume`, `status`, `route [--intent INTENT] [--signal SIGNAL] [--risk RISK]`, `delta-preview`, `apply-delta`, `init-work [--from-incident]`, `next`, `close-check [--engineering]`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
 | `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, `--task-id`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
@@ -56,6 +56,14 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 `context assemble --source-plan-only` emits JSON references for `context handoff --create --source-plan FILE` instead of excerpts. Use with fresh assembly, not delta or combined checks. Preserve full digests. See [lightweight verification and reassessment](../guides/adaptive-work.md#verify-lightweight-work-without-a-ledger).
 
 `impact analyze --work-id FEAT-001 --task-id T001 --base-revision HEAD` compares observed paths (including untracked, non-ignored files) with declared targets. Repeat `--changed-file PATH` for an explicit comparison instead. `outside_targets` requires review: changes may be unrelated, pre-existing or generated. The report neither identifies authors nor authorizes changes.
+
+### Reading workflow advice
+
+Put options after the operation. Use `workflow OPERATION --help` for its options. `init-work --quick` was removed; initialization no longer supplies omission reasons. Repeat `--stage` on `set-omission` to share a reason and sources. All entries validate before one write.
+
+`next`, `status` items and `close-check` expose `applicability`: `PRESENT` records presence only, `OMITTED` requires a sourced declaration, `UNRESOLVED` needs a decision or content, and `REVIEW_REQUIRED` signals a status or approval issue. Requirements need accepted/approved status and recorded approval before implementation advice. This is not authorization. Task execution, verification freshness and human decisions remain separate. After verification `recommended_next_manual_skill` and `suggested_command` may be null. Release assessment requires explicit intent.
+
+Use `workflow resume --work-id ID --format slim` for continuation or `--prompt` for a fresh-session request. Prefer JSON for automation and slim for reading; compact remains compatible. `context assemble --reuse-session ID` replaces the three shared delta options for an uninterrupted session only. Never reuse after compaction or for independent review.
 
 ### Unified verification & workflow commands
 
