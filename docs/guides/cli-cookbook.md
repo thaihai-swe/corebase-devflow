@@ -28,7 +28,7 @@ corebase-devflow lifecycle --file docs/product/product-definition.md
 ```bash
 corebase-devflow workflow inventory
 corebase-devflow workflow status --human
-corebase-devflow workflow route --profile standard --risk security --human
+corebase-devflow workflow route --intent feature --risk security --human
 corebase-devflow workflow init-work --type FEAT --slug session-timeout
 corebase-devflow workflow set-omission --work-id FEAT-001 --stage technical-design.md --reason "Localized fix" --source-ref src/session.py
 corebase-devflow workflow set-delta --work-id FEAT-001 --delta-file /tmp/srs-delta.json
@@ -147,7 +147,7 @@ Use the shortest safe route for the scope and risk. The [runtime reference](../r
 
 - **Quick fix.** If one boundary comparison expires sessions a second early and the existing acceptance decision and regression case still apply, explicitly reference those sources in the work requirements. Account for omitted planning stages, obtain a bounded implementation authorization, and verify the boundary test and relevant regressions.
 - **Resumed work.** Start from the same work ID and inspect the saved handoff and current task evidence. If the timeout code or test evidence changed after verification, revisit the affected checks. Preserve earlier results as history. When no receipt exists, assemble from the current contract and sources.
-- **Higher risk.** If the change also alters authorization boundaries or a public session contract, escalate to the high-risk route. Resolve the affected interface and threat assumptions, exercise the relevant negative and regression tests, and obtain independent review before claiming verification.
+- **Higher risk.** If the change also alters authorization boundaries or a public session contract, declare the additional risks. Resolve the affected interface and threat assumptions, exercise the relevant negative and regression tests, and obtain independent review before claiming verification.
 
 Under all three variations, milestones can reference the canonical work item, and release-readiness review can reference its current verification evidence.
 
@@ -233,23 +233,23 @@ The invoked skill should state: work ID, exact created/changed paths, sources an
 
 Each step below is a separate manual invocation; CLI commands run from the adopter project root using `./.corebase-devflow/bin/corebase-devflow`.
 
-#### 1. Quick Bug Fix (`BUG-014` — off-by-one token expiry)
+#### 1. Localized Bug Fix (`BUG-014` — off-by-one page limit)
 
 1. **Initialize & route:**
    ```bash
-   corebase-devflow workflow route --profile quick
-   corebase-devflow workflow init-work --type BUG --slug token-expiry-boundary
+   corebase-devflow workflow route --intent fix --signal localized
+   corebase-devflow workflow init-work --type BUG --slug page-limit
    ```
-2. **Manual invoke `devflow-engineering-specify`:** Writes `artifacts/work/BUG-014-token-expiry-boundary/requirements.md` with `AC-001` (token expires strictly at `now >= exp`). Records explicit stage omissions for design and multi-task ledger:
+2. **Manual invoke `devflow-engineering-specify`:** Writes `artifacts/work/BUG-014-page-limit/requirements.md` with `AC-001` (stop adding items when `count >= limit`). Records explicit stage omissions for design and multi-task ledger:
    ```bash
-   corebase-devflow workflow set-omission --work-id BUG-014 --stage technical-design.md --reason "Single comparison operator fix; no interface change" --source-ref src/auth/tokens.py
-   corebase-devflow workflow set-omission --work-id BUG-014 --stage implementation-tasks.json --reason "Bounded single-file defect fix" --source-ref src/auth/tokens.py
+   corebase-devflow workflow set-omission --work-id BUG-014 --stage technical-design.md --reason "Single comparison operator fix; no interface change" --source-ref src/pagination.py
+   corebase-devflow workflow set-omission --work-id BUG-014 --stage implementation-tasks.json --reason "Bounded single-file defect fix" --source-ref src/pagination.py
    corebase-devflow check --work-id BUG-014
    ```
-3. **Manual invoke `devflow-development-implement`:** Reproduces failing boundary test first, fixes `>` to `>=` in `src/auth/tokens.py`, captures unit test log under `artifacts/work/BUG-014-token-expiry-boundary/evidence/pytest.log`.
-4. **Manual invoke `devflow-quality-verify`:** Runs `context assemble --work-id BUG-014 --skill devflow-quality-verify --format slim` (auto-binds diff & evidence), writes `verification-report.md` with Axis 1 & Axis 2 findings, runs `corebase-devflow check --work-id BUG-014` (`exit 0`). Human reviews and merges.
+3. **Manual invoke `devflow-development-implement`:** Reproduces failing boundary test first, fixes `>` to `>=` in `src/pagination.py`, captures unit test log under `artifacts/work/BUG-014-page-limit/evidence/pytest.log`.
+4. **Manual invoke `devflow-quality-verify`:** Runs `context assemble --work-id BUG-014 --skill devflow-quality-verify --format slim` (auto-binds diff & evidence), records both assessments and the [reviewed baseline](adaptive-work.md#verify-lightweight-work-without-a-ledger) in `verification-report.md`, runs `corebase-devflow check --work-id BUG-014` (`exit 0`). Human reviews and merges.
 
-#### 2. Standard Brownfield Feature (`FEAT-021` — CSV export with SRS delta)
+#### 2. Brownfield Feature (`FEAT-021` — CSV export with SRS delta)
 
 1. **Initialize & specify (`devflow-engineering-specify`):**
    ```bash
@@ -271,9 +271,9 @@ Each step below is a separate manual invocation; CLI commands run from the adopt
 
 1. **Route with explicit risk escalation:**
    ```bash
-   corebase-devflow workflow route --profile standard --risk security --risk public-interface
+   corebase-devflow workflow route --intent feature --risk security --risk public-interface
    ```
-   This standard route escalates to `high-risk` and lists conditional architecture decision and release assessments. A risky debug route still starts with investigation.
+   Both safeguards apply. Investigate first if the cause is unknown. Obtain independent review and owner authorization.
 2. **Specify & Design:** `devflow-engineering-specify` defines negative privilege-escalation ACs (`AC-001..AC-004`). `devflow-engineering-design` sets `promote_to_adr: true` because a trust boundary changes, recommending `devflow-architecture-decision` before tests.
 3. **ADR (`devflow-architecture-decision`):** Writes `docs/architecture/decisions/FEAT-030.md` comparing RBAC enforcement options; awaits explicit human sign-off.
 4. **Tests, Tasks, Implement & Verify:** Adds negative authorization tests (`TEST-003`, `TEST-004`), runs `quality evaluate`, executes `impact analyze --work-id FEAT-030 --base-revision main`, and produces independent `verification-report.md`.

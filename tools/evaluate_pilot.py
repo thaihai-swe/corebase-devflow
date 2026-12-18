@@ -88,6 +88,8 @@ def summarize_trials(runs: list[dict]) -> dict:
         'trial_count': len(runs),
         'first_pass_acceptance_rate': sum(r['review_outcome'] == 'ACCEPTED' and r['attempt_count'] == 1
                                           for r in runs) / len(runs) if runs else 'NOT_MEASURED',
+        'review_coverage': sum(r['review_outcome'] != 'NOT_REVIEWED' for r in runs) / len(runs) if runs else 'NOT_MEASURED',
+        'review_independence': 'NOT_VERIFIED_BY_RUNTIME',
         'acceptance_rate': accepted / len(runs) if runs else 'NOT_MEASURED',
         'extra_attempts': sum(run['attempt_count'] - 1 for run in runs),
         **{field + '_per_accepted_task': (

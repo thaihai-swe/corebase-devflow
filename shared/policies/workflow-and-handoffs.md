@@ -14,16 +14,9 @@ Every CoreBase DevFlow skill is invoked explicitly and independently by the user
 Merge these eight fields into the final reply once. Use a resolvable reference for a detailed source list in the same repository; otherwise expand it. Do not repeat YAML headers or machine receipts:
 - `work_id`, `producing_skill`, `artifact_path`, `sources` (path, authority, digest or `UNKNOWN`, state), `output_status` (`DONE_WITH_EVIDENCE | PARTIAL | BLOCKED`), `evidence_status`, `blockers`, and `suggested_next_manual_skill`.
 
-## Scope-adaptive working paths
+## Assess applicability
 
-Use `corebase-devflow workflow route --profile debug|quick|standard|high-risk|full [--risk ...]` to see the recommended manual route:
-- **Debug:** investigate before specifying. Declared risks retain investigation and add design, tests, and tasks.
-- **Quick:** `specify` (with stage omissions) → `implement` → `verify`.
-- **Standard:** `specify` → `design` → `tests` → `tasks` → `implement` → `verify`.
-- **High-risk:** adds independent security or engineering review and owner authorization. Use the conditional safeguards when an architecture decision is unresolved or an intended release requires assessment.
-- **Full:** includes system architecture and release assessment. Optional decisions and milestones remain separate.
-
-No profile waives acceptance coverage, observed test evidence, or human approval gates.
+For new work, `corebase-devflow workflow route --intent INTENT [--signal SIGNAL] [--risk RISK]` suggests one manual entry point. For existing work, resume. Reassess all risks and scope when facts change. Investigate unknown causes first. Reuse current evidence; justify omissions explicitly with sources. Material risks require design, test and task review, independent security or engineering review and owner authorization. Assess unresolved architecture decisions and intended releases separately. No suggestion waives acceptance coverage, original evidence or approval gates.
 
 ## Cross-skill context reuse boundary
 

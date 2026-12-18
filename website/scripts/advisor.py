@@ -12,6 +12,6 @@ routes = {}
 for intent in INTENTS:
     for scope in scopes:
         for risk in risks:
-            result = route('auto', [risk] if risk else [], [scope] if scope else [], intent)
-            routes[f'{intent}:{scope}:{risk}'] = {k: result[k] for k in ('depth', 'starting_prompt')}
+            result = route(risk_flags=[risk] if risk else [], signals=[scope] if scope else [], intent=intent)
+            routes[f'{intent}:{scope}:{risk}'] = {k: result[k] for k in ('first_skill', 'starting_prompt', 'safeguards')}
 print(json.dumps({'intents': {k: v[0] for k, v in INTENTS.items()}, 'scopes': scopes, 'risks': risks, 'routes': routes}))

@@ -34,7 +34,7 @@ class ApiAndPilotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, PYTHONPATH=str(ROOT / 'runtime'), DEVFLOW_TELEMETRY='1')
             run = subprocess.run(
-                [sys.executable, '-m', 'devflow_runtime.workflow.cli', 'route', '--project', tmp, '--profile', 'quick'],
+                [sys.executable, '-m', 'devflow_runtime.workflow.cli', 'route', '--project', tmp, '--signal', 'localized'],
                 env=env, capture_output=True, text=True, check=False,
             )
             self.assertEqual(run.returncode, 0, run.stderr)

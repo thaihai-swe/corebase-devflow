@@ -35,8 +35,8 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 | `context` | `get`, `assemble`, `handoff`, `metrics` | `devflow_runtime.context.cli` |
 | `task` | `show`, `list`, `next`, `parallel-ready`, `graph`, `validate`, `authorize`, `approve`, `start`, `progress`, `check`, `finish`, `block`, `verify`, `refresh`, `revise` | `devflow_runtime.tasks.cli` |
 | `check` | Unified validator: `--work-id`, `--spec`, `--release`, `--post-release`, `--docs`, `--knowledge-map`, `--team`, `--scope-path`, `--okf`, `--strict`, `--impact`, `--delta`, `--human` | `devflow_runtime.validators.check_cli` |
-| `workflow` | `inventory [--module PATH]`, `resume`, `status`, `route [--intent INTENT]`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
-| `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
+| `workflow` | `baseline --work-id ID --implementation PATH`, `inventory [--module PATH]`, `resume`, `status`, `route [--intent INTENT] [--signal SIGNAL] [--risk RISK]`, `delta-preview`, `apply-delta`, `init-work [--quick\|--from-incident]`, `next`, `close-check [--engineering]`, `archive-check`, `archive`, `set-omission`, `set-delta` | `devflow_runtime.workflow.cli` |
+| `impact` | `analyze` (supports `--changed-file`, `--changed-id`, `--base-revision`, `--task-id`, cross-work `depends_on_work`) | `devflow_runtime.workflow.impact` |
 | `quality` | `init`, `validate`, `evaluate`, `run`, `ingest` | `devflow_runtime.quality` |
 | `okf` | `validate [--dir PATH] [--include-work] [--strict] [--format json\|slim]`, `export --output PATH [--include-work] [--license SPDX]` | `devflow_runtime.okf` |
 | `doctor` | Diagnostics (`doctor [--fix-safe\|--check-all]`) & document lifecycle (`lifecycle [--file PATH --propose STATE --authority NAME [--apply]]`) | `devflow_runtime.doctor` |
@@ -53,15 +53,19 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 
 `context metrics` accepts `host_telemetry` with optional `provider_id`, `host_id`, `cache_accounting: "total-input"`, `cache_write_tokens`, `turns`, and `accepted_tasks`. All supplied telemetry remains `HOST_REPORTED_UNAUDITED`; missing values stay `NOT_MEASURED`. See [context selection](../../shared/policies/context-selection.md#measurement-and-normalized-cache-accounting).
 
+`context assemble --source-plan-only` emits JSON references for `context handoff --create --source-plan FILE` instead of excerpts. Use with fresh assembly, not delta or combined checks. Preserve full digests. See [lightweight verification and reassessment](../guides/adaptive-work.md#verify-lightweight-work-without-a-ledger).
+
+`impact analyze --work-id FEAT-001 --task-id T001 --base-revision HEAD` compares observed paths (including untracked, non-ignored files) with declared targets. Repeat `--changed-file PATH` for an explicit comparison instead. `outside_targets` requires review: changes may be unrelated, pre-existing or generated. The report neither identifies authors nor authorizes changes.
+
 ### Unified verification & workflow commands
 
 ```bash
 corebase-devflow workflow init-work --type FEAT --slug oauth-refresh
 corebase-devflow workflow init-work --type BUG --slug refresh-timeout --from-incident incidents/inc-42.md
 corebase-devflow workflow inventory
-corebase-devflow workflow route --profile auto --signal localized
+corebase-devflow workflow route --intent fix --signal localized
 corebase-devflow workflow resume --work-id FEAT-001 --format slim
-corebase-devflow workflow route --profile standard --risk security
+corebase-devflow workflow route --intent feature --risk security
 corebase-devflow workflow next --work-id FEAT-001
 corebase-devflow check --work-id FEAT-001
 corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Reviewed" --expected DIGEST
@@ -111,7 +115,7 @@ Classified runtime failures include `error_code`, `message`, `scope`, `remediati
 ## Adaptive and recovery commands
 
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
-- `workflow route` defaults to `--profile auto`. With no signals it recommends `standard`. `lightweight` and `comprehensive` alias `quick` and `full`. `--signal` is repeatable: `localized` alone allows quick; `cross-module`, `ambiguous`, `limited-tests` or `external-dependency` preclude quick; `unknown-cause` puts investigation first; `architecture` or `multi-milestone` recommends full. Repeat `--risk` for `security`, `sensitive-data`, `migration`, `public-interface`, `production`, `billing` or `authorization`. Declared risks add safeguards and comprehensive depth even when debugging. This is advisory; it does not set omissions.
+- `workflow route` returns `devflow-workflow-route-v3`. Replace the removed `--profile` and `--previous-profile` flags with the actual intent, signals and risks. Read `first_skill`, `activities` and `safeguards` instead of a preset or ordered skill list. Repeat `--signal` for `localized`, `cross-module`, `ambiguous`, `limited-tests`, `external-dependency`, `unknown-cause`, `architecture` or `multi-milestone`. Repeat `--risk` for each [applicable risk](workflow-routing.md). Only localization alone without declared risks suggests omissions for review; none are applied. No repository inspection or prior routing state is implied.
 - `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
 
 ### Specification readiness and planning coverage

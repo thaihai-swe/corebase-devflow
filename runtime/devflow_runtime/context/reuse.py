@@ -116,6 +116,8 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
     for item in entries:
         by_role.setdefault(item['role'], []).append(item)
     decisions, blockers, selectors = [], [], []
+    observations = {}
+    references = 0
     for role, definition in declared.items():
         necessity = definition['necessity']
         choice = bindings.get(role, {})
@@ -161,7 +163,11 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
             continue
         observed = []
         for item in candidates:
-            state, actual = _hash_source(project, item['path'])
+            references += 1
+            path = item['path']
+            if path not in observations:
+                observations[path] = _hash_source(project, path)
+            state, actual = observations[path]
             expected = item['expected_digest']
             prev_state = item.get('previous_state', 'UNKNOWN')
             if prev_state in ('SUPERSEDED', 'CONFLICTED'):
@@ -193,6 +199,7 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
         'next_skill': next_skill,
         'status': 'STRUCTURALLY_READY' if not blockers else 'REVIEW_REQUIRED',
         'decisions': decisions, 'retrieval_selectors': selectors, 'blockers': blockers,
+        'planning_observations': {'unique_paths': len(observations), 'repeated_paths': references - len(observations)},
         'reuse_reference_count': sum(s.get('decision') == 'REUSE_REFERENCE' for d in decisions for s in d['sources']),
         'next_skill_auto_invoked': False, 'semantic_sufficiency': 'NOT_EVALUATED',
     }

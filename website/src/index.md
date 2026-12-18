@@ -170,7 +170,8 @@ const featuredDiagrams = [
       <label>Additional risk <select v-model="risk"><option v-for="r in advisor.risks" :key="r" :value="r">{{ r || 'none declared' }}</option></select></label>
     </div>
     <div aria-live="polite">
-      <p>Suggested depth: <strong>{{ advice.depth }}</strong>. Replace the placeholder and list any other constraints before sending.</p>
+      <p>First manual skill: <strong>{{ advice.first_skill }}</strong>. Replace the placeholder and list any other constraints before sending.</p>
+      <p v-for="(check, key) in advice.safeguards" :key="key">{{ check }}</p>
       <pre>{{ prompt }}</pre>
     </div>
     <button class="cb-replay-btn" type="button" @click="copyText(true)">Copy starting prompt</button>

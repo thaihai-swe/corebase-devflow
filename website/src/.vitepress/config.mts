@@ -97,7 +97,7 @@ export default defineConfig({
         {
           text: 'Reference',
           items: [
-            { text: 'Workflow Profiles', link: '/docs/reference/workflow-profiles' },
+            { text: 'Workflow Routing', link: '/docs/reference/workflow-routing' },
             { text: 'Diagnostics & Lifecycle', link: '/docs/reference/diagnostics' },
             { text: 'Skills Catalog (16)', link: '/docs/reference/skills' },
             { text: 'CLI & Python API', link: '/docs/reference/cli-and-api' },

@@ -10,7 +10,7 @@ from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
 from ..limits import DEFAULT_CONTEXT_LIMITS
 from ..validators.artifacts import check_work_artifacts
 from ..validators.contracts import load_contract
-from .assembly import assemble_context, save_seen
+from .assembly import assemble_context, material_plan, save_seen
 from .handoff import compact_summary, create_handoff, embed_context_record, resume_record
 from .metrics import context_metrics
 from .retrieval import direct_sources, retrieve_sources
@@ -91,6 +91,7 @@ def main(argv=None) -> int:
     a.add_argument('--shared-delta', action='store_true', help='Reuse identical selectors across skills in this continuing session')
     a.add_argument('--session-id', help='Unique ID for this continuing host session; choose a fresh ID after resumption')
     a.add_argument('--check', action='store_true', help='Also run the structural work check and include its findings')
+    a.add_argument('--source-plan-only', action='store_true', help='Return references instead of excerpts (JSON)')
     a.add_argument('--objective', help='Explicit current user intent; not authorization')
 
     # 3. handoff
@@ -176,6 +177,11 @@ def main(argv=None) -> int:
                 options, True if args.host_context_asserted else None, args.objective, args.task_id,
                 session=session, delivered=delivered, shared_delta=args.shared_delta,
             )
+            if args.source_plan_only:
+                if args.check or args.delta or args.format not in (None, 'json'):
+                    raise ValueError('Source plan requires fresh JSON assembly without --check')
+                args.format = 'json'
+                result = material_plan(result)
             if args.check:
                 findings = check_work_artifacts(args.project, args.work_id)
                 result['check'] = {'counts': {sev: sum(f['severity'] == sev for f in findings)

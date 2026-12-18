@@ -75,6 +75,16 @@ def resume_details(project, work, wid, data, ready):
             'task_issues': ready['task_issues'] if ready else {}, 'expected': ready['expected'] if ready else None}
 
 
+def reconciliation(knowledge):
+    """Report project-wide declarations separately from work-specific gates."""
+    edges = knowledge['knowledge_map']['edges']
+    pending = sorted({e['from'] for e in edges if e['state'] != 'CURRENT_AS_CHECKED'})
+    conflicts = [f for f in knowledge['findings'] if f.get('code') == 'KNOWLEDGE_BASELINE_CONFLICT']
+    return {'status': 'REVIEW_REQUIRED' if pending or conflicts else ('CHECKED_REFERENCES' if edges else 'UNKNOWN'),
+            'documents': pending, 'conflicts': conflicts, 'scope': 'PROJECT_DECLARATIONS_ONLY',
+            'suggested_manual_skill': 'devflow-system-knowledge' if pending or conflicts else None}
+
+
 def engineering_status(project, wid, data, states, release=None):
     """Join declared criteria to ledger evidence without inferring approval."""
     from ..validators.check_cli import run_check, run_check_docs
@@ -102,7 +112,7 @@ def engineering_status(project, wid, data, states, release=None):
         issues, digest = check_release(project, release)
         operational = {'status': 'REVIEW_REQUIRED' if issues else 'STRUCTURALLY_CHECKED',
                        'folder': release, 'digest': digest, 'findings': issues, 'evidence_verified': False}
-    return {'specification': spec, 'verification': verification,
+    return {'reconciliation': reconciliation(knowledge), 'specification': spec, 'verification': verification,
             'planned': sum(bool(row['tests']) for row in criteria.values()),
             'undeclared_criteria': sorted(tasks.keys() - criteria.keys()),
             'findings': check['findings'], 'release': operational,

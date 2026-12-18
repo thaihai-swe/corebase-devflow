@@ -83,7 +83,7 @@ def _scan_cross_work_dependents(project: Path, target_work_id: str) -> list[dict
     return dependents
 
 
-def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base: str | None = None, depth: int = 4) -> dict:
+def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base: str | None = None, depth: int = 4, task_id=None) -> dict:
     root = Path(project).resolve()
     if not valid_identifier(work_id) or type(depth) is not int or not 1 <= depth <= IMPACT_MAX_DEPTH:
         raise ValueError(f'Invalid work ID or depth (1..{IMPACT_MAX_DEPTH})')
@@ -100,6 +100,18 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
         raise ValueError('Invalid changed identifier')
 
     nodes, edges, unknown = {}, [], []
+    scope = {}
+    if task_id is not None:
+        task = next((t for t in (data or {}).get('tasks', []) if t['id'] == task_id), None)
+        if not task or not (base or paths):
+            raise ValueError('Scope review requires a known task and --base-revision or --changed-file')
+        targets = task['spec']['targets']
+        outside = [p for p in paths if not any(p == t or p.startswith(t.rstrip('/') + '/') for t in targets)]
+        scope['scope_review'] = {'task_id': task_id, 'targets': targets, 'outside_targets': outside,
+                                 'authorship': 'UNKNOWN', 'authorization': 'NOT_EVALUATED',
+                                 'status': 'REVIEW_REQUIRED' if outside else 'WITHIN_DECLARED_TARGETS'}
+        if outside:
+            unknown.append('Changes outside task targets; distinguish pre-existing edits before continuing')
     edge_keys = set()
 
     def node(key: str, kind: str, **values) -> str:
@@ -131,6 +143,41 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
 
     if data is None:
         unknown.append('No canonical task plan; bounded small-fix work requires manual dependency review')
+        from .baseline import BLOCK, baseline_issue
+        from ..tasks.verification import report_rows
+        from ..validators.artifacts import AC, TEST_ID
+        report = (work / 'verification-report.md').relative_to(root).as_posix()
+        try:
+            req = (work / 'requirements.md').relative_to(root).as_posix()
+            requirements, _ = read_source(root, req)
+            for line in requirements.splitlines():
+                for ac in set(AC.findall(line)):
+                    criterion = node('id:' + ac, 'acceptance_criterion', reference=ac)
+                    edge(file_node(req), criterion, 'Declared acceptance criterion')
+                    for identifier in set(re.findall(r'\b(?:REQ|FR|NFR)-[A-Za-z0-9-]+', line)):
+                        edge(node('id:' + identifier, 'requirement', reference=identifier), criterion,
+                             'Same-line traceability reference')
+            text, _ = read_source(root, report)
+            verification = node('verification:lightweight', 'verification')
+            edge(file_node(report), verification, 'Lightweight verification report')
+            issue = baseline_issue(root, work, work_id, text)
+            if issue:
+                unknown.append(issue)
+            else:
+                recorded = json.loads(BLOCK.findall(text)[0])
+                for path in recorded['implementation']:
+                    edge(file_node(path), verification, 'Reviewed implementation')
+                for ref in recorded['evidence']:
+                    edge(file_node((work / ref).relative_to(root).as_posix()), verification, 'Reviewed evidence')
+            for row in report_rows(text):
+                if len(row) == 9 and TEST_ID.fullmatch(row[0]):
+                    test = node('id:' + row[0], 'test', reference=row[0])
+                    edge(test, verification, 'Recorded test result')
+                    for ac in map(str.strip, row[1].split(',')):
+                        if AC.fullmatch(ac):
+                            edge(node('id:' + ac, 'acceptance_criterion', reference=ac), test, 'Executed coverage')
+        except (OSError, ValueError) as exc:
+            unknown.append('Incomplete lightweight impact: ' + str(exc))
     else:
         if len(data['tasks']) > IMPACT_MAX_TASKS:
             raise ValueError(f'Impact analysis supports at most {IMPACT_MAX_TASKS} tasks per work item')
@@ -246,10 +293,13 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
     if boundary:
         unknown.append('Traversal depth reached; additional dependents may exist')
     return {
-        'schema': 'devflow-impact-v2', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
+        **scope, 'schema': 'devflow-impact-v2', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
         'work_id': work_id, 'previous_revision': previous, 'source_snapshot': git_snapshot(root),
         'changed_files': paths, 'changed_ids': sorted(set(identifiers)), 'depth': depth,
         'cross_work_dependents': cross_work,
+        'impact_summary': {'direct': [a['id'] for a in affected if a['distance'] == 1],
+                           'possible': [a['id'] for a in affected if a['distance'] > 1],
+                           'unmapped': unmapped},
         'affected': affected, 'unknown_boundaries': sorted(set(unknown)), 'depth_boundary': sorted(boundary),
         'state_mutated': False, 'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
@@ -262,13 +312,14 @@ def main(argv=None) -> int:
     parser.add_argument('--project', default='.')
     parser.add_argument('--work-id', required=True)
     parser.add_argument('--base-revision')
+    parser.add_argument('--task-id')
     parser.add_argument('--changed-file', action='append', default=[])
     parser.add_argument('--changed-id', action='append', default=[])
     parser.add_argument('--depth', type=int, default=4)
     parser.add_argument('--human', action='store_true')
     args = parser.parse_args(argv)
     try:
-        result = analyze(args.project, args.work_id, args.changed_file, args.changed_id, args.base_revision, args.depth)
+        result = analyze(args.project, args.work_id, args.changed_file, args.changed_id, args.base_revision, args.depth, args.task_id)
         presented, output = present(result, 262_144, args.human)
         print(output)
         rc = EXIT_OK if presented['status'] == 'ANALYZED' else EXIT_REVIEW

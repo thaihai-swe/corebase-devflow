@@ -301,3 +301,16 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     if skipped_starters:
         result['skipped_starters'] = skipped_starters
     return result
+
+
+def material_plan(result):
+    """Export references only; never infer completeness from an incomplete assembly."""
+    if not result['mandatory_context_complete']:
+        raise ValueError('Resolve assembly blockers before exporting a source plan')
+    refs = [{'path': source['path'], 'role': decision['role'], 'digest': source['actual_digest']}
+            for decision in result['reuse_plan']['decisions'] for source in decision['sources']
+            if source['path'] != 'user-request']
+    if len(refs) > 128:
+        raise ValueError('Source plan exceeds receipt capacity')
+    return {'schema': 'devflow-source-plan-v1', 'work_id': result['work_id'],
+            'selected_skill': result['selected_skill'], 'material_sources': refs}

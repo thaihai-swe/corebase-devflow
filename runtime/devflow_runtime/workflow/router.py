@@ -1,40 +1,5 @@
-"""Cost-aware workflow profile routing (10.7)."""
+"""Suggest one manual entry point from declared engineering facts."""
 from __future__ import annotations
-
-PROFILES = {
-    'debug': {
-        'skills': ['devflow-engineering-investigate', 'devflow-engineering-specify',
-                   'devflow-development-implement', 'devflow-quality-verify'],
-        'estimated_artifact_count': 3,
-        'recommended_scope': 'Unknown bug, regression, or incident requiring reproduction and root-cause isolation before fixing',
-    },
-    'quick': {
-        'skills': ['devflow-engineering-specify', 'devflow-development-implement', 'devflow-quality-verify'],
-        'estimated_artifact_count': 2,
-        'recommended_scope': 'Localized change with confirmed scope, clear cause, no security/data/public-contract risk',
-    },
-    'standard': {
-        'skills': ['devflow-engineering-specify', 'devflow-engineering-design', 'devflow-engineering-tests',
-                   'devflow-development-tasks', 'devflow-development-implement', 'devflow-quality-verify'],
-        'estimated_artifact_count': 5,
-        'recommended_scope': 'Cross-module feature or behavior change requiring design, test plan, and structured tasks',
-    },
-    'high-risk': {
-        'skills': ['devflow-engineering-specify', 'devflow-engineering-design', 'devflow-engineering-tests',
-                   'devflow-development-tasks', 'devflow-development-implement', 'devflow-quality-verify'],
-        'estimated_artifact_count': 5,
-        'recommended_scope': 'Security, auth, sensitive data, migrations, public contracts, or production operations',
-    },
-    'full': {
-        'skills': ['devflow-product-discover', 'devflow-product-define',
-                   'devflow-architecture-design', 'devflow-planning-roadmap', 'devflow-engineering-specify',
-                   'devflow-engineering-design', 'devflow-engineering-tests', 'devflow-development-tasks',
-                   'devflow-development-implement', 'devflow-quality-verify', 'devflow-quality-release'],
-        'estimated_artifact_count': 10,
-        'recommended_scope': 'Greenfield product or major multi-milestone platform initiative',
-    },
-}
-
 
 INTENTS = {
     'feature': ('Add a feature', (), ()),
@@ -45,77 +10,69 @@ INTENTS = {
     'migration': ('Migrate data', (), ('migration',)),
     'new-product': ('Start a new product', ('architecture',), ()),
 }
-RISKS = ('security', 'sensitive-data', 'migration', 'public-interface', 'production', 'billing', 'authorization')
+RISKS = {
+    'security': 'Review threats and test security controls',
+    'sensitive-data': 'Check access, retention and disclosure of sensitive data',
+    'migration': 'Verify data compatibility and rollback',
+    'public-interface': 'Verify backward compatibility with consumers',
+    'production': 'Check rollout monitoring and rollback readiness',
+    'billing': 'Test transaction integrity, retries and idempotency',
+    'authorization': 'Test allowed and denied access across permission boundaries',
+}
+SIGNALS = {
+    'localized': 'Confirm the affected boundary',
+    'cross-module': 'Trace affected modules and integration tests',
+    'ambiguous': 'Clarify expected behavior with the owner',
+    'unknown-cause': 'Reproduce the symptom and isolate its cause',
+    'architecture': 'Review architecture constraints and unresolved decisions',
+    'multi-milestone': 'Identify milestone dependencies and delivery boundaries',
+    'limited-tests': 'Identify coverage gaps and plan regression checks',
+    'external-dependency': 'Check external contracts and failure modes',
+}
 
 
-def route(profile: str, risk_flags=(), signals=(), intent=None) -> dict:
-    if intent is not None:
-        if intent not in INTENTS:
-            raise ValueError('Unknown work intent')
-        label, implied_signals, implied_risks = INTENTS[intent]
-        signals = set(signals).union(implied_signals)
-        risk_flags = set(risk_flags).union(implied_risks)
-    if profile not in (*PROFILES, 'auto', 'lightweight', 'comprehensive'):
-        raise ValueError('Unknown workflow profile')
-    requested = profile
-    signals = sorted(set(signals))
-    profile = {'lightweight': 'quick', 'comprehensive': 'full'}.get(profile, profile)
-    if profile == 'auto':
-        profile = 'quick' if signals == ['localized'] else 'standard'
+def route(*, risk_flags=(), signals=(), intent=None) -> dict:
+    if intent is not None and intent not in INTENTS:
+        raise ValueError('Unknown work intent')
+    label, implied_signals, implied_risks = INTENTS.get(intent, ('Clarify the change', (), ()))
+    signals = sorted(set(signals).union(implied_signals))
+    risks = sorted(set(risk_flags).union(implied_risks))
+    if set(signals) - SIGNALS.keys() or set(risks) - RISKS.keys():
+        raise ValueError('Unknown scope signal or risk')
+
+    broad = bool(set(signals) & {'cross-module', 'architecture', 'multi-milestone'})
+    scope = 'broad' if broad else 'localized' if 'localized' in signals else 'unconfirmed'
+    first = 'devflow-engineering-specify'
     if 'unknown-cause' in signals:
-        profile = 'debug' if profile not in ('full', 'high-risk') else profile
-    if 'architecture' in signals or 'multi-milestone' in signals:
-        profile = 'full'
-    if profile == 'quick' and set(signals) - {'localized'}:
-        profile = 'standard'
-    risks = sorted(set(risk_flags))
-    selected = 'high-risk' if risks and profile in ('quick', 'standard') else profile
-    meta = PROFILES[selected]
-    high_risk = bool(risks) or requested == 'high-risk'
-    skills = list(meta['skills'])
-    artifact_count = meta['estimated_artifact_count']
-    if 'unknown-cause' in signals and selected != 'debug':
-        skills.insert(0, 'devflow-engineering-investigate')
-        artifact_count += 1
-    if high_risk and profile == 'debug':
-        skills = skills[:1] + PROFILES['high-risk']['skills']
-        artifact_count = PROFILES['high-risk']['estimated_artifact_count'] + 1
-    safeguards = []
-    if high_risk:
-        safeguards = [
+        first = 'devflow-engineering-investigate'
+    elif intent == 'new-product':
+        first = 'devflow-product-discover'
+    activities = [SIGNALS[key] for key in signals]
+    if scope == 'unconfirmed':
+        activities.append('Confirm scope before deciding applicability')
+    safeguards = {risk: RISKS[risk] for risk in risks}
+    conditional = []
+    if risks:
+        activities.extend(['Review design, test coverage and task boundaries',
+                           'Obtain independent security or engineering review and owner authorization'])
+        conditional = [
             {'skill': 'devflow-architecture-decision',
              'when': 'An unresolved decision changes trust boundaries, data ownership, or public contracts'},
+            {'skill': 'devflow-quality-release', 'when': 'An intended release or production rollout needs assessment'},
         ]
-        if 'devflow-quality-release' not in skills:
-            safeguards.append({'skill': 'devflow-quality-release',
-                               'when': 'The work is part of an intended release or production rollout'})
-    advice = {}
-    if intent:
-        reasons = signals + risks or ['scope not confirmed as localized']
-        advice = {'intent': intent, 'first_skill': skills[0], 'reasons': reasons,
-                  'starting_prompt': f'{skills[0]}: {label}. Scope: [describe the change]. '
-                                     f'Consider: {", ".join(reasons)}. Inspect applicable sources and clarify open decisions. '
-                                     'Do not implement, approve or invoke the next skill.'}
+    reasons = signals + risks or ['scope unconfirmed']
     return {
-        **advice,
-        'schema': 'devflow-workflow-route-v2',
-        'requested': requested, 'signals': signals,
-        'depth': ('comprehensive' if high_risk or selected == 'full' else
-                  'lightweight' if selected == 'quick' else 'standard'),
-        'recommended': selected,
-        'skills': skills,
-        'expected_manual_invocations': len(skills),
-        'estimated_artifact_count': artifact_count,
-        'conditional_safeguards': safeguards,
-        'recommended_scope': meta['recommended_scope'],
-        'risk_flags': risks,
-        'guardrails': [
-            'Every skill requires explicit invocation',
-            'Resolve required and conditional inputs',
-            'Quick omissions require existing decision sources and explicit applicability',
-            'High-risk work requires independent security/engineering review and owner authorization',
-            'Record actual evidence and unresolved blockers; no automatic approvals',
-        ],
-        'risk_assessment': 'DECLARED_FLAGS_ONLY',
+        'schema': 'devflow-workflow-route-v3', 'intent': intent, 'first_skill': first,
+        'signals': signals, 'scope': scope, 'risk_flags': risks, 'reasons': reasons,
+        'assurance': 'elevated' if risks else 'standard',
+        'activities': activities, 'safeguards': safeguards, 'conditional_safeguards': conditional,
+        'omission_review': ['technical-design.md', 'test-specification.md', 'implementation-tasks.json']
+                           if signals == ['localized'] and not risks else [],
+        'starting_prompt': f'{first}: {label}. Scope: [describe the change]. Consider: {", ".join(reasons)}. '
+                           'Inspect applicable sources and clarify open decisions. Do not implement, approve or invoke the next skill.',
+        'guardrails': ['Every skill requires explicit invocation',
+                       'Resolve required inputs and justify omissions with current sources',
+                       'Preserve existing task, evidence and approval gates'],
+        'risk_assessment': 'DECLARED_FLAGS_ONLY', 'authorization': 'NOT_EVALUATED',
         'next_skill_auto_invoked': False,
     }

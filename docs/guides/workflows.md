@@ -61,7 +61,7 @@ The kit includes `tests/test_context_and_slim.py` to check each recommended hand
 
 ### Workflow selection and consistency review
 
-For adaptive routing and recovery, see [adaptive work](adaptive-work.md). Use `workflow route --profile standard` to view the normal skill path; explicitly choose each skill. Review actual diff, security constraints and unrelated changes. Use `check --work-id` for structural inconsistencies and the independent quality skill for semantic correctness and actual execution evidence.
+For adaptive routing and recovery, see [adaptive work](adaptive-work.md). Use `workflow route --intent feature` to identify an entry point; explicitly choose each skill. Review actual diff, security constraints and unrelated changes. Use `check --work-id` for structural inconsistencies and the independent quality skill for semantic correctness and actual execution evidence.
 
 ### Run a ledger-backed feature (skill-first)
 

@@ -376,6 +376,18 @@ class ExtendedCoverageTests(unittest.TestCase):
             report.write_text(passing.replace('PASS | none', 'FAIL | none'))
             self.assertEqual(close_check(p, 'BUG-001')['status'], 'REVIEW_REQUIRED')
             report.write_text(passing)
+            rc, legacy = run_mod('devflow_runtime.workflow.cli', [
+                'archive-check', '--project', tmp, '--work-id', 'BUG-001',
+            ])
+            self.assertEqual(rc, 3, legacy)
+            self.assertIn('baseline', str(legacy['blockers']))
+            (p / 'session.py').write_text('TIMEOUT_DAYS = 30\n')
+            rc, observed = run_mod('devflow_runtime.workflow.cli', [
+                'baseline', '--project', tmp, '--work-id', 'BUG-001', '--implementation', 'session.py',
+            ])
+            self.assertEqual(rc, 0, observed)
+            self.assertFalse(observed['tests_executed'])
+            report.write_text(passing + '\n' + observed['block'] + '\n')
             rc, arch = run_mod('devflow_runtime.workflow.cli', [
                 'archive', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--apply',
             ])

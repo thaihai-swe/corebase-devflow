@@ -28,7 +28,7 @@ from devflow_runtime.validators.contracts import (  # noqa: E402
 
 class ContractsAndEvalsTests(unittest.TestCase):
     def test_docs_navigation_and_reference_parity(self):
-        from devflow_runtime.workflow.router import PROFILES
+        from devflow_runtime.workflow.router import RISKS
 
         docs = ROOT / 'docs'
         config = (ROOT / 'website/src/.vitepress/config.mts').read_text(encoding='utf-8')
@@ -42,7 +42,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
             text = (docs / 'reference' / name).read_text(encoding='utf-8')
             return re.findall(r'^\| `([^`]+)`', text, re.M)
 
-        self.assertCountEqual(table_keys('workflow-profiles.md'), PROFILES.keys())
+        self.assertCountEqual(table_keys('workflow-routing.md'), RISKS.keys())
         codes = table_keys('diagnostics.md')
         self.assertTrue(codes)
         runtime = (ROOT / 'runtime/devflow_runtime').rglob('*.py')

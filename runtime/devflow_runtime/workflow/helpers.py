@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from .baseline import baseline_issue
 from ..common import (
     atomic_write,
     load_project_paths,
@@ -181,9 +182,10 @@ def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
                 delivery = 'READY'
                 reason = 'Lightweight route without task ledger: implement bounded change, then verify'
             else:
-                if not lightweight_pass(base, work, work_id):
+                issue = lightweight_issue(base, work, work_id)
+                if issue:
                     delivery, skill = 'VERIFICATION_BLOCKED', 'devflow-quality-verify'
-                    reason = 'Lightweight route: resolve incomplete or failing verification evidence'
+                    reason = issue
                     blockers = [reason]
                 else:
                     delivery, skill = 'AWAITING_HUMAN_REVIEW', 'devflow-quality-release'
@@ -201,35 +203,38 @@ def next_step(project: Path | str, work_id: str, *, _readiness=None) -> dict:
     }
 
 
-def lightweight_pass(base, work, work_id, findings=None):
+def lightweight_issue(base, work, work_id, findings=None):
     from ..tasks.verification import passing_assessment, report_rows
     from ..validators.artifacts import AC, TEST_ID
 
+    failure = 'Lightweight verification requires both axes PASS, current evidence and complete AC coverage without FAIL, BLOCKED or NOT_RUN'
     if findings is None:
         findings = check_work_artifacts(base, work_id)
     if any(f['severity'] == 'MUST_BLOCK' for f in findings):
-        return False
-    text = (work / 'verification-report.md').read_text(encoding='utf-8')
+        return failure
+    text, _ = read_source(base, (work / 'verification-report.md').relative_to(base).as_posix())
     if not passing_assessment(text):
-        return False
+        return failure
     covered, assessed, executed = set(), set(), set()
     for row in report_rows(text):
         key = row[0]
         if AC.fullmatch(key):
             if len(row) != 5 or key in assessed or row[3].upper() != 'PASS':
-                return False
+                return failure
             assessed.add(key)
         elif TEST_ID.fullmatch(key):
             if len(row) != 9 or row[2].upper() != 'PASS' or key in executed:
-                return False
+                return failure
             executed.add(key)
             covered.update(ac.strip() for ac in row[1].split(','))
     requirements = work / 'requirements.md'
     required = set(AC.findall(requirements.read_text(encoding='utf-8'))) if requirements.is_file() else set()
-    return bool(executed) and required.issubset(assessed) and assessed.issubset(covered)
+    if not required or not executed or not required.issubset(assessed) or not assessed.issubset(covered):
+        return failure
+    return baseline_issue(base, work, work_id, text)
 
 
-def close_check(project: Path | str, work_id: str) -> dict:
+def close_check(project: Path | str, work_id: str, *, engineering=False) -> dict:
     """Pre-merge closure check: all tasks implemented, fresh passing verifications, reconciled deltas, clean workspace (5.7)."""
     base = Path(project).resolve()
     work = resolve_feature_workspace(base, work_id)
@@ -252,8 +257,9 @@ def close_check(project: Path | str, work_id: str) -> dict:
     elif not (work / 'verification-report.md').is_file():
         blockers.append('Missing verification-report.md')
     else:
-        if not lightweight_pass(base, work, work_id, findings):
-            blockers.append('verification-report.md requires a passed verdict, both axes PASS and executed PASS test rows without FAIL, BLOCKED, or NOT_RUN')
+        issue = lightweight_issue(base, work, work_id, findings)
+        if issue:
+            blockers.append(issue)
     req = work / 'requirements.md'
     if req.is_file():
         delta = delta_preview(base, work_id, req.read_text(encoding='utf-8'))
@@ -262,8 +268,13 @@ def close_check(project: Path | str, work_id: str) -> dict:
     stray = [issue['path'] for issue in recovery_findings(work, data) if issue['blocking']]
     if stray:
         blockers.append('Interrupted or unsafe writes in workspace: ' + ', '.join(sorted(stray)))
+    extra = {}
+    if engineering:
+        from ..validators.check_cli import run_check_docs
+        from .overview import reconciliation
+        extra['reconciliation'] = reconciliation(run_check_docs(base, knowledge_map=True))
     return {
-        'schema': 'devflow-close-check-v1',
+        **extra, 'schema': 'devflow-close-check-v1',
         'status': 'READY_FOR_HUMAN_MERGE_REVIEW' if not blockers else 'REVIEW_REQUIRED',
         'work_id': work_id, 'blockers': blockers,
         'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
@@ -425,7 +436,7 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                     nxt['blockers'].append('Inspect interrupted writes before continuing; do not replay checks')
                 if details['delta'] in ('STALE_BASE', 'REVIEW_REQUIRED'):
                     nxt['blockers'].append('Resolve living specification drift')
-                if nxt['blockers'] and nxt['delivery_status'] in ('READY', 'IN_PROGRESS', 'VERIFIED'):
+                if nxt['blockers'] and nxt['delivery_status'] in ('READY', 'IN_PROGRESS', 'VERIFIED', 'AWAITING_HUMAN_REVIEW'):
                     nxt.update(delivery_status='REVIEW_REQUIRED', recommended_next_manual_skill=None,
                                reason=nxt['blockers'][0])
         except (ValueError, OSError) as exc:

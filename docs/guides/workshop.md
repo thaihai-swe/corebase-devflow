@@ -17,7 +17,7 @@ bash install.sh --target "$lab" --host codex --no-init
 )
 ```
 
-Expect inventory to find `docs/requirements.md`, routing to recommend investigation first at comprehensive depth, and five checks to pass. This is an intentionally working baseline. In the disposable copy only, change the stock restoration arguments from `(qty, sku)` to `(1, sku)`. Run the same tests again. `test_paid_replay` should fail: a three-item reservation must restore **three**, not one. Undo just that edit and rerun. The exercise leaves the temporary project in `$lab` for inspection.
+Expect inventory to find `docs/requirements.md`, routing to recommend investigation first with billing safeguards, and seven checks to pass. This is an intentionally working baseline. In the disposable copy only, change the stock restoration arguments from `(qty, sku)` to `(1, sku)`. Run the same tests again. `test_paid_replay` should fail: a three-item reservation must restore **three**, not one. Undo just that edit and rerun. The exercise leaves the temporary project in `$lab` for inspection.
 
 ## 2. Practice with a reviewer
 

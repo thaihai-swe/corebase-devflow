@@ -11,7 +11,7 @@
     {
       "requirement_id": "DF-PROD-02",
       "owner_skill": "devflow-product-define",
-      "verification": "tests/test_workflow_and_check.py: test_workflow_route_cost_and_risk_escalation; tests/test_adaptive.py: test_adaptive; host pilot remains required",
+      "verification": "tests/test_workflow_and_check.py: test_route_combines_safeguards_without_prescribing_a_sequence; tests/test_adaptive.py: test_adaptive; host pilot remains required",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural checks of documented contracts only; do not establish model compliance or semantic outcomes. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },

@@ -47,38 +47,21 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(result['status'], 'REVIEW_REQUIRED')
             self.assertEqual(result['counts']['MUST_BLOCK'], 1)
 
-    def test_workflow_route_cost_and_risk_escalation(self):
-        rc, debug = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'debug'])
-        self.assertEqual(rc, 0)
-        self.assertEqual(debug['recommended'], 'debug')
-        self.assertEqual(debug['skills'][0], 'devflow-engineering-investigate')
-
-        rc, quick = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'quick'])
-        self.assertEqual(rc, 0)
-        self.assertEqual(quick['recommended'], 'quick')
-        self.assertEqual(quick['expected_manual_invocations'], 3)
-        self.assertIn('estimated_artifact_count', quick)
-
-        rc, escalated = run_mod('devflow_runtime.workflow.cli', ['route', '--profile', 'quick', '--risk', 'security'])
-        self.assertEqual(rc, 0)
-        self.assertEqual(escalated['recommended'], 'high-risk')
-        self.assertIn('security', escalated['risk_flags'])
-        for profile, risks, recommended in (
-            ('debug', ['security'], 'debug'), ('standard', ['migration'], 'high-risk'),
-            ('high-risk', [], 'high-risk'), ('full', ['production'], 'full'),
-        ):
-            with self.subTest(profile=profile):
-                args = ['route', '--profile', profile, *(arg for risk in risks for arg in ('--risk', risk))]
-                rc, result = run_mod('devflow_runtime.workflow.cli', args)
-                self.assertEqual(rc, 0)
-                self.assertEqual(result['recommended'], recommended)
-                self.assertFalse(result['next_skill_auto_invoked'])
-                self.assertEqual(result['conditional_safeguards'][0]['skill'], 'devflow-architecture-decision')
-                if profile == 'debug':
-                    self.assertEqual(result['skills'][0], 'devflow-engineering-investigate')
-                    self.assertIn('devflow-engineering-tests', result['skills'])
-                if profile != 'full':
-                    self.assertEqual(result['conditional_safeguards'][1]['skill'], 'devflow-quality-release')
+    def test_route_combines_safeguards_without_prescribing_a_sequence(self):
+        module = 'devflow_runtime.workflow.cli'
+        rc, result = run_mod(module, ['route', '--intent', 'api', '--signal', 'unknown-cause',
+                                      '--risk', 'billing', '--risk', 'security', '--risk', 'billing'])
+        self.assertEqual(rc, 0, result)
+        self.assertEqual(result['schema'], 'devflow-workflow-route-v3')
+        self.assertEqual(result['first_skill'], 'devflow-engineering-investigate')
+        self.assertEqual(result['risk_flags'], ['billing', 'public-interface', 'security'])
+        self.assertCountEqual(result['safeguards'], result['risk_flags'])
+        self.assertEqual([item['skill'] for item in result['conditional_safeguards']],
+                         ['devflow-architecture-decision', 'devflow-quality-release'])
+        self.assertFalse(result['next_skill_auto_invoked'])
+        self.assertTrue({'requested', 'recommended', 'depth', 'skills', 'reassessment'}.isdisjoint(result))
+        for flag in ('--profile', '--previous-profile'):
+            self.assertEqual(run_mod(module, ['route', flag, 'quick'])[0], 2)
 
     def test_init_work_set_omission_next_check_and_archive(self):
         with tempfile.TemporaryDirectory() as tmp:

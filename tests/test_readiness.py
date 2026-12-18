@@ -109,13 +109,14 @@ sources:
 
     def test_intents(self):
         from devflow_runtime.workflow.router import route
-        self.assertEqual(route('auto', intent='fix')['depth'], 'standard')
-        self.assertEqual(route('auto', signals=['localized'], intent='fix')['depth'], 'lightweight')
-        for intent in ('api', 'migration', 'new-product'):
-            self.assertEqual(route('quick', intent=intent)['depth'], 'comprehensive')
-        advised = route('auto', ['billing'], ['localized'], 'investigate')
+        self.assertEqual(route(intent='fix')['scope'], 'unconfirmed')
+        self.assertEqual(route(signals=['localized'], intent='fix')['scope'], 'localized')
+        for intent in ('api', 'migration'):
+            self.assertEqual(route(intent=intent)['assurance'], 'elevated')
+        self.assertEqual(route(intent='new-product')['first_skill'], 'devflow-product-discover')
+        advised = route(risk_flags=['billing'], signals=['localized'], intent='investigate')
         self.assertEqual(advised['first_skill'], 'devflow-engineering-investigate')
-        self.assertEqual(advised['depth'], 'comprehensive')
+        self.assertEqual(advised['assurance'], 'elevated')
         self.assertIn('billing', advised['starting_prompt'])
         self.assertFalse(advised['next_skill_auto_invoked'])
 

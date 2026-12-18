@@ -10,6 +10,14 @@ from ..tasks.execution import RESERVATION
 
 def recovery_findings(work, data):
     referenced = set()
+    if data is None and project_file(work, 'verification-report.md').is_file():
+        from ..context.sources import read_source
+        from ..tasks.verification import report_rows
+        from ..validators.artifacts import TEST_ID
+        text, _ = read_source(work, 'verification-report.md')
+        for row in report_rows(text):
+            if len(row) == 9 and TEST_ID.fullmatch(row[0]) and re.fullmatch(r'evidence/[^/]+', row[8]):
+                referenced.add(row[8].split('/')[1])
     for task in (data or {}).get('tasks', []):
         for section in ('execution', 'verification'):
             current = task[section]

@@ -36,7 +36,7 @@ DevFlow connects a developer’s request to repository changes and reviewable ev
 │  ┌───────────────────────────▼────────────────────────────┐  │
 │  │              ADAPTIVE ENGINEERING WORKFLOW             │  │
 │  │                                                        │  │
-│  │         Lightweight · Standard · Comprehensive         │  │
+│  │         Intent · Scope · Risks and safeguards          │  │
 │  │         Impact · Scope · Dependencies · Readiness      │  │
 │  └───────────────────────────┬────────────────────────────┘  │
 │                              │                               │
@@ -91,7 +91,7 @@ This is a logical architecture diagram, not a mandatory execution pipeline. In p
 Consider a change to cancel a paid order. Each step below is a decision point, not an automatic handoff.
 
 1. **Living knowledge.** Locate the current cancellation rules, inventory code and tests. If the rules disagree with the implementation, record the conflict and ask the owner which behavior is intended. [Check source freshness](living-knowledge.md).
-2. **Adaptive workflow.** A change to refund behavior affects billing, even if the patch is small. Choose comprehensive review and identify the decisions needed before implementation. [Select depth by impact](adaptive-work.md#select-depth-by-impact).
+2. **Adaptive workflow.** A change to refund behavior affects billing, even if the patch is small. Review retries and transaction integrity and identify the decisions needed before implementation. [Decide what applies](adaptive-work.md#decide-what-applies).
 3. **Context engineering.** Load the selected skill’s required inputs, then retrieve the cancellation handler and its consumers. After a session reset, reload mandatory sources rather than relying on a summary. [Select context](context-and-memory.md).
 4. **Reliable execution.** For a structured plan, record dependencies in `implementation-tasks.json`. Check plan approval and task authorization separately. After interruption, inspect the ledger and evidence before repeating a check. [Resume safely](adaptive-work.md#continue-safely).
 5. **Engineering assurance.** Independently check whether retries restore stock only once and whether a failed refund leaves consistent state. Link observations to acceptance criteria. A valid ledger cannot establish these outcomes. [Review the workflow](workflows.md).

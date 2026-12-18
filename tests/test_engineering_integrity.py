@@ -1,0 +1,133 @@
+"""Cross-command freshness contract for ledger-free work."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'runtime'))
+from devflow_runtime.workflow.baseline import preview
+from devflow_runtime.workflow.helpers import close_check, next_step, resume
+
+
+class EngineeringIntegrity(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name).resolve()
+        self.wid = 'BUG-001'
+        work = self.base / 'artifacts/work/BUG-001-demo'
+        (work / 'evidence').mkdir(parents=True)
+        self.src = self.base / 'app.py'
+        self.src.write_text('x=1')
+        self.log = work / 'evidence/t.log'
+        self.log.write_text('PASS')
+        self.req = work / 'requirements.md'
+        self.report = work / 'verification-report.md'
+        meta = '---\nwork_id: BUG-001\nstatus: ACCEPTED\napproval: APPROVED\nsource_refs: []\nowner_skill: devflow-'
+        omitted = {n: {'reason': 'Quick', 'source_refs': ['app.py']} for n in
+                   ('technical-design.md', 'test-specification.md', 'implementation-tasks.json')}
+        self.req.write_text(meta + '''engineering-specify
+---
+## Work identity and scope
+Fix
+## Behavioral specification
+AC-001: One
+## Stage applicability
+```devflow-stage-applicability-json
+''' + json.dumps(omitted) + '''
+```
+## Risks, assumptions and blockers
+None
+## Review and evidence status
+Done
+## Portable handoff
+Ready''')
+        self.report.write_text(meta + '''quality-verify
+---
+## Verification scope
+Quick
+## Executed evidence
+| TEST-001 | AC-001 | PASS | pytest | 0 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t.log |
+## Independent assessment
+Verdict: passed
+Specification assessment: PASS
+Engineering assessment: PASS
+| AC-001 | TEST-001 | ok | PASS | ok |
+## Portable handoff
+Done
+''')
+
+    def blocked(self):
+        self.assertEqual(close_check(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
+        self.assertEqual(next_step(self.base, self.wid)['delivery_status'], 'VERIFICATION_BLOCKED')
+        self.assertEqual(resume(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
+
+    def test_legacy_and_independent_drift(self):
+        self.blocked()
+        block = preview(self.base, self.wid, ['app.py'])['block']
+        self.report.write_text(self.report.read_text() + block + '\n')
+        self.assertEqual(close_check(self.base, self.wid)['status'], 'READY_FOR_HUMAN_MERGE_REVIEW')
+        for path in (self.src, self.log, self.req):
+            original = path.read_text()
+            path.write_text(original + ' changed')
+            self.blocked()
+            path.write_text(original)
+        original = self.report.read_text()
+        self.report.write_text(original.replace('rev1', 'rev2'))
+        self.blocked()
+        self.report.write_text(original + block)
+        self.blocked()
+
+    def test_scope_required(self):
+        for paths in ([], ['../app.py'], [self.report.relative_to(self.base).as_posix()]):
+            with self.assertRaises(ValueError):
+                preview(self.base, self.wid, paths)
+
+    def test_export_plan_and_receipt(self):
+        from devflow_runtime.context.assembly import material_plan
+        from devflow_runtime.context.handoff import create_handoff
+        from devflow_runtime.context.sources import read_source
+        skill = 'devflow-engineering-specify'
+        source = {'path': 'app.py', 'actual_digest': read_source(self.base, 'app.py')[1]}
+        result = {'work_id': self.wid, 'selected_skill': skill, 'mandatory_context_complete': True,
+                  'reuse_plan': {'decisions': [{'role': 'code', 'sources': [source]}]}}
+        plan = material_plan(result)
+        def create():
+            return create_handoff(ROOT, self.base, skill, self.wid, source_plan=plan, persist=False)
+        self.assertEqual(create()['source_refs'][0]['role'], 'code')
+        self.src.write_text('changed')
+        with self.assertRaises(ValueError):
+            create()
+        with self.assertRaises(ValueError):
+            material_plan(dict(result, mandatory_context_complete=False))
+
+    def test_reassessment(self):
+        from devflow_runtime.workflow.router import route
+        elevated = route(risk_flags=['authorization'], signals=['localized'], intent='fix')
+        self.assertEqual((elevated['scope'], elevated['assurance']), ('localized', 'elevated'))
+        self.assertIn('authorization', elevated['safeguards'])
+        self.assertFalse(elevated['omission_review'])
+        self.assertEqual(route(signals=['cross-module'])['scope'], 'broad')
+
+    def test_lightweight_impact_and_reconciliation(self):
+        from devflow_runtime.workflow.impact import analyze
+        block = preview(self.base, self.wid, ['app.py'])['block']
+        self.report.write_text(self.report.read_text() + block)
+        impact = analyze(self.base, self.wid, identifiers=['AC-001', 'REQ-999'])['impact_summary']
+        self.assertIn('id:TEST-001', impact['direct'])
+        self.assertIn('verification:lightweight', impact['possible'])
+        self.assertIn('id:REQ-999', impact['unmapped'])
+        self.assertEqual(close_check(self.base, self.wid, engineering=True)['reconciliation']['status'], 'UNKNOWN')
+
+    def test_lightweight_interruption(self):
+        from devflow_runtime.tasks.execution import RESERVATION
+        block = preview(self.base, self.wid, ['app.py'])['block']
+        self.report.write_text(self.report.read_text() + block)
+        self.assertFalse(resume(self.base, self.wid)['items'][0]['recovery'])
+        pending = self.log.with_name('pending.log')
+        pending.write_bytes(RESERVATION)
+        self.assertEqual(resume(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
+        self.assertEqual(close_check(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
+        self.assertEqual(pending.read_bytes(), RESERVATION)

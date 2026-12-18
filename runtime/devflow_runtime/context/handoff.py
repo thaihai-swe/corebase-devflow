@@ -77,7 +77,9 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
     if source_plan is not None:
         if not isinstance(source_plan, dict) or source_plan.get('work_id') != work_id or source_plan.get('selected_skill') != skill:
             raise ValueError('Source plan must belong to the same work and producing skill')
-        material = source_plan.get('material_sources', [])
+        if 'material_sources' not in source_plan:
+            raise ValueError('Expected material_sources from --source-plan-only')
+        material = source_plan['material_sources']
         if not isinstance(material, list) or len(material) > 128:
             raise ValueError('Expected at most 128 material sources')
         for item in material:

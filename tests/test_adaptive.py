@@ -36,12 +36,12 @@ class AdaptiveTests(unittest.TestCase):
         self.data = copy.deepcopy(SAMPLE_LEDGER)
 
     def test_adaptive(self):
-        self.assertEqual(route('auto')['depth'], 'standard')
-        self.assertEqual(route('auto', signals=['localized'])['depth'], 'lightweight')
-        self.assertEqual(route('auto', ['billing'], ['localized'])['depth'], 'comprehensive')
-        self.assertEqual(route('lightweight', signals=['limited-tests'])['recommended'], 'standard')
-        route_info = route('auto', ['security'], ['unknown-cause', 'architecture'])
-        self.assertEqual(route_info['skills'][0], 'devflow-engineering-investigate')
+        self.assertFalse(route()['omission_review'])
+        self.assertTrue(route(signals=['localized'])['omission_review'])
+        for signal in ('limited-tests', 'external-dependency', 'ambiguous', 'cross-module', 'unknown-cause'):
+            self.assertFalse(route(signals=['localized', signal])['omission_review'])
+        route_info = route(risk_flags=['security'], signals=['unknown-cause', 'architecture'])
+        self.assertEqual(route_info['first_skill'], 'devflow-engineering-investigate')
         self.assertTrue(route_info['conditional_safeguards'])
         self.assertFalse(route_info['next_skill_auto_invoked'])
 
@@ -133,12 +133,21 @@ class AdaptiveTests(unittest.TestCase):
         self.assertNotIn('def reserve(', slim)
         self.assertEqual(len(result['deduplicated']), 2)
 
+    def test_observed_scope(self):
+        from devflow_runtime.workflow.impact import analyze
+        (self.work / 'implementation-tasks.json').write_bytes(dump(self.data))
+        result = analyze(self.root, 'FEAT-001', changed=['src/app.py', 'src/app.py.bak'], task_id='T001')
+        self.assertEqual(result['scope_review']['outside_targets'], ['src/app.py.bak'])
+        self.assertEqual(result['scope_review']['authorship'], 'UNKNOWN')
+
     def test_reference_mutations(self):
         project = self.root / 'orders'
         shutil.copytree(ROOT / 'tests/fixtures/orders', project)
         source = project / 'src/orders.py'
         baseline = source.read_text()
         for old, new, failure in [('', '', ''),
+                                  ('type(qty) is not int', 'not isinstance(qty, int)', 'test_invalid_quantity'),
+                                  ('available>=?', 'available>?', 'test_exact_stock'),
                                   ('(qty, sku)', '(1, sku)', 'test_paid_replay'),
                                   (" AND state='reserved'", '', 'test_shipped'),
                                   ('if paid:', 'if True:', 'test_unpaid'),

@@ -293,6 +293,10 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         return {
             'schema': 'devflow-scripted-feature-v2',
             'context_invoke_transport': flow.context_transport,
+            'context_totals': {scenario: {metric: sum(v[metric] for k, v in flow.context_transport.items()
+                                                      if k.startswith(scenario + ':'))
+                                          for metric in ('calls', 'stdout_bytes')}
+                               for scenario in ('standard', 'lightweight', 'stale_recheck')},
             'basis': 'installed v2 CLI with scripted edit and synthetic approval/evaluation',
             'installed_host_layout': host, 'work_id': flow.work_id, 'cli_calls': flow.cli_calls,
             'required_acceptance_fragments': len(criteria), 'source_sha256': digest(req),

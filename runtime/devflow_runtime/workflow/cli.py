@@ -11,7 +11,7 @@ from ..context.sources import read_source
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
 from .helpers import archive_check, archive_work, close_check, init_work, next_step, resume, set_delta, set_omission, workspace_status
 from .living_specs import apply_delta, preview as delta_preview
-from .router import INTENTS, RISKS, route
+from .router import INTENTS, RISKS, SIGNALS, route
 from .overview import inventory
 
 
@@ -19,20 +19,17 @@ def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('operation', choices=(
-        'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
+        'baseline', 'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work', 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status',
     ))
+    parser.add_argument('--implementation', action='append', default=[])
     parser.add_argument('--project', default='.')
     parser.add_argument('--engineering', action='store_true', help='Review a single work item against declared criteria')
     parser.add_argument('--release', help='Include pre-release evidence for the named release folder')
     parser.add_argument('--module', help='Project-relative directory for targeted inventory')
     parser.add_argument('--work-id')
-    parser.add_argument('--profile', choices=('debug', 'quick', 'standard', 'high-risk', 'full', 'auto',
-                                              'lightweight', 'comprehensive'), default='auto')
     parser.add_argument('--intent', choices=tuple(INTENTS))
-    parser.add_argument('--signal', action='append', default=[], choices=(
-        'localized', 'cross-module', 'ambiguous', 'unknown-cause', 'architecture', 'multi-milestone',
-        'limited-tests', 'external-dependency'))
-    parser.add_argument('--risk', choices=RISKS,
+    parser.add_argument('--signal', action='append', default=[], choices=tuple(SIGNALS))
+    parser.add_argument('--risk', choices=tuple(RISKS),
                         action='append', default=[])
     parser.add_argument('--expected-target')
     parser.add_argument('--type', dest='work_type', choices=('FEAT', 'BUG', 'EN'))
@@ -51,16 +48,18 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         op = args.operation
-        if args.engineering and (op != 'status' or not args.work_id):
-            raise ValueError('--engineering requires status --work-id ID')
-        if args.release is not None and (not args.engineering or not args.release):
+        if args.engineering and (op not in ('status', 'close-check') or not args.work_id):
+            raise ValueError('--engineering requires status or close-check --work-id ID')
+        if args.release is not None and (op != 'status' or not args.engineering or not args.release):
             raise ValueError('--release requires --engineering and a release directory name')
         if args.module is not None and (op != 'inventory' or not args.module):
             raise ValueError('--module requires inventory and a directory')
-        if args.intent and op != 'route':
-            raise ValueError('--intent requires route')
+        if args.implementation and op != 'baseline':
+            raise ValueError('--implementation requires baseline')
+        if (args.intent or args.signal or args.risk) and op != 'route':
+            raise ValueError('--intent, --signal and --risk require route')
         if op == 'route':
-            result = route(args.profile, args.risk, args.signal, args.intent)
+            result = route(risk_flags=args.risk, signals=args.signal, intent=args.intent)
         elif op == 'inventory':
             result = inventory(args.project, args.module)
         elif op == 'status':
@@ -72,7 +71,10 @@ def main(argv=None) -> int:
         else:
             if not args.work_id:
                 raise ValueError('--work-id required')
-            if op == 'resume':
+            if op == 'baseline':
+                from .baseline import preview
+                result = preview(args.project, args.work_id, args.implementation)
+            elif op == 'resume':
                 result = resume(args.project, args.work_id)
             elif op == 'delta-preview':
                 work = resolve_feature_workspace(args.project, args.work_id)
@@ -87,7 +89,7 @@ def main(argv=None) -> int:
             elif op == 'next':
                 result = next_step(args.project, args.work_id)
             elif op == 'close-check':
-                result = close_check(args.project, args.work_id)
+                result = close_check(args.project, args.work_id, engineering=args.engineering)
             elif op == 'archive-check':
                 result = archive_check(args.project, args.work_id)
             elif op == 'archive':
@@ -110,6 +112,9 @@ def main(argv=None) -> int:
                 ts = item.get('tasks') or {}
                 tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
                 lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
+                lines.append(f"verified={ts.get('verified_passed', 0) if ts else 'see report'} | "
+                             f"blocked={ts.get('blocked', 0) if ts else len(item['blockers'])} | "
+                             f"manual={item['recommended_next_manual_skill']} | approval=NOT_EVALUATED")
                 if 'parallel' in item:
                     parallel = item['parallel']
                     lines.append(f"mapped_ac_verified={ts['mapped_acs_verified']}/{ts['mapped_acs']} | "
@@ -125,11 +130,12 @@ def main(argv=None) -> int:
                         'verification: ' + ' '.join(f'{k}={len(v)}' for k, v in report['verification'].items()),
                         f"project_knowledge: changed={len(report['project_knowledge']['changed'])} "
                         f"findings={len(report['project_knowledge']['findings'])}",
+                        f"knowledge_reconciliation={report['reconciliation']['status']}",
                         f"release={report['release']['status']} | next_action={report['next_action']}",
                     ])
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
-                    lines.append(f"verified={ts.get('verified_passed', 0)} | delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")
+                    lines.append(f"delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")
                     for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts',
                                 'task_issues', 'recovery', 'blockers', 'expected'):
                         if item.get(key):

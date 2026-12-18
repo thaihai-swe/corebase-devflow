@@ -42,7 +42,7 @@ Kit documentation is not installed into adopter projects.
 [Evaluation methodology and benchmark catalog](evaluation/README.md)
 
 
-- [Profiles](reference/workflow-profiles.md) · [Diagnostics and lifecycle](reference/diagnostics.md) · [Configuration](guides/installation-and-setup.md#configuration-and-ownership) · [Glossary](reference/repository-layout.md#glossary)
+- [Routing](reference/workflow-routing.md) · [Diagnostics and lifecycle](reference/diagnostics.md) · [Configuration](guides/installation-and-setup.md#configuration-and-ownership) · [Glossary](reference/repository-layout.md#glossary)
 - [Contributor engineering and release](engineering/README.md)
 
 

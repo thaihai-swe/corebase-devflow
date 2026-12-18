@@ -11,6 +11,7 @@ from skill_evaluation import ROOT, inventory
 from devflow_runtime.context.formatters import present, render_slim
 from devflow_runtime.context.handoff import create_handoff, resume_record
 from devflow_runtime.context.retrieval import retrieve_sources
+from devflow_runtime.context.reuse import reuse_plan
 
 
 def profiles(encoder=None):
@@ -107,12 +108,17 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         observed = benchmark(Path(tmp), args.files)
         handoffs = handoff_cost(Path(tmp))
+        bindings = {role: {'paths': ['source-000.md'], 'applicable': True}
+                    for role in ('work_requirements', 'acceptance_criteria')}
+        plan = reuse_plan(ROOT, tmp, 'devflow-engineering-design', 'FEAT-001', {'bindings': bindings})
+        reads = plan['planning_observations']
     workflow = workflow_cost(rows)
-    ok = (all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
+    ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
               for r in handoffs['views']) and workflow['cold_bytes'] <= 31000 and len(rows) == 16 and max(r['entry_bytes'] for r in rows) <= 12288 and
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
           observed['deduplicated'] == 3 and not observed['irrelevant_bodies'] and observed['slim_bytes'] <= 1024)
-    print(json.dumps({'gate': 'PASS' if ok else 'FAIL', 'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
+    print(json.dumps({'gate': 'PASS' if ok else 'FAIL',
+                      'planning_observations': reads, 'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
                       'tokenizer_model': args.model, 'host_tokens': 'NOT_MEASURED'}, indent=2))
     return 0 if ok else 1
 

@@ -112,6 +112,14 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
         blockers.extend(task.get('blockers') or [])
     if isinstance(result.get('reuse_plan'), dict):
         blockers.extend(result['reuse_plan'].get('blockers') or [])
+        roles = {}
+        for item in result['reuse_plan'].get('decisions', []):
+            state = item['decision']
+            group = ('unresolved' if state in ('BLOCK', 'REFRESH') else
+                     'excluded' if state == 'EXCLUDE' else item['necessity'])
+            roles.setdefault(group, []).append(item['role'])
+        if roles:
+            lines.append('# inputs ' + ' '.join(key + '=' + ','.join(values) for key, values in roles.items()))
     if result.get('runtime_metrics', {}).get('continuation_required'):
         lines.append('# continuation required: retrieve remaining selectors or lines before proceeding')
     if blockers:

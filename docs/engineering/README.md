@@ -19,7 +19,7 @@ The first check covers package contracts, the second checks requirements mapping
 
 ## Runtime and routing
 
-Start at `runtime/devflow_runtime/workflow/cli.py` for command handling and `workflow/router.py` in that package for profile decisions. When changing an intent, test uncertain scope, explicit risk and a known local case. Compare CLI JSON with the site advisor generated through `website/scripts/advisor.py`. Routing must not invoke skills.
+Start at `runtime/devflow_runtime/workflow/cli.py` for command handling and `workflow/router.py` in that package for entry points and safeguards. When changing an intent, test uncertain scope, explicit risk and a known local case. Compare CLI JSON with the site advisor generated through `website/scripts/advisor.py`. Routing must not invoke skills.
 
 ## Add a validator
 

@@ -121,7 +121,7 @@ The read-only `check --work-id` combines canonical artifact structure checks, ex
 
 ### Discoverable workflow routes and convergence
 
-`workflow route --profile debug|quick|standard|high-risk|full` returns manually selectable skills. A risk flag retains the debug investigation, adds design, tests and tasks, and escalates quick or standard to high-risk. High-risk routing lists conditional architecture decision and release safeguards. Full includes system architecture and release assessment. The command does not infer risk from the repository. The user/host selects the route, resolves dependencies and records omission decisions using the existing stage-applicability contract. For high-risk work, seek applicable security, data, compatibility and independent approval evidence. Full includes that extra review when risk flags are present. Optional architecture decisions and milestone coordination are invoked separately as applicable, not mandatory output of every full route.
+`workflow route` recommends one manual entry point. Unknown causes require investigation first. Declared risks add independent review, owner authorization and specific safeguards without prescribing a skill sequence.
 
 At stage boundaries, `check --work-id WORK_ID` combines artifact, declared consistency and requirement-delta diagnostics. Missing stages are meaningful progress findings, not always defects. A structurally checked result is not work readiness, a test run, or release approval. Correct upstream conflicts in their owner's scope; never let convergence rewrite plans or verification history.
 
@@ -459,3 +459,25 @@ A skill cannot grant tool permissions. Do not pass untrusted repository strings 
 New dependent reviews include optional `verification.upstream_digest` in schema v2: a digest of the transitive prerequisite IDs, execution revisions and recorded scoped snapshots. A changed baseline invalidates a previously passing review even after the upstream task passes again. Replaying the same archived passing receipt against a changed recorded baseline is rejected. Legacy records without this field still receive live dependency checks but cannot prove historic baseline equality. Upgrade all writers and strict schema readers together before recording new dependent reviews; older closed schemas may reject the field. The field is not a signature or independent approval.
 
 A pending or in-progress task with an unfinished, stale, failed or blocked ancestor is not ready. Explicit blocking remains possible. As before, an implemented prerequisite need not have passed independent review to start dependent implementation; closure still requires current passing reviews. The graph covers declared dependencies only. Revalidate the source after compaction and inspect undeclared impacts separately.
+
+
+## Cross-workflow engineering integrity
+
+- **Evidence:** `workflow/baseline.py` derives an embedded `devflow-verification-baseline-v1` for ledger-free verification. `workflow/helpers.py` uses one lightweight assessment for next, resume and closure. Historical assessments remain readable but do not imply current evidence. A baseline captures reviewed file bytes, not source discovery, reviewer independence, execution or permission. Structured tasks retain their existing execution and verification snapshots.
+- **Routing:** intent, observed scope signals, assurance and safeguards are advisory. Explicit omissions remain separately justified. Reassess when the working assumptions change. No profile executes a skill.
+- **Knowledge:** impact records declared direct links and possible downstream effects separately from unknown boundaries. Optional closure reconciliation reports project-wide source drift and conflicting declarations separately from work blockers.
+- **Context:** reuse planning hashes each distinct path once per operation, preserving separate prior revisions and decisions. Retrieval and mutation guards remain independent. Slim views label applicable, excluded and unresolved roles. Reference-only export does not register delivery. The benchmark retains a fixed five-stage sample for instruction cost regressions, not routing.
+- **Assurance:** path scope is observational, not attribution. Recovery distinguishes linked evidence from unlinked files but never adopts logs or automatically retries a reservation. Pilot review coverage counts recorded outcomes; reviewer independence requires separate evidence.
+
+### Failure corpus
+
+| Failure | Regression location |
+|---|---|
+| Legacy or duplicate baseline; changed requirement, implementation or log | `tests/test_engineering_integrity.py` |
+| Interrupted lightweight check; source-plan drift; risk escalation; unmapped knowledge | `tests/test_engineering_integrity.py` |
+| Changed prerequisite; conflicting knowledge; interrupted task; outside-target file | `tests/test_adaptive.py` |
+| Boolean quantity, exact-stock rejection, wrong stock restoration, shipped order cancellation, unpaid refund, premature commit | `tests/test_adaptive.py` mutation loop against `tests/fixtures/orders` |
+| Stale receipt, conflicting references, oversized response | `tests/test_handoff_views.py` |
+| Invalid exit code, duplicate test, unsafe evidence URL | `tests/test_workflow_and_check.py` |
+
+Use `python3 tools/assess_quality.py --offline-suite` for the offline checks. Live accepted-task evaluation is separate; follow the [pilot guide](../guides/live-pilot-evaluation.md).
