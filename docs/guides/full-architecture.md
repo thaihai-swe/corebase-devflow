@@ -1545,17 +1545,10 @@ For structured work, DevFlow uses one canonical JSON task ledger.
 artifacts/work/{work-id-and-name}/implementation-tasks.json
 ```
 
-Current schema version:
-
-```json
-"2"
-```
-
 A simplified conceptual representation is:
 
 ```json
 {
-  "schema": "2",
   "work_id": "FEAT-001",
   "plan": {
     "revision": 1,
@@ -1980,7 +1973,7 @@ The baseline binds observations of:
 The generated baseline is embedded into the verification report using the dedicated fenced format.
 
 ```text
-devflow-verification-baseline-v1
+devflow-verification-baseline
 ```
 
 If the referenced implementation or evidence changes, the previous passing verification can require review.

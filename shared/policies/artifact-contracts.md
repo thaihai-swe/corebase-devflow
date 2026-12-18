@@ -60,14 +60,11 @@ Use stable IDs, not slugs or filenames, as primary references. New work examples
 - Work FR/NFR and `AC-*` are authored in `requirements.md` by engineering-specify. Link ACs to planned `TEST-*`, implementation `T*` and actual evidence with revisions. AC/test/task IDs are unique within the work item; qualify cross-work references with the work ID and path.
 - Requirements, work items and milestones can have many-to-many links. Do not assume one-to-one cardinality or require milestone membership. Distinguish proposals, approval and measured facts.
 
-## Schema versioning
+## Kit compatibility
 
-CoreBase DevFlow uses explicit `schema_version` fields across all machine-readable contracts (`manifest.json`, `contract.json`, `implementation-tasks.json`, `quality-gates.json`, and pilot observations).
+The kit has one release version. Use stable format names and validate record structure. Preserve existing project records, including historical format markers. Do not infer compatibility or approval from the kit version.
 
-1. **Additive changes (minor):** Adding optional fields or new enum values with safe defaults keeps the same `schema_version`.
-2. **Breaking changes (major):** Removing fields, narrowing types, or changing semantics increments `schema_version` cleanly.
-3. **Zero-dependency persistence:** Canonical task ledgers use `implementation-tasks.json` (schema `"2"`) using Python's standard library only.
-4. **Upgrade safety:** Run `install.sh --target PATH --host HOST --upgrade` to update managed files atomically while preserving project-owned `docs/`, `artifacts/`, `.corebase-devflow/config/`, and `.corebase-devflow/paths.json`.
+**Upgrade safety:** Run `install.sh --target PATH --host HOST --upgrade` to update managed files atomically while preserving project-owned `docs/`, `artifacts/`, `.corebase-devflow/config/`, and `.corebase-devflow/paths.json`.
 
 ## Evidence naming convention
 

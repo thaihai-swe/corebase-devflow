@@ -110,7 +110,7 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
                 suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill {VERIFY} --task-id {action_id} --format slim')
                 break
     return {
-        'schema': 'devflow-task-next-v1',
+        'schema': 'devflow-task-next',
         'delivery_status': delivery, 'verification_states': reviews, 'action_task_id': action_id,
         'recommended_next_manual_skill': skill, 'reason': reason,
         'status': status,
@@ -148,7 +148,7 @@ def task_graph(data: dict, work: Path | str, project: Path | str) -> dict:
             edges.append({'from': dep, 'to': t['id']})
             mermaid_lines.append(f'  {dep} --> {t["id"]}')
     return {
-        'schema': 'devflow-task-graph-v1',
+        'schema': 'devflow-task-graph',
         'status': 'OK',
         'work_id': data['work_id'],
         'plan_approval': data['plan']['approval'],
@@ -191,7 +191,7 @@ def parallel_ready(data, work, project, token='', ready=None, *, recovery=None):
         if len(shared) > 1:
             excluded.update(shared)
             conflicts.append({'target': target, 'tasks': sorted(shared)})
-    return {'schema': 'devflow-parallel-review-v1', 'work_id': data['work_id'], 'expected': token,
+    return {'schema': 'devflow-parallel-review', 'work_id': data['work_id'], 'expected': token,
             'status': 'REVIEW_REQUIRED' if blockers or conflicts else 'ADVISORY',
             'eligible_pending': [] if blockers else [t for t in pending if t not in excluded],
             'blocked_tasks': ready['blocked_tasks'], 'conflicts': conflicts, 'blockers': blockers,

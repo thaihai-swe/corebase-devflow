@@ -293,7 +293,7 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
     if boundary:
         unknown.append('Traversal depth reached; additional dependents may exist')
     return {
-        **scope, 'schema': 'devflow-impact-v2', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
+        **scope, 'schema': 'devflow-impact', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
         'work_id': work_id, 'previous_revision': previous, 'source_snapshot': git_snapshot(root),
         'changed_files': paths, 'changed_ids': sorted(set(identifiers)), 'depth': depth,
         'cross_work_dependents': cross_work,

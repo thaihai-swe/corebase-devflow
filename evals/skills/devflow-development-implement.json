@@ -1,5 +1,5 @@
 {
-  "schema": "devflow-skill-eval-v1",
+  "schema": "devflow-skill-eval",
   "skill": "devflow-development-implement",
   "tool_profile": "code_and_tests",
   "golden_scenarios": [

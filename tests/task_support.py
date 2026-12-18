@@ -1,7 +1,6 @@
 """Shared minimal ledger; deep-copy before modifying."""
 
 SAMPLE_LEDGER = {
-    'schema_version': '2',
     'work_id': 'FEAT-001',
     'plan': {
         'revision': 1,

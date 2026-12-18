@@ -18,7 +18,7 @@ from ..common import (
     shared_dir,
     validate_structure,
 )
-from ..limits import AGENTS_MAX_BYTES, CORE_PROTOCOL_MAX_BYTES, PROCEDURE_MAX_BYTES, SKILL_ENTRY_MAX_BYTES
+from ..limits import CORE_PROTOCOL_MAX_BYTES, PROCEDURE_MAX_BYTES, SKILL_ENTRY_MAX_BYTES
 
 REQUIRED_SKILLS = {
     'devflow-product-discover', 'devflow-product-define',
@@ -170,7 +170,7 @@ def load_contract(kit: Path | str, skill: str) -> dict:
     observed_raw = None
     if (kit_path / 'manifest.json').is_file():
         manifest = bounded_json(project_file(kit_path, 'manifest.json', True))
-        if manifest.get('schema') != 2 or not isinstance(manifest.get('hosts'), dict):
+        if manifest.get('schema') not in ('devflow-manifest', 2) or not isinstance(manifest.get('hosts'), dict):
             raise ValueError('Invalid installed harness manifest')
         project = kit_path.parent
         candidates = []
@@ -331,10 +331,6 @@ def check_package(root: Path | str | None = None) -> list[str]:
     agents_file = root / 'AGENTS.md'
     if not agents_file.is_file():
         failures.append('Missing root AGENTS.md')
-    else:
-        agents_bytes = len(agents_file.read_bytes())
-        if agents_bytes > AGENTS_MAX_BYTES:
-            failures.append(f'AGENTS.md exceeds {AGENTS_MAX_BYTES}-byte always-on budget ({agents_bytes} B)')
     core_protocol = root / 'shared/policies/core-protocol.md'
     if not core_protocol.is_file():
         failures.append('Missing shared/policies/core-protocol.md')

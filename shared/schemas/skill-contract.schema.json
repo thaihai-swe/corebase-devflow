@@ -5,7 +5,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version",
     "skill",
     "tool_profile",
     "entry_command",
@@ -15,7 +14,6 @@
     "handoff"
   ],
   "properties": {
-    "schema_version": { "const": "1" },
     "skill": { "type": "string", "pattern": "^devflow-[a-z]+(?:-[a-z]+)+$" },
     "tool_profile": { "enum": ["read_only", "docs_only", "diagnostics", "code_and_tests"] },
     "entry_command": { "type": "string", "minLength": 10 },

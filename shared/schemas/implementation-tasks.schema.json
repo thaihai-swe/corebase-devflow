@@ -399,11 +399,10 @@
     }
   },
   "required": [
-    "schema_version",
     "work_id",
     "plan",
     "tasks"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CoreBase DevFlow implementation tasks v2"
+  "title": "CoreBase DevFlow implementation tasks"
 }

@@ -75,7 +75,7 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
     folder.mkdir(parents=True, exist_ok=False)
     rel = folder.relative_to(base).as_posix()
     result = {
-        'schema': 'devflow-init-work-v1', 'status': 'CREATED',
+        'schema': 'devflow-init-work', 'status': 'CREATED',
         'work_id': work_id, 'workspace': rel,
         'next_manual_skill': 'devflow-engineering-specify',
         'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',

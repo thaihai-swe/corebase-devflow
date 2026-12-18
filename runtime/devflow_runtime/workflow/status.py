@@ -100,7 +100,7 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
             if action not in item['blockers']:
                 item['blockers'].append(action)
     return {
-        'schema': 'devflow-workspace-status-v2',
+        'schema': 'devflow-workspace-status',
         'status': status,
         'artifacts_root': artifacts_rel,
         'work_count': len(items),

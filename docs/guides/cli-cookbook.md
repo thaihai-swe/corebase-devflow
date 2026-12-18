@@ -70,7 +70,7 @@ corebase-devflow context metrics --selection /tmp/selection.json
 
 ### 4. Canonical task lifecycle (`task`)
 
-Structured work uses `artifacts/work/{work-id-and-name}/implementation-tasks.json` (schema version `"2"`). Every mutating command requires `--expected DIGEST` returned by `show`, `list`, or `validate`.
+Structured work uses `artifacts/work/{work-id-and-name}/implementation-tasks.json`. Every mutating command requires `--expected DIGEST` returned by `show`, `list`, or `validate`.
 
 ```bash
 corebase-devflow task validate --work-id FEAT-001

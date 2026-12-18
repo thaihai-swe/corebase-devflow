@@ -1,4 +1,4 @@
-"""Opt-in CLI telemetry and pilot evaluator v2 tests."""
+"""Opt-in CLI telemetry and pilot evaluator tests."""
 from __future__ import annotations
 
 import json
@@ -13,20 +13,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ApiAndPilotTests(unittest.TestCase):
-    def test_pilot_evaluator_v2_metrics_and_v1_rejection(self):
+    def test_pilot_evaluator_metrics_and_legacy_rejection(self):
         dry = subprocess.run([sys.executable, str(ROOT / 'tools/evaluate_pilot.py'), '--dry-run'],
                              capture_output=True, text=True, check=False)
         self.assertEqual(dry.returncode, 0, dry.stderr)
         report = json.loads(dry.stdout)
-        self.assertEqual(report['schema'], 'devflow-pilot-comparison-v2')
+        self.assertEqual(report['schema'], 'devflow-pilot-comparison')
         first_group = report['matched_groups'][0]
         for metric in ('turns_per_task_median', 'cache_write_overhead_ratio_median', 'output_to_input_cost_share'):
             self.assertIn(metric, first_group['devflow'])
 
         with tempfile.TemporaryDirectory() as tmp:
-            legacy_v1 = Path(tmp) / 'v1.json'
-            legacy_v1.write_text(json.dumps({'schema': 'devflow-pilot-observations-v1', 'runs': []}), encoding='utf-8')
-            bad = subprocess.run([sys.executable, str(ROOT / 'tools/evaluate_pilot.py'), '--input', str(legacy_v1)],
+            legacy = Path(tmp) / 'legacy.json'
+            legacy.write_text(json.dumps({'schema': 'devflow-pilot-observations-v1', 'runs': []}), encoding='utf-8')
+            bad = subprocess.run([sys.executable, str(ROOT / 'tools/evaluate_pilot.py'), '--input', str(legacy)],
                                  capture_output=True, text=True, check=False)
             self.assertNotEqual(bad.returncode, 0)
 

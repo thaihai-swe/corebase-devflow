@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-engineering-investigate",
   "tool_profile": "diagnostics",
   "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-investigate --format slim",

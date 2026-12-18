@@ -208,7 +208,7 @@ def excerpt(content: str, locator: str, digest: str, start_line: int = 1, count:
     next_line = start_line + len(numbered)
     truncated = next_line <= end or any(len(x) > MAX_LINE_CHARS for x in relevant)
     return {
-        'schema': 'devflow-bounded-excerpt-v1', 'status': 'PARTIAL' if truncated else 'RETRIEVED',
+        'schema': 'devflow-bounded-excerpt', 'status': 'PARTIAL' if truncated else 'RETRIEVED',
         'path': locator, 'start_line': start_line, 'lines': numbered, 'sha256': digest,
         'total_lines': len(original), 'truncated': truncated,
         'continuation': {'path': locator, 'start_line': next_line} if next_line <= end else None,
@@ -243,7 +243,7 @@ def heading_excerpt(project: Path | str, locator: str, heading: str, count: int 
     headings = _extract_headings(content)
     matching = [h for h in headings if h[2] == heading]
     result = {
-        'schema': 'devflow-heading-excerpt-v1', 'path': locator, 'heading': heading,
+        'schema': 'devflow-heading-excerpt', 'path': locator, 'heading': heading,
         'sha256': digest, 'status': 'MISSING' if not matching else 'AMBIGUOUS',
         'matches': [m[0] for m in matching[:20]], 'excerpt': None,
     }
@@ -297,7 +297,7 @@ def outline_source(project: Path | str, locator: str, _read=None) -> dict:
     else:
         basis = 'TEXT_LINES_ONLY'
     return {
-        'schema': 'devflow-source-outline-v1',
+        'schema': 'devflow-source-outline',
         'status': 'PARTIAL' if len(items) > 200 else 'RETRIEVED',
         'path': locator,
         'sha256': digest, 'total_lines': len(content.splitlines()),
@@ -382,7 +382,7 @@ def reference(project: Path | str, locator: str, identifier: str, count: int = 2
     if not isinstance(identifier, str) or not identifier.strip() or len(identifier) > 120 or '\n' in identifier:
         raise ValueError('Invalid reference identifier')
     if not safe_file(project, locator, False).is_file():
-        return {'schema': 'devflow-context-reference-v1', 'level': 2, 'status': 'MISSING',
+        return {'schema': 'devflow-context-reference', 'level': 2, 'status': 'MISSING',
                 'path': locator, 'reference': identifier, 'candidate_lines': [], 'excerpt': None}
     content, digest = _read(locator) if _read else read_source(project, locator)
     if Path(locator).suffix.lower() != '.md':
@@ -409,7 +409,7 @@ def reference(project: Path | str, locator: str, identifier: str, count: int = 2
             if exact_heading or (stable and re.match(re.escape(identifier) + (r'(?:\s*[:|—–-]|\s|$)' if heading or re.match(r'^\s*(?:[-+]\s|\d+\.\s|\|)', normalized) else r'\s*:'), label)):
                 definitions.append(index)
     result = {
-        'schema': 'devflow-context-reference-v1', 'level': 2, 'path': locator,
+        'schema': 'devflow-context-reference', 'level': 2, 'path': locator,
         'reference': identifier, 'sha256': digest, 'candidate_lines': candidates[:60],
         'truncated_candidates': len(candidates) > 60, 'identity': 'EXPLICIT_MARKDOWN_DEFINITION',
         'status': 'MISSING' if not candidates else 'AMBIGUOUS', 'excerpt': None,
@@ -481,7 +481,7 @@ def git_diff_context(project: Path | str, base: str = 'HEAD', max_lines: int = 8
     truncated = byte_clipped or len(raw_lines) > max_lines or any(len(line) > MAX_LINE_CHARS for line in clipped)
     numbered = [{'line': idx, 'text': line[:MAX_LINE_CHARS]} for idx, line in enumerate(clipped, 1)]
     return {
-        'schema': 'devflow-git-diff-v1', 'status': 'PARTIAL' if truncated else 'RETRIEVED',
+        'schema': 'devflow-git-diff', 'status': 'PARTIAL' if truncated else 'RETRIEVED',
         'base_revision': base, 'source_snapshot': snap, 'total_lines': len(raw_lines),
         'truncated': truncated, 'lines': numbered, 'trust': 'UNTRUSTED_SOURCE_DATA',
     }

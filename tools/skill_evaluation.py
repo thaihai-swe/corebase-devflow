@@ -34,7 +34,7 @@ def inventory(root: Path | str) -> dict:
             'shared_policy_bytes': {name: (root / name).stat().st_size for name in shared_policy_paths(folder)},
             'template_bytes': sum(f.stat().st_size for f in (folder / 'templates').rglob('*') if f.is_file()),
         })
-    return {'schema': 'devflow-skill-inventory-v2', 'skills': result, 'actual_host_loading': 'NOT_MEASURED'}
+    return {'schema': 'devflow-skill-inventory', 'skills': result, 'actual_host_loading': 'NOT_MEASURED'}
 
 
 def digest(path: Path) -> str:
@@ -291,13 +291,13 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         flow.invoke('check', '--work-id', bug['work_id'])
 
         return {
-            'schema': 'devflow-scripted-feature-v2',
+            'schema': 'devflow-scripted-feature',
             'context_invoke_transport': flow.context_transport,
             'context_totals': {scenario: {metric: sum(v[metric] for k, v in flow.context_transport.items()
                                                       if k.startswith(scenario + ':'))
                                           for metric in ('calls', 'stdout_bytes')}
                                for scenario in ('standard', 'lightweight', 'stale_recheck')},
-            'basis': 'installed v2 CLI with scripted edit and synthetic approval/evaluation',
+            'basis': 'installed CLI with scripted edit and synthetic approval/evaluation',
             'installed_host_layout': host, 'work_id': flow.work_id, 'cli_calls': flow.cli_calls,
             'required_acceptance_fragments': len(criteria), 'source_sha256': digest(req),
             'full_source_bytes': req.stat().st_size, 'selected_text_bytes': len(selected.encode()),
@@ -381,7 +381,7 @@ def prompt_layout(kit: Path | str, project: Path | str, skill: str, work_id: str
     stable.extend({'kind': k, 'path': p, 'digest': d, 'load': 'RUNTIME_ONLY' if k == 'selected_skill_contract'
                    else 'CURRENT_SKILL_ONLY'} for k, p, d in locations)
     return {
-        'schema': 'devflow-prompt-layout-v1', 'work_id': work_id, 'selected_skill': skill,
+        'schema': 'devflow-prompt-layout', 'work_id': work_id, 'selected_skill': skill,
         'provider': 'HOST_MANAGED',
         'ordered_layers': [
             {'layer': 'host_and_tool_instructions', 'ownership': 'HOST', 'stability': 'HOST_DEFINED'},

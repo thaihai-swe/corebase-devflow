@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-development-implement",
   "tool_profile": "code_and_tests",
   "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --format slim",

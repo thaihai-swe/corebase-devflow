@@ -231,7 +231,7 @@ class ExtendedCoverageTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(chk_slim.returncode, 0, chk_slim.stderr)
-            self.assertIn('# devflow-check-v2 | status=STRUCTURALLY_CHECKED', chk_slim.stdout)
+            self.assertIn('# devflow-check | status=STRUCTURALLY_CHECKED', chk_slim.stdout)
             self.assertIn('BROKEN_DOC_LINK', chk_slim.stdout)
 
             wf_slim = subprocess.run(
@@ -360,7 +360,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             (p / w2['workspace'] / 'requirements.md').write_text('# Req\nReferences REQ-001.\n', encoding='utf-8')
 
             delta_block = json.dumps({
-                'schema': 'devflow-requirement-delta-v1',
+                'schema': 'devflow-requirement-delta',
                 'work_id': 'BUG-001',
                 'base_digest': base_sha,
                 'changes': [{

@@ -8,7 +8,6 @@ A project may explicitly create `.corebase-devflow/config/quality-gates.json`. I
 
 ```json
 {
-  "schema_version": "1",
   "gates": [{
     "id": "UNIT",
     "category": "unit",

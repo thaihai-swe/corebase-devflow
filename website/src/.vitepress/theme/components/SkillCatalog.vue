@@ -16,7 +16,7 @@ const skills = [
   { name: 'devflow-engineering-specify', category: 'Engineering', desc: 'Allocate FEAT/BUG/EN work ID and write measurable acceptance criteria.' },
   { name: 'devflow-engineering-design', category: 'Engineering', desc: 'Design interfaces, schemas, contracts, and brownfield compatibility.' },
   { name: 'devflow-engineering-tests', category: 'Engineering', desc: 'Define verification matrix, edge cases, and failure-mode tests.' },
-  { name: 'devflow-development-tasks', category: 'Development', desc: 'Build deterministic JSON task DAG in implementation-tasks.json (v2).' },
+  { name: 'devflow-development-tasks', category: 'Development', desc: 'Build deterministic JSON task DAG in implementation-tasks.json.' },
   { name: 'devflow-development-implement', category: 'Development', desc: 'Execute authorized tasks with TDD discipline and bounded scope.' },
   { name: 'devflow-quality-verify', category: 'Quality', desc: 'Run evidence-backed review and verification gates against ACs.' },
   { name: 'devflow-quality-release', category: 'Quality', desc: 'Assess system-level release readiness and human sign-off checklist.' },

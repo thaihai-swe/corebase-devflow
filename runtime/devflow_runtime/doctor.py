@@ -67,8 +67,8 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
     else:
         try:
             data = json.loads(manifest.read_text(encoding='utf-8'))
-            if data.get('schema') != 2:
-                findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', 'Unsupported manifest schema version',
+            if data.get('schema') not in ('devflow-manifest', 2):
+                findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', 'Unsupported manifest format',
                                         'Reinstall or upgrade via `install.sh --target . --host <host> --upgrade`'))
             owned = data['shared']['files']
             hosts = data['hosts']

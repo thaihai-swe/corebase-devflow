@@ -49,7 +49,7 @@ def init_gates(project: Path | str, stack: str, dest: str = '.corebase-devflow/c
     target = project_file(project, dest, required=False)
     if target.exists():
         raise ValueError('Quality gates file already exists (never overwritten): ' + dest)
-    payload = {'schema_version': '1', 'gates': STACK_TEMPLATES[stack]}
+    payload = {'gates': STACK_TEMPLATES[stack]}
     target.parent.mkdir(parents=True, exist_ok=True)
     raw = (json.dumps(payload, indent=2) + '\n').encode('utf-8')
     store.atomic(target, raw)
@@ -166,7 +166,7 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
     else:
         data, work = _state
     if data is None:
-        return {'schema': 'devflow-quality-v1', 'status': 'BLOCKED',
+        return {'schema': 'devflow-quality', 'status': 'BLOCKED',
                 'reason': 'No canonical task plan; retain bounded small-fix review workflow', 'approval': 'NOT_EVALUATED'}
     missing = missing_sources(base, data, work)
     results, check_indexes, ver_fresh = [], {}, {}
@@ -232,7 +232,7 @@ def evaluate(project: Path | str, work_id: str, locator: str = '.corebase-devflo
     if any(r['status'] == 'FAIL' for r in required):
         status = 'FAIL'
     return {
-        'schema': 'devflow-quality-v1', 'status': status, 'work_id': work_id,
+        'schema': 'devflow-quality', 'status': status, 'work_id': work_id,
         'configuration_sha256': config_hash, 'gates': results, 'missing_sources': missing,
         'plan_approval': data['plan']['approval'], 'approval': 'NOT_EVALUATED',
         'state_mutated': False, 'next_skill_auto_invoked': False,

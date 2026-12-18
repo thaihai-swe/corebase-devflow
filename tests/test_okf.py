@@ -326,7 +326,7 @@ class OkfTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(launcher.returncode, 0, launcher.stderr or launcher.stdout)
-            self.assertIn('# devflow-okf-validate-v1 | status=OKF_CONFORMANT', launcher.stdout)
+            self.assertIn('# devflow-okf-validate | status=OKF_CONFORMANT', launcher.stdout)
             self.assertEqual(len(launcher.stdout.strip().splitlines()), 1, launcher.stdout)
 
 

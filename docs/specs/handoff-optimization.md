@@ -7,7 +7,7 @@
 ## Baseline findings before optimization
 
 - [Handoff policy](../../shared/policies/workflow-and-handoffs.md) allows eight portable fields inline or via a derived receipt. [Receipt creation](../../runtime/devflow_runtime/context/handoff.py) observes files only. It does not establish source authority, semantic completion, actual evidence status, blockers or the suggested manual skill. Without `--source-plan`, an empty `source_refs` means **not supplied**, not zero dependencies. `--validate` appends findings after persistence; the cached receipt is not a validation result.
-- `resume_record` selects `material_sources`, `sources` or `artifact_refs` by fallback. A v1 auto receipt containing both `artifact_refs` and `source_refs` rechecks artifacts only. [Role reuse](../../runtime/devflow_runtime/context/reuse.py) is a different operation; it selects relevant prior sources. Neither an unchanged artifact nor a clean tree proves every required input is current.
+- `resume_record` selects `material_sources`, `sources` or `artifact_refs` by fallback. A legacy auto receipt containing both `artifact_refs` and `source_refs` rechecks artifacts only. [Role reuse](../../runtime/devflow_runtime/context/reuse.py) is a different operation; it selects relevant prior sources. Neither an unchanged artifact nor a clean tree proves every required input is current.
 - `context handoff --create --validate` returns JSON, not a selectable slim view. `--compact-summary` is a separate work snapshot, not a compact rendering of that receipt. Its 1,200-character cap (2,400 for the prompt) cannot guarantee the policy's 300-token claim. Truncation can remove blockers or continuation instructions. Recorded task status is not a freshness check.
 - 17 Markdown templates total 21,757 bytes; their YAML frontmatter including delimiters totals 2,321 bytes (10.7%). All share `type`, `owner_skill`, `status`, `approval`, `sources`. The other two templates are JSON. These are starter sizes, not populated artifact costs. No reason to migrate formats or shorten keys globally.
 
@@ -52,10 +52,10 @@ Names omit `devflow-`. **Inline** means the procedure requests a portable reply;
 | YAML frontmatter + Markdown | Existing parser, ownership, source lineage, document and approval state, authoritative prose | Read metadata once; select relevant headings and exact constraints. Do not repeat the header in chat |
 | Fenced `devflow-context-json` | Optional embedded source record; keep older blocks readable | Prefer references when the same lineage is already present; flag contradictory digests. Avoid embedding a receipt that hashes its own containing file |
 | `devflow-requirement-delta-json`, `devflow-stage-applicability-json` | Preserve base, operations, before/after, rationale, affected references and omission decisions | Changed IDs, reconciliation status and required review; load full changes before approval/apply |
-| `implementation-tasks.json` v2 | One authoritative graph and history | Project one task and applicable prerequisites; no whole-ledger echo. Never shorten a write precondition |
+| `implementation-tasks.json` | One authoritative graph and history | Project one task and applicable prerequisites; no whole-ledger echo. Never shorten a write precondition |
 | Check, verification, authorization and gate JSON | Keep original logs, full digests, scope, revision, actor, decision and dispositions intact | Relevant run and AC IDs, exit codes, failed gates, missing evidence and paths. Reopen originals for verification and validate permissions at mutation |
 | Source plan, assembly and session delta | Keep selectors, roles, authority and delivery state separate from receipt cache | Return required excerpts and unresolved reasons. A reference is not a delivered body; reload after compaction or independent review |
-| Derived `devflow-auto-handoff-v1` JSON | Keep v1 and full hashes, non-authoritative, replaceable | Compact receipt result, not raw arrays; validation status belongs to the current call |
+| Derived `devflow-auto-handoff` JSON | Keep full hashes, non-authoritative, replaceable | Compact receipt result, not raw arrays; validation status belongs to the current call |
 | Portable chat handoff | Eight semantic fields once; no new persistent file | Merge with final reply, not a second YAML/JSON dump. If no shared repository, expand required references explicitly |
 | Compact summary/prompt, workflow resume | Derived snapshots only | Choose one for the purpose: orientation vs recovery. Resolve recovery findings before acting; never replay commands from a prompt |
 
@@ -92,7 +92,7 @@ Rollback: revert skill opt-in to JSON; preserve prior files and safety fixes. Do
 
 ## Implemented behavior and measurements
 
-Receipts retain schema v1 and add `source_coverage`: `NOT_SUPPLIED` for no source plan, `UNKNOWN` for an empty plan or legacy missing coverage, `PARTIAL` for supplied references (not proof of completeness). `LOCALLY_FRESH_AS_CHECKED` refers only to the listed bytes, not semantic completeness. A missing source list in an automatic receipt requires review. Existing non-receipt records remain readable. Full stored receipts are bounded by the same 65,536-byte cache read limit. No historical evidence or task records are migrated.
+Receipts include `source_coverage`: `NOT_SUPPLIED` for no source plan, `UNKNOWN` for an empty plan or legacy missing coverage, `PARTIAL` for supplied references (not proof of completeness). `LOCALLY_FRESH_AS_CHECKED` refers only to the listed bytes, not semantic completeness. A missing source list in an automatic receipt requires review. Existing non-receipt records remain readable. Full stored receipts are bounded by the same 65,536-byte cache read limit. No historical evidence or task records are migrated.
 
 `python3 tools/context_cost.py` generates the temporary fixture above. Measurements below are UTF-8 response bytes before CLI newline, no persistence, validation or billed model execution. Resume includes artifact and source rechecks. Fixture Git state is unknown outside a repository. The slim output reports exceptions and does not substitute for machine JSON.
 

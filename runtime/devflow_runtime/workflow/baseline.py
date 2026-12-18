@@ -37,7 +37,7 @@ def observations(base, work, wid, paths, text):
         remaining -= size
         return 'sha256:' + sha
 
-    return {'schema': 'devflow-verification-baseline-v1', 'work_id': wid,
+    return {'schema': 'devflow-verification-baseline', 'work_id': wid,
             'executed_rows': 'sha256:' + hashlib.sha256(json.dumps(rows).encode()).hexdigest(),
             'requirements': observe(work, 'requirements.md'),
             'implementation': {p: observe(base, p) for p in sorted(set(paths))},
@@ -63,6 +63,8 @@ def baseline_issue(base, work, wid, text):
         old = json.loads(blocks[0])
         if not isinstance(old, dict) or not isinstance(old.get('implementation'), dict):
             return 'Invalid lightweight verification baseline'
+        if old.get('schema') == 'devflow-verification-baseline-v1':
+            old['schema'] = 'devflow-verification-baseline'
         current = observations(base, work, wid, list(old['implementation']), text)
         if current != old:
             changed = [key for key in current if current[key] != old.get(key)]

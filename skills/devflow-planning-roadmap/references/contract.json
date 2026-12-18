@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-planning-roadmap",
   "tool_profile": "docs_only",
   "entry_command": "corebase-devflow context get --file docs/product/product-definition.md --outline --format slim",

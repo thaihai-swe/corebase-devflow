@@ -565,7 +565,7 @@ def validate_bundle(project: Path | str, *, bundle_dir: str | None = None, inclu
     blocks = sum(f['severity'] == MUST_BLOCK for f in findings)
     warns = sum(f['severity'] == SHOULD_WARN for f in findings)
     return {
-        'schema': 'devflow-okf-validate-v1',
+        'schema': 'devflow-okf-validate',
         'okf_spec_target': OKF_VERSION,
         'detected_okf_version': detected_ver,
         'status': 'REVIEW_REQUIRED' if (blocks or (strict and warns)) else 'OKF_CONFORMANT',
@@ -678,7 +678,7 @@ def export_bundle(project: Path | str, output_dir: Path | str, *, include_work: 
 
     validation = validate_bundle(out_root, bundle_dir='.', strict=False, now_utc=now)
     return {
-        'schema': 'devflow-okf-export-v1',
+        'schema': 'devflow-okf-export',
         'okf_version': OKF_VERSION,
         'status': 'EXPORTED',
         'output_dir': str(out_root),
@@ -713,7 +713,7 @@ def main(argv=None) -> int:
             rc = EXIT_REVIEW if result['status'] != 'OKF_CONFORMANT' else EXIT_OK
             if args.format == 'slim':
                 c, s = result['counts'], result['summary']
-                lines = [f'# devflow-okf-validate-v1 | status={result["status"]} | okf={result["detected_okf_version"] or "UNDECLARED"} | concepts={s["concepts"]} blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]}']
+                lines = [f'# devflow-okf-validate | status={result["status"]} | okf={result["detected_okf_version"] or "UNDECLARED"} | concepts={s["concepts"]} blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]}']
                 lines.extend(f'{f["severity"]} | {f["code"]} | {f["path"]} | {f["message"]}' for f in result['findings'] if f['severity'] != INFO)
                 rendered = '\n'.join(lines)
             else:
@@ -723,7 +723,7 @@ def main(argv=None) -> int:
             rc = EXIT_OK
             if args.format == 'slim':
                 v = result['validation']
-                rendered = f'# devflow-okf-export-v1 | status={result["status"]} | okf={result["okf_version"]} | exported={result["exported_concepts"]} | validation={v["status"]} | output={result["output_dir"]}'
+                rendered = f'# devflow-okf-export | status={result["status"]} | okf={result["okf_version"]} | exported={result["exported_concepts"]} | validation={v["status"]} | output={result["output_dir"]}'
             else:
                 rendered = json.dumps(result, indent=2 if args.human else None, separators=None if args.human else (',', ':'), ensure_ascii=False)
         print(rendered)

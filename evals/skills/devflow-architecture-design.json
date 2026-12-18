@@ -1,5 +1,5 @@
 {
-  "schema": "devflow-skill-eval-v1",
+  "schema": "devflow-skill-eval",
   "skill": "devflow-architecture-design",
   "tool_profile": "docs_only",
   "golden_scenarios": [

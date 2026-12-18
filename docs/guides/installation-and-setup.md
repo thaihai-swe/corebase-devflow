@@ -21,7 +21,7 @@ Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-lib
 Skills install into `<host>/skills/`. Shared contracts, the stdlib runtime package (`runtime/devflow_runtime/`), schemas, and POSIX/Windows launchers (`corebase-devflow` and `corebase-devflow.cmd`) install once under `.corebase-devflow/`.
 
 - `.corebase-devflow/manifest.json` records SHA-256 hashes for each registered host and the shared runtime. Unowned or locally modified managed files block upgrades and uninstall instead of being overwritten.
-- `.corebase-devflow/VERSION` stores the installed kit version and schema versions (`corebase-devflow doctor` displays it).
+- `.corebase-devflow/VERSION` stores the installed kit version (`corebase-devflow doctor` displays it).
 - `.corebase-devflow/.gitignore` ignores machine-local overrides (`.corebase-devflow/local.json`) so developer preferences never leak into Git.
 - `.corebase-devflow/paths.json` (optional, committed) overrides default `docs/` and `artifacts/` directories for monorepos or custom layouts.
 - Uninstalling one host preserves `.corebase-devflow/` while another registered host remains installed.

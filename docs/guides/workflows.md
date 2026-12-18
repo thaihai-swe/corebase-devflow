@@ -93,7 +93,7 @@ Every skill requires a separate explicit user invocation. Escalate material secu
 **Use when:** starting a new product without an authoritative project foundation.
 
 1. `devflow-product-discover`: inspect the empty/existing repo, reconcile `docs/project/project-profile.md`, and clarify users, problem, constraints, external dependencies, and open decisions in `docs/product/discovery.md`.
-2. `devflow-product-define`: apply progressive product definition with stable IDs and measurable acceptance criteria (keep V1 scope lean).
+2. `devflow-product-define`: apply progressive product definition with stable IDs and measurable acceptance criteria (keep initial scope lean).
 3. `devflow-architecture-design`: specify boundaries, component decisions, and early quality expectations (`quality init --stack <stack>` when authorized).
 4. Optionally invoke `devflow-planning-roadmap` or `devflow-planning-milestone` to coordinate independent work paths. Neither is required for standalone work.
 5. For each ready slice, use risk-based [six-stage cycle](#standalone-feature-development) and record durable project conventions/lessons via `devflow-system-knowledge` as they stabilize.

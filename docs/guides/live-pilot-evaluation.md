@@ -69,7 +69,7 @@ python3 tools/evaluate_pilot.py --dry-run
 python3 tools/evaluate_pilot.py --input /path/to/observations.json --output /path/to/report.json
 ```
 
-Observations MUST use schema `devflow-pilot-observations-v2`. Each trial row records:
+Observations MUST use schema `devflow-pilot-observations`. Each trial row records:
 - Identity: `run_id`, `scenario`, `task_id`, `baseline_revision`, `rubric_digest`, `environment`, `host_model`, `cache_condition`, `approach` (`baseline | devflow` or `baseline | lightweight | structured`), `status` (`COMPLETE | INCOMPLETE`), `review_outcome` (`ACCEPTED | REJECTED | NOT_REVIEWED`), `attempt_count`.
 - Observations: `acceptance_total`, `acceptance_passed`, `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_tokens`, `cost_usd`, `output_cost_usd`, `elapsed_ms`, `tool_calls`, `turns`, `human_interventions`.
 
@@ -123,7 +123,7 @@ The default is five cases × three repetitions × two methods. Use `--repeats 1`
 1. Freeze all planned pairs before starting. Use a unique `pair_id` per repetition, one `run_id` per arm and the same `project`, scenario, task, baseline revision, rubric digest, environment, host/model and cache condition on both sides. Pin `method_revision` per method. Keep the original roster to detect whole missing pairs. The report cannot discover observations never supplied.
 2. Prepare the owner answer sheet, withheld examples, critical failure list and independent delivery checks. Hash the frozen rubric bytes with SHA-256 and prefix the lowercase digest with `sha256:`. Include common `limits` for cumulative human interventions and billed USD when comparing resource use. Share only the user request and authorized project inputs with the implementing host.
 3. Stop before coding. Freeze a copy of the first spec. Two reviewers predict outcomes independently, reconcile against the rubric and cite the adjudicated record in `audit.spec_evidence`. Record first-review verdicts even if the spec is later corrected. Never proceed through an unresolved blocker merely to finish the trial.
-4. After authorized delivery, a separate reviewer runs withheld checks and reviews scope and follow-up changes. Cite `audit.delivery_evidence`. Record review verdicts as `PASS`, `FAIL` or `NOT_REVIEWED`. References identify external records; the evaluator does not authenticate them. Record actual `attempt_count`, `status`, `review_outcome` and cumulative v2 observations including retries. Keep rejected and incomplete trials. Do not enter a correct safety stop as a successful delivery.
+4. After authorized delivery, a separate reviewer runs withheld checks and reviews scope and follow-up changes. Cite `audit.delivery_evidence`. Record review verdicts as `PASS`, `FAIL` or `NOT_REVIEWED`. References identify external records; the evaluator does not authenticate them. Record actual `attempt_count`, `status`, `review_outcome` and cumulative observations including retries. Keep rejected and incomplete trials. Do not enter a correct safety stop as a successful delivery.
 5. Compare with the original roster and inspect `unmatched_groups`. Missing or mismatched arms suppress paired differences. `all_trials` retains every submitted run. Unknown counts are null, not zero. A missing observation prevents a complete total. Never combine synthetic rehearsal data and live runs.
 
 ### Reviewer rubric

@@ -58,6 +58,6 @@ Hosts and model providers control prompt composition, compaction, and caching; D
 ## Compact and slim retrieval
 
 Default to `--format slim` (with optional `--short-hash` for 12-char SHA-256 display prefixes) on `context get` and `context assemble`:
-- Encodes numbered lines as `[line_number, text]` pairs (`excerpt_line_encoding: number-text-pairs-v1`).
+- Encodes numbered lines as `[line_number, text]` pairs (`excerpt_line_encoding: number-text-pairs`).
 - Prunes empty arrays, `null`, and empty string fields without dropping any status, blocker, digest, or continuation cursor.
 - Applies priority ordering during assembly (`required` inputs → `conditional` inputs → `git_diff` → `on_demand` excerpts) so high-priority contracts are never evicted by low-priority snippets.

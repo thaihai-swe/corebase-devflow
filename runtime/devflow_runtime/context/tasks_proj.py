@@ -102,7 +102,7 @@ def task_context(project: Path | str, work_id: str, task_id: str, preferences: d
     data, task, digest, work = _selection if _selection is not None else task_selection(project, work_id, task_id)
     read = _read or _source_reader(project)
     if data is None:
-        return {'schema': 'devflow-task-context-v1', 'level': 1, 'work_id': work_id, 'task_id': task_id,
+        return {'schema': 'devflow-task-context', 'level': 1, 'work_id': work_id, 'task_id': task_id,
                 'status': 'REVIEW_REQUIRED',
                 'blockers': ['No canonical task plan; use an existing bounded decision or create implementation-tasks.json'],
                 'next_skill_auto_invoked': False}
@@ -159,7 +159,7 @@ def task_context(project: Path | str, work_id: str, task_id: str, preferences: d
     if len(sources) > options['max_sources']:
         continuation.append({'reason': 'Material source references exceed max_sources; raise limit or retrieve by role'})
     return {
-        'schema': 'devflow-task-context-v1', 'level': 1, 'work_id': work_id, 'task_id': task_id,
+        'schema': 'devflow-task-context', 'level': 1, 'work_id': work_id, 'task_id': task_id,
         'status': 'PARTIAL' if continuation else 'RETRIEVED', 'trust': 'UNTRUSTED_SOURCE_DATA',
         'title': task['title'], 'spec': task['spec'], 'expected': digest,
         'plan_revision': data['plan']['revision'], 'approval': data['plan']['approval'],
@@ -232,7 +232,7 @@ def evidence_context(project: Path | str, work_id: str, task_id: str, failed_onl
     unavailable = any(r['source_state'] != 'CURRENT_AS_CHECKED' for r in output)
     missing = check_id is not None and not output
     return {
-        'schema': 'devflow-context-evidence-v1', 'level': 3, 'work_id': work_id, 'task_id': task_id,
+        'schema': 'devflow-context-evidence', 'level': 3, 'work_id': work_id, 'task_id': task_id,
         'status': 'PARTIAL' if partial else 'MISSING' if missing else 'REVIEW_REQUIRED' if unavailable else 'RETRIEVED',
         'trust': 'UNTRUSTED_SOURCE_DATA',
         'checks': output, 'matching_check_count': len(selected_checks), 'truncated': partial,

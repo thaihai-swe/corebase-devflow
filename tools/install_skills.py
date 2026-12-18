@@ -17,7 +17,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
-from devflow_runtime import SCHEMA_VERSIONS, __version__
+from devflow_runtime import __version__
 from devflow_runtime.common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS
 from devflow_runtime.tasks.store import file_lock
 
@@ -137,12 +137,12 @@ def validate_hashmap(root: Path, files: dict, prefix: str) -> None:
 def load_state(root: Path) -> dict:
     path = within(root, MANIFEST)
     if not path.exists():
-        return {'schema': 2, 'kit_version': __version__, 'hosts': {}, 'shared': {'files': {}}}
+        return {'schema': 'devflow-manifest', 'kit_version': __version__, 'hosts': {}, 'shared': {'files': {}}}
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
         raise ValueError('Malformed central manifest: ' + str(exc)) from exc
-    if not isinstance(data, dict) or not {'schema', 'hosts', 'shared'}.issubset(data) or data['schema'] != 2:
+    if not isinstance(data, dict) or not {'schema', 'hosts', 'shared'}.issubset(data) or data['schema'] not in ('devflow-manifest', 2):
         raise ValueError('Unsupported central manifest schema')
     hosts, shared = data['hosts'], data['shared']
     if not isinstance(hosts, dict) or not isinstance(shared, dict) or set(shared) != {'files'}:
@@ -234,7 +234,7 @@ def desired_files(host: str, include_shared: bool = True, host_policy: bool = Tr
                 raise ValueError('Missing or unsafe packaged utility: ' + src)
             files[SHARED_HOME + '/' + dst] = path.read_bytes()
         files[SHARED_HOME + '/.gitignore'] = MANAGED_GITIGNORE
-        version_payload = json.dumps({'kit_version': __version__, 'schemas': SCHEMA_VERSIONS}, indent=2, sort_keys=True) + '\n'
+        version_payload = json.dumps({'kit_version': __version__}, indent=2, sort_keys=True) + '\n'
         files[SHARED_HOME + '/VERSION'] = version_payload.encode('utf-8')
     return files
 

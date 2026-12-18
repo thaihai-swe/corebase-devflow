@@ -31,7 +31,7 @@ class HandoffViews(unittest.TestCase):
 
     def test_source_drift_with_unchanged_artifact(self):
         r = self.receipt()
-        r.pop('source_coverage')  # older v1 cache
+        r.pop('source_coverage')  # older cache
         self.source.write_bytes(b'revised')
         path = self.root / 'receipt.json'
         path.write_text(json.dumps(r))

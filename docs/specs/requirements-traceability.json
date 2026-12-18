@@ -1,5 +1,5 @@
 {
-  "schema": "devflow-requirement-coverage-v1",
+  "schema": "devflow-requirement-coverage",
   "requirements": [
     {
       "requirement_id": "DF-PROD-01",
@@ -221,7 +221,7 @@
     {
       "requirement_id": "DF-KNOW-03",
       "owner_skill": "devflow-system-knowledge",
-      "verification": "tests/test_contracts_and_evals.py: test_agents_always_on_budget_enforced_and_experience_memory_present",
+      "verification": "tests/test_contracts_and_evals.py: test_experience_memory_present",
       "verification_kind": "offline-proxy",
       "limitations": "Checks local structure and controlled fixture behavior, not live model compliance, real token savings, or semantic accuracy. This is a scoped structural or offline proxy; it is not independent proof of full requirement behavior or host-side enforcement. Verification describes available methods, not a guarantee of execution or complete coverage."
     },

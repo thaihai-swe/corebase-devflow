@@ -16,7 +16,7 @@ if __package__:
 else:
     import spec_study
 
-TRIAL_SCHEMA = 'devflow-pilot-observations-v2'
+TRIAL_SCHEMA = 'devflow-pilot-observations'
 TRIAL_FIELDS = (
     'input_tokens', 'output_tokens', 'cached_input_tokens', 'cache_write_tokens',
     'turns', 'cost_usd', 'output_cost_usd', 'elapsed_ms', 'tool_calls',
@@ -50,7 +50,7 @@ def _number(value, field: str):
 def trial_observations(run: dict) -> dict:
     raw = run.get('observations')
     if not isinstance(raw, dict) or set(raw) - set(TRIAL_FIELDS):
-        raise ValueError('Trial observations must use supported v2 measurement fields')
+        raise ValueError('Trial observations must use supported measurement fields')
     observed = {key: _number(raw.get(key), key) for key in TRIAL_FIELDS}
     total = observed['acceptance_total']
     passed = observed['acceptance_passed']
@@ -110,12 +110,12 @@ def summarize_trials(runs: list[dict]) -> dict:
 
 
 def evaluate(data: dict) -> dict:
-    if not isinstance(data, dict) or data.get('schema') != TRIAL_SCHEMA:
+    if not isinstance(data, dict) or data.get('schema') not in (TRIAL_SCHEMA, 'devflow-pilot-observations-v2'):
         raise ValueError(f'Expected schema {TRIAL_SCHEMA}')
     runs = data.get('runs')
     source = data.get('observation_source', 'external')
     if not isinstance(runs, list) or not runs or source not in ('external', 'synthetic'):
-        raise ValueError('Expected nonempty v2 trials and an external or synthetic observation source')
+        raise ValueError('Expected nonempty trials and an external or synthetic observation source')
     if 'competitive_repeats' in data:
         return competitive_report(data)
     arms = data.get('paired_methods')
@@ -196,7 +196,7 @@ def evaluate(data: dict) -> dict:
             }
     return {
         **study,
-        'schema': 'devflow-pilot-comparison-v2',
+        'schema': 'devflow-pilot-comparison',
         'observation_source': source,
         'basis': 'caller-reported external observations; not host-verified',
         'input_trials': len(runs),
@@ -247,7 +247,7 @@ def competitive_report(data):
         if pair['unmatched_groups']:
             raise ValueError('Unmatched conditions for ' + arm)
         comparisons[arm] = {key: pair[key] for key in ('matched_pairs', 'all_trials', 'first_minus_second')}
-    return {'schema': 'devflow-competitive-report-v1', 'input_trials': len(runs), 'competitive_study': study,
+    return {'schema': 'devflow-competitive-report', 'input_trials': len(runs), 'competitive_study': study,
             'observation_source': data.get('observation_source', 'external'), 'comparison_status': 'DESCRIPTIVE_ONLY',
             'independent_review': 'NOT_ESTABLISHED', 'causal_effect': 'NOT_ESTABLISHED',
             'devflow_vs': comparisons}
@@ -282,8 +282,8 @@ def dry_run_fixture() -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--input', help='Path to devflow-pilot-observations-v2 JSON')
-    mode.add_argument('--dry-run', action='store_true', help='Exercise comparator with synthetic v2 data')
+    mode.add_argument('--input', help='Path to devflow-pilot-observations JSON')
+    mode.add_argument('--dry-run', action='store_true', help='Exercise comparator with synthetic data')
     mode.add_argument('--competitive', action='store_true', help='Blank randomized 12-case six-method worksheet')
     mode.add_argument('--pilot', action='store_true', help='Blank exploratory six-case four-method worksheet')
     mode.add_argument('--worksheet', nargs=2, choices=PAIRED_ARMS,

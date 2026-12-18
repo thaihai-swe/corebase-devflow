@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-system-knowledge",
   "tool_profile": "docs_only",
   "entry_command": "corebase-devflow context get --file docs/project/conventions.md --outline --format slim",

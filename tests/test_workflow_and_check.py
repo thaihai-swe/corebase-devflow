@@ -52,7 +52,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
         rc, result = run_mod(module, ['route', '--intent', 'api', '--signal', 'unknown-cause',
                                       '--risk', 'billing', '--risk', 'security', '--risk', 'billing'])
         self.assertEqual(rc, 0, result)
-        self.assertEqual(result['schema'], 'devflow-workflow-route-v4')
+        self.assertEqual(result['schema'], 'devflow-workflow-route')
         self.assertEqual(result['first_skill'], 'devflow-engineering-investigate')
         self.assertEqual(result['risk_flags'], ['billing', 'public-interface', 'security'])
         self.assertCountEqual(result['safeguards'], result['risk_flags'])
@@ -101,7 +101,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
 
             rc, chk = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--work-id', 'BUG-001'])
             self.assertEqual(rc, 0, chk)
-            self.assertEqual(chk['schema'], 'devflow-check-v2')
+            self.assertEqual(chk['schema'], 'devflow-check')
             self.assertEqual(chk['approval'], 'NOT_EVALUATED')
 
             # Unverified work cannot archive yet -> REVIEW_REQUIRED (exit 3)
@@ -128,7 +128,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             req_doc = (
                 '# Req\n\n```devflow-requirement-delta-json\n'
                 + json.dumps({
-                    'schema': 'devflow-requirement-delta-v1',
+                    'schema': 'devflow-requirement-delta',
                     'work_id': 'FEAT-001',
                     'base_digest': base_sha,
                     'changes': [{

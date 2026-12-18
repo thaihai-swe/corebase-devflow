@@ -64,7 +64,7 @@ Rather than wrapping or replacing the coding host (Codex, Claude Code or OpenCod
 ### Decision B: Zero-Dependency Python 3.9+ Runtime
 Adopter repositories span different languages, OSes, and restricted enterprise environments. Writing the entire runtime, installer, contract validator, and offline eval runner in **Python 3.9+ standard library only** eliminates dependency conflicts and keeps installation to a single idempotent command (`install.sh` with `--dry-run`, `--apply`, `--upgrade`, `--validate`, and `--uninstall`).
 
-### Decision C: Canonical JSON Task Ledger (`implementation-tasks.json` v2)
+### Decision C: Canonical JSON Task Ledger (`implementation-tasks.json`)
 Free-form task lists break down when multiple steps or sessions touch the same plan. DevFlow stores structured work under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) with a schema-validated JSON task ledger supporting:
 - Deterministic dependency DAG (`task graph`, `task next`)
 - Compare-and-swap (CAS) updates to prevent silent overwrites

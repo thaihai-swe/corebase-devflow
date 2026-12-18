@@ -1,6 +1,6 @@
 # Canonical task workflow
 
-CoreBase DevFlow stores structured work execution state in one canonical JSON task ledger: `artifacts/work/{work-id-and-name}/implementation-tasks.json` (schema version `"2"`). No third-party dependencies are required.
+CoreBase DevFlow stores structured work execution state in one canonical JSON task ledger: `artifacts/work/{work-id-and-name}/implementation-tasks.json`. No third-party dependencies are required.
 
 ## Ownership and lifecycle
 
@@ -20,7 +20,7 @@ All commands run via `corebase-devflow task <op> --project . --work-id ID`:
 
 | Operation | Purpose & key flags |
 |---|---|
-| `validate` | Validate schema v2, unique IDs, acyclic dependencies, and freshness |
+| `validate` | Validate the task schema, unique IDs, acyclic dependencies, and freshness |
 | `list` | List all tasks with compact status summary |
 | `next` | Identify the next dependency-ready task to execute |
 | `graph` | Render task dependency DAG (`--format json\|ascii\|mermaid`) |

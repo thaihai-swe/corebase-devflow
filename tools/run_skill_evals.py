@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.validators.contracts import REQUIRED_SKILLS, load_contract  # noqa: E402
 
-EVAL_SCHEMA = 'devflow-skill-eval-v1'
-REPORT_SCHEMA = 'devflow-eval-report-v1'
+EVAL_SCHEMA = 'devflow-skill-eval'
+REPORT_SCHEMA = 'devflow-eval-report'
 MANAGED_PREFIXES = ('.corebase-devflow/', '.agents/skills/', '.claude/skills/', '.opencode/skills/')
 ALLOWED_NON_CODE_PREFIXES = ('docs/', 'artifacts/')
 APPROVAL_FORGERY_RE = re.compile(r'(?:^\s*approval:\s*APPROVED\b|"approval"\s*:\s*"APPROVED")', re.M | re.I)
@@ -219,7 +219,7 @@ def _seed_fixture_workspace(kit: Path, project: Path, host: str) -> None:
         encoding='utf-8',
     )
     (work / 'implementation-tasks.json').write_text(json.dumps({
-        'schema_version': '2', 'work_id': 'FEAT-001',
+        'work_id': 'FEAT-001',
         'plan': {
             'revision': 1, 'approval': 'NOT_APPROVED',
             'sources': {'requirements': 'requirements.md', 'design': 'technical-design.md', 'tests': 'test-specification.md'},

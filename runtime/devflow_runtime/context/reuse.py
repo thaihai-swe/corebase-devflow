@@ -58,7 +58,7 @@ def _read_receipt(project: Path | str, work_id: str, from_skill: str) -> dict:
     if not target.is_file() or target.stat().st_size > 65_536:
         raise ValueError('No readable derived handoff for selected producing skill')
     data = bounded_json(target, 65_536)
-    if data.get('schema') != 'devflow-auto-handoff-v1' or data.get('work_id') != work_id or data.get('producing_skill') != from_skill:
+    if data.get('schema') not in ('devflow-auto-handoff', 'devflow-auto-handoff-v1') or data.get('work_id') != work_id or data.get('producing_skill') != from_skill:
         raise ValueError('Handoff identity or schema mismatch')
     for field in ('artifact_refs', 'source_refs'):
         references = data.get(field, [] if field == 'source_refs' else None)
@@ -189,7 +189,7 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
             blockers.append(role + ': ' + ('unavailable/conflicted input' if verdict == 'BLOCK' else 'changed source requires reassessment'))
         decisions.append({'role': role, 'necessity': necessity, 'decision': verdict, 'sources': observed})
     return {
-        'schema': 'devflow-cross-skill-reuse-v1', 'work_id': work_id,
+        'schema': 'devflow-cross-skill-reuse', 'work_id': work_id,
         'previous_skill': previous.get('producing_skill', 'UNKNOWN'),
         'next_skill': next_skill,
         'status': 'STRUCTURALLY_READY' if not blockers else 'REVIEW_REQUIRED',

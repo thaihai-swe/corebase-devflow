@@ -70,7 +70,7 @@ class ContextCostTests(unittest.TestCase):
 
     def test_evidence_slim(self):
         row = {'id': 'C1', 'result': 'FAIL', 'source_state': 'MISSING', 'command': 'verbose command'}
-        result = render_slim({'schema': 'devflow-context-evidence-v1', 'status': 'REVIEW_REQUIRED',
+        result = render_slim({'schema': 'devflow-context-evidence', 'status': 'REVIEW_REQUIRED',
                               'outcome_counts': {'FAIL': 1}, 'task_id': 'T001', 'verification': 'failed',
                               'omitted_check_count': 0, 'checks': [row]})
         self.assertIn('C1 FAIL MISSING', result)

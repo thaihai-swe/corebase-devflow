@@ -9,7 +9,7 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 | `devflow_runtime/common.py` | Path containment, `.corebase-devflow/paths.json` & `local.json` resolution, bounded JSON parsing |
 | `devflow_runtime/errors.py` | Structured `DevFlowError` (`DF_ERR_*`), remediation hints, 3-tier severities (`MUST_BLOCK`/`SHOULD_WARN`/`INFO`), exit codes (`0/1/2/3`), opt-in telemetry (`DEVFLOW_TELEMETRY=1`) |
 | `devflow_runtime/limits.py` | Centralized size, line, depth, and file-budget constants |
-| `devflow_runtime/tasks/` | Schema v2 JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions (`lifecycle.py`), `freshness_details` (`freshness.py`), check capture (`execution.py`), scope/evidence integrity (`evidence.py`), `task` CLI |
+| `devflow_runtime/tasks/` | JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions (`lifecycle.py`), `freshness_details` (`freshness.py`), check capture (`execution.py`), scope/evidence integrity (`evidence.py`), `task` CLI |
 | `devflow_runtime/context/` | Bounded source/outline/symbol/import/git-diff retrieval (`sources.py`, `symbols.py`, `retrieval.py`), priority assembly (`assembly.py`), handoff creation/compaction/embedding (`handoff.py`), metrics (`metrics.py`), 4-verb `context` CLI |
 | `devflow_runtime/validators/` | Skill contracts, handoff graph & parity (`contracts.py`), work artifact validation (`artifacts.py`), inline context checks (`context_records.py`), unified `check` CLI |
 | `devflow_runtime/workflow/` | Intent and safeguard routing (`router.py`), ID-anchored living SRS deltas (`living_specs.py`), cross-work impact (`impact.py`), work helpers (`helpers.py`), inventory and resume diagnostics (`overview.py`, `recovery.py`), `workflow` CLI |
@@ -106,7 +106,7 @@ python3 -m unittest discover -s tests -v
 
 `check --work-id ID --trace` returns task-level ACs, planned tests, changed files, checks, current verification state and archived report links. These are declared links, not proof of semantic coverage. `task next` keeps execution `status` and adds `delivery_status`, `verification_states`, `action_task_id`, `reason` and `recommended_next_manual_skill`. `workflow next` and `workflow status` use the same task projection after prerequisite stages.
 
-Existing v2 ledgers need no conversion. Update callers to name authorization scope, supply explicit report outcomes, and regenerate rework permission for the current task. See [task workflow](../../shared/policies/task-workflow.md) for report columns and recovery.
+Existing supported ledgers need no conversion. Update callers to name authorization scope, supply explicit report outcomes, and regenerate rework permission for the current task. See [task workflow](../../shared/policies/task-workflow.md) for report columns and recovery.
 
 ## Knowledge and recovery
 
@@ -122,10 +122,12 @@ Classified runtime failures include `error_code`, `message`, `scope`, `remediati
 
 ## Adaptive and recovery commands
 
+DevFlow uses one kit version. JSON format names and slim headers no longer have version suffixes. Update consumers that compare those strings. New task ledgers omit `schema_version`; existing supported ledgers remain readable without migration.
+
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
-- `workflow status` and `resume` use `devflow-workspace-status-v2`. Use `applicability` instead of the v1 `stages` presence flags. Check `delivery_status` and blockers for verification, not file presence.
+- `workflow status` and `resume` use `devflow-workspace-status`. Use `applicability` instead of the former `stages` presence flags. Check `delivery_status` and blockers for verification, not file presence.
 - Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. `--format compact`, `--short-hash`, `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
-- Optional `workflow route` returns `devflow-workflow-route-v4`. Read `first_skill`, `considerations` and `safeguards`. Repeat `--signal` and `--risk` for applicable constraints. Unlike v3 there is no `--inspect`, assurance label, omission advice or future skill list. [Inspect sources separately](workflow-routing.md#inspect-relevant-sources).
+- Optional `workflow route` returns `devflow-workflow-route`. Read `first_skill`, `considerations` and `safeguards`. Repeat `--signal` and `--risk` for applicable constraints. There is no `--inspect`, assurance label, omission advice or future skill list. [Inspect sources separately](workflow-routing.md#inspect-relevant-sources).
 - `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
 
 ### Specification readiness and planning coverage

@@ -10,7 +10,7 @@ const props = defineProps({
 const badges = [
   'AI Engineering Harness',
   'Zero-Dep Python 3.9+',
-  'JSON Task Ledger v2',
+  'JSON Task Ledger',
   'Bounded Context Retrieval',
   '16 Explicit Skills',
   'Offline Boundary Evals'

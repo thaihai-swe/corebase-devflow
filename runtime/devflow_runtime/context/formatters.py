@@ -38,7 +38,7 @@ def pack_excerpt_lines(value):
     return value
 
 
-HANDOFF_SCHEMAS = ('devflow-auto-handoff-v1', 'devflow-context-resume-v1')
+HANDOFF_SCHEMAS = ('devflow-auto-handoff', 'devflow-context-resume')
 
 
 def _handoff_view(result):
@@ -51,7 +51,7 @@ def _handoff_view(result):
     lines = [f'HANDOFF {field(work)} | {field(skill)} | {result.get("status", "OBSERVED_FILES_ONLY")}',
              'UNTRUSTED_SOURCE_DATA | approval/evidence NOT_INFERRED',
              'source coverage=' + result.get('source_coverage', 'UNKNOWN')]
-    if result['schema'] == 'devflow-auto-handoff-v1':
+    if result['schema'] == 'devflow-auto-handoff':
         lines.extend('artifact=' + field(row['path']) for row in result['artifact_refs'])
         findings = result.get('validation_findings')
         validation = 'NOT_RUN' if findings is None else f'{len(findings)} findings'
@@ -79,7 +79,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     complete = result.get('mandatory_context_complete')
     if complete is None:
         complete = status in ('RETRIEVED', 'STRUCTURALLY_READY', 'STRUCTURALLY_AVAILABLE')
-    lines = [f'# devflow-slim-v1 | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
+    lines = [f'# devflow-slim | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
     if result.get('work_id'):
         lines.append(f'# work_id={result["work_id"]}' + (f' | skill={result["selected_skill"]}' if result.get('selected_skill') else ''))
     task = result.get('task_context')
@@ -176,7 +176,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                     detail += f',{s["freshness"]}' + (f':{s["stale_after"]}' if s.get('stale_after') else '')
                 parts.append(f'{s.get("path")}({detail})')
             lines.append('# okf_signals=' + ', '.join(parts))
-    elif result.get('schema') == 'devflow-context-evidence-v1':
+    elif result.get('schema') == 'devflow-context-evidence':
         counts = ' '.join(f'{k}={v}' for k, v in result['outcome_counts'].items())
         lines.append(f'# task={result["task_id"]} verification={result["verification"]} {counts} omitted={result["omitted_check_count"]}')
         for row in result['checks']:
@@ -189,7 +189,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                     lines.append(f'{entry["line"]}: {entry["text"]}')
                 if row['excerpt'].get('continuation'):
                     lines.append('# continuation=' + json.dumps(row['excerpt']['continuation']))
-    elif isinstance(result.get('items'), list) and result.get('schema') == 'devflow-source-outline-v1':
+    elif isinstance(result.get('items'), list) and result.get('schema') == 'devflow-source-outline':
         lines.append(f'## {result.get("path")} | basis={result.get("basis")} | sha256={fmt_sha(result.get("sha256", "UNKNOWN"))}')
         for it in result['items']:
             lines.append(f'{it["line"]}: [{it["kind"]}] {it["name"]}')
@@ -230,7 +230,7 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
         rendered = render_slim(result, short_hash=short_hash)
         if len(rendered.encode('utf-8')) > maximum:
             result = {
-                'schema': 'devflow-context-continuation-v1', 'status': 'PARTIAL',
+                'schema': 'devflow-context-continuation', 'status': 'PARTIAL',
                 'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
                 'truncated': True, 'mandatory_context_complete': False,
                 'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
@@ -243,13 +243,13 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
     result = prune_empty(result)
     if effective_fmt == 'compact':
         result = pack_excerpt_lines(result)
-        result['excerpt_line_encoding'] = 'number-text-pairs-v1'
+        result['excerpt_line_encoding'] = 'number-text-pairs'
     encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2 if human else None,
                                        separators=None if human else (',', ':'))
     rendered = encode(result)
     if len(rendered.encode('utf-8')) > maximum:
         result = {
-            'schema': 'devflow-context-continuation-v1', 'status': 'PARTIAL',
+            'schema': 'devflow-context-continuation', 'status': 'PARTIAL',
             'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
             'truncated': True, 'mandatory_context_complete': False,
             'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],

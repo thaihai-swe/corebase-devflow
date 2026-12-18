@@ -1,4 +1,4 @@
-"""Installer v2 (--apply, --upgrade, --validate, --uninstall), VERSION, paths.json, local.json, and doctor --fix-safe tests."""
+"""Installer (--apply, --upgrade, --validate, --uninstall), VERSION, paths.json, local.json, and doctor --fix-safe tests."""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +28,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
             self.assertEqual(res['skill_count'], 16)
-            self.assertTrue((p / '.corebase-devflow/VERSION').is_file())
+            self.assertEqual(json.loads((p / '.corebase-devflow/VERSION').read_text()), {'kit_version': '0.0.1'})
             self.assertTrue((p / '.corebase-devflow/.gitignore').is_file())
             self.assertIn('local.json', (p / '.corebase-devflow/.gitignore').read_text(encoding='utf-8'))
             self.assertTrue((p / '.corebase-devflow/bin/corebase-devflow.cmd').is_file())
@@ -153,7 +153,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             )
             self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
             # local.json default_format=slim produces the compact plain-text envelope
-            self.assertIn('# devflow-slim-v1', run.stdout)
+            self.assertIn('# devflow-slim', run.stdout)
             self.assertIn('Hello', run.stdout)
 
     def test_doctor_project_flag_symlink_guard_manifest_scope_and_host_policy_persistence(self):

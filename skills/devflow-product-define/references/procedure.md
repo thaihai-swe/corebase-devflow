@@ -18,7 +18,7 @@ See SKILL.md.
 ## Decision rules and boundaries
 
 - Preserve user edits in starter files; an empty SRS starter is not an applicable baseline. Never decompose a single feature into coding tasks or approve scope on the user's behalf.
-- Challenge gold-plated or speculative scope (YAGNI): push back with concrete trade-offs and separate V1 must-haves from deferred non-goals rather than accepting every wish as a requirement.
+- Challenge gold-plated or speculative scope (YAGNI): push back with concrete trade-offs and separate initial must-haves from deferred non-goals rather than accepting every wish as a requirement.
 
 ## Output and handoff
 

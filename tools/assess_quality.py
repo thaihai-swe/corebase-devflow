@@ -79,7 +79,7 @@ def assess(root: Path | str) -> dict:
     if unsupported or missing:
         issues.append('Unexpected/missing documentation domains: ' + repr(sorted(unsupported | missing)))
     return {
-        'schema': 'devflow-offline-assessment-v2', 'scope': 'internal-offline-only',
+        'schema': 'devflow-offline-assessment', 'scope': 'internal-offline-only',
         'requirements_defined': len(defined), 'requirements_mapped': len(set(actual) & defined),
         'skill_contracts': len(skills), 'dimensions': DOMAINS, 'findings': issues,
         'structural_status': 'PASS' if not issues else 'FAIL',
@@ -146,14 +146,14 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
                     for item in result['sources']:
                         ex = item['excerpt']
                         lines = ex['lines']
-                        if result.get('excerpt_line_encoding') == 'number-text-pairs-v1':
+                        if result.get('excerpt_line_encoding') == 'number-text-pairs':
                             lines = [{'line': n, 'text': t} for n, t in lines]
                         observed[item['reference']] = (item['status'], lines)
                 if set(observed) != set(ids) or (expected is not None and observed != expected):
                     raise ValueError('Benchmark content or required-ID coverage changed')
                 expected = observed
     return {
-        'schema': 'devflow-transport-benchmark-v2',
+        'schema': 'devflow-transport-benchmark',
         'basis': 'local synthetic fixture; Python subprocess startup included',
         'python_version': sys.version.split()[0], 'repeats_per_strategy': repeats,
         'required_ids': len(ids), 'equivalent_selected_content': True,

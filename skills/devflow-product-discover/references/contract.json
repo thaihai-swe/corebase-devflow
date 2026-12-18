@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-product-discover",
   "tool_profile": "docs_only",
   "entry_command": "corebase-devflow doctor",

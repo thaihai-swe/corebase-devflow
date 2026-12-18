@@ -6,7 +6,7 @@ const scenarios = {
     id: 'feat',
     label: 'FEAT-001 · Feature Gate',
     workflow: 'Artifact-First Feature Workflow',
-    badge: 'Schema v2 Ledger',
+    badge: 'Task Ledger',
     summary: 'Bounded specification, CAS-locked task authorization, TDD implementation, and evidence-backed verification.',
     logs: [
       { tag: 'SKILL', cls: 't-purple', text: '$devflow-engineering-specify -> allocated FEAT-001 under artifacts/work/FEAT-001-jwt-expiry/' },
@@ -35,7 +35,6 @@ const scenarios = {
     receipt: {
       work_id: 'FEAT-001',
       ledger: 'artifacts/work/FEAT-001-jwt-expiry/implementation-tasks.json',
-      schema_version: 2,
       task_id: 'T-002',
       check_command: 'pytest tests/test_jwt_auth.py -v',
       exit_code: 0,
@@ -64,7 +63,7 @@ const scenarios = {
       { kind: 'c', text: '@@ -118,5 +118,8 @@ def validate_task_record(record: dict) -> None:' },
       { kind: 'r', text: '-    if "status" not in record:' },
       { kind: 'r', text: '-        raise ValueError("missing status")' },
-      { kind: 'a', text: '+    required = ("id", "status", "schema_version")' },
+      { kind: 'a', text: '+    required = ("id", "status")' },
       { kind: 'a', text: '+    missing = [k for k in required if k not in record]' },
       { kind: 'a', text: '+    if missing:' },
       { kind: 'a', text: '+        raise ValueError(f"missing task fields: {missing}")' }
@@ -72,7 +71,6 @@ const scenarios = {
     receipt: {
       work_id: 'BUG-001',
       ledger: 'artifacts/work/BUG-001-schema-drift/implementation-tasks.json',
-      schema_version: 2,
       task_id: 'T-004',
       check_command: 'python3 -m unittest tests/test_tasks.py',
       exit_code: 0,

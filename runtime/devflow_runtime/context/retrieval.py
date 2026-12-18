@@ -105,7 +105,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
             continue
         if len(results) >= options['max_sources']:
             return {
-                'schema': 'devflow-context-sources-v1', 'level': 2, 'status': 'PARTIAL',
+                'schema': 'devflow-context-sources', 'level': 2, 'status': 'PARTIAL',
                 'trust': 'UNTRUSTED_SOURCE_DATA',
                 'sources': results, 'deduplicated': excluded, 'truncated': True,
                 'mandatory_context_complete': False, 'selected_excerpt_bytes': used_bytes,
@@ -115,7 +115,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
         excerpt_bytes = len(json.dumps(snippet.get('lines', []), ensure_ascii=False).encode('utf-8'))
         if used_bytes + excerpt_bytes > options['max_context_bytes']:
             return {
-                'schema': 'devflow-context-sources-v1', 'level': 2, 'status': 'PARTIAL',
+                'schema': 'devflow-context-sources', 'level': 2, 'status': 'PARTIAL',
                 'trust': 'UNTRUSTED_SOURCE_DATA',
                 'sources': results, 'deduplicated': excluded, 'truncated': True,
                 'mandatory_context_complete': False, 'budget_exceeded': 'max_context_bytes',
@@ -128,7 +128,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
         used_bytes += excerpt_bytes
     incomplete = any(s != 'RETRIEVED' for s in statuses)
     return {
-        'schema': 'devflow-context-sources-v1', 'level': 2,
+        'schema': 'devflow-context-sources', 'level': 2,
         'status': 'REVIEW_REQUIRED' if incomplete else 'RETRIEVED',
         'trust': 'UNTRUSTED_SOURCE_DATA',
         'sources': results, 'deduplicated': excluded, 'truncated': False,

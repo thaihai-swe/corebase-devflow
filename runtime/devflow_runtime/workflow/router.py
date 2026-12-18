@@ -55,7 +55,7 @@ def route(*, risk_flags=(), signals=(), intent=None) -> dict:
         considerations.append('Review design, coverage and task boundaries; obtain independent review and owner authorization')
     reasons = signals + risks or ['scope unconfirmed']
     return {
-        'schema': 'devflow-workflow-route-v4', 'intent': intent, 'first_skill': first,
+        'schema': 'devflow-workflow-route', 'intent': intent, 'first_skill': first,
         'scope': scope, 'signals': signals, 'risk_flags': risks,
         'considerations': considerations, 'safeguards': safeguards,
         'starting_prompt': f'{first}: {label}. Scope: [describe the change]. Consider: {", ".join(reasons)}. '

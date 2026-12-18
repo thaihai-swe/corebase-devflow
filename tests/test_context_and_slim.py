@@ -108,7 +108,7 @@ class ContextAndSlimTests(unittest.TestCase):
                 '--with-imports', '--format', 'slim', '--short-hash',
             ])
             self.assertEqual(rc, 0, sym_slim)
-            self.assertIn('# devflow-slim-v1', sym_slim['raw'])
+            self.assertIn('# devflow-slim', sym_slim['raw'])
             self.assertIn('def handle(val):', sym_slim['raw'])
 
             # Compact JSON encoding
@@ -117,7 +117,7 @@ class ContextAndSlimTests(unittest.TestCase):
                 '--with-imports', '--format', 'compact',
             ])
             self.assertEqual(rc, 0, sym_compact)
-            self.assertEqual(sym_compact.get('excerpt_line_encoding'), 'number-text-pairs-v1')
+            self.assertEqual(sym_compact.get('excerpt_line_encoding'), 'number-text-pairs')
             self.assertTrue(any('local_imports' in s for s in sym_compact.get('sources', [])))
 
             # Multi-file --section path.md#Heading (9.8)

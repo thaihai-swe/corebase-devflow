@@ -29,7 +29,7 @@ def _check_result(base, findings, strict, **fields):
         counts[finding['severity']] += 1
     blocked = counts[MUST_BLOCK] or (strict and counts[SHOULD_WARN])
     return {
-        'schema': 'devflow-check-v2', **fields,
+        'schema': 'devflow-check', **fields,
         'status': 'REVIEW_REQUIRED' if blocked else 'STRUCTURALLY_CHECKED',
         'project_snapshot': git_snapshot(base), 'counts': counts, 'findings': findings,
         'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
@@ -173,7 +173,7 @@ def main(argv=None) -> int:
             raise ValueError('Provide --work-id, --docs, or both')
         if args.format == 'slim':
             c = result['counts']
-            lines = [f'# devflow-check-v2 | status={result["status"]} | blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]} info={c["INFO"]}']
+            lines = [f'# devflow-check | status={result["status"]} | blocks={c[MUST_BLOCK]} warns={c[SHOULD_WARN]} info={c["INFO"]}']
             if 'knowledge_map' in result:
                 graph = result['knowledge_map']
                 lines.append(f'documents={len(graph["documents"])} edges={len(graph["edges"])}')

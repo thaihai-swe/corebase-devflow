@@ -65,7 +65,7 @@ def _load_seen(project: Path | str, work_id: str, session: str) -> dict:
         path = _seen_path(project, work_id)
         if path.is_file():
             record = bounded_json(path, 65_536)
-            if record.get('schema') != 'devflow-seen-v2' or record.get('session') != session:
+            if record.get('schema') != 'devflow-seen' or record.get('session') != session:
                 return {}
             data = record.get('seen', {})
             return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)}
@@ -78,7 +78,7 @@ def save_seen(project: Path | str, work_id: str, session: str, seen: dict) -> No
     path = _seen_path(project, work_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     trimmed = dict(list(seen.items())[-SEEN_MAX_ENTRIES:])
-    payload = json.dumps({'schema': 'devflow-seen-v2', 'work_id': work_id, 'session': session, 'seen': trimmed},
+    payload = json.dumps({'schema': 'devflow-seen', 'work_id': work_id, 'session': session, 'seen': trimmed},
                          sort_keys=True, separators=(',', ':')).encode()
     if len(payload) <= 65_536:
         atomic_write(path, payload, prefix='.seen-')
@@ -170,7 +170,7 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         if not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', session):
             raise ValueError('Invalid continuation session ID')
         namespace = 'shared' if shared_delta else skill
-        selector_scope = f'v3:{namespace}|lines={limits(preferences)["max_excerpt_lines"]}'
+        selector_scope = f'{namespace}|lines={limits(preferences)["max_excerpt_lines"]}'
         seen_ledger = _load_seen(project, work_id, session)
         ordered_requests, unchanged_keys = [], set()
         for req in all_requests:
@@ -235,7 +235,7 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         'elapsed_ms': round((time.perf_counter() - started) * 1000, 2),
     }
     result = {
-        'schema': 'devflow-context-assembly-v1', 'work_id': work_id, 'selected_skill': skill,
+        'schema': 'devflow-context-assembly', 'work_id': work_id, 'selected_skill': skill,
         'status': 'STRUCTURALLY_READY' if complete else 'REVIEW_REQUIRED',
         'trust': 'UNTRUSTED_SOURCE_DATA',
         'reuse_plan': plan_result, 'retrieval': retrieval,
@@ -312,5 +312,5 @@ def material_plan(result):
             if source['path'] != 'user-request']
     if len(refs) > 128:
         raise ValueError('Source plan exceeds receipt capacity')
-    return {'schema': 'devflow-source-plan-v1', 'work_id': result['work_id'],
+    return {'schema': 'devflow-source-plan', 'work_id': result['work_id'],
             'selected_skill': result['selected_skill'], 'material_sources': refs}

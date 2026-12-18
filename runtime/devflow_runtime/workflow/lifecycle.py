@@ -47,7 +47,7 @@ def close_check(project: Path | str, work_id: str, *, engineering=False) -> dict
         from .overview import reconciliation
         extra['reconciliation'] = reconciliation(run_check_docs(base, knowledge_map=True))
     return {
-        **extra, 'applicability': states, 'schema': 'devflow-close-check-v1',
+        **extra, 'applicability': states, 'schema': 'devflow-close-check',
         'status': 'READY_FOR_HUMAN_MERGE_REVIEW' if not blockers else 'REVIEW_REQUIRED',
         'work_id': work_id, 'blockers': blockers,
         'approval': 'NOT_EVALUATED', 'tests_executed': False, 'state_mutated': False,
@@ -62,7 +62,7 @@ def archive_check(project: Path | str, work_id: str) -> dict:
     artifacts_rel = load_project_paths(base)['artifacts_root']
     dest = f'{artifacts_rel}/archive/{work.name}'
     return {
-        'schema': 'devflow-archive-check-v1',
+        'schema': 'devflow-archive-check',
         'status': 'ELIGIBLE_FOR_ARCHIVE' if not res['blockers'] else 'REVIEW_REQUIRED',
         'work_id': work_id, 'current_path': work.relative_to(base).as_posix(),
         'target_archive_path': dest, 'blockers': res['blockers'],
@@ -90,7 +90,7 @@ def archive_work(project: Path | str, work_id: str, actor: str, apply: bool = Fa
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(src), str(dst))
     return {
-        'schema': 'devflow-archive-v1',
+        'schema': 'devflow-archive',
         'status': 'ARCHIVED',
         'archived': True,
         'work_id': work_id,

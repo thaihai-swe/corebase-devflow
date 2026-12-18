@@ -1,4 +1,4 @@
-"""Version 2 task schema and semantic validation (pure-stdlib JSON)."""
+"""Task schema and semantic validation (pure-stdlib JSON)."""
 from __future__ import annotations
 
 import json
@@ -69,9 +69,9 @@ def validate_changed_file(project: Path | str, ref: str, spec: dict) -> None:
 def validate(data: dict, work_root: Path | str, project_root: Path | str | None = None) -> dict:
     project_root = project_root or work_root
     formal_validate(data)
-    shape(data, ('schema_version', 'work_id', 'plan', 'tasks'), ('migration',))
-    if data['schema_version'] != '2':
-        raise ValueError('Unsupported schema_version; expected string "2"')
+    shape(data, ('work_id', 'plan', 'tasks'), ('migration', 'schema_version'))
+    if 'schema_version' in data and data['schema_version'] != '2':
+        raise ValueError('Unsupported legacy task format')
     if not isinstance(data['work_id'], str) or not re.fullmatch(ID, data['work_id']):
         raise ValueError('Invalid work_id')
     plan = data['plan']

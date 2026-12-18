@@ -1,7 +1,6 @@
 {
   "type": "object",
   "required": [
-    "schema_version",
     "gates"
   ],
   "additionalProperties": false,

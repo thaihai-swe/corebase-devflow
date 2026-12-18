@@ -244,7 +244,7 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
 def revise(data: dict, proposal: dict, project: Path | str, work: Path | str, auth_ref: str) -> None:
     validate(proposal, work, project)
     authorize(data, '*', project, auth_ref, 'revise', PLANNER)
-    if proposal['work_id'] != data['work_id'] or proposal['schema_version'] != data['schema_version']:
+    if proposal['work_id'] != data['work_id'] or proposal.get('schema_version') != data.get('schema_version'):
         raise ValueError('Plan revision cannot change work identity')
     if proposal['plan']['revision'] != data['plan']['revision'] + 1:
         raise ValueError('Plan revision must increment by one')

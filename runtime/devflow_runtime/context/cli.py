@@ -246,7 +246,7 @@ def main(argv=None) -> int:
         output, rendered = present(result, options['max_response_bytes'] - 1, args.human, fmt=fmt, short_hash=short_hash)
         rc = status_exit_code(output)
         size = emit(rendered)
-        if session and delivered and output.get('schema') != 'devflow-context-continuation-v1':
+        if session and delivered and output.get('schema') != 'devflow-context-continuation':
             try:
                 save_seen(args.project, args.work_id, session, delivered)
             except (ValueError, OSError):

@@ -1,5 +1,4 @@
 {
-  "schema_version": "1",
   "skill": "devflow-quality-release",
   "tool_profile": "docs_only",
   "entry_command": "corebase-devflow check --work-id ID",

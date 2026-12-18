@@ -71,7 +71,7 @@ def advise(base, work, work_id, ready, details):
     elif skill == 'human-plan-approval':
         cmd = ready['suggested_commands'][0]
     return {
-        'schema': 'devflow-workflow-next-v1', 'status': 'REVIEW_REQUIRED' if blockers else 'ADVISORY',
+        'schema': 'devflow-workflow-next', 'status': 'REVIEW_REQUIRED' if blockers else 'ADVISORY',
         'delivery_status': delivery, 'action_task_id': action_id, 'applicability': states,
         'work_id': work_id, 'recommended_next_manual_skill': skill, 'reason': reason,
         'suggested_command': cmd, 'blockers': blockers,

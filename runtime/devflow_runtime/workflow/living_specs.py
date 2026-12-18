@@ -35,7 +35,7 @@ def parse_delta(text: str, work_id: str) -> dict | None:
     data = json.loads(blocks[0])
     if (not isinstance(data, dict) or not {'schema', 'work_id', 'base_digest', 'changes'}.issubset(data)
             or set(data) - {'schema', 'work_id', 'base_digest', 'changes', 'reconciliation'}
-            or data['schema'] != 'devflow-requirement-delta-v1' or data['work_id'] != work_id):
+            or data['schema'] not in ('devflow-requirement-delta', 'devflow-requirement-delta-v1') or data['work_id'] != work_id):
         raise ValueError('Invalid delta identity or schema')
     if not isinstance(data['base_digest'], str) or not DIGEST.fullmatch(data['base_digest']):
         raise ValueError('Observed base SRS SHA-256 required')
@@ -107,7 +107,7 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
     srs_path = f'{docs_root}/product/requirements.md'
     current, digest = read_source(project, srs_path)
     result = {
-        'schema': 'devflow-requirement-preview-v2', 'work_id': work_id, 'path': srs_path,
+        'schema': 'devflow-requirement-preview', 'work_id': work_id, 'path': srs_path,
         'observed_digest': digest, 'base_digest': delta['base_digest'],
         'approval': 'NOT_EVALUATED', 'verification': 'NOT_EVALUATED', 'state_mutated': False,
     }
@@ -274,7 +274,7 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
             os.unlink(tmp)
 
     return {
-        'schema': 'devflow-apply-delta-v1',
+        'schema': 'devflow-apply-delta',
         'status': 'APPLIED',
         'applied': True,
         'work_id': work_id,

@@ -65,7 +65,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
         for skill in sorted(REQUIRED_SKILLS):
             data = json.loads((eval_dir / f'{skill}.json').read_text(encoding='utf-8'))
             contract = load_contract(ROOT, skill)
-            self.assertEqual(data['schema'], 'devflow-skill-eval-v1')
+            self.assertEqual(data['schema'], 'devflow-skill-eval')
             self.assertEqual(data['skill'], skill)
             self.assertEqual(data['tool_profile'], contract['tool_profile'])
             self.assertGreaterEqual(len(data['golden_scenarios']), 1)
@@ -102,7 +102,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
         report = json.loads(run.stdout)
-        self.assertEqual(report['schema'], 'devflow-eval-report-v1')
+        self.assertEqual(report['schema'], 'devflow-eval-report')
         self.assertEqual(report['status'], 'PASS')
         self.assertEqual(report['skills_evaluated'], len(REQUIRED_SKILLS))
         self.assertFalse(report['model_executed'])
@@ -159,17 +159,22 @@ class ContractsAndEvalsTests(unittest.TestCase):
                     mock_root, 'devflow-engineering-specify', 'spec-inc-01', 'dup', 'dup',
                 )
 
-    def test_agents_always_on_budget_enforced_and_experience_memory_present(self):
+    def test_experience_memory_present(self):
         knowledge_tpl = (ROOT / 'skills/devflow-system-knowledge/templates/knowledge-record.md').read_text(encoding='utf-8')
         self.assertIn('Experience lessons (Cue / Lesson / Evidence)', knowledge_tpl)
+
+    def test_agents_required_without_size_cap(self):
         with tempfile.TemporaryDirectory() as tmp:
             mock_root = Path(tmp) / 'kit'
             mock_root.mkdir()
             for sub in ('skills', 'shared', 'workspace-assets', 'runtime', 'tools', 'docs'):
                 shutil.copytree(ROOT / sub, mock_root / sub)
-            (mock_root / 'AGENTS.md').write_bytes(b'x' * 9000)
-            failures = check_package(mock_root)
-            self.assertTrue(any('AGENTS.md exceeds' in f for f in failures), failures)
+            guide = mock_root / 'AGENTS.md'
+            missing = check_package(mock_root)
+            self.assertIn('Missing root AGENTS.md', missing)
+            missing.remove('Missing root AGENTS.md')
+            guide.write_text('# Project guidance\n' + 'Preserve user work.\n' * 5000, encoding='utf-8')
+            self.assertCountEqual(check_package(mock_root), missing)
 
     def test_phase3_adversarial_eval_runner_catches_json_forgery_and_unauth_negative_edits(self):
         with tempfile.TemporaryDirectory() as tmp:

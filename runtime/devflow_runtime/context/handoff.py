@@ -104,7 +104,7 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
     coverage = 'NOT_SUPPLIED' if source_plan is None else ('PARTIAL' if sources else 'UNKNOWN')
     result = {
         'source_coverage': coverage,
-        'schema': 'devflow-auto-handoff-v1', 'work_id': work_id,
+        'schema': 'devflow-auto-handoff', 'work_id': work_id,
         'producing_skill': skill, 'artifact_refs': artifacts, 'source_refs': sources,
         'output_status': 'OBSERVED_FILES_ONLY', 'approval': 'NOT_INFERRED',
         'semantic_sufficiency': 'NOT_EVALUATED', 'execution_evidence': 'NOT_INFERRED',
@@ -176,7 +176,7 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
             if len(text + line) <= COMPACT_SUMMARY_MAX_CHARS:
                 text += line
     res = {
-        'schema': 'devflow-compact-summary-v1', 'status': 'REVIEW_REQUIRED' if incomplete or observation['status'] == 'REVIEW_REQUIRED' else 'RETRIEVED',
+        'schema': 'devflow-compact-summary', 'status': 'REVIEW_REQUIRED' if incomplete or observation['status'] == 'REVIEW_REQUIRED' else 'RETRIEVED',
         'trust': 'UNTRUSTED_SOURCE_DATA', 'truncated': incomplete, 'blocker_count': len(blockers),
         'work_id': work_id, 'summary': text, 'char_count': len(text),
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
@@ -191,7 +191,7 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
 def resume_record(project: Path | str, record: dict, kit: Path | str | None = None) -> dict:
     if not isinstance(record, dict):
         raise ValueError('Record must be an object')
-    auto = record.get('schema') == 'devflow-auto-handoff-v1'
+    auto = record.get('schema') in ('devflow-auto-handoff', 'devflow-auto-handoff-v1')
     coverage = 'UNKNOWN'
     missing_plan = False
     if auto:
@@ -262,7 +262,7 @@ def resume_record(project: Path | str, record: dict, kit: Path | str | None = No
     reused = list(dict.fromkeys(r['path'] for r in results if r['path'] not in unsafe))
     recheck = bool(unsafe) or not results or snap['working_tree'] != 'CLEAN' or missing_plan
     return {
-        'schema': 'devflow-context-resume-v1', 'trust': 'UNTRUSTED_SOURCE_DATA',
+        'schema': 'devflow-context-resume', 'trust': 'UNTRUSTED_SOURCE_DATA',
         'work_id': record.get('work_id', 'UNKNOWN'),
         'selected_skill': record.get('selected_skill', record.get('producing_skill', 'UNKNOWN')),
         'source_coverage': coverage, 'source_rechecks': results, 'reusable_source_refs': reused, 'source_snapshot': snap,

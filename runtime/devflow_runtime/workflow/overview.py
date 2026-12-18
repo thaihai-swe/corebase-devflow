@@ -38,7 +38,7 @@ def inventory(project, module=None):
                     observed[group].append(ref)
             except (ValueError, OSError):
                 unknown.append(ref)
-    return {'schema': 'devflow-inventory-v1', 'observed': observed, 'unknown': unknown,
+    return {'schema': 'devflow-inventory', 'observed': observed, 'unknown': unknown,
             'not_observed': [k for k, values in observed.items() if not values],
             'scope': ('Known root markers only' if not module else 'Known markers under ' + module)
                      + '; confirm owners, commands and boundaries from source.',
