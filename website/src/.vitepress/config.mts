@@ -84,6 +84,7 @@ export default defineConfig({
           items: [
             { text: 'What Makes DevFlow Different?', link: '/docs/guides/what-makes-devflow-different' },
             { text: 'Architecture Overview', link: '/docs/guides/architecture-overview' },
+            { text: 'Full Architecture, Design & Workflow', link: '/docs/guides/full-architecture' },
             { text: 'Specification-Driven Development', link: '/docs/guides/specification-driven-development' },
             { text: 'Adaptive Work', link: '/docs/guides/adaptive-work' },
             { text: 'Workflow Playbook', link: '/docs/guides/workflows' },

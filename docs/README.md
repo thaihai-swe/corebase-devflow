@@ -8,7 +8,7 @@
 
 | Goal | Guide |
 |---|---|
-| Understand the product | [Introduction](guides/introduction.md) · [Architecture](guides/architecture-overview.md) |
+| Understand the product | [Introduction](guides/introduction.md) · [Architecture](guides/architecture-overview.md) · [Full architecture, design and workflow](guides/full-architecture.md) |
 | Set up a host | [Compatibility](guides/hosts/README.md) · [Installation](guides/installation-and-setup.md) · [Troubleshooting](guides/troubleshooting.md) |
 | Work on existing software | [Living knowledge](guides/living-knowledge.md) · [Context](guides/context-and-memory.md) |
 | Define a change | [Write a request](guides/writing-effective-inputs.md) · [Specification](guides/specification-driven-development.md) · [Decide what applies](guides/adaptive-work.md) |
