@@ -52,12 +52,13 @@ class WorkflowAndCheckTests(unittest.TestCase):
         rc, result = run_mod(module, ['route', '--intent', 'api', '--signal', 'unknown-cause',
                                       '--risk', 'billing', '--risk', 'security', '--risk', 'billing'])
         self.assertEqual(rc, 0, result)
-        self.assertEqual(result['schema'], 'devflow-workflow-route-v3')
+        self.assertEqual(result['schema'], 'devflow-workflow-route-v4')
         self.assertEqual(result['first_skill'], 'devflow-engineering-investigate')
         self.assertEqual(result['risk_flags'], ['billing', 'public-interface', 'security'])
         self.assertCountEqual(result['safeguards'], result['risk_flags'])
-        self.assertEqual([item['skill'] for item in result['conditional_safeguards']],
-                         ['devflow-architecture-decision', 'devflow-quality-release'])
+        self.assertNotIn('conditional_safeguards', result)
+        self.assertTrue(any('owner authorization' in s for s in result['considerations']))
+        self.assertEqual(run_mod(module, ['route', '--inspect', 'orders.py'])[0], 2)
         self.assertFalse(result['next_skill_auto_invoked'])
         self.assertTrue({'requested', 'recommended', 'depth', 'skills', 'reassessment'}.isdisjoint(result))
         for flag in ('--profile', '--previous-profile'):

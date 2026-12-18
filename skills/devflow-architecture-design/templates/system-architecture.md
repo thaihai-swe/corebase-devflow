@@ -40,5 +40,5 @@ approval: NOT_APPROVED
 - Authorized architecture review and evaluated revision: NOT_APPROVED
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design`
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
+- Suggested next manual skill: none unless justified

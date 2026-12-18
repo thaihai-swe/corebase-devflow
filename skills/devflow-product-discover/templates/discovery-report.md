@@ -26,5 +26,5 @@ For targeted brownfield work, use separate finding rows for the behavior trace a
 |---|---|---|---|
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-product-define` or `devflow-engineering-specify`
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
+- Suggested next manual skill: none unless justified

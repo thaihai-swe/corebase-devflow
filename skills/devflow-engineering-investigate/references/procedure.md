@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `--from-incident PATH` if the user supplied an incident file). Otherwise use the skill entry once.
+If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `--from-incident PATH` if the user supplied an incident file).
 
 ## Work method
 

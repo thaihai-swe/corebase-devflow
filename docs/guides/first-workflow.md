@@ -1,6 +1,6 @@
 # Your first workflow: specify one retry
 
-Use the disposable orders project from [workshop step 1](workshop.md). Run the five baseline checks first. If they fail, resolve the setup before asking an agent to change anything.
+Use the disposable orders project from [workshop step 1](workshop.md). Run the supplied baseline checks first. If they fail, resolve the setup before asking an agent to change anything.
 
 1. Open the temporary project in your [host](hosts/README.md). Without a host, do the comparison on paper.
 2. Select `devflow-engineering-specify` and ask: “Use docs/requirements.md. Specify a repeated paid cancellation. Limit edits to this work’s specification. Do not implement.”

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the skill entry once. Inspect `docs/project/memory/index.md` (or legacy `INDEX.md`) if present.
+Inspect `docs/project/memory/index.md` (or legacy `INDEX.md`) if present.
 
 ## Work method
 

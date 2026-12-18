@@ -94,10 +94,11 @@ class HandoffViews(unittest.TestCase):
             self.assertLess(len(text.encode()), 2048)
 
     def test_summary_does_not_truncate_recovery(self):
-        task = {'id': 'T001', 'execution': {'status': 'blocked', 'blockers': ['界'*2000, 'review needed']},
-                'verification': {'status': 'not_run'}}
-        data = {'tasks': [task], 'plan': {'approval': 'APPROVED'}}
-        with patch('devflow_runtime.context.handoff.load_work', return_value=(data, None, None)):
+        observation = {'status': 'REVIEW_REQUIRED', 'git': {'revision': 'UNKNOWN', 'working_tree': 'UNKNOWN'},
+                       'items': [{'work_id': 'FEAT-001', 'path': 'artifacts/work/FEAT-001-example',
+                                  'delivery_status': 'BLOCKED', 'reason': 'Check task', 'applicability': {},
+                                  'blockers': ['界'*2000, 'review needed']}]}
+        with patch('devflow_runtime.workflow.status.resume', return_value=observation):
             r = compact_summary(self.root, 'FEAT-001', as_prompt=True)
         self.assertEqual(r['status'], 'REVIEW_REQUIRED')
         self.assertLessEqual(len(r['summary']), 1200)

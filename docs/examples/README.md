@@ -34,7 +34,7 @@ python3 -m unittest discover -s tests -p 'check_*.py' -v
 
 ## Change boundaries safely
 
-**Refactor — `devflow-engineering-design`.** “Extract stock restoration without changing behavior.” Capture the five baseline observations. Keep transaction ownership in the caller. Compare pre/post results and inspect the failure path for an early commit. Reject a refactor that breaks rollback even if successful calls match.
+**Refactor — `devflow-engineering-design`.** “Extract stock restoration without changing behavior.” Capture the baseline behavior and side effects. Keep transaction ownership in the caller. Compare pre/post results and inspect the failure path for an early commit. Reject a refactor that breaks rollback even if successful calls match.
 
 **API change — `devflow-engineering-design`.** “Rename the order identifier in a proposed event.” List consumers and supported versions. Agree on an overlap period or a versioned contract. Run old and new payloads through each reader. Keep the old field until its owner confirms migration.
 

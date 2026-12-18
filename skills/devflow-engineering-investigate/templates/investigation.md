@@ -32,5 +32,5 @@ approval: NOT_APPROVED
 - Proposed regression oracle (expected vs. observed): UNKNOWN
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-engineering-specify` or `devflow-engineering-tests`
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
+- Suggested next manual skill: none unless justified

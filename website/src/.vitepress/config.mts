@@ -60,13 +60,18 @@ export default defineConfig({
         {
           text: 'Start Here',
           items: [
-            { text: 'Documentation Index', link: '/docs/' },
-            { text: 'Introduction', link: '/docs/guides/introduction' },
             { text: 'Quickstart (5-min)', link: '/docs/quickstart' },
+            { text: 'Walk Through a Change', link: '/docs/guides/first-workflow' },
+            { text: 'Start a Change', link: '/#advisor' },
+            { text: 'Documentation Index', link: '/docs/' },
+          ],
+        },
+        {
+          text: 'Setup and Training',
+          items: [
+            { text: 'Introduction', link: '/docs/guides/introduction' },
             { text: 'Installation & Setup', link: '/docs/guides/installation-and-setup' },
             { text: 'Host Compatibility', link: '/docs/guides/hosts/' },
-            { text: 'Start a Change', link: '/#advisor' },
-            { text: 'Walk Through a Change', link: '/docs/guides/first-workflow' },
             { text: 'Writing Effective Inputs', link: '/docs/guides/writing-effective-inputs' },
             { text: 'Troubleshooting', link: '/docs/guides/troubleshooting' },
             { text: 'Hands-on Workshop', link: '/docs/guides/workshop' },

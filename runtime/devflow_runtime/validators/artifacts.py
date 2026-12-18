@@ -34,6 +34,13 @@ def frontmatter(text: str) -> dict | None:
     return meta
 
 
+def document_facts(text):
+    """Parse facts once; callers decide applicability and approval policy."""
+    meta = frontmatter(text)
+    normalized = {k.lower(): v for k, v in (meta or {}).items()}
+    return meta, document_status(text, metadata=normalized), normalized.get('approval'), document_placeholders(text)
+
+
 def load_artifact_headings() -> dict:
     spec_path = shared_dir() / 'schemas' / 'artifact-headings.json'
     if spec_path.is_file():
@@ -64,7 +71,7 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     return omissions
 
 
-def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False, review=None) -> list[dict]:
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False, review=None, observed=None) -> list[dict]:
     base = Path(root).resolve()
     findings = []
 
@@ -120,8 +127,11 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                 task_data, _ = load_task_file(f, base)
                 if task_data['work_id'] != work_id:
                     raise ValueError('Task ledger work ID differs from selected work')
+                if observed is not None:
+                    observed['ledger'] = task_data
+                cache = {}
                 for task in task_data['tasks']:
-                    is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work))
+                    is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work), _cache=cache)
                     if trace is not None:
                         trace.append({'task_id': task['id'], 'ac': task['spec']['ac'], 'tests': task['spec']['tests'],
                                       'changed_files': task['execution']['changed_files'],
@@ -138,7 +148,7 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
             continue
         t = planning if name == 'requirements.md' and planning is not None else f.read_text(encoding='utf-8')
         texts[name] = t
-        meta = frontmatter(t)
+        meta, status, _, placeholders = document_facts(t)
         if meta is None:
             record(SHOULD_WARN, rel, 'Missing YAML frontmatter metadata', 'MISSING_FRONTMATTER')
         else:
@@ -150,8 +160,7 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
         for heading in expected_headings.get(name, []):
             if not re.search(r'^##\s+' + re.escape(heading) + r'\s*$', t, re.M):
                 record(SHOULD_WARN, rel, 'Missing expected section heading: ## ' + heading, 'MISSING_HEADING')
-        status = document_status(t)
-        unfinished = status == 'NOT_STARTED' or document_placeholders(t)
+        unfinished = status == 'NOT_STARTED' or placeholders
         if unfinished and status in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
             record(MUST_BLOCK, rel, 'Accepted artifact still contains template placeholders', 'PLACEHOLDER_IN_ACCEPTED')
         elif unfinished:

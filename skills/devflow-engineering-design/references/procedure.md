@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the skill entry once.
+See SKILL.md.
 
 ## Work method
 
@@ -29,4 +29,4 @@ Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/t
 - [ ] Design-to-AC mapping covers all in-scope behavior or records blockers.
 - [ ] Existing source signatures are verified (`OBSERVED`) rather than assumed.
 - [ ] `promote_to_adr` is explicitly evaluated (`true` or `false`); negative/security/recovery seams are defined.
-- [ ] Complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Apply shared completion checks.

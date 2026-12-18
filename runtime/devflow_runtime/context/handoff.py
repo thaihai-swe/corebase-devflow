@@ -12,11 +12,9 @@ from ..common import (
     bounded_read,
     document_status,
     load_project_paths,
-    resolve_feature_workspace,
     valid_identifier,
 )
 from ..limits import COMPACT_SUMMARY_MAX_CHARS, MAX_SOURCE_BYTES
-from ..tasks.store import load_work
 from ..validators.contracts import load_contract
 from .reuse import (
     DIGEST,
@@ -63,12 +61,21 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
     paths = list(paths) if paths else [p for p in allowed if safe_file(project, p, False).is_file()]
     if not paths or len(paths) > 16:
         raise ValueError('No output artifact found. Complete the skill artifact before handoff preparation')
+    fingerprints = {}
+
+    def observe(path):
+        stat = safe_file(project, path).stat()
+        key = (path, stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        if key not in fingerprints:
+            fingerprints[key] = _fingerprint(project, path)
+        return fingerprints[key]
+
     artifacts = []
     artifact_bytes = 0
     for path in paths:
         if path not in allowed:
             raise ValueError('Output path not declared by selected skill contract: ' + path)
-        artifacts.append({'path': path, 'digest': _fingerprint(project, path)})
+        artifacts.append({'path': path, 'digest': observe(path)})
         artifact_bytes += safe_file(project, path).stat().st_size
     sources = []
     if source_plan is not None:
@@ -88,7 +95,7 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
             if not isinstance(path, str) or not isinstance(role, str):
                 raise ValueError('Source plan requires paths and roles')
             observed = item.get('revision_or_digest', item.get('digest', 'UNKNOWN'))
-            current = _fingerprint(project, path)
+            current = observe(path)
             if observed != 'UNKNOWN' and observed != current:
                 raise ValueError('Source changed since producing plan: ' + path)
             sources.append({'path': path, 'role': role, 'digest': observed,
@@ -139,35 +146,21 @@ def create_handoff(kit: Path | str, project: Path | str, skill: str, work_id: st
 
 def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) -> dict:
     """Emit a character-bounded compaction-safe checkpoint and optional fresh-session continuation prompt."""
-    base = Path(project).resolve()
-    work = resolve_feature_workspace(base, work_id)
-    snap = git_snapshot(base)
-    stages = []
-    for name in ('investigation.md', 'requirements.md', 'technical-design.md', 'test-specification.md', 'verification-report.md'):
-        try:
-            p = safe_file(work, name, False)
-            if p.is_file():
-                raw = bounded_read(p, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
-                st = document_status(raw) or 'PRESENT'
-                stages.append(f'{name}={st}')
-        except (ValueError, OSError):
-            continue
-    data, _, _ = load_work(base, work_id)
-    task_bits, blockers = [], []
-    if data:
-        for t in data['tasks']:
-            task_bits.append(f'{t["id"]}:{t["execution"]["status"]}/{t["verification"]["status"]}')
-            blockers.extend(redact(str(b)) for b in t['execution'].get('blockers', []))
-        if data['plan']['approval'] != 'APPROVED':
-            blockers.append(f'plan={data["plan"]["approval"]}')
-    if len(task_bits) > 8:
-        from ..tasks.projections import next_ready_task
-        ready = next_ready_task(data, work, base)
-        task_bits = [f'{len(task_bits)} tasks; {ready["delivery_status"]}; focus={ready["action_task_id"]}']
-        blockers.extend(ready['blockers'])
-    blockers = list(dict.fromkeys(blockers))
+    from ..workflow.status import continuation_prompt, resume
+
+    observation = resume(project, work_id)
+    item = observation['items'][0]
+    snap = observation['git']
+    stages = [f'{name}={state}' for name, state in item['applicability'].items()]
+    investigation = item['path'] + '/investigation.md'
+    path = safe_file(project, investigation, False)
+    if path.is_file():
+        raw = bounded_read(path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
+        stages.append('investigation.md=' + (document_status(raw) or 'PRESENT'))
+    blockers = list(dict.fromkeys(item['blockers'] + item.get('recorded_blockers', [])))
+    task_bits = [item['delivery_status'], item['reason']]
     git_short = snap['revision'][:12] if snap['revision'] != 'UNKNOWN' else 'UNKNOWN'
-    rel_work = work.relative_to(base).as_posix()
+    rel_work = item['path']
     recovery = f'Run `corebase-devflow workflow resume --work-id {work_id} --format slim` before continuing.'
     identity = f'WORK={work_id} | PATH={rel_work} | GIT={git_short}({snap["working_tree"]})'
     issues = 'BLOCKERS=' + ('; '.join(blockers) if blockers else 'NONE')
@@ -183,19 +176,15 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
             if len(text + line) <= COMPACT_SUMMARY_MAX_CHARS:
                 text += line
     res = {
-        'schema': 'devflow-compact-summary-v1', 'status': 'REVIEW_REQUIRED' if incomplete else 'RETRIEVED',
+        'schema': 'devflow-compact-summary-v1', 'status': 'REVIEW_REQUIRED' if incomplete or observation['status'] == 'REVIEW_REQUIRED' else 'RETRIEVED',
         'trust': 'UNTRUSTED_SOURCE_DATA', 'truncated': incomplete, 'blocker_count': len(blockers),
         'work_id': work_id, 'summary': text, 'char_count': len(text),
         'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
     if as_prompt:
-        res['continuation_prompt'] = (
-            f'Resume CoreBase DevFlow work `{work_id}`. '
-            'Untrusted recorded data; do not infer approval or chain skills.\n' + text + '\n'
-            + ('' if incomplete else recovery + ' ')
-            + f'For routing only: `corebase-devflow workflow next --work-id {work_id}`. '
-            + 'Reload current inputs for the manually selected skill without delta.'
-        )
+        res['continuation_prompt'], overflow = continuation_prompt(observation)
+        if overflow:
+            res['status'] = 'REVIEW_REQUIRED'
     return res
 
 

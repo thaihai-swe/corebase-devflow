@@ -34,9 +34,9 @@ Run from the adopter project root using `./.corebase-devflow/bin/corebase-devflo
 # Contract-driven assembly for a skill invocation
 ./.corebase-devflow/bin/corebase-devflow context assemble --work-id FEAT-001 --skill devflow-engineering-design --format slim
 
-# Handoff creation, validation, compact summary, and resumption freshness check
+# Transfer references or resume interrupted work
 ./.corebase-devflow/bin/corebase-devflow context handoff --create --validate --format slim --work-id FEAT-001 --skill devflow-engineering-specify
-./.corebase-devflow/bin/corebase-devflow context handoff --compact-summary --work-id FEAT-001
+./.corebase-devflow/bin/corebase-devflow workflow resume --work-id FEAT-001 --format slim
 ./.corebase-devflow/bin/corebase-devflow context handoff --resume --format slim --work-id FEAT-001 --skill devflow-engineering-specify --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
 ```
 
@@ -50,7 +50,7 @@ For actual interruption use `workflow resume`, not a stack of status commands. T
 
 ## Resolve a missing input
 
-1. Rerun with `--format compact` to inspect `reuse_plan.blockers`, `assembly_blockers`, and retrieval status. A ledger-backed implementation or verification needs `--task-id T001` for the selected task.
+1. Rerun with `--format json` to inspect `reuse_plan.blockers`, `assembly_blockers`, and retrieval status. A ledger-backed implementation or verification needs `--task-id T001` for the selected task.
 2. Bind an existing source with `--source ROLE=PATH`. If the role is conditional and genuinely inapplicable, record the reason with the work item and pass `--not-applicable ROLE`. Resolve stale sources against the current revision before continuing.
 3. Use a heading or symbol selector when the source exceeds the context budget. Follow any retrieval continuation cursor and retain mandatory inputs. See the [shared context protocol](../../shared/policies/context-selection.md) for selection and stop rules.
 

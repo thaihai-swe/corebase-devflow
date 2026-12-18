@@ -51,5 +51,5 @@ Record the candidate/environment and cite original evidence. For migration and i
 - Follow-up `devflow-system-knowledge` update: NOT_APPLICABLE
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
 - Suggested next manual skill: none

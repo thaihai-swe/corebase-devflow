@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the skill entry once. Milestone planning is optional for standalone work.
+Milestone planning is optional for standalone work.
 
 ## Work method
 

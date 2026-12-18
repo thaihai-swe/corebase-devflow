@@ -40,5 +40,5 @@ approval: NOT_APPROVED
 - Authorized decision: NOT_APPROVED
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
 - Suggested next manual skill: none pending human review; release only by explicit request, rework only with authorization

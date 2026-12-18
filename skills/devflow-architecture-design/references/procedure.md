@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use the skill entry once.
+See SKILL.md.
 
 ## Work method
 

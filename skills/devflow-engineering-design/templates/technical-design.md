@@ -42,5 +42,5 @@ Only for independently deliverable slices. Identify data ownership and an integr
 |---|---|---|---|
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-engineering-tests` (or `devflow-architecture-decision` if `promote_to_adr: true`)
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
+- Suggested next manual skill: none unless justified

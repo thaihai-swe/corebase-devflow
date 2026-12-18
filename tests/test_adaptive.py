@@ -36,13 +36,11 @@ class AdaptiveTests(unittest.TestCase):
         self.data = copy.deepcopy(SAMPLE_LEDGER)
 
     def test_adaptive(self):
-        self.assertFalse(route()['omission_review'])
-        self.assertTrue(route(signals=['localized'])['omission_review'])
-        for signal in ('limited-tests', 'external-dependency', 'ambiguous', 'cross-module', 'unknown-cause'):
-            self.assertFalse(route(signals=['localized', signal])['omission_review'])
+        for signals in ([], ['localized'], ['localized', 'limited-tests']):
+            self.assertNotIn('omission_review', route(signals=signals))
         route_info = route(risk_flags=['security'], signals=['unknown-cause', 'architecture'])
         self.assertEqual(route_info['first_skill'], 'devflow-engineering-investigate')
-        self.assertTrue(route_info['conditional_safeguards'])
+        self.assertIn('security', route_info['safeguards'])
         self.assertFalse(route_info['next_skill_auto_invoked'])
 
     def test_discovery_and_conflict(self):
@@ -162,19 +160,17 @@ class AdaptiveTests(unittest.TestCase):
                 self.assertEqual(check.returncode, int(bool(failure)), check.stderr)
                 self.assertIn('FAIL: ' + failure if failure else 'OK', check.stderr)
 
-    def test_inspected_route(self):
-        from devflow_runtime.workflow.discovery import inspect_route
-        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
-        (self.root / 'orders.py').write_text('from . import db\n# refund with permission\n')
-        (self.root / 'test_orders.py').write_text('')
-        subprocess.run(['git', 'add', 'test_orders.py'], cwd=self.root, check=True)
-        advice = inspect_route(self.root, ['orders.py'], risk_flags=['migration'], signals=['localized'])
-        self.assertEqual(advice['declared_risks'], ['migration'])
-        self.assertEqual(advice['risk_flags'], ['authorization', 'billing', 'migration'])
-        self.assertEqual(advice['related_tracked_names'], ['test_orders.py'])
-        self.assertFalse(advice['omission_review'])
-        self.assertFalse(advice['next_skill_auto_invoked'])
-        self.assertNotIn('refund with permission', str(advice))
-        for path in ('../outside.py', 'missing.py'):
-            with self.assertRaises((ValueError, OSError)):
-                inspect_route(self.root, [path])
+    def test_closure_observes_each_task_once(self):
+        from devflow_runtime.validators import artifacts
+        (self.work / 'implementation-tasks.json').write_bytes(dump(self.data))
+        with patch.object(artifacts, 'load_task_file', wraps=artifacts.load_task_file) as load, \
+                patch.object(artifacts, 'freshness_details', wraps=artifacts.freshness_details) as fresh:
+            self.assertTrue(close_check(self.root, 'FEAT-001')['blockers'])
+        self.assertEqual(load.call_count, 1)
+        self.assertEqual(fresh.call_count, len(self.data['tasks']))
+        from devflow_runtime.workflow import overview, status
+        with patch.object(overview, 'recovery_findings', wraps=overview.recovery_findings) as scan, \
+                patch('devflow_runtime.workflow.recovery.recovery_findings', side_effect=AssertionError('repeat scan')):
+            item = status.workspace_status(self.root, 'FEAT-001')['items'][0]
+        self.assertIn('parallel', item)
+        self.assertEqual(scan.call_count, 1)

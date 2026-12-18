@@ -35,5 +35,5 @@ approval: NOT_APPROVED
 - Downstream docs requiring review: UNKNOWN
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
-- Suggested next manual skill: `devflow-architecture-design` or `devflow-engineering-design`
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
+- Suggested next manual skill: none unless justified

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Use entry once with conditional profile outline. Verify `workflow inventory` markers against source.
+Include the project profile outline when relevant. Verify `workflow inventory` markers against source.
 
 ## Work method
 

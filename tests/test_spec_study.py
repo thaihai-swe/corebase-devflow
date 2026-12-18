@@ -89,15 +89,18 @@ class SpecStudyTests(unittest.TestCase):
         row = data['runs'][0]
         row['audit']['ambiguity'] = 'FAIL'
 
-        def score():
-            return evaluate(data)['all_trials'][row['approach']]['diagnostic_scores'][row['run_id']]
+        def metrics():
+            return evaluate(data)['all_trials'][row['approach']]
 
-        self.assertEqual(score(), 85)
+        self.assertNotIn('diagnostic_scores', metrics())
+        self.assertEqual(metrics()['review_pass_rates']['ambiguity'], .8)
         row['observations']['cost_usd'] = None
-        self.assertEqual(score(), 'NOT_MEASURED')
-        row['review_outcome'] = 'REJECTED'
+        self.assertEqual(metrics()['total_cost_usd'], 'NOT_MEASURED')
         row['audit']['integrity_violations'] = 1
-        self.assertEqual(score(), 'DISQUALIFIED')
+        with self.assertRaisesRegex(ValueError, 'Accepted delivery'):
+            evaluate(data)
+        row['review_outcome'] = 'REJECTED'
+        self.assertEqual(metrics()['integrity_violations'], 1)
         row['limits']['cost_usd'] = 10
         with self.assertRaisesRegex(ValueError, 'frozen'):
             evaluate(data)
@@ -132,8 +135,12 @@ class SpecStudyTests(unittest.TestCase):
 
     def test_competitive_schedule(self):
         from evaluate_pilot import competitive_sheet
-        data = competitive_sheet(1)
-        self.assertEqual(len(data['runs']), 72)
+        for name, size, methods, matches in [('pilot', 2, 3, 12), ('full', 1, 5, 12)]:
+            with self.subTest(study=name):
+                self.check_schedule(competitive_sheet(size, name), methods, matches)
+
+    def check_schedule(self, data, methods, matches):
+        self.assertEqual(len(data['runs']), (methods + 1) * matches)
         with self.assertRaises(ValueError):
             evaluate(data)
         data['observation_source'] = 'synthetic'
@@ -144,7 +151,7 @@ class SpecStudyTests(unittest.TestCase):
             row['observations'].update(acceptance_total=1, cost_usd=1)
             row['audit'].update(context_required_found=2, context_required=4)
         report = evaluate(data)
-        self.assertEqual(len(report['devflow_vs']), 5)
+        self.assertEqual(len(report['devflow_vs']), methods)
         result = report['devflow_vs']['baseline']['all_trials']['baseline']
         self.assertEqual(result['context_recall'], .5)
         self.assertEqual(result['cost_usd_per_accepted_task'], 'NOT_MEASURED')

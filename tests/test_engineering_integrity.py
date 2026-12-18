@@ -106,9 +106,9 @@ Done
     def test_reassessment(self):
         from devflow_runtime.workflow.router import route
         elevated = route(risk_flags=['authorization'], signals=['localized'], intent='fix')
-        self.assertEqual((elevated['scope'], elevated['assurance']), ('localized', 'elevated'))
+        self.assertEqual(elevated['scope'], 'localized')
         self.assertIn('authorization', elevated['safeguards'])
-        self.assertFalse(elevated['omission_review'])
+        self.assertNotIn('omission_review', elevated)
         self.assertEqual(route(signals=['cross-module'])['scope'], 'broad')
 
     def test_lightweight_impact_and_reconciliation(self):

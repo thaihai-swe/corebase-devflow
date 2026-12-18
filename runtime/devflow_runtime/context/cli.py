@@ -46,9 +46,9 @@ def main(argv=None) -> int:
         p.add_argument('--max-response-bytes', type=int, default=None)
         if name in ('get', 'assemble'):
             p.add_argument('--budget', choices=['auto', *BUDGETS], help='Select a bounded operation profile')
-            p.add_argument('--format', choices=('json', 'compact', 'slim'), default=None,
-                           help='Prefer json or slim; compact retained for compatibility')
-            p.add_argument('--short-hash', action='store_true', help='Display 12-char SHA-256 prefix in slim output (default in slim)')
+            p.add_argument('--format', choices=('json', 'compact', 'slim'), metavar='{json,slim}', default=None,
+                           help='JSON or bounded slim text')
+            p.add_argument('--short-hash', action='store_true', help=argparse.SUPPRESS)
             p.add_argument('--full-hash', action='store_true', help='Display full 64-char SHA-256 digest in slim output')
             p.add_argument('--max-lines', type=int, default=None)
             p.add_argument('--max-sources', type=int, default=None)
@@ -87,10 +87,10 @@ def main(argv=None) -> int:
         a.add_argument('--' + flag, action='append', default=[])
     a.add_argument('--host-context-asserted', action='store_true')
     a.add_argument('--reuse-session', help='Reuse unchanged selectors only in this intact continuing session')
-    a.add_argument('--delta', action='store_true',
-                   help='Omit unchanged excerpts delivered to the same --session-id')
-    a.add_argument('--shared-delta', action='store_true', help='Reuse identical selectors across skills in this continuing session')
-    a.add_argument('--session-id', help='Unique ID for this continuing host session; choose a fresh ID after resumption')
+    # Deprecated spelling; preserve skill-scoped delta behavior for existing callers.
+    a.add_argument('--delta', action='store_true', help=argparse.SUPPRESS)
+    a.add_argument('--shared-delta', action='store_true', help=argparse.SUPPRESS)
+    a.add_argument('--session-id', help=argparse.SUPPRESS)
     a.add_argument('--check', action='store_true', help='Also run the structural work check and include its findings')
     a.add_argument('--source-plan-only', action='store_true', help='Return references instead of excerpts (JSON)')
     a.add_argument('--objective', help='Explicit current user intent; not authorization')
@@ -100,7 +100,7 @@ def main(argv=None) -> int:
     h.add_argument('--format', choices=('json', 'slim'), default='json')
     h.add_argument('--create', action='store_true', help='Create derived handoff receipt')
     h.add_argument('--validate', action='store_true', help='Combine artifact validation with --create in one call')
-    h.add_argument('--compact-summary', action='store_true', help='Emit checkpoint up to 1200 characters')
+    h.add_argument('--compact-summary', action='store_true', help=argparse.SUPPRESS)
     h.add_argument('--prompt', action='store_true', help='With --compact-summary, emit a copy-pasteable fresh-session continuation prompt')
     h.add_argument('--resume', action='store_true', help='Check freshness of --record')
     h.add_argument('--embed', help='Artifact path to embed validated devflow-context-json fence from --record')
@@ -242,10 +242,7 @@ def main(argv=None) -> int:
             result = context_metrics(args.project, bounded_json(args.selection))
 
         fmt = getattr(args, 'format', None) or (local_cfg.get('default_format') if args.command in ('get', 'assemble') else None)
-        if fmt == 'slim':
-            short_hash = not bool(getattr(args, 'full_hash', False))
-        else:
-            short_hash = bool(getattr(args, 'short_hash', False) or local_cfg.get('short_hash', False))
+        short_hash = fmt == 'slim' and not getattr(args, 'full_hash', False)
         output, rendered = present(result, options['max_response_bytes'] - 1, args.human, fmt=fmt, short_hash=short_hash)
         rc = status_exit_code(output)
         size = emit(rendered)

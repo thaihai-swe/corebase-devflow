@@ -167,9 +167,16 @@ class ExtendedCoverageTests(unittest.TestCase):
                 env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
                 capture_output=True, text=True, check=False,
             )
-            self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
-            self.assertIn('Resume CoreBase DevFlow work `FEAT-002`', run.stdout)
-            self.assertIn('workflow next --work-id FEAT-002', run.stdout)
+            current = subprocess.run(
+                [sys.executable, '-m', 'devflow_runtime.workflow.cli', 'resume',
+                 '--project', tmp, '--work-id', 'FEAT-002', '--prompt'],
+                env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual((run.returncode, current.returncode), (3, 3))
+            self.assertEqual(run.stdout, current.stdout)
+            self.assertIn('REVIEW_REQUIRED', run.stdout)
+            self.assertIn('workflow resume --work-id FEAT-002', run.stdout)
 
     def test_docs_frontmatter_lifecycle_apply_and_check_docs(self):
         with tempfile.TemporaryDirectory() as tmp:

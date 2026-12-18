@@ -21,7 +21,7 @@ See the [complete skill catalog](../reference/skills.md) or follow the [order ca
 - Investigate unknown causes. Trace dependencies across modules and identify gaps in tests before deciding design and task boundaries.
 - Add safeguards for each risk, even for one-line changes. Review ownership, contracts and recovery where relevant.
 
-The host supplies the signals after reading evidence. By default `route` reads no repository files. [Optional inspection](../reference/workflow-routing.md#inspect-relevant-sources) can surface leads, not establish complete impact. Reassess when scope expands. A route is not permission to generate every possible artifact.
+If you already chose a skill, skip routing. [Inspect relevant sources](../reference/workflow-routing.md#inspect-relevant-sources) and reassess when scope expands.
 
 ### One reason can cover several decisions
 
@@ -81,7 +81,7 @@ To export source observations, repeat the fresh `context assemble` selection wit
 
 For explanation only, avoid creating a work package. Use project-native review and checks for non-behavioral maintenance where project policy allows. For behavior changes, choose an entry point: understand and plan (discover, define, roadmap, milestone); design and decide (architecture design/decision, investigate, specify, engineering design/tests); build and verify (tasks, implement, verify, release); maintain (knowledge, maintain).
 
-Repeat `workflow route --intent fix --signal localized --risk authorization` with **all** current signals and risks after discovering a new dependency, broader scope or changed contract. Scope and assurance are independent. Routing is stateless and does not grant authorization. An omission candidate still needs an explicit applicability decision. Use `workflow resume --work-id ID --format slim` to see progress, blockers and the next manual choice.
+Reassess boundaries and risks when dependencies or contracts change. Justify omissions with current sources. Use `workflow resume --work-id ID --format slim` for current progress and blockers.
 
 
 ## Review impact and durable knowledge

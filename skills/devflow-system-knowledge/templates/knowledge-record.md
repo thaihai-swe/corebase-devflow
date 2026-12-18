@@ -40,5 +40,5 @@ Optional for reusable corrections. Scope is a project-relative file or directory
 |---|---|---|
 
 ## Portable handoff
-- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: NONE
+- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
 - Suggested next manual skill: none

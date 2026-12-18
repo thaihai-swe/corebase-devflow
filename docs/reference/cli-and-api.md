@@ -118,12 +118,14 @@ Classified runtime failures include `error_code`, `message`, `scope`, `remediati
 
 ### Optional context efficiency controls
 
-`context get` and `context assemble` accept `--budget auto|scope|engineering|evidence|deep`. Assembly also accepts `--shared-delta` with `--delta --session-id ID` for identical selectors across skills in one uninterrupted work session. See [operation budgets and reuse](../guides/context-and-memory.md#operation-budgets-and-reuse) for scope, limits and freshness caveats.
+`context get` and `context assemble` accept `--budget auto|scope|engineering|evidence|deep`. Assembly accepts `--reuse-session ID` for identical selectors across skills in one uninterrupted work session. See [operation budgets and reuse](../guides/context-and-memory.md#operation-budgets-and-reuse) for scope, limits and freshness caveats.
 
 ## Adaptive and recovery commands
 
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
-- `workflow route` returns `devflow-workflow-route-v3`. Replace the removed `--profile` and `--previous-profile` flags with the actual intent, signals and risks. Read `first_skill`, `activities` and `safeguards` instead of a preset or ordered skill list. Repeat `--signal` for `localized`, `cross-module`, `ambiguous`, `limited-tests`, `external-dependency`, `unknown-cause`, `architecture` or `multi-milestone`. Repeat `--risk` for each [applicable risk](workflow-routing.md). Only localization alone without declared risks suggests omissions for review; none are applied. Routing is stateless. Add [--inspect PATH](workflow-routing.md#inspect-relevant-sources) to inspect sources; default routing is declaration-only.
+- `workflow status` and `resume` use `devflow-workspace-status-v2`. Use `applicability` instead of the v1 `stages` presence flags. Check `delivery_status` and blockers for verification, not file presence.
+- Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. `--format compact`, `--short-hash`, `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
+- Optional `workflow route` returns `devflow-workflow-route-v4`. Read `first_skill`, `considerations` and `safeguards`. Repeat `--signal` and `--risk` for applicable constraints. Unlike v3 there is no `--inspect`, assurance label, omission advice or future skill list. [Inspect sources separately](workflow-routing.md#inspect-relevant-sources).
 - `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
 
 ### Specification readiness and planning coverage

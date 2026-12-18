@@ -9,7 +9,31 @@ ENGINEERING_CASES = ('brownfield-discovery', 'correction-reuse', 'specification-
 COMPETITIVE_CASES = tuple(f'B{i:02d}' for i in range(1, 13))
 SPEC = ('correctness', 'completeness', 'ambiguity', 'testability')
 DELIVERY = ('conformance', 'regression', 'evolution', 'traceability')
-WEIGHTS = dict(zip(SPEC + DELIVERY, (15, 10, 10, 10, 20, 10, 10, 5)))
+METHOD_ARMS = ('baseline', 'devflow', 'superpowers', 'spec_kit', 'openspec', 'gsd')
+INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
+DEPTH_ARMS = ('baseline', 'lightweight', 'structured')
+PAIRED_ONLY = ('aidlc', 'bmad', 'ecc', 'gstack', 'beads')
+PAIRED_ARMS = METHOD_ARMS + DEPTH_ARMS[1:] + PAIRED_ONLY
+STUDIES = {
+    'full': (METHOD_ARMS, COMPETITIVE_CASES),
+    'pilot': (('baseline', 'devflow', 'superpowers', 'openspec'), ('B01', 'B02', 'B03', 'B07', 'B08', 'B11')),
+}
+
+
+def roster(study):
+    if not isinstance(study, str) or study not in STUDIES:
+        raise ValueError('Unknown competitive study')
+    return STUDIES[study]
+
+
+def required_methods(approaches):
+    required = set(DEPTH_ARMS if set(DEPTH_ARMS[1:]) & approaches.keys() else METHOD_ARMS[:2])
+    for group in (INTEGRATION_ARMS, METHOD_ARMS):
+        if set(group[2:]) & approaches.keys():
+            required.update(group)
+    return required
+
+
 COUNTS = ('predictions_correct', 'predictions_total', 'escaped_defects', 'spec_mismatches', 'unnecessary_artifacts',
           'seeded_detected', 'seeded_total', 'recoveries', 'interruptions', 'integrity_violations',
           'correction_repeats', 'correction_opportunities', 'critical_escapes', 'false_completion_claims',
@@ -76,31 +100,12 @@ def spec_pass(run):
             and a['predictions_correct'] == a['predictions_total'])
 
 
-def diagnostic_score(run):
-    audit = run['audit']
-    if audit.get('integrity_violations'):
-        return 'DISQUALIFIED'
-    if (audit.get('integrity_violations') is None or not audit.get('predictions_total')
-            or any(audit[f] == 'NOT_REVIEWED' for f in WEIGHTS)):
-        return 'NOT_MEASURED'
-    points = sum(weight for field, weight in WEIGHTS.items() if audit[field] == 'PASS')
-    for field in ('human_interventions', 'cost_usd'):
-        limit = run['limits'][field]
-        value = run['observations'][field]
-        if limit is None or value is None:
-            return 'NOT_MEASURED'
-        if value <= limit:
-            points += 5
-    return points
-
-
 def audit_summary(runs):
     def total(field):
         values = [r['audit'].get(field) for r in runs]
         return sum(values) if None not in values else 'NOT_MEASURED'
 
     counts = {f: total(f) for f in COUNTS}
-    counts['diagnostic_scores'] = {r['run_id']: diagnostic_score(r) for r in runs}
     for field, num, den in [('prediction_accuracy', 'predictions_correct', 'predictions_total'),
                             ('context_precision', 'context_relevant', 'context_retrieved'),
                             ('context_recall', 'context_required_found', 'context_required'),

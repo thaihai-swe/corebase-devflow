@@ -47,32 +47,18 @@ def route(*, risk_flags=(), signals=(), intent=None) -> dict:
         first = 'devflow-engineering-investigate'
     elif intent == 'new-product':
         first = 'devflow-product-discover'
-    activities = [SIGNALS[key] for key in signals]
-    if scope == 'unconfirmed':
-        activities.append('Confirm scope before deciding applicability')
     safeguards = {risk: RISKS[risk] for risk in risks}
-    conditional = []
+    considerations = [SIGNALS[key] for key in signals]
+    if scope == 'unconfirmed':
+        considerations.append('Confirm scope before deciding applicability')
     if risks:
-        activities.extend(['Review design, test coverage and task boundaries',
-                           'Obtain independent security or engineering review and owner authorization'])
-        conditional = [
-            {'skill': 'devflow-architecture-decision',
-             'when': 'An unresolved decision changes trust boundaries, data ownership, or public contracts'},
-            {'skill': 'devflow-quality-release', 'when': 'An intended release or production rollout needs assessment'},
-        ]
+        considerations.append('Review design, coverage and task boundaries; obtain independent review and owner authorization')
     reasons = signals + risks or ['scope unconfirmed']
     return {
-        'schema': 'devflow-workflow-route-v3', 'intent': intent, 'first_skill': first,
-        'signals': signals, 'scope': scope, 'risk_flags': risks, 'reasons': reasons,
-        'assurance': 'elevated' if risks else 'standard',
-        'activities': activities, 'safeguards': safeguards, 'conditional_safeguards': conditional,
-        'omission_review': ['technical-design.md', 'test-specification.md', 'implementation-tasks.json']
-                           if signals == ['localized'] and not risks else [],
+        'schema': 'devflow-workflow-route-v4', 'intent': intent, 'first_skill': first,
+        'scope': scope, 'signals': signals, 'risk_flags': risks,
+        'considerations': considerations, 'safeguards': safeguards,
         'starting_prompt': f'{first}: {label}. Scope: [describe the change]. Consider: {", ".join(reasons)}. '
                            'Inspect applicable sources and clarify open decisions. Do not implement, approve or invoke the next skill.',
-        'guardrails': ['Every skill requires explicit invocation',
-                       'Resolve required inputs and justify omissions with current sources',
-                       'Preserve existing task, evidence and approval gates'],
-        'risk_assessment': 'DECLARED_FLAGS_ONLY', 'authorization': 'NOT_EVALUATED',
-        'next_skill_auto_invoked': False,
+        'authorization': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }

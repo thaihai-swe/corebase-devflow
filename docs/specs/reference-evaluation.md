@@ -49,6 +49,8 @@ Pinned, narrow source review (not installed or executed). Each link records the 
 
 ## Competitive worksheet
 
+Start with `python3 tools/evaluate_pilot.py --pilot --output pilot.json` for an exploratory worksheet: baseline, DevFlow, Superpowers and OpenSpec on B01, B02, B03, B07, B08 and B11. Two repetitions give 48 scheduled trials, not a conclusive ranking. Use the same input command and controls as the full study below. Do not pool the studies.
+
 ```bash
 python3 tools/evaluate_pilot.py --competitive --repeats 3 --output worksheet.json
 python3 tools/evaluate_pilot.py --input completed.json --output comparison.json

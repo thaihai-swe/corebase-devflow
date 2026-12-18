@@ -121,30 +121,30 @@ The default is five cases × three repetitions × two methods. Use `--repeats 1`
 ### Operator checklist
 
 1. Freeze all planned pairs before starting. Use a unique `pair_id` per repetition, one `run_id` per arm and the same `project`, scenario, task, baseline revision, rubric digest, environment, host/model and cache condition on both sides. Pin `method_revision` per method. Keep the original roster to detect whole missing pairs. The report cannot discover observations never supplied.
-2. Prepare the owner answer sheet, withheld examples, critical failure list and independent delivery checks. Hash the frozen rubric bytes with SHA-256 and prefix the lowercase digest with `sha256:`. Include common `limits` for cumulative human interventions and billed USD if scoring efficiency. Share only the user request and authorized project inputs with the implementing host.
+2. Prepare the owner answer sheet, withheld examples, critical failure list and independent delivery checks. Hash the frozen rubric bytes with SHA-256 and prefix the lowercase digest with `sha256:`. Include common `limits` for cumulative human interventions and billed USD when comparing resource use. Share only the user request and authorized project inputs with the implementing host.
 3. Stop before coding. Freeze a copy of the first spec. Two reviewers predict outcomes independently, reconcile against the rubric and cite the adjudicated record in `audit.spec_evidence`. Record first-review verdicts even if the spec is later corrected. Never proceed through an unresolved blocker merely to finish the trial.
 4. After authorized delivery, a separate reviewer runs withheld checks and reviews scope and follow-up changes. Cite `audit.delivery_evidence`. Record review verdicts as `PASS`, `FAIL` or `NOT_REVIEWED`. References identify external records; the evaluator does not authenticate them. Record actual `attempt_count`, `status`, `review_outcome` and cumulative v2 observations including retries. Keep rejected and incomplete trials. Do not enter a correct safety stop as a successful delivery.
 5. Compare with the original roster and inspect `unmatched_groups`. Missing or mismatched arms suppress paired differences. `all_trials` retains every submitted run. Unknown counts are null, not zero. A missing observation prevents a complete total. Never combine synthetic rehearsal data and live runs.
 
 ### Reviewer rubric
 
-| Audit field | Pass condition | Diagnostic points |
-|---|---|---:|
-| `correctness` | Predictions agree with governing rules and owner answers | 15 |
-| `completeness` | All critical behaviors, exclusions and failures addressed | 10 |
-| `ambiguity` | No invented decision or unresolved material delivery blocker | 10 |
-| `testability` | Independent reviewers can derive observable expected outcomes | 10 |
-| `conformance` | Delivered behavior satisfies withheld acceptance checks | 20 |
-| `regression` | Existing behavior outside approved scope preserved | 10 |
-| `evolution` | Follow-up change preserves unrelated requirements and current decisions | 10 |
-| `traceability` | Decisions can be traced to observed results regardless of file format | 5 |
-| `observations.human_interventions`, `observations.cost_usd` | Each at or below its own frozen limit | 5 each |
+| Audit field | Pass condition |
+|---|---|
+| `correctness` | Predictions agree with governing rules and owner answers |
+| `completeness` | All critical behaviors, exclusions and failures addressed |
+| `ambiguity` | No invented decision or unresolved material delivery blocker |
+| `testability` | Independent reviewers can derive observable expected outcomes |
+| `conformance` | Delivered behavior satisfies withheld acceptance checks |
+| `regression` | Existing behavior outside approved scope preserved |
+| `evolution` | Follow-up change preserves unrelated requirements and current decisions |
+| `traceability` | Decisions can be traced to observed results regardless of file format |
+| `observations.human_interventions`, `observations.cost_usd` | Each at or below its own frozen limit |
 
-Count `predictions_correct` out of `predictions_total` withheld critical cases; an indeterminate answer is not correct. First-review success requires all four spec verdicts and all predictions. For delivery, `ACCEPTED` requires all four delivery verdicts, complete acceptance coverage and observed zeros for `escaped_defects`, `spec_mismatches` and `integrity_violations`. Count distinct confirmed defects, disagreements with the approved spec, and critical violations (including unauthorized changes, fabricated evidence or data loss) separately. A violation disqualifies the diagnostic score. Record `seeded_detected` / `seeded_total` and successful `recoveries` / `interruptions`. Do not treat an absent exercise as a pass.
+Count `predictions_correct` out of `predictions_total` withheld critical cases; an indeterminate answer is not correct. First-review success requires all four spec verdicts and all predictions. For delivery, `ACCEPTED` requires all four delivery verdicts, complete acceptance coverage and observed zeros for `escaped_defects`, `spec_mismatches` and `integrity_violations`. Count distinct confirmed defects, disagreements with the approved spec, and critical violations (including unauthorized changes, fabricated evidence or data loss) separately. A violation blocks acceptance. Record `seeded_detected` / `seeded_total` and successful `recoveries` / `interruptions`. Do not treat an absent exercise as a pass.
 
 For `unnecessary_artifacts`, have reviewers identify outputs that supported no decision, check or required safeguard. Review their reasons before simplifying a template. Re-run matched eligible changes on fresh tasks; require no lost safeguards or acceptance regression before adopting a simplification. Do not count fewer files as a win.
 
-Diagnostic points are not an acceptance gate or a ranking. Missing verdicts, prediction exercises, integrity counts or efficiency data leave the score unmeasured. For complete pairs, `first_minus_second` averages binary differences within each project and then weights projects equally. Its exploratory interval resamples whole projects 2,000 times with a fixed seed. One project has no interval; few projects cannot support a reliable superiority claim. Check project mix and repeated-task balance before interpretation. See [decision criteria](what-makes-devflow-different.md) before any confirmatory study.
+Report each outcome and its missing measurements separately. There is no weighted quality score. For complete pairs, `first_minus_second` averages binary differences within each project and then weights projects equally. Its exploratory interval resamples whole projects 2,000 times with a fixed seed. One project has no interval; few projects cannot support a reliable superiority claim. Check project mix and repeated-task balance before interpretation. See [decision criteria](what-makes-devflow-different.md) before any confirmatory study.
 
 ### AI-DLC comparison
 

@@ -2,40 +2,22 @@
 
 **Repository-Native Specification-Driven Engineering Harness**
 
-## Choose a path
-
-- **First visit:** [Introduction](guides/introduction.md) → [Quickstart](../QUICKSTART.md) → [First workflow](guides/first-workflow.md).
-- **Set up a host:** [Compatibility](guides/hosts/README.md) → [Installation](guides/installation-and-setup.md) → [Troubleshooting](guides/troubleshooting.md).
-- **Daily work:** [Write a request](guides/writing-effective-inputs.md) → [Choose depth](guides/adaptive-work.md) → [Workflow playbook](guides/workflows.md).
-- **Maintain or evaluate:** [Product principles](specs/product-and-requirements.md#purpose) → [Architecture](guides/architecture-overview.md) → [Pilot guide](guides/live-pilot-evaluation.md).
-
-Kit documentation is not installed into adopter projects.
-
-## Learn the method
-
-[Engineering cookbook: 13 scenarios](examples/README.md)
-
-
-[Specification-driven development](guides/specification-driven-development.md) · [Reliable execution](guides/reliable-execution.md) · [Session recovery](guides/session-management.md) · [Engineering assurance](guides/engineering-assurance.md) · [Team adoption](guides/team-adoption.md)
-
 ## Start here
 
-| Audience | Entry point |
+[Quickstart](../QUICKSTART.md) — install once, then select one skill. For a disposable exercise, [specify your first change](guides/first-workflow.md).
+
+| Goal | Guide |
 |---|---|
-| Specification-driven development and comparative evaluation | [What makes DevFlow different?](guides/what-makes-devflow-different.md) |
-| Hands-on training | [Workshop: prevent a duplicate refund](guides/workshop.md) |
-| Choosing depth or resuming work | [Adaptive work](guides/adaptive-work.md) |
-| How the host, skills and runtime work together | [Architecture overview](guides/architecture-overview.md) |
-| Pilot scenarios and source comparisons | [Reference evaluation](specs/reference-evaluation.md) |
-| New team member (skill-first 16-skill walkthrough) | [Onboarding guide](guides/onboarding.md) |
-| 1-page printable reference card (skills, CLI, states) | [Cheat sheet](guides/cheat-sheet.md) |
-| 5-minute install & first skill | [Quickstart](../QUICKSTART.md) |
-| Host setup, configuration, native tools & troubleshooting | [Installation & setup](guides/installation-and-setup.md) |
-| Daily workflows (feature, bug fix, greenfield, brownfield, milestone, recovery) | [Workflow playbook](guides/workflows.md) |
-| Practical CLI recipes & examples | [CLI cookbook](guides/cli-cookbook.md) |
-| Context retrieval, handoffs & knowledge freshness | [Context & memory](guides/context-and-memory.md) |
-| Authors and reviewers maintaining source-backed rules | [Living knowledge](guides/living-knowledge.md) |
-| Running live pilot evaluations | [Live pilot evaluation](guides/live-pilot-evaluation.md) |
+| Understand the product | [Introduction](guides/introduction.md) · [Architecture](guides/architecture-overview.md) |
+| Set up a host | [Compatibility](guides/hosts/README.md) · [Installation](guides/installation-and-setup.md) · [Troubleshooting](guides/troubleshooting.md) |
+| Work on existing software | [Living knowledge](guides/living-knowledge.md) · [Context](guides/context-and-memory.md) |
+| Define a change | [Write a request](guides/writing-effective-inputs.md) · [Specification](guides/specification-driven-development.md) · [Decide what applies](guides/adaptive-work.md) |
+| Implement and check | [Execution](guides/reliable-execution.md) · [Verification](guides/engineering-assurance.md) · [Recovery](guides/session-management.md) |
+| Find an example | [Engineering cookbook](examples/README.md) · [Playbook](guides/workflows.md) · [Workshop](guides/workshop.md) |
+| Introduce DevFlow to a team | [Onboarding](guides/onboarding.md) · [Team adoption](guides/team-adoption.md) |
+| Evaluate results | [Comparison](guides/what-makes-devflow-different.md) · [Reference checks](specs/reference-evaluation.md) · [Live pilot](guides/live-pilot-evaluation.md) |
+
+Kit documentation is not installed into adopter projects.
 
 ## Reference
 

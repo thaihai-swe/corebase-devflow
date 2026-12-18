@@ -112,11 +112,11 @@ sources:
         self.assertEqual(route(intent='fix')['scope'], 'unconfirmed')
         self.assertEqual(route(signals=['localized'], intent='fix')['scope'], 'localized')
         for intent in ('api', 'migration'):
-            self.assertEqual(route(intent=intent)['assurance'], 'elevated')
+            self.assertIn('migration' if intent == 'migration' else 'public-interface', route(intent=intent)['safeguards'])
         self.assertEqual(route(intent='new-product')['first_skill'], 'devflow-product-discover')
         advised = route(risk_flags=['billing'], signals=['localized'], intent='investigate')
         self.assertEqual(advised['first_skill'], 'devflow-engineering-investigate')
-        self.assertEqual(advised['assurance'], 'elevated')
+        self.assertIn('billing', advised['safeguards'])
         self.assertIn('billing', advised['starting_prompt'])
         self.assertFalse(advised['next_skill_auto_invoked'])
 

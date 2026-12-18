@@ -158,7 +158,9 @@ class ContextAndSlimTests(unittest.TestCase):
             self.assertIn('validation_findings', ho)
 
             rc, summary = run_ctx(['handoff', '--project', tmp, '--compact-summary', '--work-id', 'FEAT-001'])
-            self.assertEqual(rc, 0, summary)
+            self.assertEqual(rc, 3, summary)
+            self.assertEqual(summary['status'], 'REVIEW_REQUIRED')
+            self.assertIn('requirements.md: resolve document status', summary['summary'])
             self.assertEqual(summary['work_id'], 'FEAT-001')
 
     def test_precision_redaction(self):

@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Existing: use entry once. Size by impact: `workflow route --inspect PATH --signal NAME --risk FLAG` as applicable.
+New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Trace callers, consumers and tests. Assess impact from evidence.
 
 ## Work method
 

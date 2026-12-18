@@ -161,12 +161,14 @@ def task_graph(data: dict, work: Path | str, project: Path | str) -> dict:
     }
 
 
-def parallel_ready(data, work, project, token='', ready=None):
+def parallel_ready(data, work, project, token='', ready=None, *, recovery=None):
     """Conservative, advisory pending set. Active work still occupies declared targets."""
     from ..workflow.recovery import recovery_findings
     ready = ready or next_ready_task(data, work, project, token)
     blockers = list(ready['blockers'])
-    blockers.extend(i['code'] for i in recovery_findings(Path(work), data) if i['blocking'])
+    if recovery is None:
+        recovery = recovery_findings(Path(work), data)
+    blockers.extend(i['code'] for i in recovery if i['blocking'])
     pending, occupied = [], {}
     for task in data['tasks']:
         tid = task['id']
