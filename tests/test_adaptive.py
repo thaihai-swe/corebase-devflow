@@ -150,6 +150,9 @@ class AdaptiveTests(unittest.TestCase):
                                   ('available>=?', 'available>?', 'test_exact_stock'),
                                   ('(qty, sku)', '(1, sku)', 'test_paid_replay'),
                                   (" AND state='reserved'", '', 'test_shipped'),
+                                  ("available+? WHERE sku=?", "available+? WHERE ? IS NOT NULL", 'test_isolate_orders'),
+                                  ('CREATE TABLE events (order_id', 'CREATE TABLE events (id', 'test_existing_consumer_contract'),
+                                  ('        return db.execute', '        db.commit()\n        return db.execute', 'test_reservation_rollback'),
                                   ('if paid:', 'if True:', 'test_unpaid'),
                                   ('        if paid:', '        db.commit()\n        if paid:', 'test_rollback')]:
             with self.subTest(mutation=failure):
@@ -158,3 +161,20 @@ class AdaptiveTests(unittest.TestCase):
                                        cwd=project, capture_output=True, text=True, timeout=10)
                 self.assertEqual(check.returncode, int(bool(failure)), check.stderr)
                 self.assertIn('FAIL: ' + failure if failure else 'OK', check.stderr)
+
+    def test_inspected_route(self):
+        from devflow_runtime.workflow.discovery import inspect_route
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        (self.root / 'orders.py').write_text('from . import db\n# refund with permission\n')
+        (self.root / 'test_orders.py').write_text('')
+        subprocess.run(['git', 'add', 'test_orders.py'], cwd=self.root, check=True)
+        advice = inspect_route(self.root, ['orders.py'], risk_flags=['migration'], signals=['localized'])
+        self.assertEqual(advice['declared_risks'], ['migration'])
+        self.assertEqual(advice['risk_flags'], ['authorization', 'billing', 'migration'])
+        self.assertEqual(advice['related_tracked_names'], ['test_orders.py'])
+        self.assertFalse(advice['omission_review'])
+        self.assertFalse(advice['next_skill_auto_invoked'])
+        self.assertNotIn('refund with permission', str(advice))
+        for path in ('../outside.py', 'missing.py'):
+            with self.assertRaises((ValueError, OSError)):
+                inspect_route(self.root, [path])

@@ -8,8 +8,8 @@ After interruption: `workflow resume --work-id ID --format slim`; confirm branch
 
 1. Confirm scope. `task approve` only on explicit plan approval. Separately `task authorize --work-id ID --skill devflow-development-implement --task-id T001 --actor NAME --note TEXT`; add `--rework` only with explicit rework permission.
 2. Inspect targeted symbols (`context get --file PATH --symbol NAME --with-imports --format slim`), verify installed APIs from source/manifests (never memory), and record baseline.
-3. **Vertical-slice TDD & anti-mock:** Red-Green-Refactor slice by slice with real fixtures (never mock SUT or assert private call counts). Skip TDD only for spikes/config/visual tweaks (1-line reason).
-4. **Bug diagnosis (`BUG-*`):** Reuse `investigation.md` if present; else reproduce → rank 2–3 hypotheses → smallest falsifying probe → regression-red test before patching.
+3. **Vertical-slice TDD & anti-mock:** Real fixtures, no mocked SUT or private call counts. Confirm red for the intended reason, minimal green, refactor, rerun affected consumers. Explain exceptions for spikes/config/visuals.
+4. `BUG-*`: check investigation; reproduce, falsify alternatives and preserve failing regression before fix.
 5. Persist `in_progress` (`task start T001 ...`) and make the smallest scoped edit (no abstractions <3 uses; note unrelated issues without touching).
 6. Run checks via `task check T001 --work-id ID --expected DIGEST --authorization FILE --run -- <cmd>` (or `--receipt FILE`) and record files via `task progress`; do not re-run identical checks on unchanged code.
 7. Fix failures in scope. After 2 identical failures, stop—do not guess; emit an Escalation Payload and run `task block T001 --work-id ID --reason TEXT --expected DIGEST --authorization FILE`.

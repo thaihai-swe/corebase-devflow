@@ -21,7 +21,7 @@ See the [complete skill catalog](../reference/skills.md) or follow the [order ca
 - Investigate unknown causes. Trace dependencies across modules and identify gaps in tests before deciding design and task boundaries.
 - Add safeguards for each risk, even for one-line changes. Review ownership, contracts and recovery where relevant.
 
-The host supplies the signals after reading evidence. `route` cannot discover hidden impact. Reassess when scope expands. A route is not permission to generate every possible artifact.
+The host supplies the signals after reading evidence. By default `route` reads no repository files. [Optional inspection](../reference/workflow-routing.md#inspect-relevant-sources) can surface leads, not establish complete impact. Reassess when scope expands. A route is not permission to generate every possible artifact.
 
 ### One reason can cover several decisions
 

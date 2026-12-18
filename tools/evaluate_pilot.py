@@ -28,7 +28,7 @@ INTEGER_FIELDS = {
     'acceptance_passed', 'acceptance_total', 'attempt_count',
 }
 METHOD_ARMS = ('baseline', 'devflow', 'superpowers', 'spec_kit', 'openspec', 'gsd')
-PAIRED_ARMS = METHOD_ARMS + ('lightweight', 'structured', 'aidlc')
+PAIRED_ARMS = METHOD_ARMS + ('lightweight', 'structured', 'aidlc', 'bmad', 'ecc', 'gstack', 'beads')
 INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
 TRIAL_KEYS = ('scenario', 'task_id', 'baseline_revision', 'rubric_digest', 'environment', 'host_model', 'cache_condition')
 REVIEW_OUTCOMES = ('ACCEPTED', 'REJECTED', 'NOT_REVIEWED')
@@ -95,7 +95,8 @@ def summarize_trials(runs: list[dict]) -> dict:
         **{field + '_per_accepted_task': (
             sum(run['observations'][field] for run in runs) / accepted
             if accepted and metrics[field]['measured_trials'] == len(runs) else 'NOT_MEASURED'
-        ) for field in ('elapsed_ms', 'human_interventions', 'tool_calls', 'uncached_input_tokens')},
+        ) for field in ('elapsed_ms', 'human_interventions', 'tool_calls', 'uncached_input_tokens',
+                       'input_tokens', 'output_tokens')},
         'attempt_count': sum(run['attempt_count'] for run in runs),
         'states': {state: sum(run['status'] == state for run in runs) for state in TRIAL_STATES},
         'review_outcomes': {outcome: sum(run['review_outcome'] == outcome for run in runs) for outcome in REVIEW_OUTCOMES},
@@ -115,6 +116,8 @@ def evaluate(data: dict) -> dict:
     source = data.get('observation_source', 'external')
     if not isinstance(runs, list) or not runs or source not in ('external', 'synthetic'):
         raise ValueError('Expected nonempty v2 trials and an external or synthetic observation source')
+    if 'competitive_repeats' in data:
+        return competitive_report(data)
     arms = data.get('paired_methods')
     if 'paired_methods' in data and not (isinstance(arms, list) and len(arms) == 2 and arms[0] != arms[1]
                                          and all(a in PAIRED_ARMS for a in arms)):
@@ -135,7 +138,7 @@ def evaluate(data: dict) -> dict:
         ids.add(run['run_id'])
         if not re.fullmatch(r'sha256:[a-f0-9]{64}', run['rubric_digest']):
             raise ValueError('rubric_digest must be sha256:<64 hex>')
-        if run.get('approach') not in INTEGRATION_ARMS + PAIRED_ARMS or (run.get('approach') == 'aidlc' and not arms):
+        if run.get('approach') not in INTEGRATION_ARMS + PAIRED_ARMS or (run.get('approach') in ('aidlc', 'bmad', 'ecc', 'gstack', 'beads') and not arms):
             raise ValueError('Unknown pilot approach')
         if run.get('status') not in TRIAL_STATES or run.get('review_outcome') not in REVIEW_OUTCOMES:
             raise ValueError('Invalid trial status or review_outcome')
@@ -212,6 +215,49 @@ def evaluate(data: dict) -> dict:
     }
 
 
+def competitive_sheet(repeats):
+    sheet = spec_study.worksheet(TRIAL_SCHEMA, METHOD_ARMS, repeats, cases=spec_study.COMPETITIVE_CASES)
+    del sheet['paired_methods']
+    sheet['competitive_repeats'] = repeats
+    for row in sheet['runs']:
+        row['observations'] = dict.fromkeys(TRIAL_FIELDS)
+    return sheet
+
+
+def competitive_report(data):
+    """Validate a complete scheduled matrix, then reuse the pinned paired-study checks."""
+    repeats = data['competitive_repeats']
+    cases = spec_study.COMPETITIVE_CASES
+    runs = data['runs']
+    if ('paired_methods' in data or type(repeats) is not int or repeats < 1
+            or len(runs) != repeats * len(cases) * len(METHOD_ARMS)):
+        raise ValueError('Expected every scheduled trial, including incomplete attempts')
+    expected = {(case, f'{case}-{i}', arm) for case in cases for i in range(1, repeats + 1) for arm in METHOD_ARMS}
+    for row in runs:
+        if not isinstance(row, dict):
+            raise ValueError('Invalid trial')
+        key = tuple(row.get(f) for f in ('scenario', 'pair_id', 'approach'))
+        if not all(isinstance(x, str) for x in key) or key not in expected:
+            raise ValueError('Unexpected or duplicate scheduled trial')
+        expected.remove(key)
+    if len({r.get('run_id') for r in runs}) != len(runs):
+        raise ValueError('Duplicate run ID')
+    comparisons = {}
+    for arm in METHOD_ARMS:
+        if arm == 'devflow':
+            continue
+        methods = ['devflow', arm]
+        pair = evaluate(dict(schema=TRIAL_SCHEMA, observation_source=data.get('observation_source', 'external'),
+                             paired_methods=methods, runs=[r for r in runs if r['approach'] in methods]))
+        if pair['unmatched_groups']:
+            raise ValueError('Unmatched conditions for ' + arm)
+        comparisons[arm] = {key: pair[key] for key in ('matched_pairs', 'all_trials', 'first_minus_second')}
+    return {'schema': 'devflow-competitive-report-v1', 'input_trials': len(runs),
+            'observation_source': data.get('observation_source', 'external'), 'comparison_status': 'DESCRIPTIVE_ONLY',
+            'independent_review': 'NOT_ESTABLISHED', 'causal_effect': 'NOT_ESTABLISHED',
+            'devflow_vs': comparisons}
+
+
 def dry_run_fixture() -> dict:
     digest = 'sha256:' + 'a' * 64
     runs = []
@@ -243,6 +289,7 @@ def main(argv=None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--input', help='Path to devflow-pilot-observations-v2 JSON')
     mode.add_argument('--dry-run', action='store_true', help='Exercise comparator with synthetic v2 data')
+    mode.add_argument('--competitive', action='store_true', help='Blank randomized 12-case six-method worksheet')
     mode.add_argument('--worksheet', nargs=2, choices=PAIRED_ARMS,
                       help='Generate a blank five-scenario paired study in randomized order')
     parser.add_argument('--engineering', action='store_true', help='Use the engineering workflow benchmark cases')
@@ -254,7 +301,9 @@ def main(argv=None) -> int:
         parser.error('--engineering requires --worksheet')
     if args.summary and not args.input:
         parser.error('--summary requires --input')
-    if args.worksheet:
+    if args.competitive:
+        result = competitive_sheet(args.repeats)
+    elif args.worksheet:
         if args.repeats < 1 or len(set(args.worksheet)) != 2:
             parser.error('Expected two different methods and positive repeats')
         result = spec_study.worksheet(TRIAL_SCHEMA, args.worksheet, args.repeats,

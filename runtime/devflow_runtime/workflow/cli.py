@@ -36,6 +36,7 @@ def main(argv=None) -> int:
         if name in ('apply-delta', 'archive'):
             cmd.add_argument('--actor')
         if name == 'route':
+            cmd.add_argument('--inspect', action='append', help='Inspect a relevant source for advisory hints')
             cmd.add_argument('--intent', choices=tuple(INTENTS))
             cmd.add_argument('--signal', action='append', default=[], choices=tuple(SIGNALS))
             cmd.add_argument('--risk', action='append', default=[], choices=tuple(RISKS))
@@ -71,7 +72,12 @@ def main(argv=None) -> int:
         if op == 'inventory' and args.module == '':
             raise ValueError('--module requires a directory')
         if op == 'route':
-            result = route(risk_flags=args.risk, signals=args.signal, intent=args.intent)
+            options = dict(risk_flags=args.risk, signals=args.signal, intent=args.intent)
+            if args.inspect:
+                from .discovery import inspect_route
+                result = inspect_route(args.project, args.inspect, **options)
+            else:
+                result = route(**options)
         elif op == 'inventory':
             result = inventory(args.project, args.module)
         elif op == 'status':
@@ -129,19 +135,24 @@ def main(argv=None) -> int:
         elif op in ('status', 'resume') and args.format == 'slim':
             lines = [f'# workflow-status | active={result["work_count"]}']
             for item in result.get('items', []):
-                st = item['stages']
-                flags = ''.join(k[0].upper() if st.get(k) else '-' for k in ('requirements', 'design', 'tests', 'verification'))
                 ts = item.get('tasks') or {}
-                tstr = f'tasks={ts.get("implemented", 0)}/{ts.get("total", 0)}' if ts else 'tasks=none'
-                lines.append(f'{item["work_id"]} | stages={flags} | {tstr} | stale={len(item.get("stale_tasks", []))} | {item["delivery_status"]} | {item["reason"]}')
-                lines.append(f"verified={ts.get('verified_passed', 0) if ts else 'see report'} | "
-                             f"blocked={ts.get('blocked', 0) if ts else len(item['blockers'])} | "
-                             f"manual={item['recommended_next_manual_skill']} | approval=NOT_EVALUATED")
+                lines.append(f"{item['work_id']} | {item['delivery_status']} | {item['reason']}")
+                if 'total' in ts:
+                    lines.append(f"Implemented {ts['implemented']}/{ts['total']} | "
+                                 f"Verified {ts['verified_passed']}/{ts['total']} | "
+                                 f"Stale {ts['stale']} | Blocked tasks {ts['blocked']}")
+                if item['blockers']:
+                    lines.extend('Needs attention: ' + json.dumps(issue, ensure_ascii=False)
+                                 for issue in item['blockers'] if issue != item['reason'])
+                manual = item['recommended_next_manual_skill']
+                if manual:
+                    lines.append(f"Manual action: {manual}")
+                lines.append('No automatic action | approval=NOT_EVALUATED')
                 if 'parallel' in item:
                     parallel = item['parallel']
                     lines.append(f"mapped_ac_verified={ts['mapped_acs_verified']}/{ts['mapped_acs']} | "
                                  f"plan={ts['plan_approval']} | eligible_pending={parallel['eligible_pending']} | "
-                                 f"overlaps={len(parallel['conflicts'])} | next={item['recommended_next_manual_skill']}")
+                                 f"overlaps={len(parallel['conflicts'])}")
                 if 'engineering' in item:
                     report = item['engineering']
                     spec = report['specification']
@@ -157,9 +168,11 @@ def main(argv=None) -> int:
                     ])
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
-                    lines.append(f"delta={item.get('delta', 'UNKNOWN')} | next={item.get('action_task_id')}")
+                    lines.append(f"delta={item.get('delta', 'UNKNOWN')}")
+                    if item.get('action_task_id'):
+                        lines.append('Task: ' + item['action_task_id'])
                     for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts',
-                                'task_issues', 'recovery', 'blockers', 'expected'):
+                                'task_issues', 'recovery', 'expected'):
                         if item.get(key):
                             lines.append(key + '=' + json.dumps(item[key], separators=(',', ':')))
             rendered = '\n'.join(lines)

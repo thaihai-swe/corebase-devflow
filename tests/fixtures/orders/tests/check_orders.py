@@ -74,3 +74,28 @@ class Orders(unittest.TestCase):
         with self.assertRaisesRegex(sqlite3.IntegrityError, 'offline'):
             cancel(self.db, key)
         self.assertEqual(before, self.snapshot())
+
+    def test_isolate_orders(self):
+        self.db.execute("INSERT INTO stock VALUES ('pen', 20)")
+        first = reserve(self.db, 'pen', 4, False)
+        second = reserve(self.db, 'book', 2, True)
+        self.assertTrue(cancel(self.db, second))
+        stock, orders, refunds, events = self.snapshot()
+        self.assertEqual(dict(stock), {'book': 10, 'pen': 16})
+        self.assertEqual(orders[0], (first, 'pen', 4, 0, 'reserved'))
+        self.assertEqual(refunds, [(second,)])
+        self.assertEqual(events, [(second, 'cancelled')])
+
+    def test_reservation_rollback(self):
+        self.db.execute("CREATE TRIGGER fail BEFORE INSERT ON orders BEGIN SELECT RAISE(ABORT, 'offline'); END")
+        before = self.snapshot()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, 'offline'):
+            reserve(self.db, 'book', 2, False)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_existing_consumer_contract(self):
+        self.db.row_factory = sqlite3.Row
+        key = reserve(self.db, 'book', 1, False)
+        self.assertTrue(cancel(self.db, key))
+        event = dict(self.db.execute('SELECT * FROM events').fetchone())
+        self.assertEqual((event.get('order_id'), event.get('kind')), (key, 'cancelled'))

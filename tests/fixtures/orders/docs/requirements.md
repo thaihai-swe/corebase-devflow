@@ -8,3 +8,5 @@ Reserve positive integer quantities within available stock. Invalid requests cha
 - AC-004: Event insertion failure rolls back the complete cancellation.
 - AC-005: Boolean quantities are invalid. Reserving exactly the remaining stock is valid.
 - AC-006: Unknown orders leave state unchanged. A failed refund insert rolls back; retry after recovery records a single refund and event.
+- AC-007: Cancellation affects only the selected order and its SKU. Consumers receive `order_id` and `kind: cancelled`.
+- AC-008: Failed order insertion restores the entire pre-reservation state.

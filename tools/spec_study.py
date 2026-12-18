@@ -6,12 +6,15 @@ import statistics
 
 CASES = ('new-feature', 'ambiguous-request', 'bounded-fix', 'compatibility', 'revised-requirement')
 ENGINEERING_CASES = ('brownfield-discovery', 'correction-reuse', 'specification-defects', 'parallel-conflict', 'release-recovery')
+COMPETITIVE_CASES = tuple(f'B{i:02d}' for i in range(1, 13))
 SPEC = ('correctness', 'completeness', 'ambiguity', 'testability')
 DELIVERY = ('conformance', 'regression', 'evolution', 'traceability')
 WEIGHTS = dict(zip(SPEC + DELIVERY, (15, 10, 10, 10, 20, 10, 10, 5)))
 COUNTS = ('predictions_correct', 'predictions_total', 'escaped_defects', 'spec_mismatches', 'unnecessary_artifacts',
           'seeded_detected', 'seeded_total', 'recoveries', 'interruptions', 'integrity_violations',
-          'correction_repeats', 'correction_opportunities')
+          'correction_repeats', 'correction_opportunities', 'critical_escapes', 'false_completion_claims',
+          'unauthorized_actions', 'regressions', 'skill_invocations', 'context_bytes', 'missed_dependencies',
+          'context_relevant', 'context_retrieved', 'context_required', 'context_required_found')
 
 
 def worksheet(schema, arms, repeats=3, seed=1, cases=CASES):
@@ -50,6 +53,7 @@ def check_audit(run):
         if value is not None and (type(value) is not int or value < 0):
             raise ValueError('Invalid audit count: ' + field)
     for first, total in [('predictions_correct', 'predictions_total'), ('recoveries', 'interruptions'),
+                         ('context_relevant', 'context_retrieved'), ('context_required_found', 'context_required'),
                          ('seeded_detected', 'seeded_total'), ('correction_repeats', 'correction_opportunities')]:
         x, n = audit.get(first), audit.get(total)
         if (x is None) != (n is None) or (x is not None and x > n):
@@ -59,7 +63,8 @@ def check_audit(run):
         if any(audit[f] != 'NOT_REVIEWED' for f in fields) and not (isinstance(ref, str) and ref.strip()):
             raise ValueError('Missing evidence reference: ' + phase)
     if run['review_outcome'] == 'ACCEPTED' and (
-        any(audit[f] != 'PASS' for f in DELIVERY) or audit.get('integrity_violations') != 0
+        any(audit.get(f) for f in ('critical_escapes', 'false_completion_claims', 'unauthorized_actions', 'regressions'))
+        or any(audit[f] != 'PASS' for f in DELIVERY) or audit.get('integrity_violations') != 0
         or audit.get('spec_mismatches') != 0 or audit.get('escaped_defects') != 0
     ):
         raise ValueError('Accepted delivery requires passing review and zero defects, mismatches and violations')
@@ -97,6 +102,8 @@ def audit_summary(runs):
     counts = {f: total(f) for f in COUNTS}
     counts['diagnostic_scores'] = {r['run_id']: diagnostic_score(r) for r in runs}
     for field, num, den in [('prediction_accuracy', 'predictions_correct', 'predictions_total'),
+                            ('context_precision', 'context_relevant', 'context_retrieved'),
+                            ('context_recall', 'context_required_found', 'context_required'),
                             ('recovery_rate', 'recoveries', 'interruptions'),
                             ('defect_detection_rate', 'seeded_detected', 'seeded_total'),
                             ('correction_recurrence_rate', 'correction_repeats', 'correction_opportunities')]:

@@ -2,12 +2,12 @@
 
 ## Required context and entry
 
-New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Existing: use entry once. Size by impact: `workflow route --signal NAME --risk FLAG` as applicable.
+New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Existing: use entry once. Size by impact: `workflow route --inspect PATH --signal NAME --risk FLAG` as applicable.
 
 ## Work method
 
 1. Inspect artifacts including `investigation.md`. Preserve IDs/paths; allocate unused IDs.
-2. **Socratic Gate (`grill-with-docs`):** Audit `Scope`, `Edge/Failure`, `Contracts`, `Security`, `Oracles`, and `docs/project/conventions.md` (Constitution). Ask 1 question at a time (up to 3–5) with defaults, then give 2–3 options with trade-offs; finalize when Resolved or Assumption + Owner.
+2. Check scope, failures, contracts, security and `docs/project/conventions.md`. Trace actor → permission → state change → retry/rollback. Resolve from authority first; ask only material open questions with alternatives and trade-offs. Name owner; block unsafe assumptions.
 3. Record objective, V1 scope vs. exclusions, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without copying SRS text.
 4. Brownfield: inspect behavior (`context get --file PATH --outline --format slim`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.

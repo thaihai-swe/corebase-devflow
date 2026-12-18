@@ -2,12 +2,13 @@
 
 **Keep the code in sync with the spec.**
 
-| Identity | Meaning |
-| --- | --- |
-| **Repository-Native** | Engineering knowledge and work records remain in the customer's repository. |
-| **Specification-Driven** | Requirements and observable behavior guide implementation and verification. |
-| **Engineering** | We cover the software lifecycle, not just code generation. |
-| **Harness** | We provide structure and deterministic utilities around existing AI coding hosts rather than replacing them. |
+Start with one question. For example, in Codex:
+
+- `$devflow-engineering-investigate Why does retrying a cancellation issue two refunds? Reproduce it without changing code.`
+- `$devflow-engineering-specify Define cancellation rules using our current API. Which decision needs an owner?`
+- `$devflow-quality-verify Check FEAT-001 against the original evidence. Would the tests catch a duplicate refund?`
+
+These are alternatives, not steps. For interrupted work, [check what is safe to resume](docs/guides/adaptive-work.md#continue-safely).
 
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 

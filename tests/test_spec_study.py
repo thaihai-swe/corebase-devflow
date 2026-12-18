@@ -129,3 +129,29 @@ class SpecStudyTests(unittest.TestCase):
         trial['audit']['correction_repeats'] = 5
         with self.assertRaises(ValueError):
             evaluate(data)
+
+    def test_competitive_schedule(self):
+        from evaluate_pilot import competitive_sheet
+        data = competitive_sheet(1)
+        self.assertEqual(len(data['runs']), 72)
+        with self.assertRaises(ValueError):
+            evaluate(data)
+        data['observation_source'] = 'synthetic'
+        for row in data['runs']:
+            row.update(project='demo', baseline_revision='a', rubric_digest='sha256:' + '1'*64,
+                       task_id=row['scenario'], method_revision='pinned', environment='test', host_model='fake',
+                       cache_condition='cold', attempt_count=1)
+            row['observations'].update(acceptance_total=1, cost_usd=1)
+            row['audit'].update(context_required_found=2, context_required=4)
+        report = evaluate(data)
+        self.assertEqual(len(report['devflow_vs']), 5)
+        result = report['devflow_vs']['baseline']['all_trials']['baseline']
+        self.assertEqual(result['context_recall'], .5)
+        self.assertEqual(result['cost_usd_per_accepted_task'], 'NOT_MEASURED')
+        self.assertEqual(result['total_cost_usd'], 12)
+        data['runs'][0]['environment'] = 'different'
+        with self.assertRaisesRegex(ValueError, 'Unmatched'):
+            evaluate(data)
+        data['runs'].pop()
+        with self.assertRaisesRegex(ValueError, 'scheduled'):
+            evaluate(data)
