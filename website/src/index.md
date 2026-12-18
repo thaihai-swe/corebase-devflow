@@ -1,37 +1,16 @@
 ---
 layout: home
-title: Repository-Native AI Engineering Harness
+title: epository-Native AI Specification-Driven Engineering Harness
 description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
 <script setup>
-import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
-import { version } from '../package.json'
 import advisor from './docs/advisor.json'
 
-const intent = ref('feature')
-const scope = ref('')
-const risk = ref('')
-const advice = computed(() => advisor.routes[`${intent.value}:${scope.value}:${risk.value}`])
-const prompt = computed(() => ({ codex: '$', claude: '/', opencode: '' }[host.value] + advice.value.starting_prompt))
-const hosts = { codex: 'Codex', claude: 'Claude Code', opencode: 'OpenCode' }
-const host = ref('codex')
-const installSnippet = computed(() => `curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-devflow/main/bootstrap.sh | bash -s -- --target . --host ${host.value}`)
-const copyStatus = ref('')
-const promptStatus = ref('')
-async function copyText(isPrompt = false) {
-  const source = isPrompt ? prompt : installSnippet
-  const status = isPrompt ? promptStatus : copyStatus
-  const command = source.value
-  try {
-    await navigator.clipboard.writeText(command)
-    if (command === source.value) status.value = 'Copied'
-  } catch {
-    status.value = 'Select the text to copy it manually.'
-  }
-}
+import HostSetup from './.vitepress/theme/components/HostSetup.vue'
+import gallery from './docs/gallery.json'
 
 const pillars = [
   ['Living knowledge', 'Keep project rules current as requirements change.', 'living-knowledge'],
@@ -72,7 +51,7 @@ const featuredDiagrams = [
 
 <section class="cb-section cb-intro">
   <div>
-    <span class="cb-eyebrow">Repository-Native AI Engineering Harness · Kit {{ version }}</span>
+    <span class="cb-eyebrow">epository-Native AI Specification-Driven Engineering Harness · Kit {{ advisor.version }}</span>
     <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
     <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
     <div class="cb-cta-actions">
@@ -102,24 +81,6 @@ const featuredDiagrams = [
   <a class="cb-guide-link" :href="withBase('/docs/guides/what-makes-devflow-different')">What makes DevFlow different? →</a>
 </section>
 
-<section id="install" class="cb-section">
-  <div class="cb-section-header">
-    <span class="cb-eyebrow">Quick install</span>
-    <h2 class="cb-section-title">Choose your coding host</h2>
-    <p class="cb-section-lead">Run from your project root with Bash and Python 3.9+. The local runtime uses only the Python standard library. Choose one of {{ advisor.skills.length }} skills at a time. No hosted service or database is required by DevFlow.</p>
-  </div>
-  <div class="cb-install-box">
-    <div class="cb-hosts" role="group" aria-label="Coding host">
-      <button v-for="(name, key) in hosts" :key="key" type="button" class="cb-pill" :class="{ active: host === key }" :aria-pressed="host === key" @click="host = key; copyStatus = promptStatus = ''">{{ name }}</button>
-      <button type="button" class="cb-replay-btn" @click="copyText()">Copy command</button>
-      <span role="status">{{ copyStatus }}</span>
-    </div>
-    <pre tabindex="0"><code>{{ installSnippet }}</code></pre>
-    <p>A new project can use the general <code>AGENTS.md</code> starter. Existing project instructions are preserved.</p>
-    <p>This runs the installer from the main branch. <a class="cb-guide-link" href="https://github.com/thaihai-swe/corebase-devflow/blob/main/bootstrap.sh">Review the script</a> or <a class="cb-guide-link" :href="withBase('/docs/guides/installation-and-setup')">install from a local checkout</a>.</p>
-  </div>
-</section>
-
 <section class="cb-section">
   <div class="cb-section-header">
     <span class="cb-eyebrow">Choose a starting point</span>
@@ -139,24 +100,7 @@ const featuredDiagrams = [
   </div>
 </section>
 
-<section id="advisor" class="cb-section">
-  <h2 class="cb-section-title">What do you want to change?</h2>
-  <p class="cb-section-lead">If you know the symptom but not the cause, start with investigation. Preview a prompt for {{ hosts[host] }}. Change the host under <a href="#install" class="cb-guide-link">Quick install</a>. Nothing runs here.</p>
-  <div class="cb-install-box" @change="promptStatus = ''">
-    <div class="cb-hosts">
-      <label>Goal <select v-model="intent"><option v-for="(label, key) in advisor.intents" :key="key" :value="key">{{ label }}</option></select></label>
-      <label>Scope <select v-model="scope"><option v-for="s in advisor.scopes" :key="s" :value="s">{{ s || 'uncertain' }}</option></select></label>
-      <label>Additional risk <select v-model="risk"><option v-for="r in advisor.risks" :key="r" :value="r">{{ r || 'none declared' }}</option></select></label>
-    </div>
-    <div aria-live="polite">
-      <p>First manual skill: <strong>{{ advice.first_skill }}</strong>. Replace the placeholder and list any other constraints before sending.</p>
-      <p v-for="(check, key) in advice.safeguards" :key="key">{{ check }}</p>
-      <pre>{{ prompt }}</pre>
-    </div>
-    <button class="cb-replay-btn" type="button" @click="copyText(true)">Copy starting prompt</button>
-    <span role="status">{{ promptStatus }}</span>
-  </div>
-</section>
+<HostSetup />
 
 <section id="simulator" class="cb-section">
   <div class="cb-section-header">
@@ -185,7 +129,7 @@ const featuredDiagrams = [
 <section class="cb-section">
   <div class="cb-section-header">
     <span class="cb-eyebrow">Architecture Visuals</span>
-    <h2 class="cb-section-title">33 curated architecture, workflow, and governance diagrams</h2>
+    <h2 class="cb-section-title">{{ gallery.count }} curated architecture, workflow, and governance diagrams</h2>
     <p class="cb-section-lead">
       Explore how trust boundaries, progressive context disclosure, and task authorization fit together.
     </p>
@@ -221,7 +165,7 @@ const featuredDiagrams = [
     <div class="cb-cta-actions">
       <a :href="withBase('/case-study')" class="cb-btn-primary">Read Case Study</a>
       <a :href="withBase('/docs/quickstart')" class="cb-btn-secondary">Start in 5 Minutes</a>
-      <a :href="withBase('/visualizations')" class="cb-btn-secondary">Browse 33 Diagrams</a>
+      <a :href="withBase('/visualizations')" class="cb-btn-secondary">Browse all Diagrams</a>
     </div>
   </div>
 </section>

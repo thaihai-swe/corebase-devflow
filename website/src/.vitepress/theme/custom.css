@@ -127,29 +127,6 @@
   color: var(--vp-c-text-1);
 }
 
-.cb-skill-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.cb-skill-list li {
-  font-size: 0.87rem;
-  color: var(--vp-c-text-2);
-  line-height: 1.4;
-}
-
-.cb-skill-list code {
-  font-size: 0.81rem;
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
-  padding: 0.12rem 0.38rem;
-  border-radius: 5px;
-}
-
 /* Diagram Cards */
 .cb-diagram-grid {
   display: grid;
@@ -512,10 +489,6 @@
 .diff-a { color: #34d399; background: rgba(16, 185, 129, 0.12); }
 .diff-r { color: #fb7185; background: rgba(244, 63, 94, 0.12); }
 .diff-c { color: #94a3b8; }
-
-.cb-json {
-  margin: 0.85rem 0 0;
-}
 
 /* Diagram Lightbox */
 .cb-diagram-btn {

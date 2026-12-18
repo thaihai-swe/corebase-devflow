@@ -4,8 +4,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unittest
@@ -29,6 +31,52 @@ class DistributionTests(unittest.TestCase):
 
     def install(self, project, mode, host='codex'):
         return json.loads(self.run_command(install_command(project, '--host', host, '--' + mode)))
+
+    @unittest.skipIf(os.name == 'nt', 'Bash bootstrap')
+    def test_pinned_archive_integrity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / 'kit.tar.gz'
+            script = root / 'install.sh'
+            script.write_text('touch "$1"\n', encoding='utf-8')
+            marker = root / 'installed'
+            with tarfile.open(archive, 'w:gz') as bundle:
+                bundle.add(script, 'kit/install.sh')
+            env = dict(os.environ, PYTHON=sys.executable, DEVFLOW_REF='a' * 40, DEVFLOW_ARCHIVE_URL=archive.as_uri())
+            env.pop('DEVFLOW_SHA256', None)
+            for digest in (None, '0' * 64, hashlib.sha256(archive.read_bytes()).hexdigest()):
+                if digest:
+                    env['DEVFLOW_SHA256'] = digest
+                run = subprocess.run(['bash', ROOT / 'bootstrap.sh', marker], env=env, capture_output=True, timeout=20)
+                valid = digest == hashlib.sha256(archive.read_bytes()).hexdigest()
+                self.assertEqual(run.returncode == 0, valid, run.stderr)
+                self.assertEqual(marker.exists(), valid)
+
+    def test_legacy_manifest_upgrade_and_rollback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / 'project'
+            project.mkdir()
+            owner = project / 'AGENTS.md'
+            owner.write_bytes(b'Local instructions\n')
+            self.install(project, 'apply')
+            manifest = project / '.corebase-devflow/manifest.json'
+            original = json.loads(manifest.read_bytes())
+            manifest.write_text(json.dumps(dict(original, schema=2)), encoding='utf-8')
+            self.install(project, 'validate')
+            candidate = Path(tmp) / 'candidate'
+            for folder in ('skills', 'runtime', 'shared', 'workspace-assets'):
+                shutil.copytree(ROOT / folder, candidate / folder, ignore=shutil.ignore_patterns('__pycache__'))
+            shutil.copy(ROOT / 'AGENTS.md', candidate)
+            (candidate / 'tools').mkdir()
+            installer = shutil.copy(INSTALLER, candidate / 'tools')
+            with (candidate / 'runtime/devflow_runtime/common.py').open('a', encoding='utf-8') as source:
+                source.write('\n# simulated candidate\n')
+            self.run_command([sys.executable, installer, '--target', str(project), '--host', 'codex', '--upgrade'])
+            self.assertNotEqual(json.loads(manifest.read_bytes())['shared'], original['shared'])
+            self.install(project, 'upgrade')
+            self.install(project, 'validate')
+            self.assertEqual(json.loads(manifest.read_bytes())['shared'], original['shared'])
+            self.assertEqual(owner.read_bytes(), b'Local instructions\n')
 
     def test_extracted_kit_installation_lifecycle(self):
         for brownfield in (False, True):

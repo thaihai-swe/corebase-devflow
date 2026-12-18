@@ -11,7 +11,7 @@ import { withBase } from 'vitepress'
 
 <span class="cb-eyebrow">Specification-driven development</span>
 
-**CoreBase DevFlow — Repository-Native AI Engineering Harness**
+**CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness**
 
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 
@@ -118,5 +118,5 @@ The kit repository itself ships with an automated regression suite covering:
 - [Product Overview](/) — Feature summary and quick install
 - [5-Minute Quickstart](/docs/quickstart) — Try DevFlow in an existing repo
 - [Architecture Specification](/docs/specs/architecture) — Deep technical spec
-- [33 Architecture Diagrams](/visualizations) — Full visual walkthrough
+- [Architecture Diagrams](/visualizations) — Full visual walkthrough
 - [GitHub Repository](https://github.com/thaihai-swe/corebase-devflow) — Source code, tests, and eval suite

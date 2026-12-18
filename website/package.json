@@ -8,9 +8,12 @@
     "sync": "node scripts/sync-docs.mjs",
     "docs:dev": "npm run sync && vitepress dev src",
     "docs:build": "npm run sync && vitepress build src",
-    "docs:preview": "vitepress preview src"
+    "docs:preview": "vitepress preview src",
+    "docs:smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
+    "mermaid": "^11.17.2",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.34.1",
     "vitepress": "^1.6.3"
   }

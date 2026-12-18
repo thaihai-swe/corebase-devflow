@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INSTALLER = str(ROOT / 'tools/install_skills.py')
+sys.path.insert(0, str(ROOT / 'runtime'))
+from devflow_runtime import __version__
 
 
 def run_installer(argv):
@@ -19,6 +22,15 @@ def run_installer(argv):
 
 
 class InstallerAndDoctorTests(unittest.TestCase):
+    def test_kit_version_mirrors(self):
+        metadata = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
+        project = metadata.split('[project]', 1)[1].split('\n[', 1)[0]
+        self.assertEqual(re.findall(r'^version = "([^"]+)"$', project, re.M), [__version__])
+        package = json.loads((ROOT / 'website/package.json').read_bytes())
+        lock = json.loads((ROOT / 'website/package-lock.json').read_bytes())
+        for record in (package, lock, lock['packages']['']):
+            self.assertEqual(record['version'], __version__)
+
     def test_install_upgrade_claude_metadata_stack_detect_and_uninstall(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
@@ -28,7 +40,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
             self.assertEqual(res['skill_count'], 16)
-            self.assertEqual(json.loads((p / '.corebase-devflow/VERSION').read_text()), {'kit_version': '0.0.1'})
+            self.assertEqual(json.loads((p / '.corebase-devflow/VERSION').read_text()), {'kit_version': __version__})
             self.assertTrue((p / '.corebase-devflow/.gitignore').is_file())
             self.assertIn('local.json', (p / '.corebase-devflow/.gitignore').read_text(encoding='utf-8'))
             self.assertTrue((p / '.corebase-devflow/bin/corebase-devflow.cmd').is_file())

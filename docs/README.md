@@ -1,6 +1,6 @@
 # CoreBase DevFlow — Documentation
 
-**Repository-Native Specification-Driven Engineering Harness**
+**epository-Native AI Specification-Driven Engineering Harness**
 
 ## Start here
 
@@ -42,6 +42,8 @@ Use the [maintainer guide](specs/README.md) to work on the kit itself:
 - [System design specification](specs/system-design.md)
 
 ## Authority map and reconciliation rules
+
+Keep universal guidance in `AGENTS.md`. Link to the rule owner rather than redefining policy in examples; keep safety checks visible at the point of action.
 
 The hierarchy below defines *scope and responsibility*, not automatic approval precedence. See [artifact-contracts.md](../shared/policies/artifact-contracts.md#source-of-truth-precedence-and-conflict-handling).
 

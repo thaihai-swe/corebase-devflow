@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - 'website/**'
-      - 'runtime/devflow_runtime/workflow/router.py'
+      - 'runtime/devflow_runtime/**'
+      - 'skills/*/references/contract.json'
       - 'skills/*/SKILL.md'
       - 'docs/**'
       - 'QUICKSTART.md'

@@ -5,9 +5,9 @@ import json
 import os
 import re
 import tempfile
-from dataclasses import dataclass
 from pathlib import Path
 
+from .commands import CommandCapture, bounded_command
 from .limits import MAX_JSON_INPUT_BYTES, MAX_PATH_DEPTH, MAX_PATH_LEN
 
 IDENTIFIER = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}'
@@ -98,7 +98,7 @@ def load_local_settings(root: Path | str) -> dict:
 
 def parse_frontmatter(content: str) -> dict:
     """Parse leading YAML 1.2 subset frontmatter (flat scalars, lists, and nested OKF mappings)."""
-    from .okf import parse_yaml_frontmatter
+    from .frontmatter import parse_yaml_frontmatter
 
     meta, _, err = parse_yaml_frontmatter(content)
     if err or not isinstance(meta, dict):
@@ -108,14 +108,14 @@ def parse_frontmatter(content: str) -> dict:
 
 def update_frontmatter(content: str, updates: dict) -> str:
     """Update or insert keys inside leading YAML frontmatter, preserving nested blocks and unknown keys."""
-    from .okf import update_yaml_frontmatter
+    from .frontmatter import update_yaml_frontmatter
 
     return update_yaml_frontmatter(content, updates)
 
 
 def document_status(content: str, *, metadata: dict | None = None) -> str | None:
     """Read document status metadata from YAML frontmatter (DevFlow or OKF status) or top-header Status."""
-    from .okf import OKF_TO_DEVFLOW_STATUS
+    from .knowledge_trust import OKF_TO_DEVFLOW_STATUS
 
     meta = parse_frontmatter(content) if metadata is None else metadata
     df_status = meta.get('devflow_status')
@@ -278,87 +278,6 @@ def bounded_read(path: Path | str, maximum: int) -> bytes:
             chunks.append(chunk)
             remaining -= len(chunk)
     return b''.join(chunks)
-
-
-@dataclass
-class CommandCapture:
-    stdout: bytes
-    stderr: bytes
-    exit_code: int | None
-    interruption: str | None
-
-
-def bounded_command(command, cwd, *, timeout: int, maximum: int, merge: bool = False, env=None) -> CommandCapture:
-    """Run an argv command with a shared byte budget for stdout and stderr."""
-    import signal
-    import subprocess
-    import threading
-    import time
-
-    deadline = time.monotonic() + timeout
-    proc = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT if merge else subprocess.PIPE,
-                            shell=False, start_new_session=os.name != 'nt', bufsize=0)
-    stdout, stderr = bytearray(), bytearray()
-    guard = threading.Lock()
-    interrupted = threading.Event()
-    activity = threading.Event()
-    reason = None
-
-    def drain(stream, output):
-        nonlocal reason
-        try:
-            with stream:
-                while chunk := stream.read(65536):
-                    with guard:
-                        if interrupted.is_set():
-                            return
-                        remaining = maximum - len(stdout) - len(stderr)
-                        output.extend(chunk[:remaining])
-                        if len(chunk) > remaining:
-                            reason = 'OUTPUT_LIMIT'
-                            interrupted.set()
-                            return
-        except OSError:
-            with guard:
-                if not interrupted.is_set():
-                    reason = 'OUTPUT_ERROR'
-                    interrupted.set()
-        finally:
-            activity.set()
-
-    def stop():
-        try:
-            if os.name == 'nt':
-                proc.kill()
-            else:
-                os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-
-    readers = [threading.Thread(target=drain, args=(stream, output), daemon=True)
-               for stream, output in ((proc.stdout, stdout), (proc.stderr, stderr)) if stream is not None]
-    try:
-        for reader in readers:
-            reader.start()
-        while not interrupted.is_set():
-            if proc.poll() is not None and all(not reader.is_alive() for reader in readers):
-                break
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                with guard:
-                    if not interrupted.is_set():
-                        reason = 'TIMEOUT'
-                        interrupted.set()
-                break
-            activity.wait(min(0.01, remaining))
-            activity.clear()
-    finally:
-        if interrupted.is_set() or proc.poll() is None:
-            stop()
-        proc.wait(timeout=5)
-    with guard:
-        return CommandCapture(bytes(stdout), bytes(stderr), proc.returncode if not reason else None, reason)
 
 
 def json_object(raw: bytes | str, duplicate_label: str = 'Duplicate JSON key: ') -> dict:

@@ -7,7 +7,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-**CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness**
+**CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness**
 
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 

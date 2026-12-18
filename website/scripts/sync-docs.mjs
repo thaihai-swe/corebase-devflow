@@ -154,9 +154,11 @@ async function optimizeVisualizations() {
   let converted = 0;
   let skipped = 0;
 
+  const expected = new Set();
   for (const srcPng of pngs) {
     const rel = path.relative(VIZ_SRC, srcPng);
     const destWebp = path.join(VIZ_OUT, rel.replace(/\.png$/i, '.webp'));
+    expected.add(destWebp);
     await fs.mkdir(path.dirname(destWebp), { recursive: true });
 
     const srcStat = await fs.stat(srcPng);
@@ -185,6 +187,15 @@ async function optimizeVisualizations() {
     }
   }
 
+  const gallery = await fs.readFile(path.join(WEBSITE_DIR, 'src/visualizations.md'), 'utf8');
+  const listed = new Set([...gallery.matchAll(/'\/visualizations\/([^']+\.webp)'/g)].map(m => path.join(VIZ_OUT, m[1])));
+  for (const file of listed) {
+    if (!expected.has(file)) throw new Error(`Gallery entry has no source image: ${file}`);
+  }
+  for (const file of await walk(VIZ_OUT)) {
+    if (file.endsWith('.webp') && !expected.has(file)) await fs.unlink(file);
+  }
+  await fs.writeFile(path.join(DOCS_OUT, 'gallery.json'), JSON.stringify({ count: listed.size }));
   return { count: pngs.length, converted, skipped, totalRawBytes, totalWebpBytes };
 }
 

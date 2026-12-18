@@ -1,4 +1,4 @@
-# CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness
+# CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness
 
 **Keep the code in sync with the spec.**
 
@@ -43,13 +43,13 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 - Kit `docs/` are never copied into adopter repos; `--init` scaffolds 8 `NOT_STARTED` project starters (7 under `docs/` + 1 under `.corebase-devflow/config/`) plus `AGENTS.md` and preserves all existing user files.
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
 
-## Evaluations & context metrics
+## For maintainers: reproduce the checks
 
-CoreBase DevFlow ships offline skill boundary evaluations, transport/context benchmarks, and a pilot observation comparator using Python 3.9+ stdlib only:
+Users can start with a skill; these commands are for evaluating the source checkout.
 
-- **Skill boundary & rubric evals (`evals/skills/*.json`):** `python3 tools/run_skill_evals.py --mode dry-run` validates all **16 skills** across **52 scenarios** (`52/52 PASS` offline synthetic boundary checks; supports `--mode live` for opt-in `claude`/`codex` runs).
-- **Context transport benchmark (`tools/assess_quality.py --benchmark-transport`):** On the 8-source synthetic fixture (5 repeats), `batch_slim` (`--format slim`) reduces median payload from **8,726 bytes / 8 calls / 380.62 ms** (`individual_default`) and **6,949 bytes / 1 call / 56.07 ms** (`batch_default`) down to **1,925 bytes / 1 call / 52.86 ms**.
-- **Scripted feature context benchmark (`tools/assess_quality.py --benchmark-feature`):** Selects **113 bytes** of relevant source text from **3,754 full source bytes** (`~57.35 ms` fresh assembly).
-- **Live pilot comparison (`tools/evaluate_pilot.py`):** Compares externally observed `baseline` vs. `devflow` runs (`devflow-pilot-observations`) across tokens, cache reads/writes, turns, cost, and acceptance pass rates; see [Live pilot evaluation](docs/guides/live-pilot-evaluation.md).
+- `python3 tools/assess_quality.py --offline-suite` checks contracts, tests, scenarios and host layouts without running a model.
+- `python3 tools/assess_quality.py --benchmark-transport` compares response bytes and calls across formats.
+- `python3 tools/benchmark_retrieval.py` times repeated excerpts from the architecture guide. Use `--project PATH --file RELATIVE.md` for another local checkout. Review the reported status alongside timings.
+- `python3 tools/assess_quality.py --benchmark-feature` measures context selection for a fixture.
 
-> **Scope note:** Dry-run evals and offline benchmarks measure deterministic file-boundary invariants and payload sizes (`model_executed: false`, `actual_model_tokens: NOT_MEASURED`, `semantic_review: NOT_EVALUATED`). Live model token/cost and semantic quality require external pilot runs.
+Report the revision and environment with measurements. Payload size is not actual token cost or engineering quality. See [live pilot evaluation](docs/guides/live-pilot-evaluation.md) for independent outcome comparisons.

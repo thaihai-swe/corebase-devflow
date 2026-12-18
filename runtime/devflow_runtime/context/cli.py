@@ -30,6 +30,18 @@ def emit(rendered: str) -> int:
     return len(payload)
 
 
+def _reuse_options(args):
+    """Normalize current and legacy inputs without changing their reuse scope."""
+    if args.reuse_session is not None:
+        if not args.reuse_session or args.session_id is not None or args.delta or args.shared_delta:
+            raise ValueError('Use --reuse-session ID alone, without legacy delta options')
+        return args.reuse_session, True, True
+    session = args.session_id if args.delta else None
+    if args.shared_delta and not session:
+        raise ValueError('--shared-delta requires --delta and --session-id')
+    return session, args.shared_delta, args.delta
+
+
 def main(argv=None) -> int:
     started = time.monotonic()
     ap = argparse.ArgumentParser(
@@ -118,13 +130,8 @@ def main(argv=None) -> int:
     project_arg = getattr(args, 'project', None)
     maximum = DEFAULT_CONTEXT_LIMITS['max_response_bytes']
     try:
-        if args.command == 'assemble' and args.reuse_session is not None:
-            if not args.reuse_session or args.session_id is not None or args.delta or args.shared_delta:
-                raise ValueError('Use --reuse-session ID alone, without legacy delta options')
-            args.session_id = args.reuse_session
-            args.delta = args.shared_delta = True
+        session = None
         delivered = {}
-        session = getattr(args, 'session_id', None) if getattr(args, 'delta', False) else None
         local_cfg = load_local_settings(args.project)
         overrides = {}
         options = limits({'max_response_bytes': args.max_response_bytes} if args.max_response_bytes is not None else None)
@@ -174,17 +181,16 @@ def main(argv=None) -> int:
                                         args.id, args.heading, options, symbols=args.symbol,
                                         sections=args.section, with_imports=args.with_imports)
         elif args.command == 'assemble':
-            if args.shared_delta and not session:
-                raise ValueError('--shared-delta requires --delta and --session-id')
+            session, shared, reuse_requested = _reuse_options(args)
             result = assemble_context(
                 args.kit, args.project, args.work_id, args.skill, args.from_skill,
                 args.not_applicable, args.source,
                 [(kind, item) for kind in ('heading', 'reference', 'symbol') for item in getattr(args, kind)],
                 options, True if args.host_context_asserted else None, args.objective, args.task_id,
-                session=session, delivered=delivered, shared_delta=args.shared_delta,
+                session=session, delivered=delivered, shared_delta=shared,
             )
             if args.source_plan_only:
-                if args.check or args.delta or args.format not in (None, 'json'):
+                if args.check or reuse_requested or args.format not in (None, 'json'):
                     raise ValueError('Source plan requires fresh JSON assembly without --check')
                 args.format = 'json'
                 result = material_plan(result)

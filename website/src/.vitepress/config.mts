@@ -18,7 +18,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CoreBase DevFlow' }],
-    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
+    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness' }],
     [
       'meta',
       {
@@ -28,7 +28,7 @@ export default defineConfig({
     ],
     ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
+    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness' }],
     [
       'meta',
       {
@@ -38,6 +38,17 @@ export default defineConfig({
     ],
     ['meta', { name: 'twitter:image', content: OG_IMAGE }],
   ],
+
+  markdown: {
+    config(md) {
+      const fence = md.renderer.rules.fence!;
+      md.renderer.rules.fence = (tokens, idx, options, env, renderer) => {
+        const token = tokens[idx];
+        if (token.info.trim() !== 'mermaid') return fence(tokens, idx, options, env, renderer);
+        return `<FlowDiagram encoded="${encodeURIComponent(token.content)}" />\n`;
+      };
+    },
+  },
 
   themeConfig: {
     logo: '/logo.svg',
@@ -131,7 +142,7 @@ export default defineConfig({
             { text: 'System Design Specification', link: '/docs/specs/system-design' },
             { text: 'Handoff Optimization', link: '/docs/specs/handoff-optimization' },
             { text: 'Reference Evaluation', link: '/docs/specs/reference-evaluation' },
-            { text: 'Visualization Index (33)', link: '/docs/visualizations/' },
+            { text: 'Visualization Index', link: '/docs/visualizations/' },
           ],
         },
       ],
@@ -144,7 +155,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: GITHUB_URL }],
 
     footer: {
-      message: 'CoreBase DevFlow — Repository-Native AI Engineering Harness (Python 3.9+ stdlib only)',
+      message: 'CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness (Python 3.9+ stdlib only)',
       copyright: 'Built for grounded, auditable software engineering.',
     },
 

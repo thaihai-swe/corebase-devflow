@@ -102,3 +102,23 @@ See [symptoms and safe recovery steps](troubleshooting.md).
 | `kiro` or `kiro-cli` | `.kiro/skills/` (one shared installation; uninstall affects both) |
 
 Only managed-file behavior is tested. Check discovery, invocation, permissions and a bounded read-only skill in your exact host version before adopting. Existing custom `--host` names retain their original directory meaning. No host settings or hooks are required by this installer.
+
+## Reproducible installation and rollback
+
+The quick installer follows a mutable development branch. For a controlled deployment, obtain a reviewed bootstrap script, the full Git commit and an independently trusted SHA-256 for the **exact archive bytes**. Do not calculate the expected checksum from an untrusted download. Keep a copy of the verified archive: hosting services may recompress archives.
+
+```bash
+DEVFLOW_REF="$COMMIT" DEVFLOW_SHA256="$ARCHIVE_SHA256" \
+  bash ./bootstrap.sh --target "$PROJECT" --host codex --dry-run
+```
+
+Use a 40-character commit ID and a 64-character hex digest. Full commit IDs require the checksum; branch installs verify it only if supplied. For a retained artifact, also set `DEVFLOW_ARCHIVE_URL` to its trusted URL. Review the dry run, then repeat with `--apply` for a new installation or `--upgrade` for an existing one. Use `--validate` afterward. Verification checks archive identity, not publisher identity or authorization.
+
+Before an upgrade, back up the project, including hidden installation files and any local edits. Rehearse in a disposable copy. To roll back a compatible installation, use the previous verified kit with `--upgrade` and then `--validate` for every installed host. Compare managed hashes and project-owned instructions with the backup. Stop on ownership conflicts or incompatible formats; restore the backup rather than overwriting edits. `--uninstall` removes managed files, not historical work or adopter-owned guidance.
+
+### Maintainer checks before publication
+
+1. Record the candidate revision, version, archive digest, environment and test outputs. Run `python3 tools/assess_quality.py --offline-suite` and review the OS/Python matrix. In `website/`, run `npm ci`, `npm run docs:build` and `npm run docs:smoke` with Chrome installed.
+2. Check installation, upgrade, rollback and uninstall using the actual retained artifacts. The offline suite uses a simulated candidate, not a published release.
+3. In disposable repositories, confirm skill discovery and explicit invocation in each authorized host. Record host versions, observed results and any unintended changes. Layout checks alone do not establish behavior. Obtain a budget before live model calls.
+4. Obtain owner decisions on licensing, acceptance and release separately. Do not publish on the strength of a passing build alone.

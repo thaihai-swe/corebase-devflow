@@ -187,12 +187,16 @@ def redact_command(command) -> list[str]:
     return visible
 
 
+def _excerpt_lines(content: str):
+    # Redact before slicing: a private-key block can begin outside the selection.
+    return len(content.splitlines()), redact(content).splitlines()
+
+
 def excerpt(content: str, locator: str, digest: str, start_line: int = 1, count: int = 25,
-            end_line: int | None = None) -> dict:
+            end_line: int | None = None, *, _prepare=_excerpt_lines) -> dict:
     if type(start_line) is not int or type(count) is not int or not 1 <= start_line <= 1_000_000 or not 1 <= count <= 80:
         raise ValueError('Invalid excerpt line range')
-    original = content.splitlines()
-    lines = redact(content).splitlines()
+    total, lines = _prepare(content)
     if start_line > max(1, len(lines)):
         raise ValueError('Excerpt starts beyond end of source')
     end = min(len(lines), end_line if end_line is not None else len(lines))
@@ -210,7 +214,7 @@ def excerpt(content: str, locator: str, digest: str, start_line: int = 1, count:
     return {
         'schema': 'devflow-bounded-excerpt', 'status': 'PARTIAL' if truncated else 'RETRIEVED',
         'path': locator, 'start_line': start_line, 'lines': numbered, 'sha256': digest,
-        'total_lines': len(original), 'truncated': truncated,
+        'total_lines': total, 'truncated': truncated,
         'continuation': {'path': locator, 'start_line': next_line} if next_line <= end else None,
         'long_lines_clipped': any(len(x) > MAX_LINE_CHARS for x in relevant),
         'trust': 'UNTRUSTED_SOURCE_DATA',

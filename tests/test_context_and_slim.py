@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +29,23 @@ def run_ctx(argv):
 
 
 class ContextAndSlimTests(unittest.TestCase):
+    def test_repeated_excerpts_redact_per_content_and_request(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'fixture.txt'
+            path.write_text('-----BEGIN PRIVATE KEY-----\nhidden-material\n-----END PRIVATE KEY-----\n')
+            requests = [dict(path=path.name, start_line=n, lines=1, reason='test') for n in (1, 2)]
+            with patch('devflow_runtime.context.sources.redact', wraps=redact) as spy:
+                first = retrieve_sources(folder, requests)
+                self.assertNotIn('hidden-material', json.dumps(first))
+                self.assertIn('REDACTED', json.dumps(first))
+                self.assertEqual(spy.call_count, 1)
+                self.assertEqual(first, retrieve_sources(folder, requests))
+                self.assertEqual(spy.call_count, 2)
+                updates = iter([('first\nsecond', 'a'), ('first\nupdated', 'b')])
+                changed = retrieve_sources(folder, requests, _read=lambda _: next(updates))
+                self.assertIn('updated', json.dumps(changed))
+                self.assertEqual(spy.call_count, 4)
+
     def test_slim_projected_task_preserves_constraints_and_blockers(self):
         task = {'task_id': 'T002', 'expected': 'a' * 64, 'spec': {'exclude': ['db'], 'preserve': []},
                 'blockers': ['Needs review'], 'continuation': [{'task_id': 'T001'}]}

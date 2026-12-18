@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from ..common import document_placeholders, document_status, markdown_has_content
 from .sources import (
+    _excerpt_lines,
     _source_reader,
     excerpt,
     heading_excerpt,
@@ -21,6 +23,8 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
                      _read=None, with_imports: bool = False) -> dict:
     options = limits(preferences)
     read = _read or _source_reader(project)
+    # Keep just the last exact content within this request; never skip file checks.
+    prepare = lru_cache(maxsize=1)(_excerpt_lines)
     if not isinstance(requests, list) or len(requests) > 128:
         raise ValueError('sources/retrievals must be an array of at most 128 explicit selectors')
     results, excluded, seen, statuses = [], [], {}, []
@@ -48,7 +52,7 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
                                            with_imports=with_imports, _read=read)
             else:
                 source_content, digest = read(locator)
-                retrieved = excerpt(source_content, locator, digest, request.get('start_line', 1), count)
+                retrieved = excerpt(source_content, locator, digest, request.get('start_line', 1), count, _prepare=prepare)
         except FileNotFoundError:
             retrieved = {'status': 'MISSING', 'path': locator}
         except (OSError, ValueError) as exc:

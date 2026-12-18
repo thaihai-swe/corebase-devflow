@@ -24,7 +24,7 @@ DevFlow connects a developer’s request to repository changes and reviewable ev
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
 │                     COREBASE DEVFLOW                         │
-│   Repository-Native Specification-Driven Engineering Harness  │
+│   Repository-Native AI Specification-Driven Engineering Harness  │
 │                                                              │
 │  ┌────────────────────────────────────────────────────────┐  │
 │  │                 16 ENGINEERING SKILLS                  │  │
