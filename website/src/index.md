@@ -1,6 +1,6 @@
 ---
 layout: home
-title: Repository-Native Specification-Driven Engineering Harness
+title: Repository-Native AI Engineering Harness
 description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
@@ -8,6 +8,7 @@ description: Turn requirements into testable behavior with CoreBase DevFlow. Kee
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 
+import { version } from '../package.json'
 import advisor from './docs/advisor.json'
 
 const intent = ref('feature')
@@ -36,31 +37,15 @@ const pillars = [
   ['Living knowledge', 'Keep project rules current as requirements change.', 'living-knowledge'],
   ['Adaptive workflow', 'Choose the checks a change needs, from a small fix to a migration.', 'adaptive-work'],
   ['Context engineering', 'Give the agent relevant code, constraints and decisions.', 'context-and-memory'],
-  ['Reliable execution', 'Resume from saved tasks and evidence after an interruption.', 'workflows'],
+  ['Reliable execution', 'Resume from saved tasks and evidence after an interruption.', 'reliable-execution'],
   ['Engineering assurance', 'Review the spec and the delivered behavior separately.', 'live-pilot-evaluation']
 ]
 
-const metrics = [
-  {
-    value: '16 Skills',
-    label: 'Explicit SDLC Coverage',
-    detail: 'Discover, define, investigate, specify, design, test, implement, verify, release, and maintain — manually invoked one at a time.'
-  },
-  {
-    value: '52 / 52 PASS',
-    label: 'Offline Skill Boundary Evals',
-    detail: 'Deterministic contract and rubric boundary scenarios across all 16 skills using Python 3.9+ stdlib only.'
-  },
-  {
-    value: '-77.9% Payload',
-    label: 'Slim Batch Context Transport',
-    detail: '8,726 B / 8 calls / 380.62 ms reduced to 1,925 B / 1 call / 52.86 ms on the 8-source synthetic benchmark fixture.'
-  },
-  {
-    value: '113 / 3,754 B',
-    label: 'Targeted Feature Context',
-    detail: 'Selects 113 bytes of relevant source text from 3,754 full source bytes (~57.35 ms fresh assembly).'
-  }
+const paths = [
+  ['Investigate', 'Why did a retry issue two refunds?', 'Reproduce the failure and isolate its cause before changing code.', 'adaptive-work'],
+  ['Specify', 'What should cancellation do?', 'Define observable criteria and identify decisions that need an owner.', 'specification-driven-development'],
+  ['Resume', 'What changed since yesterday?', 'Check current files, evidence and blockers before continuing interrupted work.', 'adaptive-work#continue-safely'],
+  ['Verify', 'Would the tests catch a duplicate?', 'Compare observed behavior with the requirements. A passing check is not acceptance.', 'reliable-execution#engineering-status']
 ]
 
 const featuredDiagrams = [
@@ -87,7 +72,7 @@ const featuredDiagrams = [
 
 <section class="cb-section cb-intro">
   <div>
-    <span class="cb-eyebrow">Repository-Native Specification-Driven Engineering Harness</span>
+    <span class="cb-eyebrow">Repository-Native AI Engineering Harness · Kit {{ version }}</span>
     <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
     <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
     <div class="cb-cta-actions">
@@ -121,7 +106,7 @@ const featuredDiagrams = [
   <div class="cb-section-header">
     <span class="cb-eyebrow">Quick install</span>
     <h2 class="cb-section-title">Choose your coding host</h2>
-    <p class="cb-section-lead">Run from your project root with Bash and Python 3.9+. The local runtime uses only the Python standard library. Invoke one of 16 skills at a time.</p>
+    <p class="cb-section-lead">Run from your project root with Bash and Python 3.9+. The local runtime uses only the Python standard library. Choose one of {{ advisor.skills.length }} skills at a time. No hosted service or database is required by DevFlow.</p>
   </div>
   <div class="cb-install-box">
     <div class="cb-hosts" role="group" aria-label="Coding host">
@@ -130,33 +115,27 @@ const featuredDiagrams = [
       <span role="status">{{ copyStatus }}</span>
     </div>
     <pre tabindex="0"><code>{{ installSnippet }}</code></pre>
+    <p>A new project can use the general <code>AGENTS.md</code> starter. Existing project instructions are preserved.</p>
     <p>This runs the installer from the main branch. <a class="cb-guide-link" href="https://github.com/thaihai-swe/corebase-devflow/blob/main/bootstrap.sh">Review the script</a> or <a class="cb-guide-link" :href="withBase('/docs/guides/installation-and-setup')">install from a local checkout</a>.</p>
   </div>
 </section>
 
 <section class="cb-section">
   <div class="cb-section-header">
-    <span class="cb-eyebrow">Offline benchmarks</span>
-    <h2 class="cb-section-title">What the offline checks measure</h2>
-    <p class="cb-section-lead">
-      These checks cover skill boundaries and data sent by the local runtime. They do not measure live model cost or prove one method produces better code.
-    </p>
+    <span class="cb-eyebrow">Choose a starting point</span>
+    <h2 class="cb-section-title">One change, four different questions</h2>
+    <p class="cb-section-lead">These are alternatives, not a sequence. You choose when to invoke a skill. DevFlow never starts the next one automatically.</p>
   </div>
-
   <div class="cb-metrics">
-    <div v-for="m in metrics" :key="m.label" class="cb-metric-card">
-      <div class="cb-metric-value">{{ m.value }}</div>
-      <div class="cb-metric-label">{{ m.label }}</div>
-      <div class="cb-metric-detail">{{ m.detail }}</div>
-    </div>
+    <a v-for="[title, question, detail, guide] in paths" :key="title" class="cb-metric-card" :href="withBase('/docs/guides/' + guide)">
+      <div class="cb-metric-value">{{ title }} ↗</div>
+      <div class="cb-metric-label">{{ question }}</div>
+      <div class="cb-metric-detail">{{ detail }}</div>
+    </a>
   </div>
-
   <div class="cb-callout">
-    <a class="cb-guide-link" :href="withBase('/docs/guides/specification-driven-development')">Specify a change</a> and <a class="cb-guide-link" :href="withBase('/docs/guides/reliable-execution#engineering-status')">inspect engineering status</a> to find missing tests, unmapped criteria and stale verification.
-  </div>
-
-  <div class="cb-callout">
-    <strong>How do we measure specification quality?</strong> Review the first spec before coding, then test the implementation independently. The <a class="cb-guide-link" :href="withBase('/docs/guides/live-pilot-evaluation#paired-specification-study')">paired study guide</a> explains how to compare DevFlow with GitHub Spec Kit. Live comparative results are not yet available.
+    <strong>How much planning?</strong> A local fix can use a lightweight verification baseline with justified omissions. For dependent tasks, keep the plan, authorization and evidence in a JSON ledger. An existing ledger cannot be skipped.
+    <a class="cb-guide-link" :href="withBase('/docs/guides/full-architecture')">Explore the full architecture →</a>
   </div>
 </section>
 
@@ -184,7 +163,7 @@ const featuredDiagrams = [
     <span class="cb-eyebrow">Interactive Walkthrough</span>
     <h2 class="cb-section-title">Walk through a change</h2>
     <p class="cb-section-lead">
-      Explore simulated terminal sessions for a feature, a bug investigation and a context benchmark. These examples do not run commands in your project.
+      Compare a planned feature, a small fix and an interrupted session. These illustrative notes are not live output, approvals or execution records.
     </p>
   </div>
 
@@ -193,10 +172,10 @@ const featuredDiagrams = [
 
 <section id="skills" class="cb-section">
   <div class="cb-section-header">
-    <span class="cb-eyebrow">16-Skill Catalog</span>
+    <span class="cb-eyebrow">{{ advisor.skills.length }} manual skills</span>
     <h2 class="cb-section-title">Pick one skill for the job</h2>
     <p class="cb-section-lead">
-      Use <code>$devflow-*</code> in Codex, <code>/devflow-*</code> in Claude Code or the OpenCode skill interface. Select a skill to inspect its contract.
+      Use <code>$devflow-*</code> in Codex, <code>/devflow-*</code> in Claude Code or the OpenCode skill interface. Select a skill to inspect its contract on GitHub (main).
     </p>
   </div>
 

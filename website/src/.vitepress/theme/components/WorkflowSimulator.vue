@@ -3,115 +3,55 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 
 const scenarios = {
   feat: {
-    id: 'feat',
-    label: 'FEAT-001 · Feature Gate',
-    workflow: 'Artifact-First Feature Workflow',
-    badge: 'Task Ledger',
-    summary: 'Bounded specification, CAS-locked task authorization, TDD implementation, and evidence-backed verification.',
+    id: 'feat', label: 'Plan a feature', badge: 'Task ledger',
+    workflow: 'Cancel a paid order',
+    summary: 'A refund touches stock and payments. Agree on the retry rule before planning dependent changes.',
     logs: [
-      { tag: 'SKILL', cls: 't-purple', text: '$devflow-engineering-specify -> allocated FEAT-001 under artifacts/work/FEAT-001-jwt-expiry/' },
-      { tag: 'CONTEXT', cls: 't-cyan', text: 'corebase-devflow context bundle --skill devflow-development-implement --format slim (1,925 B, 1 call)' },
-      { tag: 'LEDGER', cls: 't-amber', text: 'task approve --actor thaihai-swe --note "AC-01..AC-03 reviewed" -> implementation-tasks.json (CAS ok)' },
-      { tag: 'LEDGER', cls: 't-amber', text: 'task authorize T-002 -> status: AUTHORIZED (deps satisfied: T-001)' },
-      { tag: 'CHECK', cls: 't-slate', text: 'task check --run T-002 -> pytest tests/test_jwt_auth.py -v' },
-      { tag: 'PASS', cls: 't-green', text: '  tests/test_jwt_auth.py::test_expired_token_rejected PASSED' },
-      { tag: 'PASS', cls: 't-green', text: '  tests/test_jwt_auth.py::test_hs256_signature_verified PASSED' },
-      { tag: 'PASS', cls: 't-green', text: '  tests/test_jwt_auth.py::test_missing_sub_rejected PASSED' },
-      { tag: 'VERIFY', cls: 't-green', text: 'task verify --from-report artifacts/work/FEAT-001-jwt-expiry/check-report.json -> exit_code=0' },
-      { tag: 'GATE', cls: 't-cyan', text: 'Structural checks PASS; awaiting explicit human sign-off for release readiness.' }
+      { tag: 'REQUEST', cls: 't-purple', text: 'Let customers cancel paid orders before shipment.' },
+      { tag: 'SPECIFY', cls: 't-cyan', text: 'For three reserved items, two cancellation attempts must restore three items and request one refund in total.' },
+      { tag: 'PLAN', cls: 't-amber', text: 'After requirements approval, plan the state transition and its dependent refund work in implementation-tasks.json.' },
+      { tag: 'STOP', cls: 't-amber', text: 'Plan review is not permission to execute. Check authorization for the selected task before editing.' }
     ],
     diff: [
-      { kind: 'h', text: '--- a/src/auth/jwt_verifier.py' },
-      { kind: 'h', text: '+++ b/src/auth/jwt_verifier.py' },
-      { kind: 'c', text: '@@ -42,6 +42,10 @@ class JWTVerifier:' },
-      { kind: 'c', text: '     def verify(self, token: str) -> Claims:' },
-      { kind: 'r', text: '-        payload = jwt.decode(token, self.secret, algorithms=["none", "HS256"])' },
-      { kind: 'a', text: '+        payload = jwt.decode(' },
-      { kind: 'a', text: '+            token, self.secret, algorithms=["HS256"],' },
-      { kind: 'a', text: '+            options={"require": ["exp", "sub"]},' },
-      { kind: 'a', text: '+        )' },
-      { kind: 'c', text: '         return Claims(sub=payload["sub"], exp=payload["exp"])' }
+      { kind: 'r', text: '- Restore stock on cancellation.' },
+      { kind: 'a', text: '+ First cancellation: restore three items and request one refund.' },
+      { kind: 'a', text: '+ Retry: stock and refund count remain unchanged.' }
     ],
-    receipt: {
-      work_id: 'FEAT-001',
-      ledger: 'artifacts/work/FEAT-001-jwt-expiry/implementation-tasks.json',
-      task_id: 'T-002',
-      check_command: 'pytest tests/test_jwt_auth.py -v',
-      exit_code: 0,
-      approved_by: 'thaihai-swe',
-      structural_status: 'PASS (human semantic review required)'
-    }
+    question: 'Has the owner approved the retry behavior? Which task, if any, is authorized for the current plan?'
   },
   bug: {
-    id: 'bug',
-    label: 'BUG-001 · Impact & Refresh',
-    workflow: 'Investigation & Change Impact',
-    badge: 'Impact Analysis',
-    summary: 'Hypothesis-driven root-cause isolation in investigation.md followed by impact analysis and task refresh.',
+    id: 'bug', label: 'Fix a local defect', badge: 'Lightweight work',
+    workflow: 'Reject zero quantity',
+    summary: 'An existing rule requires positive quantities. A local correction may not need a task ledger, but it still needs evidence.',
     logs: [
-      { tag: 'SKILL', cls: 't-purple', text: '$devflow-engineering-investigate -> reproduced failure in artifacts/work/BUG-001-schema-drift/investigation.md' },
-      { tag: 'IMPACT', cls: 't-amber', text: 'corebase-devflow impact analyze --work BUG-001 --changed shared/schemas/task-ledger.json' },
-      { tag: 'IMPACT', cls: 't-amber', text: 'Flagged 2 downstream tasks needing refresh: T-004 (parser), T-005 (validator)' },
-      { tag: 'LEDGER', cls: 't-cyan', text: 'task refresh --work BUG-001 -> preserved prior evidence, marked T-004/T-005 for re-verification' },
-      { tag: 'CHECK', cls: 't-slate', text: 'task check --run T-004 -> python3 -m unittest tests/test_tasks.py' },
-      { tag: 'PASS', cls: 't-green', text: '  Ran 14 tests in 0.31s — OK (exit_code=0)' },
-      { tag: 'VERIFY', cls: 't-green', text: 'task verify --from-report check-report.json -> staleness cleared for T-004, T-005' }
+      { tag: 'REPRODUCE', cls: 't-purple', text: 'An order with zero items reaches checkout. The validator rejects only negative quantities.' },
+      { tag: 'SCOPE', cls: 't-cyan', text: 'Confirm the existing rule and record sourced reasons for any planning omissions. Do not bypass an existing ledger.' },
+      { tag: 'CHECK', cls: 't-green', text: 'After an authorized fix, test −1, 0 and 1. Confirm rejected orders leave inventory untouched.' },
+      { tag: 'EVIDENCE', cls: 't-amber', text: 'Independently verify the behavior and bind the report to the reviewed files and evidence with a lightweight baseline.' }
     ],
     diff: [
-      { kind: 'h', text: '--- a/runtime/devflow_runtime/tasks.py' },
-      { kind: 'h', text: '+++ b/runtime/devflow_runtime/tasks.py' },
-      { kind: 'c', text: '@@ -118,5 +118,8 @@ def validate_task_record(record: dict) -> None:' },
-      { kind: 'r', text: '-    if "status" not in record:' },
-      { kind: 'r', text: '-        raise ValueError("missing status")' },
-      { kind: 'a', text: '+    required = ("id", "status")' },
-      { kind: 'a', text: '+    missing = [k for k in required if k not in record]' },
-      { kind: 'a', text: '+    if missing:' },
-      { kind: 'a', text: '+        raise ValueError(f"missing task fields: {missing}")' }
+      { kind: 'r', text: '- if quantity < 0:' },
+      { kind: 'a', text: '+ if quantity <= 0:' },
+      { kind: 'c', text: '      raise ValueError("Quantity must be positive")' }
     ],
-    receipt: {
-      work_id: 'BUG-001',
-      ledger: 'artifacts/work/BUG-001-schema-drift/implementation-tasks.json',
-      task_id: 'T-004',
-      check_command: 'python3 -m unittest tests/test_tasks.py',
-      exit_code: 0,
-      approved_by: 'thaihai-swe',
-      structural_status: 'PASS (staleness cleared)'
-    }
+    question: 'Does the regression check fail before the fix? A baseline records what was reviewed; it does not run tests.'
   },
-  context: {
-    id: 'context',
-    label: 'Context · Slim Transport',
-    workflow: 'Bounded Context Pipeline',
-    badge: '-77.9% Payload',
-    summary: 'Real offline benchmark numbers from tools/assess_quality.py comparing individual calls vs. slim batch transport.',
+  resume: {
+    id: 'resume', label: 'Resume work', badge: 'Freshness',
+    workflow: 'Recheck an interrupted change',
+    summary: 'A previous check passed, but the refund implementation has changed. Reconstruct the current state before continuing.',
     logs: [
-      { tag: 'BENCH', cls: 't-cyan', text: 'python3 tools/assess_quality.py --benchmark-transport (8-source fixture, 5 repeats)' },
-      { tag: 'BASE', cls: 't-slate', text: 'individual_default:  8,726 bytes | 8 calls | median 380.62 ms' },
-      { tag: 'BATCH', cls: 't-amber', text: 'batch_default:       6,949 bytes | 1 call  | median  56.07 ms' },
-      { tag: 'SLIM', cls: 't-green', text: 'batch_slim (--format slim): 1,925 bytes | 1 call | median 52.86 ms (-77.9% bytes)' },
-      { tag: 'BENCH', cls: 't-cyan', text: 'python3 tools/assess_quality.py --benchmark-feature' },
-      { tag: 'SLIM', cls: 't-green', text: 'Selected 113 bytes of relevant source text from 3,754 full source bytes (~57.35 ms)' },
-      { tag: 'SCOPE', cls: 't-purple', text: 'Offline deterministic benchmark (model_executed: false, actual_model_tokens: NOT_MEASURED)' }
+      { tag: 'INSPECT', cls: 't-cyan', text: 'corebase-devflow workflow resume --work-id FEAT-001 --format slim' },
+      { tag: 'COMPARE', cls: 't-amber', text: 'Compare the current files with the evidence. Keep the old result as history, not proof for the edited code.' },
+      { tag: 'HANDOFF', cls: 't-cyan', text: 'corebase-devflow workflow resume --work-id FEAT-001 --prompt' },
+      { tag: 'REVIEW', cls: 't-purple', text: 'Review the prompt, reload relevant sources and resolve any rework authorization before editing.' }
     ],
     diff: [
-      { kind: 'h', text: 'Context Transport Comparison (8-Source Synthetic Fixture)' },
-      { kind: 'r', text: '- individual_default : 8,726 bytes | 8 subprocess calls | 380.62 ms' },
-      { kind: 'c', text: '  batch_default      : 6,949 bytes | 1 subprocess call  |  56.07 ms' },
-      { kind: 'a', text: '+ batch_slim         : 1,925 bytes | 1 subprocess call  |  52.86 ms' },
-      { kind: 'c', text: '' },
-      { kind: 'h', text: 'Skill Boundary Evals (tools/run_skill_evals.py --mode dry-run)' },
-      { kind: 'a', text: '+ 16 skills / 52 scenarios -> 52/52 PASS (Python 3.9+ stdlib only)' }
+      { kind: 'c', text: 'Earlier check: refund requested once.' },
+      { kind: 'c', text: 'Current change: retry handler edited after the check.' },
+      { kind: 'c', text: 'Still needed: fresh evidence for the edited handler.' }
     ],
-    receipt: {
-      benchmark: 'tools/assess_quality.py --benchmark-transport',
-      fixture: '8-source synthetic fixture (5 repeats)',
-      individual_default_bytes: 8726,
-      batch_slim_bytes: 1925,
-      payload_reduction_pct: 77.9,
-      feature_selected_bytes: '113 / 3,754',
-      model_executed: false,
-      actual_model_tokens: 'NOT_MEASURED'
-    }
+    question: 'Which prerequisites changed? A continuation prompt does not restore model memory or grant approval.'
   }
 }
 
@@ -157,13 +97,14 @@ onBeforeUnmount(stopPlayback)
 <template>
   <div class="cb-sim">
     <div class="cb-sim-top">
-      <div class="cb-sim-scenarios" role="tablist" aria-label="Workflow scenarios">
+      <div class="cb-sim-scenarios" role="group" aria-label="Workflow scenarios">
         <button
           v-for="s in Object.values(scenarios)"
           :key="s.id"
           type="button"
           class="cb-pill"
           :class="{ active: activeKey === s.id }"
+          :aria-pressed="activeKey === s.id"
           @click="selectScenario(s.id)"
         >
           {{ s.label }}
@@ -187,25 +128,28 @@ onBeforeUnmount(stopPlayback)
         type="button"
         class="cb-tab"
         :class="{ active: activeTab === 'terminal' }"
+        :aria-pressed="activeTab === 'terminal'"
         @click="activeTab = 'terminal'"
       >
-        Terminal Trace
+        Walkthrough
       </button>
       <button
         type="button"
         class="cb-tab"
         :class="{ active: activeTab === 'diff' }"
+        :aria-pressed="activeTab === 'diff'"
         @click="activeTab = 'diff'"
       >
-        Diff / Metrics
+        What changed
       </button>
       <button
         type="button"
         class="cb-tab"
-        :class="{ active: activeTab === 'receipt' }"
-        @click="activeTab = 'receipt'"
+        :class="{ active: activeTab === 'question' }"
+        :aria-pressed="activeTab === 'question'"
+        @click="activeTab = 'question'"
       >
-        JSON Ledger Receipt
+        Review question
       </button>
     </div>
 
@@ -229,6 +173,6 @@ onBeforeUnmount(stopPlayback)
       >{{ line.text }}</div>
     </div>
 
-    <pre v-else class="cb-terminal cb-json"><code>{{ JSON.stringify(current.receipt, null, 2) }}</code></pre>
+    <p v-else class="cb-terminal">{{ current.question }}</p>
   </div>
 </template>

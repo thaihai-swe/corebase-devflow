@@ -11,32 +11,11 @@ import { withBase } from 'vitepress'
 
 <span class="cb-eyebrow">Specification-driven development</span>
 
-**CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness**
+**CoreBase DevFlow — Repository-Native AI Engineering Harness**
 
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 
-<div class="cb-metrics">
-  <div class="cb-metric-card">
-    <div class="cb-metric-value">0 Deps</div>
-    <div class="cb-metric-label">Python 3.9+ Standard Library</div>
-    <div class="cb-metric-detail">The local runtime uses the Python standard library. Your host provides the model and tools.</div>
-  </div>
-  <div class="cb-metric-card">
-    <div class="cb-metric-value">52 / 52</div>
-    <div class="cb-metric-label">Offline Skill Boundary Evals</div>
-    <div class="cb-metric-detail">Every one of the 16 skills is validated against deterministic contract &amp; rubric scenarios.</div>
-  </div>
-  <div class="cb-metric-card">
-    <div class="cb-metric-value">-77.9%</div>
-    <div class="cb-metric-label">Context Transport Payload</div>
-    <div class="cb-metric-detail">8,726 B (8 calls, 380.62 ms) reduced to 1,925 B (1 call, 52.86 ms) via slim batch transport.</div>
-  </div>
-  <div class="cb-metric-card">
-    <div class="cb-metric-value">33 Diagrams</div>
-    <div class="cb-metric-label">Spec-Backed Documentation</div>
-    <div class="cb-metric-detail">Product, architecture, context, artifact ownership, and governance specs kept in-repo.</div>
-  </div>
-</div>
+The agent reasons about the change. The local runtime checks repository state. Project tools exercise behavior. People decide what to accept and release. See the [full architecture and workflows](/docs/guides/full-architecture).
 
 ---
 
@@ -62,13 +41,13 @@ Rather than wrapping or replacing the coding host (Codex, Claude Code or OpenCod
 </figure>
 
 ### Decision B: Zero-Dependency Python 3.9+ Runtime
-Adopter repositories span different languages, OSes, and restricted enterprise environments. Writing the entire runtime, installer, contract validator, and offline eval runner in **Python 3.9+ standard library only** eliminates dependency conflicts and keeps installation to a single idempotent command (`install.sh` with `--dry-run`, `--apply`, `--upgrade`, `--validate`, and `--uninstall`).
+The runtime uses only the Python standard library. The host supplies model access and permissions. Projects keep their own build and test tools. The optional `AGENTS.md` starter contains general engineering defaults, not a required DevFlow workflow. Installation preserves existing project instructions.
 
-### Decision C: Canonical JSON Task Ledger (`implementation-tasks.json`)
-Free-form task lists break down when multiple steps or sessions touch the same plan. DevFlow stores structured work under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) with a schema-validated JSON task ledger supporting:
-- Deterministic dependency DAG (`task graph`, `task next`)
-- Compare-and-swap (CAS) updates to prevent silent overwrites
-- Explicit separation of **plan**, **authorization** (`task approve --actor --note`, `task authorize`), **execution**, and **verification** (`task check --run`, `task verify --from-report`)
+### Decision C: Match planning to the change
+
+For a bounded fix, record why unnecessary planning artifacts can be omitted. Independent verification still needs evidence and a baseline tied to the reviewed files. Missing justification is not an omission. See [adaptive work](/docs/guides/adaptive-work).
+
+For dependent tasks, `artifacts/work/{work-id-and-name}/implementation-tasks.json` records the plan. Approval and task authorization are separate. The runtime checks prerequisites and detects conflicting updates. Once a ledger exists, the lightweight path cannot bypass it.
 
 <figure class="cb-figure">
   <img :src="withBase('/visualizations/06-artifacts-and-traceability/27-task-dependencies-and-execution-authorization.webp')" alt="Task Dependencies and Execution Authorization" loading="lazy" />
@@ -85,26 +64,28 @@ Each of the 16 skills declares an explicit `references/contract.json` specifying
 
 ---
 
-## 3. Measured Outcomes & Honest Boundaries
+## 3. What you can reproduce
 
-| Benchmark / Check | Command | Measured Result |
-|---|---|---|
-| Skill boundary & rubric evals (16 skills) | `python3 tools/run_skill_evals.py --mode dry-run` | **52 / 52 PASS** (offline synthetic boundary checks) |
-| Context transport (8-source fixture, 5 repeats) | `python3 tools/assess_quality.py --benchmark-transport` | `individual_default`: **8,726 B / 8 calls / 380.62 ms** → `batch_slim`: **1,925 B / 1 call / 52.86 ms** (**-77.9% bytes**, **-86.1% latency**) |
-| Scripted feature context selection | `python3 tools/assess_quality.py --benchmark-feature` | **113 B** selected from **3,754 B** full source (`~57.35 ms` fresh assembly) |
+Run these commands from a source checkout. Record the revision and environment alongside results rather than treating timings from another machine as a baseline.
+
+| Command | What to inspect |
+| --- | --- |
+| `python3 tools/assess_quality.py --offline-suite` | Contracts, tests, skill scenarios and installed host layouts |
+| `python3 tools/assess_quality.py --benchmark-transport` | Response bytes and calls for the same fixture across transport formats |
+| `python3 tools/assess_quality.py --benchmark-feature` | Selected source text compared with full fixture inputs |
 
 ### Measuring a specification separately from its implementation
 
 Consider an order cancellation. A specification can say “restore inventory” without saying whether a retry may restore it twice. Before coding, reviewers use the first specification to predict the outcome. After delivery, they replay the request and independently inspect stock and refund records. A later fix does not erase a missed requirement in the first review.
 
-The [paired study](/docs/guides/live-pilot-evaluation#paired-specification-study) compares methods on the same tasks and project revisions. Run this from the kit root to generate a blank worksheet for DevFlow and GitHub Spec Kit:
+The [evaluation guide](/docs/guides/live-pilot-evaluation) describes matched comparisons. Generate one of these blank schedules from the kit root:
 
 ```bash
-python3 tools/evaluate_pilot.py --worksheet devflow spec_kit --output study.json
+python3 tools/evaluate_pilot.py --pilot --output pilot.json
+python3 tools/evaluate_pilot.py --competitive --output competitive.json
 ```
 
-The 30 records represent five scenarios, three repetitions and two methods. They are **not completed trials**. The evaluator reports specification and delivery outcomes separately, retains failed attempts and withholds paired differences when a method is missing.
-
+The pilot schedules 48 trials (4 methods × 6 cases × 2 repetitions). The broader study schedules 216 (6 × 12 × 3). Neither command runs a model. Keep studies separate and account for retries and reviews when measuring cost per independently accepted outcome.
 
 ::: info Explicit Verification Scope
 Dry-run evaluations and offline benchmarks verify deterministic file-boundary invariants and payload sizes (`model_executed: false`, `actual_model_tokens: NOT_MEASURED`, `semantic_review: NOT_EVALUATED`). Structural `PASS` (`exit 0`) never certifies semantic correctness or production readiness; live model token/cost outcomes require external pilot runs.

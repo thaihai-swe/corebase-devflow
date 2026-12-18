@@ -18,7 +18,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CoreBase DevFlow' }],
-    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness' }],
+    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
     [
       'meta',
       {
@@ -28,7 +28,7 @@ export default defineConfig({
     ],
     ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness' }],
+    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
     [
       'meta',
       {
@@ -44,15 +44,24 @@ export default defineConfig({
     siteTitle: 'CoreBase DevFlow',
 
     nav: [
-      { text: 'Product', link: '/' },
-      { text: 'How it works', link: '/docs/guides/what-makes-devflow-different' },
-      { text: 'Case Study', link: '/case-study' },
-      { text: 'Docs', link: '/docs/' },
-      { text: 'Examples', link: '/docs/examples/' },
-      { text: 'Engineering', link: '/docs/engineering/' },
-      { text: 'Evaluation', link: '/docs/evaluation/' },
-      { text: 'Diagrams', link: '/visualizations' },
-      { text: 'GitHub', link: GITHUB_URL },
+      { text: 'Quickstart', link: '/docs/quickstart' },
+      {
+        text: 'Docs', link: '/docs/',
+        activeMatch: '^/docs/(?!quickstart|examples/|engineering/|evaluation/|guides/(full-architecture|what-makes-devflow-different))',
+      },
+      { text: 'Examples', link: '/docs/examples/', activeMatch: '^/docs/examples/' },
+      {
+        text: 'Engineering',
+        activeMatch: '^/(case-study|visualizations|docs/(engineering/|evaluation/|guides/(full-architecture|what-makes-devflow-different)))',
+        items: [
+          { text: 'How DevFlow works', link: '/docs/guides/what-makes-devflow-different' },
+          { text: 'Architecture & workflows', link: '/docs/guides/full-architecture' },
+          { text: 'Architecture diagrams', link: '/visualizations' },
+          { text: 'Case study', link: '/case-study' },
+          { text: 'Evaluation methods', link: '/docs/evaluation/' },
+          { text: 'Contributor guide', link: '/docs/engineering/' },
+        ],
+      },
     ],
 
     sidebar: {
@@ -135,7 +144,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: GITHUB_URL }],
 
     footer: {
-      message: 'CoreBase DevFlow — Repository-Native Specification-Driven Engineering Harness (Python 3.9+ stdlib only)',
+      message: 'CoreBase DevFlow — Repository-Native AI Engineering Harness (Python 3.9+ stdlib only)',
       copyright: 'Built for grounded, auditable software engineering.',
     },
 
