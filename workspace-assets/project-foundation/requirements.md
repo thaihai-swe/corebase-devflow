@@ -1,14 +1,6 @@
----
-type: ProductRequirements
-status: NOT_STARTED
-owner: devflow-product-define
-
-
----
-
 # Functional Requirements
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Maintain the applicable project-wide software requirements baseline. This precreated file does not make a project SRS mandatory for every task. Product goals belong in `docs/product/product-definition.md`; work requirements and ACs belong under `artifacts/work/`.
 
@@ -25,4 +17,4 @@ Use established requirement IDs. State actor/trigger, observable behavior, appli
 
 ## Acceptance and traceability
 
-Reference checks by REQ ID. Keep measurable service targets in `non-functional-requirements.md`.
+Reference checks by REQ ID. For each criterion, specify the starting conditions, action and observable outcome. Include meaningful failure cases. Keep execution results separate from expected behavior. Keep measurable service targets in `non-functional-requirements.md`.

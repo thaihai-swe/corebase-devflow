@@ -7,6 +7,7 @@ import re
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
+from ..common import document_status
 from ..common import (
     PROJECT_DOCUMENTS,
     bounded_json,
@@ -313,17 +314,14 @@ def check_package(root: Path | str | None = None) -> list[str]:
         actual_templates = {p.name for p in assets.glob('*.md')}
         if actual_templates != set(PROJECT_DOCUMENTS):
             failures.append('Project foundation template inventory differs from installed mapping')
-        for name, (dest, owner) in PROJECT_DOCUMENTS.items():
+        for name in PROJECT_DOCUMENTS:
             source = assets / name
             if not source.is_file() or source.is_symlink():
                 failures.append('Missing or unsafe project foundation template: ' + name)
                 continue
             content = source.read_text(encoding='utf-8')
-            meta = parse_frontmatter(content)
-            if (meta.get('status') or '').upper() != 'NOT_STARTED' or meta.get('owner') != owner:
-                failures.append('Project foundation frontmatter status or owner mismatch: ' + name)
-            if (meta.get('approval') or '').upper() != 'NOT_APPROVED' or '## Purpose and maintenance' not in content:
-                failures.append('Project foundation frontmatter approval or review guidance missing: ' + name)
+            if not content.startswith('# ') or document_status(content) != 'NOT_STARTED':
+                failures.append('Expected plain Markdown title and unfinished starter marker: ' + name)
     schema = _contract_schema()
     actual = {p.parent.name for p in (root / 'skills').glob('*/SKILL.md')}
     if actual != REQUIRED_SKILLS:

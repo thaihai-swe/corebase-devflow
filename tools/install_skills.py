@@ -194,29 +194,42 @@ def load_state(root: Path) -> dict:
 
 
 def detect_stack(root: Path) -> dict:
-    """Read-only stack auto-detector for adopter starter hints (6.1)."""
-    stacks, cmds = [], []
-    if (root / 'pyproject.toml').is_file() or (root / 'requirements.txt').is_file():
-        stacks.append('Python')
-        cmds.append('python3 -m unittest / pytest')
-    if (root / 'package.json').is_file():
-        stacks.append('Node.js / TypeScript' if (root / 'tsconfig.json').is_file() else 'Node.js / JavaScript')
-        cmds.append('npm test')
-    if (root / 'go.mod').is_file():
-        stacks.append('Go')
-        cmds.append('go test ./...')
-    if (root / 'Cargo.toml').is_file():
-        stacks.append('Rust')
-        cmds.append('cargo test')
-    if (root / 'pom.xml').is_file() or (root / 'build.gradle').is_file():
-        stacks.append('Java')
-        cmds.append('mvn test / gradle test')
-    if (root / 'Makefile').is_file():
-        cmds.append('make test')
-    return {
-        'stack': ', '.join(stacks) + ' (DETECTED_REQUIRES_REVIEW)' if stacks else 'UNKNOWN (update during `devflow-product-discover`)',
-        'commands': '; '.join(dict.fromkeys(cmds)) + ' (DETECTED_REQUIRES_REVIEW)' if cmds else 'UNKNOWN',
+    """Report root markers and allowlisted script names, never script bodies."""
+    markers = {
+        'pyproject.toml': 'Python', 'requirements.txt': 'Python', 'package.json': 'Node.js ecosystem',
+        'tsconfig.json': 'TypeScript', 'go.mod': 'Go', 'Cargo.toml': 'Rust', 'pom.xml': 'Maven',
+        'build.gradle': 'Gradle', 'build.gradle.kts': 'Gradle', 'package-lock.json': 'npm',
+        'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'Yarn', 'Makefile': 'Make',
     }
+    paths = []
+    for name in (*markers, 'src', 'lib', 'app', 'packages', 'tests', 'test', 'scripts', 'migrations'):
+        path = root / name
+        if not path.is_symlink() and (path.is_file() if name in markers else path.is_dir()):
+            paths.append(name)
+    stack = [f'{markers[name]} (`{name}`)' for name in paths if name in markers]
+    hints = {}
+    if paths:
+        hints['repository-map.md'] = ('No recognized root paths recorded. Add verified paths during discovery.',
+                                     '\n'.join(f'- `{name}`' for name in paths))
+    if stack:
+        hints['project-profile.md'] = ('UNKNOWN (update during `devflow-product-discover`)',
+                                       ', '.join(stack) + ' (DETECTED_REQUIRES_REVIEW)')
+    if 'package.json' in paths:
+        limit = 256 * 1024
+        try:
+            with (root / 'package.json').open('rb') as stream:
+                raw = stream.read(limit + 1)
+            package = json.loads(raw.decode('utf-8')) if len(raw) <= limit else None
+        except (OSError, ValueError, RecursionError):
+            package = None
+        scripts = package.get('scripts') if isinstance(package, dict) else None
+        if isinstance(scripts, dict):
+            declared = [f'`{key}`' for key in ('build', 'lint', 'test', 'format', 'dev', 'start')
+                        if isinstance(scripts.get(key), str) and scripts[key].strip()]
+            if declared:
+                hints['development-setup.md'] = ('- Build / lint / test commands: UNKNOWN',
+                    '- Declared `package.json` scripts (not executed): ' + ', '.join(declared))
+    return hints
 
 
 def adapt_skill_entry(host: str, content: bytes, contract_path: Path | None = None, host_policy: bool = True) -> bytes:
@@ -288,11 +301,9 @@ def starter_files(root: Path, topics=TOPICS) -> dict[str, bytes]:
         if source.is_symlink():
             raise ValueError('Symlink in project foundation: ' + name)
         content = source.read_bytes()
-        if name in ('project-profile.md', 'development-setup.md'):
-            text = content.decode('utf-8')
-            text = text.replace('UNKNOWN (update during `devflow-product-discover`)', detected['stack'], 1)
-            text = text.replace('- Build / lint / test commands: UNKNOWN', f'- Build / lint / test commands: {detected["commands"]}', 1)
-            content = text.encode('utf-8')
+        if name in detected:
+            placeholder, hint = detected[name]
+            content = content.replace(placeholder.encode(), hint.encode(), 1)
         scaffolds[destination] = content
     # Only link selected starters or existing equivalents; never rewrite a project index.
     routes = {}
@@ -598,18 +609,18 @@ def guided_install(target):
     if mode in ('apply', 'dry-run', 'template-diff'):
         saved = state.get('documentation', 'full')
         docs = choose('Project documents', {
-            'full': 'Full — 41 documents and all collection folders',
-            'foundation': 'Foundation — 16 essential documents',
+            'full': 'Full — 26 documents and all collection folders',
+            'foundation': 'Foundation — 15 essential documents',
             'applicable': 'Applicable — foundation plus topics you select',
         }, saved)
         if docs == 'applicable':
             descriptions = {
-                'project': 'Optional tool providers', 'product': 'Discovery, domain, rules and journeys',
-                'requirements': 'Constraints and capability specifications',
-                'architecture': 'System context, components, integrations, deployment and decisions',
-                'design': 'API, data, security, errors, components and flows',
-                'engineering': 'Security, performance, dependencies and version control',
-                'delivery': 'Roadmap, environments and releases', 'operations': 'Deployment, monitoring and runbooks',
+                'project': 'Optional tool providers', 'product': 'Business rules',
+                'requirements': 'Capability specifications folder',
+                'architecture': 'Deployment, decisions and diagrams',
+                'design': 'API, data, components and flows',
+                'engineering': 'Security and performance',
+                'delivery': 'Roadmap and releases', 'operations': 'Deployment guide and runbooks',
                 'knowledge': 'Lessons, patterns and incidents',
             }
             previous = state.get('topics') if saved == 'applicable' else None

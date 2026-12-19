@@ -1,14 +1,6 @@
----
-type: RequirementsIndex
-status: NOT_STARTED
-owner: devflow-product-define
-
-
----
-
 # Requirements Index
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Identify the approved scope, reviewer and applicable REQ IDs. Route to functional, non-functional and capability records without copying declarations.
 
@@ -19,4 +11,8 @@ Identify the approved scope, reviewer and applicable REQ IDs. Route to functiona
 
 ## Capability references
 
-UNKNOWN — Link applicable capability records by scope.
+Link existing capability files by scope and requirement ID. Keep each declaration in one place. Reference applicable constraints separately.
+
+## Change review
+
+Preserve identifiers across edits. Trace a proposed change to its source revision, affected interfaces and acceptance checks. Resolve duplicate or conflicting declarations before updating a baseline. Record the reviewer, approved scope and revision separately from implementation permission.

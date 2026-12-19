@@ -140,17 +140,17 @@ class OkfTests(unittest.TestCase):
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
             self.assertTrue((p / 'docs/index.md').is_file())
             self.assertTrue((p / 'docs/log.md').is_file())
-            self.assertTrue((p / 'docs/README.md').is_file())
+            self.assertFalse((p / 'docs/README.md').exists())
 
             # Freshly scaffolded docs/ passes OKF validation and check --docs --okf
             rc, val = run_mod('devflow_runtime.okf', ['validate', '--project', tmp])
             self.assertEqual(rc, 0, val)
             self.assertEqual(val['status'], 'OKF_CONFORMANT')
-            self.assertEqual(val['detected_okf_version'], '0.3')
-            self.assertEqual(val['summary']['concepts'], 36)
+            self.assertIsNone(val['detected_okf_version'])
+            self.assertEqual(val['summary']['concepts'], 22)
             self.assertEqual(val['summary']['index_files'], 3)
             self.assertEqual(val['summary']['log_files'], 1)
-            self.assertEqual(val['summary']['ignored_non_okf'], 1)
+            self.assertEqual(val['summary']['ignored_non_okf'], 0)
 
             rc_chk, chk = run_mod('devflow_runtime.validators.check_cli', ['--project', tmp, '--docs', '--okf'])
             self.assertEqual(rc_chk, 0, chk)
@@ -244,7 +244,7 @@ class OkfTests(unittest.TestCase):
             rc_v, vres = run_mod('devflow_runtime.okf', ['validate', '--project', tmp, '--include-work'])
             self.assertEqual(rc_v, 0, vres)
             self.assertEqual(vres['status'], 'OKF_CONFORMANT')
-            self.assertEqual(vres['summary']['concepts'], 38)  # 36 concepts + 2 work requirements
+            self.assertEqual(vres['summary']['concepts'], 24)  # 22 concepts + 2 work requirements
 
             # Add legacy uppercase memory/INDEX.md, a verified doc, and export standalone OKF v0.3 bundle
             mem_dir = p / 'docs/project/memory'

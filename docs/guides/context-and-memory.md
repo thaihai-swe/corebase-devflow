@@ -5,7 +5,7 @@ CoreBase DevFlow keeps stable project/skill instructions separate from volatile 
 ## Core principles
 
 - Keep volatile task status, diffs, and logs out of `AGENTS.md` and `SKILL.md`.
-- Start with `AGENTS.md`, `docs/README.md`, and `docs/project/project-profile.md` as navigation routers; load only applicable sections.
+- Start with `AGENTS.md`, `docs/index.md`, and `docs/project/project-profile.md` as navigation routers; load only applicable sections.
 - A `NOT_STARTED` starter supplies structure only—never approved requirements or completion evidence.
 - Never drop mandatory (`required` or applicable `conditional`) inputs for a byte budget; report `BLOCKED` if missing or stale.
 

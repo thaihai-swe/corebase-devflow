@@ -47,7 +47,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             # Generic AGENTS.md copied verbatim; stack auto-detection lands in project-profile.md
             self.assertEqual((p / 'AGENTS.md').read_bytes(), (ROOT / 'AGENTS.md').read_bytes())
             self.assertIn('Python', (p / 'docs/project/project-profile.md').read_text(encoding='utf-8'))
-            self.assertIn('corebase-devflow', (p / 'docs/README.md').read_text(encoding='utf-8'))
+            self.assertIn('corebase-devflow', (p / 'docs/index.md').read_text(encoding='utf-8'))
 
             # Second host: claude with disable-model-invocation & allowed-tools (7.3)
             rc, cl = run_installer(['--target', tmp, '--host', 'claude', '--apply'])

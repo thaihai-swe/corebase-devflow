@@ -1,14 +1,6 @@
----
-type: ProductDefinition
-status: NOT_STARTED
-owner: devflow-product-define
-
-
----
-
 # Product Definition
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in `docs/requirements/index.md` when applicable. Feature requirements and ACs belong under `artifacts/work/`. Link them rather than copying normative text.
 
@@ -26,6 +18,8 @@ UNKNOWN — State measurable goals, exclusions and scope boundaries. Separate cu
 
 ## Capabilities and user journeys (required)
 
+For each major journey, identify the actor, starting conditions, action and expected outcome. Describe alternatives, interruption, recovery and what persists. Link detailed journeys only when maintained separately.
+
 | Capability / established ID | User and outcome | Scope boundary | Requirement references | Status |
 |---|---|---|---|---|
 
@@ -35,7 +29,7 @@ UNKNOWN — Record assumptions, externally imposed constraints and unresolved de
 
 ## Success criteria (required)
 
-UNKNOWN — Define observable success, measurement method and known targets. Leave unknown targets unresolved rather than inventing metrics.
+For each outcome, identify the observable signal, population, measurement method, time window and source of any target. Leave unknown targets unresolved rather than inventing metrics.
 
 ## Requirement and discovery references (required)
 

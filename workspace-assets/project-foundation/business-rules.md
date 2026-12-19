@@ -1,17 +1,13 @@
----
-type: BusinessRules
-status: NOT_STARTED
-owner: project maintainers
-
-
----
-
 # Business Rules
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Give each invariant its trigger, allowed outcomes, exceptions and source. Link the governing requirements.
 
-## Business Rules records
+## Rule definition
 
-UNKNOWN — Cite the source, scope and review date.
+For each rule, record its identifier, business rationale, affected actor or entity, trigger, preconditions and required outcome. Cite the authority and applicable revision.
+
+## Exceptions and conflicts
+
+State which cases are exempt, who authorized them and which rule takes precedence. Link unresolved interpretations to the decision owner.

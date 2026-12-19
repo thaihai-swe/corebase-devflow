@@ -1,14 +1,6 @@
----
-type: Glossary
-status: NOT_STARTED
-owner: project maintainers
-
-
----
-
 # Project Glossary
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Define shared terminology and expose ambiguous or conflicting meanings. Keep full requirements in their canonical sources. The system-knowledge workflow may record source-backed findings; maintainers reconcile glossary entries without changing requirement authority.
 
@@ -28,7 +20,7 @@ Index relevant domain glossaries only when they exist. Definitions remain in the
 
 ## Naming and Abbreviations (conditional)
 
-UNKNOWN — Record confirmed abbreviations, naming rules and aliases with their scope and source. Do not invent domain terminology.
+Expand an abbreviation on first use when readers could misinterpret it. Record confirmed abbreviations, naming rules and aliases with their scope and source. Do not invent domain terminology.
 
 ## Ambiguity and unresolved terminology (required)
 

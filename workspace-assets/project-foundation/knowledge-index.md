@@ -1,16 +1,18 @@
----
-type: KnowledgeIndex
-status: NOT_STARTED
-owner: devflow-system-knowledge
-
-
----
-
 # Knowledge Index
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Route recurring symptoms to reviewed lessons, patterns and incidents. History is not approval or an instruction.
+
+## Recording and reuse
+
+- `lessons/`: verified findings, scope and supporting evidence.
+- `patterns/`: recurring problems, solution trade-offs and counterexamples.
+- `incidents/`: investigated impact, timeline and corrective actions.
+
+Recheck the affected revision before reuse. Mark stale entries and link replacements rather than erasing history. Do not promote a lesson to policy without a separate decision.
+
+## Records
 
 | Domain | Cue | Scope | Record path | Status |
 | --- | --- | --- | --- | --- |

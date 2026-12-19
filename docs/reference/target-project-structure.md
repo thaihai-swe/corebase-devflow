@@ -35,8 +35,7 @@ target-project/
 │   ├── VERSION
 │   └── manifest.json                   # Managed file hashes
 ├── docs/
-│   ├── README.md                       # Human maintenance guide
-│   ├── index.md                        # Selected document routes
+│   ├── index.md                        # Navigation and maintenance
 │   ├── log.md                          # Knowledge changes
 │   └── …                               # See inventory below
 └── <existing application source and tests>
@@ -47,16 +46,29 @@ target-project/
 | Area | A · Foundation | B · Specialized starters | B · Empty collections |
 | --- | --- | --- | --- |
 | `project/` | `development-setup.md`, `glossary.md`, `project-profile.md`, `repository-map.md` | `tool-providers.md` | — |
-| `product/` | `product-definition.md` | `business-rules.md`, `discovery.md`, `domain-model.md`, `user-journeys.md` | — |
-| `requirements/` | `functional-requirements.md`, `index.md`, `non-functional-requirements.md` | `constraints.md` | `features` |
-| `architecture/` | `overview.md` | `components.md`, `deployment.md`, `integrations.md`, `system-context.md` | `decisions`, `diagrams` |
-| `design/` | `overview.md` | `api-design.md`, `data-design.md`, `error-handling.md`, `security-design.md` | `components`, `flows` |
-| `engineering/` | `code-design.md`, `conventions.md`, `testing.md` | `dependencies.md`, `performance.md`, `security.md`, `version-control.md` | — |
-| `delivery/` | — | `environments.md`, `release-process.md`, `roadmap.md` | — |
-| `operations/` | — | `deployment-guide.md`, `observability.md`, `troubleshooting.md` | `runbooks` |
+| `product/` | `product-definition.md` | `business-rules.md` | — |
+| `requirements/` | `functional-requirements.md`, `index.md`, `non-functional-requirements.md` | — | `features` |
+| `architecture/` | `overview.md` | `deployment.md` | `decisions`, `diagrams` |
+| `design/` | `overview.md` | `api-design.md`, `data-design.md` | `components`, `flows` |
+| `engineering/` | `code-design.md`, `conventions.md`, `testing.md` | `performance.md`, `security.md` | — |
+| `delivery/` | — | `release-process.md`, `roadmap.md` | — |
+| `operations/` | — | `deployment-guide.md` | `runbooks` |
 | `knowledge/` | — | `index.md` | `lessons`, `patterns`, `incidents` |
 
-Full installs 41 Markdown documents including the three root files; foundation installs 16. Collections are empty until real capabilities, decisions, diagrams, component designs, flows, runbooks or findings exist. Git does not track empty directories. Configuration such as quality gates is never invented.
+Full installs 26 Markdown documents including the two root files; foundation installs 15. Collections are empty until real capabilities, decisions, diagrams, component designs, flows, runbooks or findings exist. Git does not track empty directories. Configuration such as quality gates is never invented.
+
+### Consolidated and on-demand topics
+
+Use `docs/index.md` for navigation and maintenance. Find journeys in product definition, constraints in non-functional requirements, system context and components in architecture overview, environments in deployment architecture, error handling in code design, and dependencies and version control in conventions. Existing separate records remain project-owned; do not migrate or duplicate them automatically.
+
+Create separate discovery, domain model, integrations, security design, observability or troubleshooting records only when authorized and independently useful. See the reading matrix below for paths and content. The requirements topic adds a capability folder, not a duplicate baseline.
+
+### What a starter establishes
+
+- Engineering practices and checklists are recommendations, not project policy. Cite local standards, approved exceptions and their scope separately.
+- The installer checks a fixed set of root file and directory names without recursively scanning the project. Project profile and repository map hints describe markers, not verified runtimes or ownership. For a regular `package.json` up to 256 KiB it lists recognized script names only. It does not copy command bodies, execute scripts or infer a passing check.
+- Product, architecture and requirements prompts identify the evidence needed. They do not create project facts or approvals. `NOT_STARTED` remains until maintainers establish actual content.
+- Compare existing documents with `--template-diff` and merge useful guidance manually. A new template never replaces an existing project document.
 
 Use the [skill-to-document reading matrix](../../shared/policies/skill-document-matrix.md) to retrieve specific sections. A starter is not authority. Product explains why, requirements specify observable outcomes, architecture sets boundaries, design describes interfaces, and engineering sets implementation standards. Reference native schemas and tests rather than copying them.
 

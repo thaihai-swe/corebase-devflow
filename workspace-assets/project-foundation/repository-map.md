@@ -1,17 +1,13 @@
----
-type: RepositoryMap
-status: NOT_STARTED
-owner: project maintainers
-
-
----
-
 # Repository Map
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Trace entry points to modules, their owners and tests. Reference paths, not a recursive file listing.
 
-## Repository Map records
+## Observed root paths
 
-UNKNOWN — Cite the source, scope and review date.
+No recognized root paths recorded. Add verified paths during discovery.
+
+## Navigation by responsibility
+
+For each important capability, link its entry point, implementation boundary, nearby tests and ownership source. Record generated outputs separately from the files that produce them. Recheck paths after moves.

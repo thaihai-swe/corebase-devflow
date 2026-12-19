@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from ..common import markdown_has_content
 from ..common import (
     document_placeholders,
     document_status,
@@ -268,9 +269,10 @@ def check_docs(root: Path | str, *, check_okf: bool = False, knowledge=None) -> 
             findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel, 'message': 'Missing YAML frontmatter metadata'})
         else:
             if status == 'ACCEPTED':
-                if str(low_meta.get('approval') or '').upper() == 'NOT_APPROVED' or document_placeholders(text):
+                if (str(low_meta.get('approval') or '').upper() == 'NOT_APPROVED'
+                        or document_placeholders(text) or not markdown_has_content(body)):
                     findings.append({'severity': MUST_BLOCK, 'code': 'UNSUPPORTED_ACCEPTANCE', 'path': rel,
-                                     'message': 'ACCEPTED document still contains NOT_APPROVED or unresolved placeholders'})
+                                     'message': 'ACCEPTED document has no content, NOT_APPROVED or unresolved placeholders'})
             if check_okf:
                 okf_findings, _ = validate_okf_document(meta, body, rel, is_root_index=(md.parent == docs_dir and md.name == 'index.md'))
                 findings.extend(okf_findings)

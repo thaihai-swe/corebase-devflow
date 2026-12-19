@@ -101,7 +101,7 @@ class DistributionTests(unittest.TestCase):
                         self.assertEqual(child.wait(timeout=5), 0)
                     finally:
                         child.kill()
-                self.assertEqual(len(list((Path(tmp) / 'docs').rglob('*.md'))), 41)
+                self.assertEqual(len(list((Path(tmp) / 'docs').rglob('*.md'))), 26)
             finally:
                 os.close(master)
                 os.close(slave)
@@ -139,6 +139,45 @@ class DistributionTests(unittest.TestCase):
             self.assertIn('PASS', menu('6\n\ny\n'))
             self.assertTrue((root / 'docs/index.md').is_file())
 
+    def test_foundation_guidance_and_hints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'pyproject.toml').touch()
+            (root / 'package.json').write_text(json.dumps({'scripts': {
+                'test': 'touch SHOULD_NOT_RUN', 'build': 'private-body', 'lint': False}}))
+            self.install(root, 'apply')
+            docs = root / 'docs'
+            for page in docs.rglob('*.md'):
+                self.assertFalse(page.read_text().startswith('---\n'), page)
+                self.assertNotRegex(page.read_text(), r'(?m)^(?:type|status|owner|approval):')
+                self.assertIn('<!-- devflow:starter -->', page.read_text(), page)
+            setup = (docs / 'project/development-setup.md').read_text()
+            self.assertIn('not executed): `build`, `test`', setup)
+            self.assertNotIn('private-body', setup)
+            self.assertFalse((root / 'SHOULD_NOT_RUN').exists())
+            self.assertIn('Python (`pyproject.toml`)', (docs / 'project/project-profile.md').read_text())
+            self.assertIn('`src`', (docs / 'project/repository-map.md').read_text())
+            self.assertIn('## Regression testing', (docs / 'engineering/testing.md').read_text())
+            self.assertFalse((root / 'artifacts').exists())
+
+    def test_skip_unreliable_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / 'package.json'
+            for content in ('{', ' ' * 262145 + '{"scripts":{"test":"ignored"}}'):
+                manifest.write_text(content)
+                self.install(root, 'apply')
+                setup = root / 'docs/project/development-setup.md'
+                self.assertNotIn('Declared `package.json`', setup.read_text())
+                setup.unlink()
+            if os.name != 'nt':
+                manifest.unlink()
+                (root / 'other').write_text('{"scripts":{"test":"ignored"}}')
+                manifest.symlink_to(root / 'other')
+                self.install(root, 'apply')
+                self.assertNotIn('Declared `package.json`', setup.read_text())
+
     def test_provider_guides(self):
         with tempfile.TemporaryDirectory() as tmp:
             for selection, expected in [('both', ['GitNexus', 'Context Mode']), ('native', []),
@@ -150,16 +189,16 @@ class DistributionTests(unittest.TestCase):
             self.assertFalse(list(Path(tmp).iterdir()))
 
     def test_document_choices(self):
-        for args, count in [((), 41), (('--docs', 'foundation'), 16),
-                            (('--docs', 'applicable', '--topic', 'design', '--topic', 'operations'), 23)]:
+        for args, count in [((), 26), (('--docs', 'foundation'), 15),
+                            (('--docs', 'applicable', '--topic', 'design', '--topic', 'operations'), 18)]:
             with self.subTest(args=args), tempfile.TemporaryDirectory() as tmp:
                 project = Path(tmp)
                 self.run_command(install_command(project, *args))
                 self.install(project, 'validate')
                 self.install(project, 'apply', 'claude')
                 self.assertEqual(len(list((project / 'docs').rglob('*.md'))), count)
-                self.assertEqual((project / 'docs/operations/runbooks').is_dir(), count != 16)
-                self.assertEqual((project / 'docs/knowledge/incidents').is_dir(), count == 41)
+                self.assertEqual((project / 'docs/operations/runbooks').is_dir(), count != 15)
+                self.assertEqual((project / 'docs/knowledge/incidents').is_dir(), count == 26)
                 self.assertFalse((project / 'artifacts').exists())
                 matrix = project / '.corebase-devflow/shared/policies/skill-document-matrix.md'
                 for skill in (ROOT / 'skills').glob('*/SKILL.md'):

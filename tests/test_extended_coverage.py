@@ -183,7 +183,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             p = Path(tmp)
             # Install full foundation into temp project
             rc, _ = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp])
-            # Run installer directly to scaffold YAML-frontmatter starters
+            # Run installer directly to scaffold Markdown project starters
             inst = subprocess.run(
                 [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
                 capture_output=True, text=True, check=False,

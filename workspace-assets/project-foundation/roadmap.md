@@ -1,17 +1,13 @@
----
-type: MilestoneRoadmap
-status: NOT_STARTED
-owner: devflow-planning-roadmap
-
-
----
-
 # Roadmap
 
-## Purpose and maintenance
+<!-- devflow:starter -->
 
 Describe outcomes, sequencing, dependencies and open decisions. Reference milestone plans rather than copying work.
 
-## Roadmap records
+## Outcomes and scope
 
-UNKNOWN — Cite the source, scope and review date.
+For each proposed outcome, identify the user need, success signal, exclusions, source and decision status. Separate options from commitments.
+
+## Sequence and dependencies
+
+Record prerequisites, uncertainty and decision points. Link existing milestone plans and distinguish estimates from approved dates.
