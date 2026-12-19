@@ -1,6 +1,6 @@
 ---
 name: devflow-architecture-decision
-description: Record and revisit important architecture/design decisions with alternatives and consequences.
+description: Record or revisit architecture decisions, alternatives and consequences.
 ---
 
 # devflow-architecture-decision

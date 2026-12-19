@@ -28,9 +28,9 @@ def main(argv=None) -> int:
         cmd = operations.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--project', default='.')
         cmd.add_argument('--human', action='store_true')
-        if name not in ('inventory', 'route', 'init-work'):
+        if name not in ('inventory', 'init-work'):
             cmd.add_argument('--work-id')
-        if name in ('status', 'resume'):
+        if name in ('status', 'resume', 'route'):
             cmd.add_argument('--format', choices=('json', 'slim'), default='json')
         if name in ('status', 'close-check'):
             cmd.add_argument('--engineering', action='store_true')
@@ -74,7 +74,8 @@ def main(argv=None) -> int:
         if op == 'inventory' and args.module == '':
             raise ValueError('--module requires a directory')
         if op == 'route':
-            result = route(risk_flags=args.risk, signals=args.signal, intent=args.intent)
+            result = route(risk_flags=args.risk, signals=args.signal, intent=args.intent,
+                           project=args.project, work_id=args.work_id)
         elif op == 'inventory':
             result = inventory(args.project, args.module)
         elif op == 'status':
@@ -123,8 +124,13 @@ def main(argv=None) -> int:
             rendered, overflow = continuation_prompt(result)
             if overflow:
                 result['status'] = 'REVIEW_REQUIRED'
+        elif op == 'route' and args.format == 'slim':
+            lines = [result['starting_prompt'], *result['considerations'], *result['safeguards'].values(),
+                     'Advisory only. No approval or stage omission granted.']
+            rendered = redact('\n'.join(lines))
         elif op in ('status', 'resume') and args.format == 'slim':
-            lines = [f'# workflow-status | active={result["work_count"]}']
+            lines = [f'# workflow-status | active={result["work_count"]}',
+                     'No action taken. Approval has not been checked.']
             for item in result.get('items', []):
                 ts = item.get('tasks') or {}
                 lines.append(f"{item['work_id']} | {item['delivery_status']} | {item['reason']}")
@@ -138,7 +144,12 @@ def main(argv=None) -> int:
                 manual = item['recommended_next_manual_skill']
                 if manual:
                     lines.append(f"Manual action: {manual}")
-                lines.append('No action taken. Approval has not been checked.')
+                lines.append('Continuation: ' + item['continuation_status'])
+                if item.get('action_task_id'):
+                    lines.append('Task: ' + item['action_task_id'])
+                for key in ('task_issues', 'recovery'):
+                    if item.get(key):
+                        lines.append(key + '=' + json.dumps(item[key], separators=(',', ':')))
                 if 'parallel' in item:
                     parallel = item['parallel']
                     lines.append(f"mapped_ac_verified={ts['mapped_acs_verified']}/{ts['mapped_acs']} | "
@@ -160,10 +171,7 @@ def main(argv=None) -> int:
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
                     lines.append(f"delta={item.get('delta', 'UNKNOWN')}")
-                    if item.get('action_task_id'):
-                        lines.append('Task: ' + item['action_task_id'])
-                    for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts',
-                                'task_issues', 'recovery', 'expected'):
+                    for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts', 'expected'):
                         if item.get(key):
                             lines.append(key + '=' + json.dumps(item[key], separators=(',', ':')))
             rendered = redact('\n'.join(lines))

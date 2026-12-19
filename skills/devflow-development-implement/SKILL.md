@@ -1,6 +1,6 @@
 ---
 name: devflow-development-implement
-description: Implement approved work and collect actual test evidence using the host tools available.
+description: Implement approved tasks and collect actual test evidence.
 ---
 
 # devflow-development-implement

@@ -35,6 +35,43 @@ class ContextCostTests(unittest.TestCase):
             save_seen(self.root, 'FEAT-001', 'session1', delivered)
         return result
 
+    def test_assembly_reads_contract_and_unchanged_requirements_once_per_request(self):
+        work = self.root / 'artifacts/work/FEAT-001-demo'
+        work.mkdir(parents=True)
+        requirements = work / 'requirements.md'
+        original = Path.open
+        reads = []
+
+        def observe(path, *args, **kwargs):
+            reads.append(path.name)
+            return original(path, *args, **kwargs)
+
+        for value in ('first', 'other'):
+            requirements.write_text('# Requirements\nAC-001: ' + value)
+            reads.clear()
+            with patch.object(Path, 'open', observe):
+                result = assemble_context(ROOT, self.root, 'FEAT-001', 'devflow-engineering-design',
+                                          not_applicable=('architecture_constraints', 'existing_code_and_tests'))
+            self.assertTrue(result['mandatory_context_complete'])
+            self.assertEqual(reads.count('contract.json'), 1)
+            self.assertEqual(reads.count('requirements.md'), 1)
+            self.assertIn('AC-001: ' + value, str(result))
+
+    def test_optional_starter_check_shares_retrieval_snapshot(self):
+        source = self.root.resolve() / 'docs/notes.md'
+        source.parent.mkdir()
+        source.write_text('# Notes\nCurrent information')
+        path = 'docs/notes.md'
+        decision = {'role': 'notes', 'necessity': 'optional', 'decision': 'READ_SECTION',
+                    'sources': [{'decision': 'READ_SECTION', 'path': path,
+                                 'actual_digest': read_source(self.root, path)[1]}]}
+        plan = {'status': 'STRUCTURALLY_READY', 'decisions': [decision]}
+        with patch('devflow_runtime.context.assembly.auto_reuse', return_value=plan), \
+                patch.object(Path, 'open', autospec=True, side_effect=Path.open) as opened:
+            result = assemble_context(ROOT, self.root, 'FEAT-001', 'design')
+        self.assertIn('Current information', render_slim(result))
+        self.assertEqual(sum(call.args[0] == source for call in opened.call_args_list), 1)
+
     def test_cross_skill_and_conflict(self):
         for name in ('a.md', 'b.md'):
             (self.root / name).write_text('AC-1: Clients must send timestamps.')

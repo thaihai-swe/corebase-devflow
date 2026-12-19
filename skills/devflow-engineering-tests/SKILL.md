@@ -1,6 +1,6 @@
 ---
 name: devflow-engineering-tests
-description: Specify repeatable tests and test data for requirements before or during coding.
+description: Specify repeatable tests and test data for requirements.
 ---
 
 # devflow-engineering-tests

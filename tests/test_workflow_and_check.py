@@ -47,6 +47,18 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(result['status'], 'REVIEW_REQUIRED')
             self.assertEqual(result['counts']['MUST_BLOCK'], 1)
 
+    def test_slim_route_keeps_risk_and_authority_boundaries(self):
+        module = 'devflow_runtime.workflow.cli'
+        args = ['route', '--intent', 'fix', '--signal', 'localized', '--risk', 'billing']
+        rc, full = run_mod(module, args)
+        self.assertEqual(rc, 0)
+        rc, slim = run_mod(module, args + ['--format', 'slim'])
+        self.assertEqual(rc, 0, slim)
+        self.assertIn(full['safeguards']['billing'], slim['raw'])
+        self.assertIn('No approval', slim['raw'])
+        self.assertIn('Assured:', slim['raw'])
+        self.assertLess(len(slim['raw']), len(json.dumps(full, separators=(',', ':'))))
+
     def test_route_combines_safeguards_without_prescribing_a_sequence(self):
         module = 'devflow_runtime.workflow.cli'
         rc, result = run_mod(module, ['route', '--intent', 'api', '--signal', 'unknown-cause',

@@ -121,7 +121,7 @@ The read-only `check --work-id` combines canonical artifact structure checks, ex
 
 ### Discoverable workflow routes and convergence
 
-`workflow route` recommends one manual entry point. Unknown causes require investigation first. Declared risks add independent review, owner authorization and specific safeguards without prescribing a skill sequence.
+`workflow route` recommends at most one manual entry point. With `--work-id`, reuse the resume projection instead of starting new work. Respect recovery and human decisions before recommending a skill. Unknown causes require investigation before implementation. Declared risks add independent review, owner authorization and specific safeguards without prescribing a skill sequence.
 
 At stage boundaries, `check --work-id WORK_ID` combines artifact, declared consistency and requirement-delta diagnostics. Missing stages are meaningful progress findings, not always defects. A structurally checked result is not work readiness, a test run, or release approval. Correct upstream conflicts in their owner's scope; never let convergence rewrite plans or verification history.
 

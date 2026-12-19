@@ -5,7 +5,56 @@ from ..common import resolve_task_file
 from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES
 from .schema import local
 from .authorization import receipt
-from .evidence import check_scope, current_checks, evidence, file_digest, scope_digest, snapshot
+from .evidence import check_scope, current_checks, evaluation_entries, evidence, file_digest, scope_digest, snapshot
+
+
+def verification_freshness(task, work: Path, project, *, inspect_path, _state=None):
+    """Bound projection reads using the caller's path policy before checking digests."""
+    verification = task['verification']
+    if verification['status'] not in ('passed', 'failed', 'blocked'):
+        return 'NOT_RUN', []
+    base = Path(project).resolve()
+    refs = set(task['execution']['changed_files'])
+    for target in task['spec']['targets']:
+        path = inspect_path(base, target, False)
+        if not path.is_dir():
+            refs.add(target)
+            continue
+        for index, child in enumerate(path.rglob('*')):
+            if index >= MAX_FRESHNESS_ENTRIES:
+                return 'UNKNOWN', [{'path': target, 'reason': 'Target directory exceeds bounded freshness scan'}]
+            relative = child.relative_to(base).as_posix()
+            inspect_path(base, relative, False)
+            if child.is_file():
+                refs.add(relative)
+    if verification.get('report'):
+        refs.add((work / verification['report']).relative_to(base).as_posix())
+    ref = verification.get('receipt')
+    if ref:
+        path = inspect_path(base, ref, False)
+        refs.add(ref)
+        if path.is_file():
+            if path.stat().st_size > MAX_RECEIPT_BYTES:
+                return 'UNKNOWN', [{'path': ref, 'reason': 'Receipt exceeds size bound'}]
+            try:
+                entries = evaluation_entries(receipt(base, ref))
+                refs.update((work / entry['path']).relative_to(base).as_posix() for entry in entries)
+            except ValueError:
+                return 'CHANGED', [{'path': ref, 'reason': 'Malformed evaluation receipt'}]
+    refs.update((work / c['evidence']).relative_to(base).as_posix()
+                for c in task['execution']['checks'] if c.get('evidence'))
+    if len(refs) > MAX_FRESHNESS_ENTRIES:
+        return 'UNKNOWN', [{'path': str(work), 'reason': 'Freshness scope exceeds bounded entry limit'}]
+    total = 0
+    for locator in sorted(refs):
+        file = inspect_path(base, locator, False)
+        if file.is_file():
+            size = file.stat().st_size
+            total += size
+            if size > MAX_EVIDENCE_BYTES or total > MAX_FRESHNESS_TOTAL_BYTES:
+                return 'UNKNOWN', [{'path': locator, 'reason': 'Evidence size exceeds bounded freshness limit'}]
+    current, reasons = freshness_details(task, work, base, _state=_state)
+    return ('CURRENT_AS_CHECKED' if current else 'CHANGED'), reasons
 
 
 def quality_ready(project: Path | str, work_id: str, identifier: str, *, _state=None) -> bool:
@@ -69,7 +118,7 @@ def local_freshness(task: dict, work: Path | str, project: Path | str, *, _state
             reasons.append({'path': verification['receipt'], 'reason': 'Evaluation receipt digest changed',
                             'expected': verification.get('receipt_sha256'), 'actual': obs_receipt})
         evaluation = receipt(project, verification['receipt'])
-        entries = evaluation.get('evidence', [])
+        entries = evaluation_entries(evaluation)
         executed = [check for check in task['execution']['checks'] if check['result'] in ('PASS', 'FAIL')]
         if len(entries) + len(executed) > MAX_FRESHNESS_ENTRIES:
             raise ValueError('Evidence freshness entry limit exceeded')

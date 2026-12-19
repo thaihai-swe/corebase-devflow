@@ -1,6 +1,6 @@
 ---
 name: devflow-product-discover
-description: Inspect and reconcile workspace baseline into project-profile.md, and research product problems or repository behavior into discovery.md with evidence, constraints, unknowns and risks.
+description: Reconcile the project profile or research product problems and repository behavior for discovery.
 ---
 
 # devflow-product-discover

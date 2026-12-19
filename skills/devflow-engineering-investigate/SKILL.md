@@ -1,6 +1,6 @@
 ---
 name: devflow-engineering-investigate
-description: Reproduce unknown bugs, regressions, or incidents, test ranked hypotheses with read-only diagnostic probes, and isolate root cause and blast radius into investigation.md without modifying application code.
+description: Investigate bugs, regressions or incidents with read-only probes. Isolate root cause and blast radius.
 ---
 
 # devflow-engineering-investigate

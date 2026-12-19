@@ -1,6 +1,6 @@
 ---
 name: devflow-product-define
-description: Define product scope and normative product-level needs without designing component implementation.
+description: Define product scope and normative product needs, not implementation.
 ---
 
 # devflow-product-define

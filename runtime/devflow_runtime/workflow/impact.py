@@ -13,7 +13,6 @@ from pathlib import Path
 from ..common import bounded_command, load_project_paths, resolve_task_file, valid_identifier
 from ..context.formatters import present
 from ..context.sources import git_snapshot, read_source, reference, safe_file
-from ..context.tasks_proj import verification_freshness
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from ..limits import (
     IMPACT_MAX_CHANGED_FILES,
@@ -23,7 +22,7 @@ from ..limits import (
     IMPACT_MAX_TASKS,
     MAX_EVIDENCE_BYTES,
 )
-from ..tasks.freshness import freshness_details
+from ..tasks.freshness import verification_freshness
 from ..tasks.store import load_work
 
 _CROSS_WORK_RE = re.compile(r'(?m)^depends_on_work:\s*\[([^\]]*)\]')
@@ -251,7 +250,7 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                         nodes[key]['source_state'] = 'CURRENT_AS_CHECKED' if hashlib.sha256(p.read_bytes()).hexdigest() == check['sha256'] else 'CHANGED'
             verification = task['verification']
             if verification['status'] != 'not_run':
-                vstate, _ = verification_freshness(task, work, root, freshness_details)
+                vstate, _ = verification_freshness(task, work, root, inspect_path=safe_file)
                 key = node('verification:' + task['id'], 'verification', task_id=task['id'],
                            status=verification['status'], revision=verification['revision'], source_state=vstate)
                 edge(tid, key, 'Independent verification depends on task revision')

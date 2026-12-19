@@ -71,6 +71,16 @@ class SpecStudyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate method'):
             evaluate(data)
 
+    def test_kit_revision_comparison(self):
+        data = self.fixture()
+        data['paired_methods'] = ['devflow_previous', 'devflow']
+        for row in data['runs']:
+            if row['approach'] == 'spec_kit':
+                row.update(approach='devflow_previous', method_revision='prior')
+        report = evaluate(data)
+        self.assertEqual(report['matched_pairs'], 5)
+        self.assertEqual(report['method_revisions'], {'devflow_previous': 'prior', 'devflow': 'pinned'})
+
     def test_depth_and_revision_matching(self):
         data = self.fixture()
         data['paired_methods'] = ['lightweight', 'structured']

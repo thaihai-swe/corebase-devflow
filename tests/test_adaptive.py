@@ -1,5 +1,6 @@
 """Read-only adoption, resumption, reference project and evaluation regressions."""
 import copy
+import json
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,11 @@ from task_support import SAMPLE_LEDGER
 from devflow_runtime.context.retrieval import retrieve_sources
 from devflow_runtime.context.formatters import render_slim
 from devflow_runtime.knowledge import KnowledgeMap
+from devflow_runtime.context.sources import safe_file
+from devflow_runtime.tasks import store
 from devflow_runtime.tasks.execution import RESERVATION
+from devflow_runtime.tasks.freshness import verification_freshness
+from devflow_runtime.workflow.status import workspace_status
 from devflow_runtime.tasks.freshness import freshness_details, upstream_digest
 from devflow_runtime.tasks.lifecycle import require_dependencies
 from devflow_runtime.tasks.projections import next_ready_task
@@ -34,6 +39,63 @@ class AdaptiveTests(unittest.TestCase):
         (self.work / 'evidence').mkdir(parents=True)
         (self.work / 'requirements.md').write_text('# Orders\nAC-001: Validate orders.\n')
         self.data = copy.deepcopy(SAMPLE_LEDGER)
+
+    def test_ledger_write_limit_counts_serialized_utf8_bytes(self):
+        ledger = self.work / 'implementation-tasks.json'
+        raw = json.dumps(self.data, separators=(',', ':')).encode()
+        ledger.write_bytes(raw)
+        self.data['tasks'][0]['title'] += '界'
+        size = len(dump(self.data))
+
+        def change(data):
+            data['tasks'][0]['title'] += '界'
+
+        with patch.object(store, 'MAX_TASK_BYTES', size - 1):
+            with self.assertRaisesRegex(ValueError, 'exceeds'):
+                store.mutate(ledger, self.root, store.digest(raw), change)
+            self.assertEqual(ledger.read_bytes(), raw)
+        with patch.object(store, 'MAX_TASK_BYTES', size):
+            result = store.mutate(ledger, self.root, store.digest(raw), change)
+            self.assertEqual(store.load(ledger, self.root), result)
+            self.assertEqual(ledger.stat().st_size, size)
+
+    def test_malformed_evaluation_is_not_current(self):
+        task = self.data['tasks'][0]
+        path = self.work / 'evidence/evaluation.json'
+        task['verification'].update(status='passed', receipt=path.relative_to(self.root).as_posix())
+        for record in (None, [], {}, {'evidence': None}, {'evidence': [None]},
+                       {'evidence': [{'path': [], 'sha256': 'invalid'}]}):
+            with self.subTest(record=record):
+                path.write_text(json.dumps(record))
+                state, reasons = verification_freshness(task, self.work, self.root, inspect_path=safe_file)
+                self.assertEqual(state, 'CHANGED')
+                self.assertEqual(reasons[0]['reason'], 'Malformed evaluation receipt')
+
+    def test_existing_route_uses_current_advice_not_new_product_default(self):
+        (self.work / 'requirements.md').write_text('')
+        current = workspace_status(self.root, 'FEAT-001')['items'][0]
+        result = route(project=self.root, work_id='FEAT-001', intent='new-product', risk_flags=['billing'])
+        self.assertEqual(result['first_skill'], current['recommended_next_manual_skill'])
+        self.assertEqual(result['first_skill'], 'devflow-engineering-specify')
+        investigation = route(project=self.root, work_id='FEAT-001', intent='investigate')
+        self.assertEqual(investigation['first_skill'], 'devflow-engineering-investigate')
+        self.assertIsNone(investigation['suggested_command'])
+        self.assertIn('billing', result['safeguards'])
+        self.assertFalse(result['state_mutated'])
+        with self.assertRaises(ValueError):
+            route(project=self.root, work_id='FEAT-999')
+
+    def test_proportional_advice_does_not_authorize_or_omit_stages(self):
+        for intent, signals, risks, advice in (
+            ('fix', ['localized'], [], 'Quick'), ('fix', ['localized', 'limited-tests'], [], 'Standard'),
+            ('fix', ['localized'], ['billing'], 'Assured'), ('api', ['localized'], [], 'Assured'),
+            ('feature', ['cross-module'], [], 'Assured'), ('feature', [], [], 'Standard'),
+        ):
+            result = route(intent=intent, signals=signals, risk_flags=risks)
+            self.assertTrue(result['considerations'][-1].startswith(advice + ':'))
+            self.assertEqual(result['authorization'], 'NOT_EVALUATED')
+            self.assertFalse(result['next_skill_auto_invoked'])
+            self.assertNotIn('omission_review', result)
 
     def test_adaptive(self):
         for signals in ([], ['localized'], ['localized', 'limited-tests']):
@@ -64,6 +126,13 @@ class AdaptiveTests(unittest.TestCase):
         item = result['items'][0]
         self.assertEqual([f['code'] for f in item['recovery']], ['UNFINISHED_CHECK', 'UNLINKED_EVIDENCE'])
         self.assertFalse(item['recovery'][1]['blocking'])
+        routed = route(project=self.root, work_id='FEAT-001', intent='feature')
+        dashboard = workspace_status(self.root, 'FEAT-001')['items'][0]
+        self.assertEqual(dashboard['continuation_status'], routed['status'])
+        self.assertIsNone(routed['first_skill'])
+        for key in ('recovery', 'reason', 'blockers', 'suggested_command'):
+            self.assertEqual(item[key], routed[key])
+            self.assertEqual(item[key], dashboard[key])
         self.assertEqual(item['delta'], 'NOT_DECLARED')
         self.assertEqual(result['git']['working_tree'], 'UNKNOWN')
         self.assertTrue(any('RUN-1.log' in msg for msg in close_check(self.root, 'FEAT-001')['blockers']))

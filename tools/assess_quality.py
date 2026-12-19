@@ -165,6 +165,11 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
     }
 
 
+def layout_hosts():
+    from install_skills import HOST_SURFACES
+    return tuple(surface['aliases'][0] for surface in HOST_SURFACES.values())
+
+
 def offline_suite() -> dict:
     """Run every offline gate without invoking a host or short-circuiting failures."""
     checks = {
@@ -173,7 +178,7 @@ def offline_suite() -> dict:
         'tests': ['-m', 'unittest', 'discover', '-s', 'tests'],
         'skill_scenarios': ['tools/run_skill_evals.py', '--mode', 'dry-run'],
         **{host + '_layout': ['tools/assess_quality.py', '--benchmark-feature', '--host', host]
-           for host in ('codex', 'claude', 'opencode')},
+           for host in layout_hosts()},
     }
     outcomes = {}
     for name, args in checks.items():
@@ -198,7 +203,7 @@ def main() -> int:
     parser.add_argument('--project', default=str(ROOT))
     parser.add_argument('--work-id', default='FEAT-001')
     parser.add_argument('--repeats', type=int, default=5)
-    parser.add_argument('--host', choices=('codex', 'claude', 'opencode'))
+    parser.add_argument('--host', choices=layout_hosts())
     args = parser.parse_args()
     if args.host and not args.benchmark_feature:
         parser.error('--host requires --benchmark-feature')

@@ -12,7 +12,7 @@ DELIVERY = ('conformance', 'regression', 'evolution', 'traceability')
 METHOD_ARMS = ('baseline', 'devflow', 'superpowers', 'spec_kit', 'openspec', 'gsd')
 INTEGRATION_ARMS = ('baseline', 'devflow', 'context_mode', 'gitnexus', 'external_review')
 DEPTH_ARMS = ('baseline', 'lightweight', 'structured')
-PAIRED_ONLY = ('aidlc', 'bmad', 'ecc', 'gstack', 'beads')
+PAIRED_ONLY = ('project_instructions', 'devflow_previous', 'aidlc', 'bmad', 'ecc', 'gstack', 'beads')
 PAIRED_ARMS = METHOD_ARMS + DEPTH_ARMS[1:] + PAIRED_ONLY
 STUDIES = {
     'full': (METHOD_ARMS, COMPETITIVE_CASES),

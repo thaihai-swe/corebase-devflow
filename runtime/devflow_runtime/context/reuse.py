@@ -6,7 +6,6 @@ from pathlib import Path
 
 from ..common import (
     bounded_json,
-    bounded_read,
     document_status,
     load_project_paths,
     markdown_has_content,
@@ -17,7 +16,7 @@ from ..common import (
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.store import load_work
 from ..validators.contracts import load_contract
-from .sources import bounded_digest, safe_file
+from .sources import _source_reader, bounded_digest, safe_file
 
 DIGEST = re.compile(r'^sha256:[0-9a-f]{64}$')
 SKILL = re.compile(r'^devflow-[a-z0-9-]+$')
@@ -67,21 +66,27 @@ def _read_receipt(project: Path | str, work_id: str, from_skill: str) -> dict:
     return data
 
 
-def _hash_source(project: Path | str, path: str) -> tuple[str, str | None]:
+def _hash_source(project: Path | str, path: str, read=None) -> tuple[str, str | None]:
     source = safe_file(project, path, must_exist=False)
     if not source.is_file():
         return 'MISSING', None
+    # Reuse the identity-checked assembly snapshot for Markdown inputs.
+    if read and source.suffix.lower() == '.md' and source.stat().st_size <= MAX_SOURCE_BYTES:
+        try:
+            return 'CURRENT', read(path)[1]
+        except UnicodeDecodeError:
+            pass  # Undecodable references still support digest-only planning.
     digest = bounded_digest(source)
     return ('CURRENT', digest) if digest else ('UNSUPPORTED', None)
 
 
 def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: str,
-               request: dict) -> dict:
+               request: dict, *, _contract=None, _read=None) -> dict:
     if not isinstance(request, dict) or set(request) - {'handoff', 'bindings', 'detail_roles', 'objective'}:
         raise ValueError('reuse request supports handoff, bindings, detail_roles and objective')
     if not valid_identifier(work_id) or not isinstance(next_skill, str) or not SKILL.fullmatch(next_skill):
         raise ValueError('Invalid work ID or next skill')
-    contract = load_contract(kit, next_skill)
+    contract = _contract if _contract is not None else load_contract(kit, next_skill)
     declared = {entry['id']: entry for entry in contract['inputs']}
     bindings = request.get('bindings', {})
     if not isinstance(bindings, dict) or set(bindings) - set(declared):
@@ -161,7 +166,7 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
             references += 1
             path = item['path']
             if path not in observations:
-                observations[path] = _hash_source(project, path)
+                observations[path] = _hash_source(project, path, _read)
             state, actual = observations[path]
             expected = item['expected_digest']
             prev_state = item.get('previous_state', 'UNKNOWN')
@@ -202,9 +207,11 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
 
 def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: str,
                from_skill: str | None, not_applicable=(), source_bindings=(),
-               host_context=None, objective: str | None = None, task_id: str | None = None) -> dict:
+               host_context=None, objective: str | None = None, task_id: str | None = None, *, _read=None) -> dict:
     """Resolve current contract inputs, auto-binding canonical work & task verification paths."""
     folder = _work_folder(project, work_id)
+    if _read is None:
+        _read = _source_reader(project)
     contract = load_contract(kit, next_skill)
     declared = {entry['id']: entry for entry in contract['inputs']}
     bindings = {}
@@ -243,7 +250,7 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
         if any('/requirements/features/' in path for path in paths):
             paths = []
         for rel in paths:
-            text = bounded_read(safe_file(base, rel), MAX_SOURCE_BYTES).decode('utf-8')
+            text, _ = _read(rel)
             if document_status(text) != 'NOT_STARTED' and markdown_has_content(text):
                 governing.append(rel)
         if len(governing) == 1:
@@ -289,7 +296,7 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
         if req_path.is_file():
             try:
                 from ..validators.artifacts import APPLICABILITY_BLOCK, stage_omissions
-                req_text = bounded_read(req_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
+                req_text, _ = _read(folder + '/requirements.md')
                 if APPLICABILITY_BLOCK.search(req_text) and 'test-specification.md' in stage_omissions(base, req_text):
                     bindings['planned_tests'] = {
                         'applicable': False,
@@ -310,7 +317,7 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
     ]
     outcome = reuse_plan(kit, base, next_skill, work_id,
                          {'handoff': {'work_id': work_id, 'producing_skill': from_skill, 'source_refs': refs},
-                          'bindings': bindings, 'objective': objective})
+                          'bindings': bindings, 'objective': objective}, _contract=contract, _read=_read)
     outcome['conversation_reuse'] = {
         'mode': 'REPOSITORY_REFERENCES_DEFAULT',
         'host_assertion': 'NOT_PROVIDED' if host_context is None else 'UNVERIFIED_HOST_ASSERTION',

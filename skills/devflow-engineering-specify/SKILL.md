@@ -1,6 +1,6 @@
 ---
 name: devflow-engineering-specify
-description: Create or update implementation-ready work requirements from an explicit objective; sole owner of work scope, FR/NFR and acceptance criteria.
+description: Define or revise work scope, FR/NFR and acceptance criteria from an explicit objective.
 ---
 
 # devflow-engineering-specify

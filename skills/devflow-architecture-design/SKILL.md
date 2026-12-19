@@ -1,6 +1,6 @@
 ---
 name: devflow-architecture-design
-description: Define system-level component boundaries, interfaces, nonfunctional drivers and structural tradeoffs.
+description: Design system boundaries, interfaces and tradeoffs under nonfunctional constraints.
 ---
 
 # devflow-architecture-design

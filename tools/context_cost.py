@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 
 from skill_evaluation import ROOT, inventory
+from install_skills import HOST_SURFACES, desired_files
+from devflow_runtime.validators.contracts import SKILL_INSTRUCTIONS
 from devflow_runtime.context.formatters import present, render_slim
 from devflow_runtime.context.handoff import create_handoff, resume_record
 from devflow_runtime.context.retrieval import retrieve_sources
@@ -19,12 +21,36 @@ def profiles(encoder=None):
     rows = []
     for entry in inventory(ROOT)['skills']:
         root = ROOT / 'skills' / entry['skill']
-        bodies = [core, (root / 'SKILL.md').read_bytes(), (root / 'references/procedure.md').read_bytes()]
+        instructions = {name: (root / name).read_bytes() for name in SKILL_INSTRUCTIONS}
+        bodies = [core, *instructions.values()]
+        description = next(line for line in instructions['SKILL.md'].decode().splitlines() if line.startswith('description:'))
         rows.append({'skill': entry['skill'], 'entry_bytes': sum(map(len, bodies)),
+                     'description_bytes': len(description.encode()),
+                     'skill_bytes': len(instructions['SKILL.md']),
+                     'procedure_bytes': len(instructions['references/procedure.md']),
+                     'description_tokens': len(encoder.encode_ordinary(description)) if encoder else 'NOT_MEASURED',
                      'templates_available_bytes': entry['template_bytes'],
                      'entry_tokens': sum(len(encoder.encode_ordinary(b.decode())) for b in bodies)
                      if encoder else 'NOT_MEASURED'})
     return rows
+
+
+def host_footprint(encoder=None):
+    """Installed bytes, not a claim about automatic loading or prompt caching."""
+    starter = (ROOT / 'AGENTS.md').read_bytes()
+    hosts = {}
+    for host, surface in HOST_SURFACES.items():
+        files = desired_files(host, include_shared=False)
+        entries = [body for path, body in files.items() if path.endswith('/SKILL.md')]
+        headers = [body.split(b'\n---\n', 1)[0] + b'\n---\n' for body in entries]
+        hosts[surface['aliases'][0]] = {
+            'skill_count': len(entries), 'frontmatter_bytes': sum(map(len, headers)),
+            'frontmatter_tokens': sum(len(encoder.encode_ordinary(h.decode())) for h in headers)
+            if encoder else 'NOT_MEASURED',
+        }
+    return {'starter_agents_bytes': len(starter),
+            'starter_agents_tokens': len(encoder.encode_ordinary(starter.decode())) if encoder else 'NOT_MEASURED',
+            'host_layouts': hosts}
 
 
 def workflow_cost(rows):
@@ -34,7 +60,10 @@ def workflow_cost(rows):
     stages = ['engineering-specify', 'engineering-design', 'development-tasks',
               'development-implement', 'quality-verify']
     cold = sum(sizes['devflow-' + stage] for stage in stages)
+    # Discovery is reported separately: descriptions are already part of SKILL.md.
     return {'stages': stages, 'protocol_bytes': shared, 'cold_bytes': cold,
+            'all_entry_bytes': sum(sizes.values()),
+            'all_description_bytes': sum(row['description_bytes'] for row in rows),
             'single_protocol_read_bytes': cold - shared * (len(stages) - 1)}
 
 
@@ -114,11 +143,14 @@ def main():
         reads = plan['planning_observations']
     workflow = workflow_cost(rows)
     ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
-              for r in handoffs['views']) and workflow['cold_bytes'] <= 31000 and len(rows) == 16 and max(r['entry_bytes'] for r in rows) <= 12288 and
+              for r in handoffs['views']) and workflow['cold_bytes'] <= 29000 and
+          workflow['all_description_bytes'] <= 1500 and len(rows) == 16 and
+          max(r['entry_bytes'] for r in rows) <= 12288 and
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
           observed['deduplicated'] == 3 and not observed['irrelevant_bodies'] and observed['slim_bytes'] <= 1024)
     print(json.dumps({'gate': 'PASS' if ok else 'FAIL',
-                      'planning_observations': reads, 'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
+                      'installation': host_footprint(encoder), 'planning_observations': reads,
+                      'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
                       'tokenizer_model': args.model, 'host_tokens': 'NOT_MEASURED'}, indent=2))
     return 0 if ok else 1
 

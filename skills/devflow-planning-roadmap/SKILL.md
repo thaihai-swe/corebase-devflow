@@ -1,6 +1,6 @@
 ---
 name: devflow-planning-roadmap
-description: Plan delivery into milestone outcomes, dependencies and measurable acceptance gates, not coding tasks.
+description: Plan roadmap outcomes, dependencies and milestone acceptance gates.
 ---
 
 # devflow-planning-roadmap

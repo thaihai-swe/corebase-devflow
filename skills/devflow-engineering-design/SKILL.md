@@ -1,6 +1,6 @@
 ---
 name: devflow-engineering-design
-description: Convert approved work requirements into detailed engineering design without altering requirements silently.
+description: Design implementation details for approved work requirements.
 ---
 
 # devflow-engineering-design

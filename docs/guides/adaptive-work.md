@@ -63,7 +63,7 @@ After reconciliation run `workflow close-check --work-id ID`. A successful check
 
 ## Start with intent
 
-`workflow route --intent feature` adds a first skill, routing signals and an editable prompt. Supported intents: `feature`, `fix`, `investigate`, `refactor`, `api`, `migration`, `new-product`. Supply actual scope with `--signal` and repeat `--risk` for each material constraint. A known defect is not automatically localized. API changes and migrations imply safeguards. Investigation comes first for an unknown cause. Use `workflow resume` for existing work instead of starting over.
+`workflow route --intent feature` adds a first skill, routing signals and an editable prompt. Supported intents: `feature`, `fix`, `investigate`, `refactor`, `api`, `migration`, `new-product`. A known defect is not automatically localized. Investigation comes first for an unknown cause. For existing work, use `workflow route --work-id FEAT-001` instead of starting over. See [workflow routing](../reference/workflow-routing.md) for scope signals, risk safeguards and recovery.
 
 The website advisor renders a subset of these CLI choices at build time using Python 3.9+. It does not inspect your project. Replace placeholders and disclose additional constraints before invoking a skill.
 

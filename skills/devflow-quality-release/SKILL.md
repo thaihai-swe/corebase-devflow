@@ -1,6 +1,6 @@
 ---
 name: devflow-quality-release
-description: Assess product release readiness from verified software, compatibility and operational evidence.
+description: Assess release readiness from verification, compatibility and operational evidence.
 ---
 
 # devflow-quality-release

@@ -101,6 +101,9 @@ def mutate(path: Path, project: Path | str, expected: str, operation) -> tuple[d
                 remediation='Reload task state and re-apply changes.',
             )
         raw = dump(data)
-        if raw != before:
-            atomic(path, raw)
-        return data, digest(path.read_bytes())
+        if raw == before:
+            return data, current
+        if len(raw) > MAX_TASK_BYTES:
+            raise ValueError('Updated task file exceeds 2 MB; move detailed data to evidence/')
+        atomic(path, raw)
+        return data, digest(raw)

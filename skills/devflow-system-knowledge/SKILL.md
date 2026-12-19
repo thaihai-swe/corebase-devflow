@@ -1,6 +1,6 @@
 ---
 name: devflow-system-knowledge
-description: Curate durable project knowledge with sources, scope, freshness and trust, without promoting notes into requirements.
+description: Curate durable project knowledge, sources, scope, freshness and trust.
 ---
 
 # devflow-system-knowledge

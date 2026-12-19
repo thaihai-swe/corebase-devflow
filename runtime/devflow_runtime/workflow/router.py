@@ -31,7 +31,7 @@ SIGNALS = {
 }
 
 
-def route(*, risk_flags=(), signals=(), intent=None) -> dict:
+def route(*, risk_flags=(), signals=(), intent=None, project='.', work_id=None) -> dict:
     if intent is not None and intent not in INTENTS:
         raise ValueError('Unknown work intent')
     label, implied_signals, implied_risks = INTENTS.get(intent, ('Clarify the change', (), ()))
@@ -52,9 +52,15 @@ def route(*, risk_flags=(), signals=(), intent=None) -> dict:
     if scope == 'unconfirmed':
         considerations.append('Confirm scope before deciding applicability')
     if risks:
-        considerations.append('Review design, coverage and task boundaries; obtain independent review and owner authorization')
+        considerations.append('Assured: review design, coverage and task boundaries; obtain independent review and owner authorization')
+    elif broad or 'ambiguous' in signals:
+        considerations.append('Assured: resolve scope, dependencies and risks before choosing applicable artifacts')
+    elif work_id is None and intent in ('fix', 'refactor') and signals == ['localized']:
+        considerations.append('Quick: confirm low risk and adequate tests before using targeted checks; avoid unnecessary scaffolding')
+    else:
+        considerations.append('Standard: reuse current artifacts and fill only applicable gaps')
     reasons = signals + risks or ['scope unconfirmed']
-    return {
+    result = {
         'schema': 'devflow-workflow-route', 'intent': intent, 'first_skill': first,
         'scope': scope, 'signals': signals, 'risk_flags': risks,
         'considerations': considerations, 'safeguards': safeguards,
@@ -62,3 +68,23 @@ def route(*, risk_flags=(), signals=(), intent=None) -> dict:
                            'Inspect applicable sources and clarify open decisions. Do not implement, approve or invoke the next skill.',
         'authorization': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }
+    if work_id is not None:
+        from .status import continuation_prompt, resume
+        if not work_id:
+            raise ValueError('Expected a nonempty work ID')
+        current = resume(project, work_id)
+        item = current['items'][0]
+        manual = item['recommended_next_manual_skill']
+        if ('unknown-cause' in signals and current['status'] == 'OK'
+                and manual and manual.startswith('devflow-')):
+            manual = 'devflow-engineering-investigate'
+            item.update(recommended_next_manual_skill=manual, action_task_id=None,
+                        suggested_command=None, reason=SIGNALS['unknown-cause'])
+        prompt, truncated = continuation_prompt(current)
+        result.update({key: item.get(key) for key in (
+            'work_id', 'delivery_status', 'reason', 'blockers', 'recovery', 'task_issues',
+            'recommended_next_manual_skill', 'action_task_id', 'suggested_command')})
+        result.update(status='REVIEW_REQUIRED' if truncated else current['status'],
+                      first_skill=manual if manual and manual.startswith('devflow-') else None,
+                      starting_prompt=prompt, state_mutated=False)
+    return result

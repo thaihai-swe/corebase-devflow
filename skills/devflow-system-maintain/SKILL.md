@@ -1,6 +1,6 @@
 ---
 name: devflow-system-maintain
-description: "Maintain the skills package itself: naming, triggers, ownership, consistency and portability."
+description: Maintain the skill kit itself, including triggers, ownership and portability.
 ---
 
 # devflow-system-maintain

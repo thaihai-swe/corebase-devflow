@@ -7,9 +7,9 @@ import re
 from pathlib import Path
 
 from ..common import IDENTIFIER, resolve_task_file
-from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_TASK_BYTES
+from ..limits import MAX_EVIDENCE_BYTES, MAX_TASK_BYTES
 from ..tasks.lifecycle import selected
-from ..tasks.freshness import freshness_details
+from ..tasks.freshness import verification_freshness
 from ..tasks.store import load_work
 from .sources import (
     _source_reader,
@@ -48,55 +48,6 @@ def material_source(project: Path | str, path: str, role: str, _read=None) -> di
                 'status': 'UNKNOWN' if safe_file(project, path, False).is_file() else 'MISSING', 'blocker': str(exc)}
 
 
-def verification_freshness(task: dict, work: Path, project: Path | str, fresh_fn=None) -> tuple[str, list[dict]]:
-    if task['verification']['status'] not in ('passed', 'failed', 'blocked'):
-        return 'NOT_RUN', []
-    refs = set(task['execution']['changed_files'])
-    references = []
-    base = Path(project).resolve()
-    for target in task['spec']['targets']:
-        path = safe_file(base, target, False)
-        if path.is_dir():
-            for index, child in enumerate(path.rglob('*')):
-                if index >= MAX_FRESHNESS_ENTRIES:
-                    return 'UNKNOWN', [{'path': target, 'reason': 'Target directory exceeds bounded freshness scan'}]
-                relative = child.relative_to(base).as_posix()
-                safe_file(base, relative, False)
-                if child.is_file():
-                    refs.add(relative)
-        else:
-            refs.add(target)
-    if task['verification'].get('report'):
-        references.append((work / task['verification']['report']).relative_to(base).as_posix())
-    if task['verification'].get('receipt'):
-        receipt_path = safe_file(base, task['verification']['receipt'], False)
-        references.append(task['verification']['receipt'])
-        if receipt_path.is_file():
-            if receipt_path.stat().st_size > 100_000:
-                return 'UNKNOWN', [{'path': task['verification']['receipt'], 'reason': 'Receipt exceeds size bound'}]
-            try:
-                rec_data = json.loads(receipt_path.read_text(encoding='utf-8'))
-                for entry in rec_data.get('evidence', []):
-                    references.append((work / entry['path']).relative_to(base).as_posix())
-            except (ValueError, KeyError, TypeError):
-                return 'CHANGED', [{'path': task['verification']['receipt'], 'reason': 'Malformed evaluation receipt'}]
-    references.extend((work / c['evidence']).relative_to(base).as_posix()
-                      for c in task['execution']['checks'] if c.get('evidence'))
-    refs.update(references)
-    if len(refs) > MAX_FRESHNESS_ENTRIES:
-        return 'UNKNOWN', [{'path': str(work), 'reason': 'Freshness scope exceeds bounded entry limit'}]
-    total = 0
-    for locator in refs:
-        file = safe_file(base, locator, False)
-        if file.is_file():
-            size = file.stat().st_size
-            total += size
-            if size > MAX_EVIDENCE_BYTES or total > MAX_FRESHNESS_TOTAL_BYTES:
-                return 'UNKNOWN', [{'path': locator, 'reason': 'Evidence size exceeds bounded freshness limit'}]
-    is_fresh, reasons = freshness_details(task, work, base) if fresh_fn is None else fresh_fn(task, work, base)
-    return ('CURRENT_AS_CHECKED' if is_fresh else 'CHANGED'), reasons
-
-
 def task_context(project: Path | str, work_id: str, task_id: str, preferences: dict | None = None,
                  _selection=None, _read=None, _snapshot=None) -> dict:
     options = limits(preferences)
@@ -111,7 +62,7 @@ def task_context(project: Path | str, work_id: str, task_id: str, preferences: d
     plan_path = resolve_task_file(work).relative_to(base).as_posix()
     verification = {k: task['verification'].get(k) for k in ('status', 'revision', 'report')}
     observed, stale_reasons = verification_freshness(
-        task, work, base, lambda t, w, p: freshness_details(t, w, p, _state=(data, work))
+        task, work, base, inspect_path=safe_file, _state=(data, work)
     )
     verification['source_state'] = observed
     if observed == 'CHANGED':

@@ -94,8 +94,9 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     started = time.perf_counter()
     base_root = Path(project).resolve()
     docs_root = load_project_paths(base_root)['docs_root']
+    raw_reader = _source_reader(project)
     plan_result = auto_reuse(kit, project, work_id, skill, from_skill, not_applicable,
-                             source_bindings, host_context, objective, task_id=task_id)
+                             source_bindings, host_context, objective, task_id=task_id, _read=raw_reader)
     choices = {}
     roles = {d['role'] for d in plan_result['decisions']}
     for kind, entry in detail_selectors:
@@ -126,15 +127,13 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
             if source['decision'] not in ('READ_SECTION', 'REFRESH', 'REUSE_REFERENCE'):
                 continue
             if decision['necessity'] == 'optional' and not is_high and role not in choices and source['path'].startswith(docs_root + '/'):
-                p_cand = base_root / source['path']
-                if p_cand.is_file() and not p_cand.is_symlink():
-                    try:
-                        cand_text = bounded_read(p_cand, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
-                        if document_status(cand_text) == 'NOT_STARTED':
-                            skipped_starters.append({'path': source['path'], 'role': role, 'status': 'NOT_STARTED'})
-                            continue
-                    except (OSError, ValueError):
-                        pass
+                try:
+                    cand_text, cand_digest = raw_reader(source['path'])
+                    if cand_digest == source['actual_digest'] and document_status(cand_text) == 'NOT_STARTED':
+                        skipped_starters.append({'path': source['path'], 'role': role, 'status': 'NOT_STARTED'})
+                        continue
+                except (OSError, ValueError):
+                    pass  # Retrieval reports unreadable or unsupported sources.
             if source['decision'] == 'REFRESH':
                 diff_lines = _git_refresh_diff(base_root, source['path'])
                 if diff_lines:
@@ -163,7 +162,6 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     # Priority-ordered budgeting: mandatory ACs/tests/specs always precede optional/secondary sources (9.6).
     ordered_requests = [req for requests in requests_by_need.values() for req in requests]
     unchanged_sources, seen_ledger, all_requests = [], {}, ordered_requests
-    raw_reader = _source_reader(project)
     cache_keys = {}
     reused_docs = []
     if session is not None:

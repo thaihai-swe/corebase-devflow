@@ -7,8 +7,21 @@ import re
 from pathlib import Path
 from ..common import bounded_read
 from ..limits import MAX_EVIDENCE_BYTES, MAX_SNAPSHOT_ENTRIES, MAX_SNAPSHOT_FILES, MAX_SNAPSHOT_FILE_BYTES, MAX_SNAPSHOT_TOTAL_BYTES
-from .schema import local
+from ..limits import MAX_FRESHNESS_ENTRIES
+from .schema import local, shape, text
 from .store import digest
+
+
+def evaluation_entries(evaluation: dict) -> list[dict]:
+    """Validate independent evidence before resolving paths or computing freshness."""
+    entries = evaluation.get('evidence') if isinstance(evaluation, dict) else None
+    if not isinstance(entries, list) or not 1 <= len(entries) <= MAX_FRESHNESS_ENTRIES:
+        raise ValueError('Independent evaluation requires recorded evidence')
+    for entry in entries:
+        shape(entry, ('path', 'sha256'))
+        text(entry['path'], 'evidence.path')
+        text(entry['sha256'], 'evidence.sha256')
+    return entries
 
 
 def snapshot(task: dict, project: Path | str) -> dict:

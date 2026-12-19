@@ -1,6 +1,6 @@
 ---
 name: devflow-development-tasks
-description: Decompose an accepted technical design into dependency-ordered, verifiable engineering tasks.
+description: Split accepted designs into ordered, verifiable implementation tasks.
 ---
 
 # devflow-development-tasks

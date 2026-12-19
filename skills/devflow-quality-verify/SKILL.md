@@ -1,6 +1,6 @@
 ---
 name: devflow-quality-verify
-description: Assess observed evidence for work-item acceptance; never manufacture test results.
+description: Verify work-item acceptance against observed evidence.
 ---
 
 # devflow-quality-verify

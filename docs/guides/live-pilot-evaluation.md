@@ -2,6 +2,10 @@
 
 This guide defines how to run comparable live host pilots for CoreBase DevFlow. It describes an evaluation protocol, not completed live pilot evidence. Skills remain manually invoked; no pilot step authorizes auto-chaining or inferred approval.
 
+## Compare kit revisions
+
+Run `python3 tools/evaluate_pilot.py --worksheet devflow_previous devflow` for paired trial forms. Pin each kit revision separately in `method_revision`; keep the target project’s `baseline_revision` identical. Use `project_instructions devflow` to isolate the effect beyond project instructions alone, or `baseline devflow` for the native host comparison. Keep provider settings fixed within each pair. Worksheets and synthetic checks are not live observations.
+
 ## Prepare comparable runs
 
 1. Pick real or representative tasks with bounded acceptance criteria, known constraints, and verifiable tests. Never use production data without explicit authorization.

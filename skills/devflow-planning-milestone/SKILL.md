@@ -1,6 +1,6 @@
 ---
 name: devflow-planning-milestone
-description: Plan optional milestone grouping and integration gates by reference to independent work IDs and paths.
+description: Group independent work IDs into milestones with integration gates.
 ---
 
 # devflow-planning-milestone

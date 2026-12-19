@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 from ..common import json_object
 from ..errors import DevFlowError
-from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES
+from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES
 from .schema import local, shape, text, validate, validate_changed_file
 from .store import atomic, digest
 from .authorization import authorize, rework_basis
-from .evidence import check_scope, current_checks, evidence, file_digest, read_evidence, scope_digest, snapshot
+from .evidence import check_scope, current_checks, evaluation_entries, evidence, file_digest, read_evidence, scope_digest, snapshot
 from .execution import run_check_command
 from .freshness import dependency_problem, freshness, freshness_details, quality_ready, upstream_digest, upstream_problems
 
@@ -162,11 +162,8 @@ def verify(data: dict, identifier: str, project: Path | str, work: Path | str,
     report_digest = digest(report_bytes)
     if report_digest != evaluation['report_sha256']:
         raise ValueError('Verification report digest mismatch')
-    if not isinstance(evaluation['evidence'], list) or not 1 <= len(evaluation['evidence']) <= MAX_FRESHNESS_ENTRIES:
-        raise ValueError('Independent evaluation requires recorded evidence')
     remaining = MAX_FRESHNESS_TOTAL_BYTES - len(report_bytes) - len(eval_bytes)
-    for entry in evaluation['evidence']:
-        shape(entry, ('path', 'sha256'))
+    for entry in evaluation_entries(evaluation):
         path = local(work, entry['path'], True)
         if path.samefile(report):
             raise ValueError('Report cannot serve as its own evidence')
