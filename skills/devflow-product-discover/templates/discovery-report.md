@@ -3,8 +3,8 @@ type: DiscoveryReport
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-product-discover
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Discovery Report — [work ID]

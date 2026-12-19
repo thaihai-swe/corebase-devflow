@@ -11,3 +11,5 @@ website/src/docs/
 website/src/public/visualizations/
 website/src/.vitepress/cache/
 website/src/.vitepress/dist/
+website/src/public/generated-flows/
+/test-target/*

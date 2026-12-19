@@ -3,9 +3,9 @@ type: KnowledgeRecord
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-system-knowledge
-sources: []
+
 tags: []
-approval: NOT_APPROVED
+
 ---
 
 # Knowledge Record — [work ID]

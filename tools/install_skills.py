@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import posixpath
 import re
 import sys
 import tempfile
@@ -18,7 +19,8 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import __version__
-from devflow_runtime.common import MANAGED_GITIGNORE, PROJECT_DOCUMENTS
+from devflow_runtime.common import (MANAGED_GITIGNORE, PROJECT_DOCUMENTS, OPTIONAL_DOCUMENTS,
+                                    DOCUMENT_FOLDERS, LEGACY_DOCUMENTS)
 from devflow_runtime.tasks.store import file_lock
 
 SHARED_HOME = '.corebase-devflow'
@@ -34,13 +36,7 @@ for _source in sorted((KIT / 'runtime/devflow_runtime').rglob('*.py')):
     if _source.is_file() and '__pycache__' not in _source.parts:
         RUNTIME_SOURCES[_source.relative_to(KIT / 'runtime').as_posix()] = _source.relative_to(KIT).as_posix()
 
-FOLDERS = (
-    'docs/project',
-    'docs/product',
-    'docs/architecture',
-    '.corebase-devflow/config',
-    'artifacts/work',
-)
+TOPICS = sorted({p.split('/')[1] for p in OPTIONAL_DOCUMENTS} | {p.split('/')[0] for p in DOCUMENT_FOLDERS})
 CLAUDE_TOOL_PROFILES = {
     'read_only': 'Read, Glob, Grep, Bash(./.corebase-devflow/bin/corebase-devflow:*), Bash(corebase-devflow:*)',
     'docs_only': 'Read, Glob, Grep, Edit, Write, Bash(./.corebase-devflow/bin/corebase-devflow:*), Bash(corebase-devflow:*)',
@@ -48,6 +44,42 @@ CLAUDE_TOOL_PROFILES = {
     'code_and_tests': 'Read, Glob, Grep, Edit, Write, Bash',
 }
 # Data-driven host surface registry (paths, aliases, and frontmatter policy per host).
+PROVIDER_GUIDES = {
+    'native': 'Native only — repository search, editing and project checks',
+    'gitnexus': 'GitNexus — explore code relationships and change impact',
+    'context-mode': 'Context Mode — filter bulky logs and search results',
+    'open-code-review': 'OpenCodeReview — review changes against code quality rules',
+}
+
+
+def provider_choices(value):
+    if not isinstance(value, str):
+        raise ValueError('Expected tool provider names')
+    if value == 'both':  # Pre-multiselect preference
+        return ['gitnexus', 'context-mode']
+    names = list(dict.fromkeys(part.strip() for part in value.split(',')))
+    if any(name not in PROVIDER_GUIDES for name in names) or ('native' in names and len(names) > 1):
+        raise ValueError('Choose native alone or a comma-separated list of gitnexus, context-mode, open-code-review')
+    return names
+
+
+def provider_guidance(choice):
+    names = provider_choices(choice)
+    steps = []
+    if 'gitnexus' in names:
+        steps.append('GitNexus: reuse or configure the MCP connection in your coding host. '
+                     'Check repository and index freshness; confirm results in source. '
+                     'https://github.com/abhigyanpatwari/GitNexus')
+    if 'context-mode' in names:
+        steps.append('Context Mode: configure the plugin in your coding host. Test with non-sensitive output '
+                     'and a known failure; preserve raw evidence and exit codes. https://github.com/mksglu/context-mode')
+    if 'open-code-review' in names:
+        steps.append('OpenCodeReview: configure ocr separately for local rule checks. Obtain explicit approval '
+                     'before model use, costs or data transfer. Findings are not acceptance. '
+                     'https://github.com/alibaba/open-code-review')
+    return steps
+
+
 PREVIEW_HOSTS = {'copilot': '.github', 'cursor': '.cursor', 'kiro': '.kiro', 'kiro-cli': '.kiro'}
 HOST_SURFACES = {
     '.agents': {
@@ -137,7 +169,7 @@ def validate_hashmap(root: Path, files: dict, prefix: str) -> None:
 def load_state(root: Path) -> dict:
     path = within(root, MANIFEST)
     if not path.exists():
-        return {'schema': 'devflow-manifest', 'kit_version': __version__, 'hosts': {}, 'shared': {'files': {}}}
+        return {'schema': 'devflow-manifest', 'kit_version': __version__, 'foundations': False, 'hosts': {}, 'shared': {'files': {}}}
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
@@ -153,9 +185,10 @@ def load_state(root: Path) -> dict:
     for host, record in hosts.items():
         safe_host(root, host)
         if (not isinstance(record, dict) or 'files' not in record
-                or not set(record).issubset({'files', 'host_policy'})
+                or not set(record).issubset({'files', 'host_policy', 'provider_guide'})
                 or ('host_policy' in record and not isinstance(record['host_policy'], bool))):
             raise ValueError('Malformed host entry')
+        provider_choices(record.get('provider_guide', 'native'))
         validate_hashmap(root, record['files'], host)
     return data
 
@@ -239,7 +272,7 @@ def desired_files(host: str, include_shared: bool = True, host_policy: bool = Tr
     return files
 
 
-def starter_files(root: Path) -> dict[str, bytes]:
+def starter_files(root: Path, topics=TOPICS) -> dict[str, bytes]:
     assets = KIT / 'workspace-assets/project-foundation'
     agents_source = KIT / 'AGENTS.md'
     if agents_source.is_symlink() or not agents_source.is_file():
@@ -247,16 +280,39 @@ def starter_files(root: Path) -> dict[str, bytes]:
     detected = detect_stack(root)
     scaffolds = {'AGENTS.md': agents_source.read_bytes()}
     for name, (destination, _) in PROJECT_DOCUMENTS.items():
+        if destination in OPTIONAL_DOCUMENTS and destination.split('/')[1] not in topics:
+            continue
+        if any(within(root, old).is_file() for old in LEGACY_DOCUMENTS.get(destination, ())):
+            continue
         source = assets / name
         if source.is_symlink():
             raise ValueError('Symlink in project foundation: ' + name)
         content = source.read_bytes()
-        if name == 'project-profile.md':
+        if name in ('project-profile.md', 'development-setup.md'):
             text = content.decode('utf-8')
             text = text.replace('UNKNOWN (update during `devflow-product-discover`)', detected['stack'], 1)
             text = text.replace('- Build / lint / test commands: UNKNOWN', f'- Build / lint / test commands: {detected["commands"]}', 1)
             content = text.encode('utf-8')
         scaffolds[destination] = content
+    # Only link selected starters or existing equivalents; never rewrite a project index.
+    routes = {}
+    for path, _ in PROJECT_DOCUMENTS.values():
+        if not path.startswith('docs/') or path.count('/') < 2:
+            continue
+        actual = next((p for p in (path, *LEGACY_DOCUMENTS.get(path, ()))
+                       if p in scaffolds or within(root, p).is_file()), None)
+        if actual:
+            routes.setdefault(path.split('/')[1], []).append(actual)
+    for topic, paths in sorted(routes.items()):
+        links = [f'[{Path(p).stem}]({p[5:]})' for p in sorted(paths)]
+        scaffolds['docs/index.md'] += f'\n- **{topic}**: {", ".join(links)}'.encode()
+    scaffolds['docs/index.md'] += b'\n'
+    primary = 'docs/requirements/functional-requirements.md'
+    if primary not in scaffolds:
+        legacy = next(p for p in LEGACY_DOCUMENTS[primary] if within(root, p).is_file())
+        index = 'docs/requirements/index.md'
+        scaffolds[index] = scaffolds[index].replace(b'(functional-requirements.md)',
+                                                   f'({posixpath.relpath(legacy, "docs/requirements")})'.encode())
     return scaffolds
 
 
@@ -301,39 +357,62 @@ def existing_brownfield_docs(root: Path) -> list[str]:
     return found
 
 
+def validate_selection(docs, topics):
+    if (docs not in ('full', 'foundation', 'applicable') or not isinstance(topics, (tuple, list))
+            or any(t not in TOPICS for t in topics) or bool(topics) != (docs == 'applicable')):
+        raise ValueError('Use --topic only with --docs applicable; select at least one topic')
+
+
 def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
-            host_policy: bool | None = None) -> dict:
+            host_policy: bool | None = None, docs=None, topics=(), provider_guide=None) -> dict:
+    if not initialize:
+        raise ValueError('Installation requires project initialization')
     root = Path(root).resolve()
     if not root.is_dir():
         raise ValueError('Target project does not exist')
     host = safe_host(root, host)
     if mode not in (*MUTATING_MODES, 'validate', 'dry-run', 'template-diff'):
         raise ValueError('Unknown installation mode')
+    if provider_guide is not None and mode not in ('apply', 'dry-run', 'upgrade'):
+        raise ValueError('Select a tool provider guide only for install, preview or upgrade')
+    if provider_guide is not None:
+        provider_choices(provider_guide)
+    if docs is not None or topics:
+        validate_selection(docs, topics)
     if mode in MUTATING_MODES:
         lock_file = within(root, INSTALL_LOCK)
         lock_file.parent.mkdir(exist_ok=True)
         # Keep the lock file across uninstall so waiting processes share the same lock.
         with file_lock(lock_file):
-            return run_install(root, host, mode, initialize, host_policy)
-    return run_install(root, host, mode, initialize, host_policy)
+            return run_install(root, host, mode, host_policy, docs, topics, provider_guide)
+    return run_install(root, host, mode, host_policy, docs, topics, provider_guide)
 
 
-def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy: bool | None) -> dict:
-    if mode == 'upgrade':
-        initialize = False
-    reconciliation = foundation_conflicts(root) if initialize and mode != 'uninstall' else []
-    brownfield = existing_brownfield_docs(root) if initialize and mode != 'uninstall' and not reconciliation else []
+def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs=None, topics=(), provider_guide=None) -> dict:
+    initialize = mode not in ('upgrade', 'uninstall')
+    reconciliation = foundation_conflicts(root) if initialize else []
+    brownfield = existing_brownfield_docs(root) if initialize and not reconciliation else []
     if reconciliation:
         initialize = False
     initialization = {
-        'enabled': initialize and mode != 'uninstall',
+        'enabled': initialize,
         'reconciliation_paths': reconciliation,
         'existing_docs_detected': brownfield,
         'reason': 'Symlink under docs/ requires reconciliation; no foundations created' if reconciliation
-        else 'Create missing project foundations only (existing files preserved)' if initialize and mode != 'uninstall'
+        else 'Create missing project foundations only (existing files preserved)' if initialize
         else 'Project initialization disabled',
     }
     state = load_state(root)
+    if provider_guide is None:
+        provider_guide = state['hosts'].get(host, {}).get('provider_guide', 'native')
+    if mode in ('apply', 'dry-run', 'upgrade'):
+        initialization.update(provider_guide=provider_guide, provider_steps=provider_guidance(provider_guide))
+    if docs is None and not topics:
+        docs = state.get('documentation', 'full')
+        topics = state.get('topics', [])
+        validate_selection(docs, topics)
+    selected = TOPICS if docs == 'full' else sorted(set(topics))
+    initialization.update(documentation=docs, topics=selected)
     if mode == 'upgrade' and host not in state['hosts']:
         raise ValueError(f'Cannot upgrade {host}: not currently installed (run --apply first)')
     if host_policy is None:
@@ -342,26 +421,17 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
         effective_host_policy = bool(host_policy)
     host_owned = state['hosts'].get(host, {}).get('files', {})
     shared_owned = state['shared']['files']
-    all_desired = desired_files(host, host_policy=effective_host_policy)
+    all_desired = {} if mode == 'uninstall' else desired_files(host, host_policy=effective_host_policy)
     host_desired = {p: v for p, v in all_desired.items() if p.startswith(host + '/')}
     shared_desired = {p: v for p, v in all_desired.items() if p.startswith(SHARED_HOME + '/')}
     conflicts, actions = [], []
-    if mode == 'uninstall':
-        host_desired = {}
-        if not (set(state['hosts']) - {host}):
-            shared_desired = {}
-        else:
-            shared_desired = {}
-            for p in shared_owned:
-                dest = within(root, p)
-                if dest.is_file():
-                    shared_desired[p] = dest.read_bytes()
-                else:
-                    conflicts.append(p)
+    keep_shared = mode == 'uninstall' and bool(set(state['hosts']) - {host})
     before = {**host_owned, **shared_owned}
     expected = {**host_desired, **shared_desired}
     expected_hashes = {p: digest(content) for p, content in expected.items()}
-    for relative in sorted(set(before) | set(expected)):
+    if keep_shared:
+        expected_hashes.update(shared_owned)
+    for relative in sorted(set(before) | set(expected_hashes)):
         dest = within(root, relative)
         observed = None
         if dest.exists():
@@ -372,7 +442,9 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
             if relative not in before or observed != before[relative]:
                 conflicts.append(relative)
                 continue
-        if relative in expected:
+        if keep_shared and relative in shared_owned and observed is None:
+            conflicts.append(relative)
+        if relative in expected_hashes:
             action = 'write' if not dest.exists() or observed != expected_hashes[relative] else 'preserve'
         else:
             action = 'remove' if dest.exists() else 'absent'
@@ -382,10 +454,10 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
     if mode == 'validate':
         if host not in state['hosts'] or not within(root, MANIFEST).is_file():
             conflicts.append('No central installation for ' + host)
-    scaffold = starter_files(root) if initialize and mode != 'uninstall' else {}
-    active_folders = FOLDERS
+    scaffold = starter_files(root, selected) if initialize else {}
+    active_folders = ['docs/' + p for p in DOCUMENT_FOLDERS if p.split('/')[0] in selected]
     folders = []
-    if initialize and mode != 'uninstall':
+    if initialize:
         for p in active_folders:
             dest = within(root, p)
             if dest.exists() and not dest.is_dir():
@@ -436,6 +508,7 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
                     atomic_write(path, scaffold[item['path']])
             if mode in ('apply', 'upgrade'):
                 if initialize:
+                    state.update(foundations=True, documentation=docs, topics=sorted(set(topics)))
                     for p in active_folders:
                         within(root, p).mkdir(parents=True, exist_ok=True)
                 state['kit_version'] = __version__
@@ -443,6 +516,8 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
                     'host_policy': effective_host_policy,
                     'files': {p: expected_hashes[p] for p in host_desired},
                 }
+                if provider_guide != 'native':
+                    state['hosts'][host]['provider_guide'] = provider_guide
                 state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
                 manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
                 if previous[MANIFEST] is None or previous[MANIFEST][0] != manifest_bytes:
@@ -471,23 +546,149 @@ def run_install(root: Path, host: str, mode: str, initialize: bool, host_policy:
     }
 
 
+def choose(title, options, default=None, multiple=False):
+    print('\n' + title)
+    keys = list(options)
+    for i, key in enumerate(keys, 1):
+        print(f'  {i}. {options[key]}' + (' [default]' if key == default else ''))
+    numbers = {str(i): key for i, key in enumerate(keys, 1)}
+    while True:
+        raw = input('Numbers separated by commas: ' if multiple else 'Choice: ').strip()
+        if raw.lower() == 'q':
+            raise EOFError
+        if not raw and default is not None:
+            return default
+        values = [v.strip() for v in raw.split(',')]
+        if (multiple or len(values) == 1) and all(v in numbers for v in values):
+            selected = list(dict.fromkeys(numbers[v] for v in values))
+            return selected if multiple else selected[0]
+        print('Enter a listed number or q to cancel.')
+
+
+def guided_install(target):
+    root = Path(target).resolve()
+    if not root.is_dir():
+        raise ValueError('Target project does not exist')
+    state = load_state(root)
+    validate_selection(state.get('documentation', 'full'), state.get('topics', []))
+    print(f'CoreBase DevFlow {__version__} | {root}\nEnter accepts a default. Type q to cancel.')
+    mode = choose('What would you like to do?', {
+        'apply': 'Install or reapply — add skills and missing project documents',
+        'dry-run': 'Preview installation — see planned changes without writing',
+        'validate': 'Validate — check managed files and selected starters',
+        'upgrade': 'Upgrade — refresh managed files, leaving project documents alone',
+        'template-diff': 'Compare templates — list missing or customized starters',
+        'uninstall': 'Uninstall — remove managed files for one host, keeping project documents',
+    }, 'apply')
+    hosts = {'.agents': 'Codex — .agents/skills', '.claude': 'Claude Code — .claude/skills',
+             '.opencode': 'OpenCode — .opencode/skills'}
+    for path in state['hosts']:
+        hosts[path] = hosts.get(path, path + '/skills') + ' (installed)'
+    preferred = next(iter(state['hosts']), '.agents')
+    host = choose('Coding host', {**hosts, '': 'Other — custom directory or preview layout'}, preferred)
+    if not host:
+        host = choose('Other host', {**{v: f'{k} — {v}/skills (preview only)' for k, v in PREVIEW_HOSTS.items()},
+                                     '': 'Custom — enter a project-relative directory'})
+        if not host:
+            host = input('Host directory: ').strip()
+            if host.lower() == 'q':
+                raise EOFError
+            host = safe_host(root, host)
+    docs, topics, policy = None, [], None
+    if mode in ('apply', 'dry-run', 'template-diff'):
+        saved = state.get('documentation', 'full')
+        docs = choose('Project documents', {
+            'full': 'Full — 41 documents and all collection folders',
+            'foundation': 'Foundation — 16 essential documents',
+            'applicable': 'Applicable — foundation plus topics you select',
+        }, saved)
+        if docs == 'applicable':
+            descriptions = {
+                'project': 'Optional tool providers', 'product': 'Discovery, domain, rules and journeys',
+                'requirements': 'Constraints and capability specifications',
+                'architecture': 'System context, components, integrations, deployment and decisions',
+                'design': 'API, data, security, errors, components and flows',
+                'engineering': 'Security, performance, dependencies and version control',
+                'delivery': 'Roadmap, environments and releases', 'operations': 'Deployment, monitoring and runbooks',
+                'knowledge': 'Lessons, patterns and incidents',
+            }
+            previous = state.get('topics') if saved == 'applicable' else None
+            title = 'Additional topics' + (' (Enter to keep ' + ', '.join(previous) + ')' if previous else '')
+            topics = choose(title, {t: t.title() + ' — ' + desc for t, desc in descriptions.items()}, previous, True)
+    guide = None
+    if mode in ('apply', 'dry-run', 'upgrade'):
+        saved_guides = provider_choices(state['hosts'].get(host, {}).get('provider_guide', 'native'))
+        title = ('Tool providers (setup guidance only; no tools installed or enabled)\n'
+                 'Enter to keep: ' + ', '.join(saved_guides))
+        while True:
+            choices = choose(title, PROVIDER_GUIDES, saved_guides, multiple=True)
+            if 'native' not in choices or len(choices) == 1:
+                guide = ','.join(choices)
+                break
+            print('Select Native only by itself or combine optional providers.')
+    if host == '.claude' and mode in ('apply', 'dry-run', 'upgrade'):
+        policy = choose('Claude Code skill settings', {
+            True: 'Host policy — disable model invocation and include skill tool lists',
+            False: 'Plain skill files — omit Claude-specific policy fields',
+        }, state['hosts'].get(host, {}).get('host_policy', True))
+    print(f'\nReview: {mode} | {root} | {host}/skills')
+    if docs:
+        print('Documents:', docs, ', '.join(topics))
+    if guide:
+        print('Tool providers:', '; '.join(PROVIDER_GUIDES[name] for name in choices))
+    if policy is not None:
+        print('Claude host policy:', 'on' if policy else 'off')
+    if mode in MUTATING_MODES:
+        if input(f'Confirm {mode}? [y/N] ').strip().lower() not in ('yes', 'y'):
+            raise EOFError
+    result = install(root, host, mode, host_policy=policy, docs=docs, topics=topics, provider_guide=guide)
+    print(f"{result['status']} — {mode}")
+    for step in result['initialization'].get('provider_steps', []):
+        print('Optional host setup:', step)
+    for row in result.get('starter_comparison', []):
+        print(row['status'], row['path'])
+    if mode == 'dry-run':
+        for row in result['folders'] + result['files']:
+            if row['action'] != 'preserve':
+                print(row['action'], row['path'])
+    if 'summary' in result:
+        print('Files:', ', '.join(f'{k}: {v}' for k, v in result['summary'].items()))
+    if result['initialization']['reconciliation_paths']:
+        print(result['initialization']['reason'])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', default='.')
+    ui = parser.add_mutually_exclusive_group()
+    ui.add_argument('--interactive', action='store_true', help='Show the guided menu (default for target-only terminal use)')
+    ui.add_argument('--non-interactive', action='store_true', help='Skip menus and print JSON')
     hosts = parser.add_mutually_exclusive_group()
-    hosts.add_argument('--host', default='codex')
+    hosts.add_argument('--host')
     hosts.add_argument('--preview-host', choices=tuple(PREVIEW_HOSTS), help='Install a preview skill layout; discovery not verified')
     modes = parser.add_mutually_exclusive_group()
     for name in ('apply', 'upgrade', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
-    parser.add_argument('--init', dest='initialize', action='store_true')
-    parser.add_argument('--no-init', dest='initialize', action='store_false')
+    parser.add_argument('--init', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--docs', choices=('full', 'foundation', 'applicable'), help='Project documents (default: full on first install)')
+    parser.add_argument('--topic', choices=TOPICS, action='append', default=[], help='Repeat for each applicable documentation area')
+    parser.add_argument('--provider-guide', help='Guidance only: native or comma-separated gitnexus,context-mode,open-code-review')
     parser.add_argument('--host-policy', dest='host_policy', action='store_true')
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
-    parser.set_defaults(mode='apply', initialize=True, host_policy=None)
+    parser.set_defaults(host_policy=None)
     a = parser.parse_args()
+    configured = any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic or a.init
+    if a.interactive and configured:
+        parser.error('Use --interactive with --target only; choose the remaining options in the menu')
     try:
-        print(json.dumps(install(a.target, PREVIEW_HOSTS.get(a.preview_host, a.host), a.mode, a.initialize, a.host_policy), indent=2))
+        if a.interactive or (not configured and not a.non_interactive and sys.stdin.isatty() and sys.stdout.isatty()):
+            guided_install(a.target)
+            return
+        result = install(a.target, PREVIEW_HOSTS.get(a.preview_host, 'codex' if a.host is None else a.host), a.mode or 'apply',
+                         host_policy=a.host_policy, docs=a.docs, topics=a.topic, provider_guide=a.provider_guide)
+        print(json.dumps(result, indent=2))
+    except (EOFError, KeyboardInterrupt):
+        parser.exit(130, '\nCancelled.\n')
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + '\n')
 

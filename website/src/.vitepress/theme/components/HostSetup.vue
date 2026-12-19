@@ -10,7 +10,11 @@ const advice = computed(() => advisor.routes[`${intent.value}:${scope.value}:${r
 const prompt = computed(() => ({ codex: '$', claude: '/', opencode: '' }[host.value] + advice.value.starting_prompt))
 const hosts = { codex: 'Codex', claude: 'Claude Code', opencode: 'OpenCode' }
 const host = ref('codex')
-const installSnippet = computed(() => `curl -fsSL https://raw.githubusercontent.com/thaihai-swe/corebase-devflow/main/bootstrap.sh | bash -s -- --target . --host ${host.value}`)
+const docs = ref('guided')
+const topics = ['project', 'product', 'requirements', 'architecture', 'design', 'engineering', 'delivery', 'operations', 'knowledge']
+const selected = ref(['design'])
+const flags = computed(() => docs.value === 'applicable' ? selected.value.map(t => ` --topic ${t}`).join('') : '')
+const installSnippet = computed(() => `curl -fsSL https://thaihai-swe.github.io/corebase-devflow/downloads/bootstrap.sh | bash -s -- --target .${docs.value === 'guided' ? '' : ` --host ${host.value} --docs ${docs.value}${flags.value}`}`)
 const copyStatus = ref('')
 const promptStatus = ref('')
 async function copyText(isPrompt = false) {
@@ -36,12 +40,28 @@ async function copyText(isPrompt = false) {
   <div class="cb-install-box">
     <div class="cb-hosts" role="group" aria-label="Coding host">
       <button v-for="(name, key) in hosts" :key="key" type="button" class="cb-pill" :class="{ active: host === key }" :aria-pressed="host === key" @click="host = key; copyStatus = promptStatus = ''">{{ name }}</button>
-      <button type="button" class="cb-replay-btn" @click="copyText()">Copy command</button>
+      <button type="button" class="cb-replay-btn" :disabled="docs === 'applicable' && !selected.length" @click="copyText()">Copy command</button>
       <span role="status">{{ copyStatus }}</span>
     </div>
-    <pre tabindex="0"><code>{{ installSnippet }}</code></pre>
+    <label>Project documents
+      <select v-model="docs" @change="copyStatus = ''">
+        <option value="guided">Guided · choose in terminal</option>
+        <option value="full">Full · all 41 documents</option>
+        <option value="foundation">Foundation · 16 documents</option>
+        <option value="applicable">Applicable · foundation plus topics</option>
+      </select>
+    </label>
+    <p v-if="docs === 'guided'">Choose the operation, host and documents in your terminal. The host buttons above also set the example prompt below.</p>
+    <fieldset v-if="docs === 'applicable'" @change="copyStatus = ''">
+      <legend>Additional topics</legend>
+      <label v-for="topic in topics" :key="topic" style="display:inline-block;margin-right:1em">
+        <input type="checkbox" v-model="selected" :value="topic"> {{ topic }}
+      </label>
+    </fieldset>
+    <p v-if="docs === 'applicable' && !selected.length">Select at least one topic.</p>
+    <pre v-else tabindex="0"><code>{{ installSnippet }}</code></pre>
     <p>A new project can use the general <code>AGENTS.md</code> starter. Existing project instructions are preserved.</p>
-    <p>This runs the installer from the main branch. <a class="cb-guide-link" href="https://github.com/thaihai-swe/corebase-devflow/blob/main/bootstrap.sh">Review the script</a> or <a class="cb-guide-link" :href="withBase('/docs/guides/installation-and-setup')">install from a local checkout</a>.</p>
+    <p>Includes project starters. Existing documents are preserved. <a class="cb-guide-link" href="https://github.com/thaihai-swe/corebase-devflow/blob/main/bootstrap.sh">Review the script</a> or <a class="cb-guide-link" :href="withBase('/docs/guides/installation-and-setup')">install from a local checkout</a>.</p>
   </div>
 </section>
 <section id="advisor" class="cb-section">

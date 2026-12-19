@@ -14,7 +14,7 @@ def inventory(project, module=None):
     groups = {
         'guidance': ('AGENTS.md', 'CONTRIBUTING.md', 'README.md', '.editorconfig'),
         'knowledge': tuple(f'{docs}/{name}' for name in ('index.md', 'README.md', 'requirements.md',
-                       'architecture.md', 'adr', 'project/conventions.md',
+                       'architecture.md', 'adr', 'project/conventions.md', 'engineering/conventions.md', 'requirements/index.md', 'design/overview.md',
                        'project/project-profile.md', 'architecture/overview.md', 'product/requirements.md')),
         'build': ('Makefile', 'justfile', 'package.json', 'pyproject.toml', 'go.mod', 'Cargo.toml',
                   'pom.xml', 'build.gradle', 'build.gradle.kts', 'CMakeLists.txt', 'composer.json', 'Gemfile', 'global.json'),

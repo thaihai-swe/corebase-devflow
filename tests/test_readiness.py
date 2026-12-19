@@ -209,7 +209,7 @@ sources:
         import subprocess
         from task_support import SAMPLE_LEDGER
         kit = Path(__file__).resolve().parents[1]
-        subprocess.run(['bash', str(kit / 'install.sh'), '--target', str(self.root), '--no-init'],
+        subprocess.run(['bash', str(kit / 'install.sh'), '--target', str(self.root)],
                        check=True, capture_output=True)
         (self.work / 'requirements.md').write_text(SPEC.replace('AC-1', 'AC-001'))
         (self.work / 'implementation-tasks.json').write_text(json.dumps(SAMPLE_LEDGER))

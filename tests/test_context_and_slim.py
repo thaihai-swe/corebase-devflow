@@ -29,6 +29,21 @@ def run_ctx(argv):
 
 
 class ContextAndSlimTests(unittest.TestCase):
+    def test_mixed_selectors_match_independent_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'spec.md').write_text('# First\nAC-001: agreed behavior\n# Second\nMore detail\n')
+            (root / 'app.py').write_text('def one(): return 1\ndef two(): return 2\n')
+            batch = [dict(path='spec.md', reason='review', **selector) for selector in
+                     ({'heading': 'First'}, {'heading': 'Second'}, {'reference': 'AC-001'}, {'start_line': 2})]
+            batch.extend(dict(path='app.py', symbol=name, reason='review') for name in ('one', 'two'))
+            expected = [retrieve_sources(root, [item])['sources'][0] for item in batch]
+            with patch('devflow_runtime.context.sources.redact', wraps=redact) as spy:
+                result = retrieve_sources(root, batch)
+                self.assertEqual(result['sources'], expected)
+                self.assertEqual(spy.call_count, 2)
+                self.assertFalse(result['truncated'])
+
     def test_repeated_excerpts_redact_per_content_and_request(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'fixture.txt'
@@ -161,7 +176,7 @@ class ContextAndSlimTests(unittest.TestCase):
             req = work / 'requirements.md'
             req.write_text(
                 '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
-                'source_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                'source_refs: []\n\n---\n\n'
                 '# Req\n\n## Work identity and scope\nScope\n\n## Behavioral specification\nAC-001\n\n'
                 '## Risks, assumptions and blockers\nNone\n\n## Review and evidence status\nNOT_RUN\n\n'
                 '## Portable handoff\nReady\n',
@@ -214,7 +229,7 @@ class ContextAndSlimTests(unittest.TestCase):
             work = p / 'artifacts/work/FEAT-010-p2'
             (work / 'evidence').mkdir(parents=True)
             (work / 'investigation.md').write_text(
-                '---\nwork_id: FEAT-010\nstatus: DRAFT\nowner_skill: devflow-engineering-investigate\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '---\nwork_id: FEAT-010\nstatus: DRAFT\nowner_skill: devflow-engineering-investigate\nsource_refs: []\n\n---\n'
                 '## Symptom and reproduction\n- Failed\n## Root cause analysis\n- Naive dt\n## Impact and scope\n- auth.py\n## Portable handoff\n- Ready\n',
                 encoding='utf-8',
             )

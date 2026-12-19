@@ -7,7 +7,7 @@ Use a disposable project. No deployment, live model, API key or production data 
 ```bash
 lab=$(mktemp -d)
 cp -R tests/fixtures/orders/. "$lab/"
-bash install.sh --target "$lab" --host codex --no-init
+bash install.sh --target "$lab" --host codex
 (
   cd "$lab" || exit 1
   df=./.corebase-devflow/bin/corebase-devflow

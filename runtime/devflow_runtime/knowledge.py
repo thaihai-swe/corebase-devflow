@@ -99,12 +99,12 @@ class KnowledgeMap:
                 self.warn(doc, 'KNOWLEDGE_UNKNOWN', 'Unsafe local link; inspect the document')
                 continue
             self.edge(doc, target, 'link', 'PRESENT' if linked.exists() else 'MISSING')
-        if (doc.startswith(self.docs + '/project/memory/') and meta.get('type') == 'KnowledgeRecord'
+        if (doc.startswith((self.docs + '/project/memory/', self.docs + '/knowledge/')) and meta.get('type') == 'KnowledgeRecord'
                 and status not in ('SUPERSEDED', 'NOT_STARTED')):
             self.corrections(doc, body, status, meta.get('approval'))
         team_index = (valid_identifier(owner_team) and
                       doc == f'{self.docs}/project/teams/{owner_team}/conventions.md')
-        if (doc == self.docs + '/project/conventions.md' or team_index) and status not in ('NOT_STARTED', 'SUPERSEDED'):
+        if (doc in (self.docs + '/project/conventions.md', self.docs + '/engineering/conventions.md') or team_index) and status not in ('NOT_STARTED', 'SUPERSEDED'):
             self.standards(doc, body, status, meta.get('approval'))
 
     def corrections(self, doc, body, status, approval):

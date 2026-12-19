@@ -1,0 +1,112 @@
+# Target project structure
+
+This is the repository **using** DevFlow, not the [DevFlow source repository](repository-layout.md). The installer adds engineering tools and project-owned starters. It does not copy the product website, its guides, diagrams or sample work into your project.
+
+## Installation choices
+
+```bash
+bash install.sh --target ./my-project                         # Guided menu in a terminal
+bash install.sh --target ./my-project --docs full             # Full without prompts
+bash install.sh --target ./my-project --docs foundation       # Category A
+bash install.sh --target ./my-project --docs applicable --topic design --topic operations
+```
+
+**Full** creates every named starter and collection directory. **Foundation** installs Category A only. **Applicable** installs A plus the Category B areas you select with repeated `--topic`: `project`, `product`, `requirements`, `architecture`, `design`, `engineering`, `delivery`, `operations`, `knowledge`. No applicability is inferred. You can add topics later by reapplying with the desired selection.
+
+One kit, the same 16 skills, and no `artifacts/` at installation. Engineering work creates its own records. The project manifest remembers the choice across hosts. Switching choices never removes files. Delete unused project documents and maintain `docs/index.md` accordingly. Upgrade preserves deletions; applying again restores missing selected starters. Validation checks the selected layout. Existing documents, including customized indexes, are never overwritten.
+
+## Shared foundation
+
+A fresh Codex installation looks like this. Claude Code uses `.claude/skills/` and OpenCode uses `.opencode/skills/` instead. Each selected host shares the same runtime.
+
+```text
+target-project/
+├── AGENTS.md                          # Project instructions
+├── .agents/skills/                     # 16 explicitly invoked skills
+├── .corebase-devflow/
+│   ├── bin/                           # POSIX and Windows launchers
+│   ├── devflow_runtime/               # Python runtime
+│   ├── shared/
+│   │   ├── policies/
+│   │   └── schemas/
+│   ├── config/README.md               # Project-owned configuration guidance
+│   ├── .devflow-install.lock
+│   ├── .gitignore
+│   ├── VERSION
+│   └── manifest.json                   # Managed file hashes
+├── docs/
+│   ├── README.md                       # Human maintenance guide
+│   ├── index.md                        # Selected document routes
+│   ├── log.md                          # Knowledge changes
+│   └── …                               # See inventory below
+└── <existing application source and tests>
+```
+
+## Documents under docs/
+
+| Area | A · Foundation | B · Specialized starters | B · Empty collections |
+| --- | --- | --- | --- |
+| `project/` | `development-setup.md`, `glossary.md`, `project-profile.md`, `repository-map.md` | `tool-providers.md` | — |
+| `product/` | `product-definition.md` | `business-rules.md`, `discovery.md`, `domain-model.md`, `user-journeys.md` | — |
+| `requirements/` | `functional-requirements.md`, `index.md`, `non-functional-requirements.md` | `constraints.md` | `features` |
+| `architecture/` | `overview.md` | `components.md`, `deployment.md`, `integrations.md`, `system-context.md` | `decisions`, `diagrams` |
+| `design/` | `overview.md` | `api-design.md`, `data-design.md`, `error-handling.md`, `security-design.md` | `components`, `flows` |
+| `engineering/` | `code-design.md`, `conventions.md`, `testing.md` | `dependencies.md`, `performance.md`, `security.md`, `version-control.md` | — |
+| `delivery/` | — | `environments.md`, `release-process.md`, `roadmap.md` | — |
+| `operations/` | — | `deployment-guide.md`, `observability.md`, `troubleshooting.md` | `runbooks` |
+| `knowledge/` | — | `index.md` | `lessons`, `patterns`, `incidents` |
+
+Full installs 41 Markdown documents including the three root files; foundation installs 16. Collections are empty until real capabilities, decisions, diagrams, component designs, flows, runbooks or findings exist. Git does not track empty directories. Configuration such as quality gates is never invented.
+
+Use the [skill-to-document reading matrix](../../shared/policies/skill-document-matrix.md) to retrieve specific sections. A starter is not authority. Product explains why, requirements specify observable outcomes, architecture sets boundaries, design describes interfaces, and engineering sets implementation standards. Reference native schemas and tests rather than copying them.
+
+## Existing projects and modular requirements
+
+Keep established documents. Legacy `project/conventions.md`, `project/engineering-conventions.md`, `project/code-design.md`, `architecture/architecture-overview.md`, `design/design-overview.md`, `delivery/milestone-roadmap.md` and `project/memory/index.md` take the place of their new equivalents. Reconcile conflicting paths manually.
+
+The logical SRS is routed by `requirements/index.md`. Keep one declaration per REQ ID. Legacy `product/requirements.md` or `requirements/software-requirements.md` remains the primary baseline if present. A delta updates one document per reviewed operation. Set `target` to its project-relative path, e.g. `docs/requirements/features/orders.md`, and `base_digest` to that file’s SHA-256. Omit `target` only for an unambiguous primary baseline. Never use a navigation index as approval.
+
+## Conditional engineering records
+
+The following are examples of records created only when needed by an explicitly invoked workflow. Installation creates none of them.
+
+```text
+artifacts/
+├── work/                          # Active standalone work items
+│   └── FEAT-001-session-timeout/  # {work-id-and-name}; standalone
+│       ├── requirements.md
+│       ├── technical-design.md
+│       ├── test-specification.md
+│       ├── implementation-tasks.json
+│       ├── verification-report.md
+│       └── evidence/              # Optional actual logs or evidence links
+├── archive/                       # Archived completed work items
+├── milestones/                    # Optional coordination, created on demand
+│   └── M1-core-runtime/
+│       ├── milestone-plan.md
+│       ├── milestone-requirements.md  # Only when needed
+│       └── milestone-verification.md
+└── releases/                      # Independent of milestones
+    └── R1-first-release/
+        └── release-readiness.md
+```
+
+The tree shows possible outputs, not files to scaffold in advance. Use independent IDs such as `FEAT-001`, `BUG-001`, and `EN-001`; preserve established project IDs, including IDs that use an older convention. Adding or changing milestone membership does not rename the work ID or move its folder.
+
+For standalone work, manually invoke `devflow-engineering-specify` first to create `artifacts/work/{work-id-and-name}/requirements.md`. Read a project SRS if one exists and applies. Do not invent a project-wide SRS, roadmap, or milestone as a prerequisite. Select the shortest safe flow from the applicable requirements, risks, and existing evidence.
+
+Milestone plans reference canonical work paths and dependencies. They do not own work folders or duplicate work requirements. A milestone-specific requirements record is optional; project-wide requirements belong in the applicable SRS records. Milestone verification assesses the selected scope and integration evidence. Release readiness is a separate assessment in `artifacts/releases/{release-id-and-name}/release-readiness.md`; it can reference work and milestone reports without requiring a milestone.
+
+Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content remain project-owned and unchanged by installation. Existing artifact content is not inherently legacy. Reconcile conflicting sources explicitly; move completed items to `artifacts/archive/` only after `corebase-devflow workflow archive-check --work-id ID` and explicit owner approval.
+
+## Structure invariants for adoption
+
+`docs/` stores durable project-wide truth; `artifacts/work/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `check --work-id` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Avoid migrating existing projects just to match the illustrative tree.
+
+## Living specifications and derived context
+
+No new mandatory project directories are introduced. The requirements index points to applicable SRS records. Proposed and historical deltas belong in the current work folder's `requirements.md`; review and execution evidence use the existing work records. Derived receipts and index metadata stay under the optional managed cache, not under `docs/`. The source kit's CI workflow and regression tests are maintainer-only and are not installed into adopter projects.
+
+## Runtime footprint and ownership
+
+Install only the skills, shared contracts and explicit runtime allowlist defined by the installer. Maintainer tests, architecture illustrations, and CI configuration remain in the source kit; release builders are not bundled. A second installed host has its own skill discovery path but shares the managed runtime. Do not remove compatibility entry points or cached handoffs as a blanket cleanup; derived caches may be discarded when no longer needed, while canonical project documents and evidence must be preserved. Direct source selection and compact transport add no generated files or project directories.

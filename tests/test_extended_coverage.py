@@ -185,7 +185,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             rc, _ = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp])
             # Run installer directly to scaffold YAML-frontmatter starters
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -198,7 +198,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             # Replace placeholders in project-profile.md, transition NOT_STARTED -> DRAFT -> IN_REVIEW -> ACCEPTED --apply
             prof = p / 'docs/project/project-profile.md'
             prof.write_text(
-                '---\nstatus: NOT_STARTED\nowner: devflow-product-discover\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '---\nstatus: NOT_STARTED\nowner: devflow-product-discover\nsource_refs: []\n\n---\n\n'
                 '# Project Profile\n\n## Project identity and scope\n- Project name: Demo\n',
                 encoding='utf-8',
             )
@@ -216,7 +216,7 @@ class ExtendedCoverageTests(unittest.TestCase):
 
             # Broken relative link inside docs/ is flagged by check --docs --strict
             (p / 'docs/project/glossary.md').write_text(
-                '---\nstatus: DRAFT\nowner: project maintainers\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '---\nstatus: DRAFT\nowner: project maintainers\nsource_refs: []\n\n---\n\n'
                 '# Glossary\nSee [missing](does-not-exist.md).\n',
                 encoding='utf-8',
             )
@@ -259,7 +259,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             req = work / 'requirements.md'
             req.write_text(
                 '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n'
-                'source_refs: []\napproval: NOT_APPROVED\n---\n\n# Req\n\n## Work identity and scope\nScope\n\n'
+                'source_refs: []\n\n---\n\n# Req\n\n## Work identity and scope\nScope\n\n'
                 '## Behavioral specification\nAC-001 marker-one\n\n## Risks, assumptions and blockers\nNone\n\n'
                 '## Review and evidence status\nNOT_RUN\n\n## Portable handoff\nReady\n',
                 encoding='utf-8',
@@ -296,7 +296,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             p = Path(tmp)
             # Install full foundation (includes .corebase-devflow/config/README.md)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -346,9 +346,9 @@ class ExtendedCoverageTests(unittest.TestCase):
                 encoding='utf-8',
             )
             # Test workflow apply-delta + impacted_work_items
-            srs = p / 'docs/product/requirements.md'
+            srs = p / 'docs/requirements/functional-requirements.md'
             srs_text = (
-                '---\nstatus: DRAFT\nowner: devflow-product-define\nsource_refs: []\napproval: NOT_APPROVED\n---\n\n'
+                '---\nstatus: DRAFT\nowner: devflow-product-define\nsource_refs: []\n\n---\n\n'
                 '# Software Requirements\n\n## Functional Requirements\n'
                 '- REQ-001: Sessions expire after 90 days.\n'
             )

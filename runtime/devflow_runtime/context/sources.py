@@ -193,10 +193,10 @@ def _excerpt_lines(content: str):
 
 
 def excerpt(content: str, locator: str, digest: str, start_line: int = 1, count: int = 25,
-            end_line: int | None = None, *, _prepare=_excerpt_lines) -> dict:
+            end_line: int | None = None, *, _prepared=None) -> dict:
     if type(start_line) is not int or type(count) is not int or not 1 <= start_line <= 1_000_000 or not 1 <= count <= 80:
         raise ValueError('Invalid excerpt line range')
-    total, lines = _prepare(content)
+    total, lines = (_prepared.lines if _prepared else _excerpt_lines)(content)
     if start_line > max(1, len(lines)):
         raise ValueError('Excerpt starts beyond end of source')
     end = min(len(lines), end_line if end_line is not None else len(lines))
@@ -236,15 +236,14 @@ def _extract_headings(content: str) -> list[tuple[int, int, str]]:
     return headings
 
 
-def heading_excerpt(project: Path | str, locator: str, heading: str, count: int = 25, _read=None) -> dict:
+def heading_excerpt(project: Path | str, locator: str, heading: str, count: int = 25, _read=None, _prepared=None) -> dict:
     """Resolve a unique Markdown heading; return closest_headings on MISSING for 1-turn recovery."""
     if not isinstance(heading, str) or not heading.strip() or len(heading) > 160 or '\n' in heading:
         raise ValueError('Invalid Markdown heading')
     if Path(locator).suffix.lower() != '.md':
         raise ValueError('Heading retrieval only supports Markdown')
     content, digest = _read(locator) if _read else read_source(project, locator)
-    all_lines = content.splitlines()
-    headings = _extract_headings(content)
+    headings = (_prepared.headings if _prepared else _extract_headings)(content)
     matching = [h for h in headings if h[2] == heading]
     result = {
         'schema': 'devflow-heading-excerpt', 'path': locator, 'heading': heading,
@@ -258,8 +257,8 @@ def heading_excerpt(project: Path | str, locator: str, heading: str, count: int 
         result['closest_headings'] = [{'heading': redact(h[2])[:160], 'line': h[0]} for h in ranked[:30]]
     elif len(matching) == 1:
         first, depth, _ = matching[0]
-        last = next((n - 1 for n, d, _ in headings if n > first and d <= depth), len(all_lines))
-        result['excerpt'] = excerpt(content, locator, digest, first, count, last)
+        last = next((n - 1 for n, d, _ in headings if n > first and d <= depth), None)
+        result['excerpt'] = excerpt(content, locator, digest, first, count, last, _prepared=_prepared)
         result['status'] = result['excerpt']['status']
     return result
 
@@ -363,26 +362,26 @@ def inspect_excerpt(project: Path | str, locator: str, start_line: int = 1, line
 
 
 def inspect_symbol(project: Path | str, locator: str, symbol: str, max_bytes: int = MAX_SOURCE_BYTES,
-                   excerpt_lines: int | None = None, with_imports: bool = False, _read=None) -> dict:
+                   excerpt_lines: int | None = None, with_imports: bool = False, _read=None, _prepared=None) -> dict:
     if not isinstance(symbol, str) or not re.fullmatch(r'[A-Za-z_$][\w.$-]{0,120}', symbol):
         raise ValueError('Invalid symbol query')
     if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_SOURCE_BYTES:
         raise ValueError('Invalid symbol source size limit')
     content, digest = _read(locator, max_bytes) if _read else read_source(project, locator, max_bytes)
     from .symbols import match_symbol
-    result = match_symbol(content, locator, symbol, digest, _POLYGLOT_PATTERNS)
+    result = match_symbol(content, locator, symbol, digest, _POLYGLOT_PATTERNS, _prepared)
     bounded = result['matches']
     if with_imports:
         result['local_imports'] = extract_local_imports(project, locator, content)
     if excerpt_lines is not None and len(bounded) == 1:
         match = bounded[0]
-        result['excerpt'] = excerpt(content, locator, digest, match['start_line'], excerpt_lines, match['end_line'])
+        result['excerpt'] = excerpt(content, locator, digest, match['start_line'], excerpt_lines, match['end_line'], _prepared=_prepared)
         if result['excerpt']['truncated']:
             result['status'] = 'PARTIAL'
     return result
 
 
-def reference(project: Path | str, locator: str, identifier: str, count: int = 25, _read=None) -> dict:
+def reference(project: Path | str, locator: str, identifier: str, count: int = 25, _read=None, _prepared=None) -> dict:
     if not isinstance(identifier, str) or not identifier.strip() or len(identifier) > 120 or '\n' in identifier:
         raise ValueError('Invalid reference identifier')
     if not safe_file(project, locator, False).is_file():
@@ -429,11 +428,11 @@ def reference(project: Path | str, locator: str, identifier: str, count: int = 2
                 if not lines[n - 1].strip() or re.match(r'^\s*(?:\||#{1,6}\s|[-+]\s|\d+\.\s|[A-Z]+-\d+\b)', lines[n - 1]):
                     break
                 end = n
-        result['excerpt'] = excerpt(content, locator, digest, start, count, end)
+        result['excerpt'] = excerpt(content, locator, digest, start, count, end, _prepared=_prepared)
         result['status'] = result['excerpt']['status']
     elif not definitions and candidates:
         result['identity'] = 'TEXT_CANDIDATES_REQUIRE_REVIEW'
-    status = document_status(content)
+    status = (_prepared.status if _prepared else document_status)(content)
     if status:
         result['document_status'] = status
     selected = '\n'.join(v['text'] for v in (result.get('excerpt') or {}).get('lines', []))

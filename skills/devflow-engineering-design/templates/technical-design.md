@@ -3,8 +3,8 @@ type: TechnicalDesign
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-design
-sources: []
-approval: NOT_APPROVED
+
+
 promote_to_adr: false
 ---
 

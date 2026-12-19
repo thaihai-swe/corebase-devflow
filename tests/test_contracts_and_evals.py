@@ -32,7 +32,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
 
         docs = ROOT / 'docs'
         config = (ROOT / 'website/src/.vitepress/config.mts').read_text(encoding='utf-8')
-        routes = {'/docs/quickstart'}
+        routes = {'/docs/quickstart', '/docs/reference/skill-document-matrix'}
         for page in docs.rglob('*.md'):
             relative = page.relative_to(ROOT).as_posix()
             routes.add('/' + relative.removesuffix('.md').removesuffix('README'))

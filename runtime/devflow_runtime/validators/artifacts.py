@@ -14,7 +14,7 @@ from ..common import (
     shared_dir,
 )
 from ..errors import INFO, MUST_BLOCK, SHOULD_WARN
-from ..tasks.lifecycle import freshness_details
+from ..tasks.freshness import freshness_details
 from ..tasks.store import load as load_task_file
 from .context_records import CONTEXT_BLOCK, check_context_record, safe_local_path
 

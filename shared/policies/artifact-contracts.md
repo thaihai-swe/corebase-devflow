@@ -9,10 +9,10 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 | OKF bundle index & changelog | `docs/index.md`, `docs/log.md` | project documentation index / maintainers |
 | Project profile | `docs/project/project-profile.md` | `devflow-product-discover` |
 | Discovery report | `docs/product/discovery.md` | `devflow-product-discover` |
-| Product definition / SRS | `docs/product/product-definition.md`, `docs/product/requirements.md` | `devflow-product-define` |
+| Product definition / SRS | `docs/product/product-definition.md`, `docs/requirements/functional-requirements.md` | `devflow-product-define` |
 | System architecture | `docs/architecture/overview.md` | `devflow-architecture-design` |
 | Architecture decision | `docs/architecture/decisions/{work_id}.md` | `devflow-architecture-decision` |
-| Milestone roadmap | `docs/delivery/milestone-roadmap.md` | `devflow-planning-roadmap` |
+| Milestone roadmap | `docs/delivery/roadmap.md` | `devflow-planning-roadmap` |
 | Milestone plan / allocation | `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` (+ optional `milestone-requirements.md`) | `devflow-planning-milestone` |
 | Bug / incident investigation | `artifacts/work/{work-id-and-name}/investigation.md` (optional) | `devflow-engineering-investigate` |
 | Work requirements | `artifacts/work/{work-id-and-name}/requirements.md` | `devflow-engineering-specify` |
@@ -21,7 +21,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 | Implementation task ledger | `artifacts/work/{work-id-and-name}/implementation-tasks.json` | Plan/specs: `devflow-development-tasks`; `tasks[].execution`: `devflow-development-implement`; `tasks[].verification`: `devflow-quality-verify` |
 | Verification report | `artifacts/work/{work-id-and-name}/verification-report.md` | `devflow-quality-verify` |
 | Release readiness / milestone verification | `artifacts/releases/{release-id-and-name}/release-readiness.md` (+ optional `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`) | `devflow-quality-release` |
-| Knowledge record & index | `docs/project/memory/{work_id}.md`, `docs/project/memory/index.md` (legacy `INDEX.md` accepted) | `devflow-system-knowledge` |
+| Knowledge record & index | `docs/knowledge/lessons/{work_id}.md`, `docs/knowledge/index.md` (legacy `INDEX.md` accepted) | `devflow-system-knowledge` |
 | Skill diagnostics | `docs/project/maintenance/{work_id}/skill-diagnostics.md` | `devflow-system-maintain` |
 
 ## Stable identifiers and archival
@@ -41,7 +41,7 @@ Starter files created by `install.sh` begin `NOT_STARTED` and `NOT_APPROVED`; pr
 ## Explicit stage applicability and living SRS deltas
 
 - **Stage omission:** For quick or bounded work omitting design, test-spec, or task-ledger stages, record a `devflow-stage-applicability-json` block in `requirements.md` using `corebase-devflow workflow set-omission --work-id ID --stage NAME --reason TEXT --source-ref PATH`.
-- **Living SRS delta:** Proposed updates to `docs/product/requirements.md` are declared inline in `requirements.md` using `devflow-requirement-delta-json` (`corebase-devflow workflow set-delta`), supporting ID-anchored multi-line blocks (`operation: add | modify | remove`, `req_id`, `base_sha256`, `replacement`). Preview non-destructively via `corebase-devflow workflow delta-preview --work-id ID`; only `devflow-product-define` reconciles the canonical SRS after verification.
+- **Living SRS delta:** Proposed updates to an applicable SRS document are declared inline in `requirements.md` using `devflow-requirement-delta-json` (`corebase-devflow workflow set-delta`), supporting ID-anchored multi-line blocks (`operation: add | modify | remove`, `requirement_id`, `before`, `after`, `reason`, `affected_refs`; top-level `base_digest` and optional project-relative `target` for one modular requirements file). Preview non-destructively via `corebase-devflow workflow delta-preview --work-id ID`; only `devflow-product-define` reconciles the canonical SRS after verification.
 - **Required headings:** Canonical stage headings are defined once in `shared/schemas/artifact-headings.json` and checked by `corebase-devflow check`.
 
 ## Traceability rules

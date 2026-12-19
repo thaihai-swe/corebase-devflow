@@ -73,7 +73,7 @@ Example portable reply (illustrative, **not** the derived receipt):
 ```text
 FEAT-001 | devflow-engineering-design | PARTIAL
 Artifact: artifacts/work/FEAT-001-demo/technical-design.md
-Source: docs/product/requirements.md | product intent | UNKNOWN | UNKNOWN
+Source: docs/requirements/functional-requirements.md | product intent | UNKNOWN | UNKNOWN
 Evidence: NOT_RUN | Blocker: REQ-7 approval unresolved
 Next manual action: ask product owner; no next skill selected
 ```

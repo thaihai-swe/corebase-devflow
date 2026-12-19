@@ -3,8 +3,8 @@ type: Investigation
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-investigate
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Bug & Incident Investigation — [work ID and title]

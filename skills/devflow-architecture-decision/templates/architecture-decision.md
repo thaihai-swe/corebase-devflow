@@ -3,8 +3,8 @@ type: ArchitectureDecision
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-architecture-decision
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Architecture Decision — [work ID]

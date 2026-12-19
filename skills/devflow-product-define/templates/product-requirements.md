@@ -2,8 +2,8 @@
 type: ProductDefinition
 status: DRAFT
 owner_skill: devflow-product-define
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Product Definition
@@ -25,7 +25,7 @@ approval: NOT_APPROVED
 |---|---|---|---|
 
 ## Assumptions, constraints and SRS alignment
-- Canonical SRS (`docs/product/requirements.md`) applicability: UNKNOWN
+- Canonical SRS (`docs/requirements/functional-requirements.md`) applicability: UNKNOWN
 - Open decisions & owners: UNKNOWN
 
 ## Review and freshness

@@ -3,8 +3,8 @@ type: ReleaseReadiness
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-release
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Release Readiness — [release ID]

@@ -3,8 +3,8 @@ type: TestSpecification
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-tests
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Test Specification — [work ID]

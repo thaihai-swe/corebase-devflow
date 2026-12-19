@@ -60,7 +60,7 @@ For actual interruption use `workflow resume`, not a stack of status commands. T
 
 ## Durable project knowledge
 
-Store verified, source-backed findings under `docs/project/memory/` via `devflow-system-knowledge` using structured `(Cue, Lesson, Evidence)` triples, explicit `domain` vs. `invariant` scope, canonical paths, revisions, review triggers, and supersession pointers. Maintain `docs/project/memory/INDEX.md` so downstream skills (`investigate`, `specify`, `implement`) can scan cues on demand and load only relevant memory records. Never store secrets, raw transcript dumps, or unverified assumptions as binding rules. Inline `devflow-context-json` blocks are validated by `corebase-devflow check --work-id ID`.
+Store verified, source-backed findings under `docs/knowledge/` via `devflow-system-knowledge` using structured `(Cue, Lesson, Evidence)` triples, explicit `domain` vs. `invariant` scope, canonical paths, revisions, review triggers, and supersession pointers. Maintain `docs/knowledge/INDEX.md` so downstream skills (`investigate`, `specify`, `implement`) can scan cues on demand and load only relevant memory records. Never store secrets, raw transcript dumps, or unverified assumptions as binding rules. Inline `devflow-context-json` blocks are validated by `corebase-devflow check --work-id ID`.
 
 ## Operation budgets and reuse
 

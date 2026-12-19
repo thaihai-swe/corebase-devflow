@@ -5,9 +5,30 @@ on:
     branches: [main]
     paths:
       - 'website/**'
-      - 'runtime/devflow_runtime/**'
-      - 'skills/*/references/contract.json'
-      - 'skills/*/SKILL.md'
+      - 'runtime/**'
+      - 'skills/**'
+      - 'shared/**'
+      - 'workspace-assets/**'
+      - 'tools/install_skills.py'
+      - 'tools/package_kit.py'
+      - 'AGENTS.md'
+      - 'bootstrap.sh'
+      - 'install.sh'
+      - 'docs/**'
+      - 'QUICKSTART.md'
+      - '.github/workflows/deploy-docs.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'runtime/**'
+      - 'skills/**'
+      - 'shared/**'
+      - 'workspace-assets/**'
+      - 'tools/install_skills.py'
+      - 'tools/package_kit.py'
+      - 'AGENTS.md'
+      - 'bootstrap.sh'
+      - 'install.sh'
       - 'docs/**'
       - 'QUICKSTART.md'
       - '.github/workflows/deploy-docs.yml'
@@ -15,21 +36,16 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: website-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -38,6 +54,41 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
 
+      - name: Install website dependencies
+        working-directory: website
+        run: npm ci
+
+      - name: Build static site
+        working-directory: website
+        run: npm run docs:build
+
+      - name: Test packaged installation
+        run: python3 -m unittest discover -s tests -p test_distribution.py
+
+      - name: Test production site
+        working-directory: website
+        run: npm run docs:smoke
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/src/.vitepress/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    name: Deploy to GitHub Pages
+    steps:
       - name: Check Pages publishing source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,30 +99,6 @@ jobs:
             exit 1
           fi
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Install website dependencies
-        working-directory: website
-        run: npm ci
-
-      - name: Build static site
-        working-directory: website
-        run: npm run docs:build
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: website/src/.vitepress/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
-    name: Deploy to GitHub Pages
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

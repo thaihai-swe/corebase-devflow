@@ -1,4 +1,4 @@
-# CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness
+# CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness
 
 **Keep the code in sync with the spec.**
 
@@ -26,6 +26,8 @@ Install in an existing project:
 bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 ```
 
+In a terminal, choose the operation, host and documents by number. Review before confirming. For scripts, use `--non-interactive`.
+
 - [Choose the smallest safe workflow](docs/guides/adaptive-work.md) — start with one intent, resume interrupted work and protect existing projects.
 - [What makes DevFlow different?](docs/guides/what-makes-devflow-different.md) — specification-driven development and how to measure its value.
 - [Architecture overview](docs/guides/architecture-overview.md) — how the host, skills, runtime and project evidence fit together.
@@ -40,7 +42,7 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 
 - Standalone work lives under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
 - Structured task plans use `implementation-tasks.json` with deterministic updates, `task approve --actor --note`, `task authorize`, `task next`, `task graph`, `task check --run`, and `task verify --from-report`.
-- Kit `docs/` are never copied into adopter repos; `--init` scaffolds 8 `NOT_STARTED` project starters (7 under `docs/` + 1 under `.corebase-devflow/config/`) plus `AGENTS.md` and preserves all existing user files.
+- Installation adds host skills, `.corebase-devflow/`, and missing project starters including `AGENTS.md`. [Choose full (default), foundation or applicable topics](docs/reference/target-project-structure.md). Product documentation and diagrams stay on the [documentation site](https://thaihai-swe.github.io/corebase-devflow/).
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
 
 ## For maintainers: reproduce the checks

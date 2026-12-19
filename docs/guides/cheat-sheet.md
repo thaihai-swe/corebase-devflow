@@ -5,10 +5,10 @@
 | Phase | Skill | Owns |
 |---|---|---|
 | **Product & Architecture** | `devflow-product-discover` | `docs/project/project-profile.md`, `docs/product/discovery.md` |
-| | `devflow-product-define` | `docs/product/product-definition.md`, `docs/product/requirements.md` |
+| | `devflow-product-define` | `docs/product/product-definition.md`, `docs/requirements/functional-requirements.md` |
 | | `devflow-architecture-design` | `docs/architecture/overview.md` |
 | | `devflow-architecture-decision` | `docs/architecture/decisions/{work_id}.md` |
-| **Optional Planning** | `devflow-planning-roadmap` | `docs/delivery/milestone-roadmap.md` |
+| **Optional Planning** | `devflow-planning-roadmap` | `docs/delivery/roadmap.md` |
 | | `devflow-planning-milestone` | `artifacts/milestones/{M-id}/milestone-plan.md` |
 | **Standalone Engineering** | `devflow-engineering-investigate` | `artifacts/work/{id}/investigation.md` |
 | | `devflow-engineering-specify` | `artifacts/work/{id}/requirements.md` |
@@ -18,7 +18,7 @@
 | | `devflow-development-implement` | `tasks[].execution` + authorized code changes |
 | **Quality & Release** | `devflow-quality-verify` | `artifacts/work/{id}/verification-report.md` + `tasks[].verification` |
 | | `devflow-quality-release` | `artifacts/releases/{R-id}/release-readiness.md` |
-| **System** | `devflow-system-knowledge` | `docs/project/memory/*.md` |
+| **System** | `devflow-system-knowledge` | `docs/knowledge/*.md` |
 | | `devflow-system-maintain` | `docs/project/maintenance/*/skill-diagnostics.md` |
 
 ## Quick Scenario Routing (Manual Invocation)

@@ -1,6 +1,6 @@
 ---
 layout: home
-title: epository-Native AI Specification-Driven Engineering Harness
+title: Repository-Native AI Specification-Driven Engineering Harness
 description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
@@ -27,31 +27,14 @@ const paths = [
   ['Verify', 'Would the tests catch a duplicate?', 'Compare observed behavior with the requirements. A passing check is not acceptance.', 'reliable-execution#engineering-status']
 ]
 
-const featuredDiagrams = [
-  {
-    title: '03 · Full SDLC Harness',
-    desc: 'End-to-end harness scope and human-gated stages across the software lifecycle.',
-    img: '/visualizations/01-product/03-full-sdlc-harness.webp',
-    href: '/visualizations'
-  },
-  {
-    title: '04 · Harness Architecture',
-    desc: 'Clear separation between host model/permissions and the deterministic local runtime.',
-    img: '/visualizations/02-architecture/04-harness-architecture.webp',
-    href: '/visualizations'
-  },
-  {
-    title: '21 · Context Engineering Pipeline',
-    desc: 'Eight-phase bounded context retrieval with progressive disclosure and slim transport.',
-    img: '/visualizations/05-context-and-knowledge/21-context-engineering-pipeline.webp',
-    href: '/visualizations'
-  }
-]
+const featuredDiagrams = gallery.sections.flatMap(section => section.items)
+  .filter(([title]) => ['03', '04', '21'].includes(title.split(' ')[0]))
+  .map(([title, desc, img]) => ({ title, desc, img, href: '/visualizations' }))
 </script>
 
 <section class="cb-section cb-intro">
   <div>
-    <span class="cb-eyebrow">epository-Native AI Specification-Driven Engineering Harness · Kit {{ advisor.version }}</span>
+    <span class="cb-eyebrow">Repository-Native AI Specification-Driven Engineering Harness · Kit {{ advisor.version }}</span>
     <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
     <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
     <div class="cb-cta-actions">

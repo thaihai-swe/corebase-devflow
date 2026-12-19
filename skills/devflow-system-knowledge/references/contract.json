@@ -1,7 +1,7 @@
 {
   "skill": "devflow-system-knowledge",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/project/conventions.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/engineering/conventions.md --outline --format slim",
   "inputs": [
     {
       "id": "knowledge_topic",
@@ -51,12 +51,12 @@
     {
       "id": "knowledge_record",
       "owner": "devflow-system-knowledge",
-      "default_path": "docs/project/memory/{work_id}.md"
+      "default_path": "docs/knowledge/lessons/{work_id}.md"
     },
     {
       "id": "memory_index",
       "owner": "devflow-system-knowledge",
-      "default_path": "docs/project/memory/index.md",
+      "default_path": "docs/knowledge/index.md",
       "necessity": "conditional",
       "condition": "when adding, updating, or superseding cue-indexed experience lessons"
     }

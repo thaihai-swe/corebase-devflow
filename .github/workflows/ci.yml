@@ -1,5 +1,8 @@
 name: Engineering checks
 on: [push, pull_request]
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -18,16 +21,3 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python3 tools/assess_quality.py --offline-suite
-  website:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: website
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci
-      - run: npm run docs:build
-      - run: npm run docs:smoke

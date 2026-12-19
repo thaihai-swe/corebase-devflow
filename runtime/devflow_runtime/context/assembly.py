@@ -251,6 +251,8 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     mem_dir_rel = f'{docs_root}/project/memory'
     mem_rel = None
     try:
+        if not safe_file(base_root, mem_dir_rel, False).is_dir():
+            mem_dir_rel = f'{docs_root}/knowledge'
         mem_dir = safe_file(base_root, mem_dir_rel, False)
         if mem_dir.is_dir() and not mem_dir.is_symlink():
             entries = {entry.name for entry in mem_dir.iterdir()}

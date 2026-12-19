@@ -9,6 +9,7 @@ from pathlib import Path
 from ..common import document_placeholders, document_status, markdown_has_content
 from .sources import (
     _excerpt_lines,
+    _extract_headings,
     _source_reader,
     excerpt,
     heading_excerpt,
@@ -17,14 +18,24 @@ from .sources import (
     reference,
     safe_file,
 )
+from .symbols import python_tree
+
+
+class _Prepared:
+    """One entry per derived view, keyed by exact content, discarded after each batch."""
+    def __init__(self):
+        self.lines = lru_cache(maxsize=1)(_excerpt_lines)
+        self.headings = lru_cache(maxsize=1)(_extract_headings)
+        self.tree = lru_cache(maxsize=1)(python_tree)
+        self.status = lru_cache(maxsize=1)(document_status)
+        self.has_content = lru_cache(maxsize=1)(markdown_has_content)
 
 
 def retrieve_sources(project: Path | str, requests: list[dict], preferences: dict | None = None,
                      _read=None, with_imports: bool = False) -> dict:
     options = limits(preferences)
     read = _read or _source_reader(project)
-    # Keep just the last exact content within this request; never skip file checks.
-    prepare = lru_cache(maxsize=1)(_excerpt_lines)
+    prepared = _Prepared()
     if not isinstance(requests, list) or len(requests) > 128:
         raise ValueError('sources/retrievals must be an array of at most 128 explicit selectors')
     results, excluded, seen, statuses = [], [], {}, []
@@ -44,15 +55,15 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
         source_content = None
         try:
             if 'heading' in request:
-                retrieved = heading_excerpt(project, locator, request['heading'], count, _read=read)
+                retrieved = heading_excerpt(project, locator, request['heading'], count, _read=read, _prepared=prepared)
             elif 'reference' in request:
-                retrieved = reference(project, locator, request['reference'], count, _read=read)
+                retrieved = reference(project, locator, request['reference'], count, _read=read, _prepared=prepared)
             elif 'symbol' in request:
                 retrieved = inspect_symbol(project, locator, request['symbol'], excerpt_lines=count,
-                                           with_imports=with_imports, _read=read)
+                                           with_imports=with_imports, _read=read, _prepared=prepared)
             else:
                 source_content, digest = read(locator)
-                retrieved = excerpt(source_content, locator, digest, request.get('start_line', 1), count, _prepare=prepare)
+                retrieved = excerpt(source_content, locator, digest, request.get('start_line', 1), count, _prepared=prepared)
         except FileNotFoundError:
             retrieved = {'status': 'MISSING', 'path': locator}
         except (OSError, ValueError) as exc:
@@ -60,12 +71,12 @@ def retrieve_sources(project: Path | str, requests: list[dict], preferences: dic
                          'path': locator, 'blocker': str(exc)}
         if Path(locator).suffix.lower() == '.md' and retrieved.get('sha256') and retrieved.get('status') in ('RETRIEVED', 'PARTIAL'):
             content = source_content if source_content is not None else read(locator)[0]
-            status = document_status(content)
+            status = prepared.status(content)
             if status:
                 retrieved['document_status'] = status
             snippet = retrieved.get('excerpt') or retrieved
             selected_text = '\n'.join(v['text'] for v in snippet.get('lines', []))
-            if status == 'NOT_STARTED' or not markdown_has_content(content) or document_placeholders(selected_text) or (snippet.get('lines') is not None and not markdown_has_content(selected_text)):
+            if status == 'NOT_STARTED' or not prepared.has_content(content) or document_placeholders(selected_text) or (snippet.get('lines') is not None and not markdown_has_content(selected_text)):
                 retrieved.update(status='REVIEW_REQUIRED',
                                  blocker='Unfinished document, empty section or selected template placeholders; required information remains unresolved')
                 if status == 'NOT_STARTED' and not any(k in request for k in ('reference', 'heading', 'symbol', 'start_line', 'lines')):

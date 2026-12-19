@@ -26,6 +26,8 @@ _LINK_RE = re.compile(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)')
 _FOOTNOTE_REF_RE = re.compile(r'\[\^([A-Za-z0-9_-]+)\](?!:)')
 _FOOTNOTE_DEF_RE = re.compile(r'^\[\^([A-Za-z0-9_-]+)\]:', re.M)
 _PATH_TYPE_HINTS = (
+    ('engineering/conventions.md', 'Conventions'), ('requirements/', 'ProductRequirements'),
+    ('delivery/roadmap.md', 'MilestoneRoadmap'), ('knowledge/', 'KnowledgeRecord'),
     ('project/project-profile.md', 'ProjectProfile'), ('project/conventions.md', 'Conventions'),
     ('project/glossary.md', 'Glossary'), ('product/discovery.md', 'DiscoveryReport'),
     ('product/product-definition.md', 'ProductDefinition'), ('product/requirements.md', 'ProductRequirements'),

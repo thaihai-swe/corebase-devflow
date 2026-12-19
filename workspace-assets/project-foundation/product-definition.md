@@ -2,15 +2,15 @@
 type: ProductDefinition
 status: NOT_STARTED
 owner: devflow-product-define
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Product Definition
 
 ## Purpose and maintenance
 
-Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in `docs/product/requirements.md` when applicable. Feature requirements and ACs belong under `artifacts/work/`. Link them rather than copying normative text.
+Define the stable product problem, purpose and capability boundaries. Detailed project requirements belong in `docs/requirements/index.md` when applicable. Feature requirements and ACs belong under `artifacts/work/`. Link them rather than copying normative text.
 
 ## Problem and product purpose (required)
 
@@ -39,7 +39,7 @@ UNKNOWN — Define observable success, measurement method and known targets. Lea
 
 ## Requirement and discovery references (required)
 
-- Project requirement baseline, when applicable: `docs/product/requirements.md`
+- Project requirement baseline, when applicable: `docs/requirements/index.md`
 - Discovery evidence and source revisions: UNKNOWN
 - Feature requirements: `artifacts/work/{work-id-and-name}/requirements.md`, created on demand
 

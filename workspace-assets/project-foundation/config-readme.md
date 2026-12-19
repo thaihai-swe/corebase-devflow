@@ -2,7 +2,7 @@
 status: NOT_STARTED
 owner: project maintainers
 source_refs: []
-approval: NOT_APPROVED
+
 ---
 
 # Harness Configuration (`.corebase-devflow/config/`)

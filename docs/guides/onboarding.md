@@ -32,7 +32,7 @@ Run these when onboarding a repository, starting a major initiative, or updating
    - Runs internal health checks, inspects observed stack/commands/docs, reconciles `docs/project/project-profile.md` (marks unobserved facts `UNKNOWN`, never overwrites custom docs), and writes `docs/product/discovery.md` tagged with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`).
    - Can also initialize quality gates or record explicit chat acceptance of `project-profile.md` when asked.
 2. **`devflow-product-define` — Product scope & optional SRS**
-   - Uses Socratic interrogation (3–5 probing questions with defaults) to resolve boundaries, non-goals, and NFRs, then writes `docs/product/product-definition.md` (and `docs/product/requirements.md` only when a project-wide SRS is requested). Also reconciles verified living SRS deltas.
+   - Uses Socratic interrogation (3–5 probing questions with defaults) to resolve boundaries, non-goals, and NFRs, then writes `docs/product/product-definition.md` (and `docs/requirements/functional-requirements.md` only when a project-wide SRS is requested). Also reconciles verified living SRS deltas.
 3. **`devflow-architecture-design` — System architecture**
    - Defines deep-module components, data ownership, trust zones, and failure/recovery paths into `docs/architecture/overview.md`.
 4. **`devflow-architecture-decision` — Architecture Decision Records (ADRs)**
@@ -42,7 +42,7 @@ Run these when onboarding a repository, starting a major initiative, or updating
 
 ### Phase B — Optional Delivery Planning (Skills 5–6)
 
-5. **`devflow-planning-roadmap` — Outcome-driven roadmap** (`docs/delivery/milestone-roadmap.md`).
+5. **`devflow-planning-roadmap` — Outcome-driven roadmap** (`docs/delivery/roadmap.md`).
 6. **`devflow-planning-milestone` — Milestone coordination** (`artifacts/milestones/{milestone-id}/milestone-plan.md`). Never moves work folders.
 
 ---
@@ -65,7 +65,7 @@ Run these when onboarding a repository, starting a major initiative, or updating
 
 ### Phase E — Cross-Cutting System Skills (Skills 15–16)
 
-15. **`devflow-system-knowledge` — Durable project knowledge** (`docs/project/memory/{work_id}.md`).
+15. **`devflow-system-knowledge` — Durable project knowledge** (`docs/knowledge/lessons/{work_id}.md`).
 16. **`devflow-system-maintain` — Kit diagnostics & maintenance** (`docs/project/maintenance/{work_id}/skill-diagnostics.md`). Targets the DevFlow kit only—never adopter application code.
 
 ---

@@ -23,7 +23,7 @@ from ..limits import (
     IMPACT_MAX_TASKS,
     MAX_EVIDENCE_BYTES,
 )
-from ..tasks.lifecycle import freshness_details
+from ..tasks.freshness import freshness_details
 from ..tasks.store import load_work
 
 _CROSS_WORK_RE = re.compile(r'(?m)^depends_on_work:\s*\[([^\]]*)\]')

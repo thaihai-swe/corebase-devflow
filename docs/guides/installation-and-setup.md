@@ -6,19 +6,36 @@ Complete setup guide covering host installation, configuration, optional tool pr
 
 Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-library Python 3.9 or later is required for the installer, local runtime CLI, and maintainer tests. There are no third-party dependencies (`uv` or `pip install` is not required). Installed Markdown skills do not require Python.
 
+### Guided setup
+
+```bash
+bash install.sh --target ./my-project
+```
+
+Use an existing target directory. In a terminal, this opens a numbered menu. Without `--target`, the current directory is used.
+
+1. Choose install, preview, validate, upgrade, compare templates or uninstall.
+2. Choose the host. Existing hosts are marked. Other layouts include custom directories and preview hosts.
+3. For installation, preview or comparison choose full, foundation or applicable. For applicable, enter comma-separated topic numbers. Previous choices are offered as defaults. Upgrades and uninstall leave documents alone.
+4. For install, preview or upgrade, choose **Native only** (default) or combine **GitNexus**, **Context Mode** and **OpenCodeReview** by entering comma-separated numbers (e.g. `2,3,4`). These choices display setup instructions, not plugin installation. Install and upgrade remember the guide per host. Switching to native hides the guidance; it does not disable existing plugins. Scripts can select `--provider-guide native` or a comma-separated selection such as `--provider-guide gitnexus,context-mode,open-code-review` (legacy `both` still means GitNexus and Context Mode) and read `initialization.provider_steps` in JSON.
+5. For Claude Code choose whether to include its host-specific skill policy when offered.
+6. Review the target and selections. Type `y` to authorize changes. Enter at confirmation declines; `q`, Ctrl+C or EOF cancels the menu.
+
+For automation use `--non-interactive` for JSON defaults. Providing explicit host, operation, document or policy options also bypasses menus. Local runs without terminal input or output default to JSON. Use `--interactive` with only `--target` to force the menu when feeding answers to the local installer.
+
 ### Installer options
 
-`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--init`, `--no-init`, `--host-policy`, and `--no-host-policy`.
+`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--docs`, `--topic`, `--host-policy`, and `--no-host-policy`.
 
-- Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--init` enabled.
+- Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--docs full` on first install.
 - Declarative host surfaces (`HOST_SURFACES`): `--host codex` (`.agents`), `--host claude` (`.claude`, injecting `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`), `--host opencode` (`.opencode`), or any custom project-relative host directory.
-- `--upgrade` preserves custom adopter files and skips re-scaffolding (`--no-init`), updating managed kit files atomically and recording the kit version in `.corebase-devflow/VERSION`.
+- `--upgrade` preserves custom adopter files and skips re-scaffolding, updating managed kit files atomically and recording the kit version in `.corebase-devflow/VERSION`.
 - `--template-diff` compares starter templates against adopter docs (`MISSING`, `UNCHANGED`, or `CUSTOMIZED`) without writing.
 - Modes (`--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`) are mutually exclusive.
 
 ### Installed layout and ownership
 
-Skills install into `<host>/skills/`. Shared contracts, the stdlib runtime package (`runtime/devflow_runtime/`), schemas, and POSIX/Windows launchers (`corebase-devflow` and `corebase-devflow.cmd`) install once under `.corebase-devflow/`.
+Skills install into `<host>/skills/`. Shared contracts, the stdlib runtime package (`devflow_runtime/`), schemas, and POSIX/Windows launchers (`corebase-devflow` and `corebase-devflow.cmd`) install once under `.corebase-devflow/`.
 
 - `.corebase-devflow/manifest.json` records SHA-256 hashes for each registered host and the shared runtime. Unowned or locally modified managed files block upgrades and uninstall instead of being overwritten.
 - `.corebase-devflow/VERSION` stores the installed kit version (`corebase-devflow doctor` displays it).
@@ -40,9 +57,19 @@ Windows users can invoke `.\.corebase-devflow\bin\corebase-devflow.cmd`. For an 
 
 ### Project scaffolding and stack detection
 
-Default `--init` creates `AGENTS.md`, `docs/README.md`, project-foundation starters under `docs/project/` (including `project-profile.md` with auto-detected stack metadata when unambiguous), project-owned knowledge starters, and empty `artifacts/`. Every starter begins `NOT_STARTED` and unapproved.
+```bash
+bash install.sh --target ./my-project                         # Full (default)
+bash install.sh --target ./my-project --docs foundation       # Category A
+bash install.sh --target ./my-project --docs applicable --topic design --topic operations
+```
 
-Initialization is conservative: symlinks under `docs/` suppress foundation writes and report `reconciliation_paths` in JSON output; existing regular files under `docs/` are preserved while only missing starters are created. Use `--no-init` to skip scaffolding or keep intentional deletions. On apply/upgrade, existing `docs/`, `artifacts/`, and application tests are never overwritten or moved.
+**Full** creates every named starter and collection directory. **Foundation** installs Category A only. **Applicable** installs A plus the Category B areas you select with repeated `--topic`: `project`, `product`, `requirements`, `architecture`, `design`, `engineering`, `delivery`, `operations`, `knowledge`. No applicability is inferred. You can add topics later by reapplying with the desired selection.
+
+One kit, the same 16 skills, and no `artifacts/` at installation. Engineering work creates its own records. The project manifest remembers the choice across hosts. Switching choices never removes files. Delete unused project documents and maintain `docs/index.md` accordingly. Upgrade preserves deletions; applying again restores missing selected starters. Validation checks the selected layout. Existing documents, including customized indexes, are never overwritten.
+
+See [target project structure](../reference/target-project-structure.md) for the exact inventory. Project knowledge starters begin unapproved.
+
+Initialization is conservative: symlinks under `docs/` suppress foundation writes and report `reconciliation_paths` in JSON output; existing regular files under `docs/` are preserved while only missing starters are created. On apply/upgrade, existing `docs/`, `artifacts/`, and application tests are never overwritten or moved.
 
 ### Recommended `.gitattributes`
 
@@ -78,6 +105,8 @@ DevFlow works with native search, editing and project checks alone. Configure op
 - **[Context Mode](https://github.com/mksglu/context-mode)** — use the local plugin for bulky logs or search results, not for already bounded DevFlow responses. Verify hooks with non-sensitive output and a known failure. Preserve raw evidence, exit codes, approvals, digests and mandatory inputs. Disable hooks in the host if original results are lost. Resume from the current ledger, not transcripts; isolate independent review sessions.
 - **[GitNexus](https://github.com/abhigyanpatwari/GitNexus)** — use host MCP directly for structural exploration. Reuse an existing connection. For authorized local setup, upstream `gitnexus analyze --index-only` avoids injecting agent instructions; the host can launch `gitnexus mcp` over stdio. Verify the repository and index freshness. Use the host’s schema for `query`, `context`, `impact` or `detect_changes` only when useful. Confirm relationships in source and fall back to search and diff if unavailable or stale.
 
+- **[OpenCodeReview](https://github.com/alibaba/open-code-review)** — configure `ocr` separately for local rule checks. Obtain explicit authorization before model use, charges or data transfer. Review findings do not establish acceptance.
+
 ### Migration from the provider CLI
 
 **Breaking change:** `providers list`, `providers check`, `providers run` and the Python provider module are retired, including custom registry execution. Before upgrading, inventory old scripts, CI, `.corebase-devflow/config/tool-providers.md` and custom registries. Existing project files and historical receipts remain project-owned, but their settings are no longer interpreted. Host plugins remain independently configured.
@@ -105,7 +134,9 @@ Only managed-file behavior is tested. Check discovery, invocation, permissions a
 
 ## Reproducible installation and rollback
 
-The quick installer follows a mutable development branch. For a controlled deployment, obtain a reviewed bootstrap script, the full Git commit and an independently trusted SHA-256 for the **exact archive bytes**. Do not calculate the expected checksum from an untrusted download. Keep a copy of the verified archive: hosting services may recompress archives.
+The quick installer downloads a compressed engineering kit from the [documentation site](https://thaihai-swe.github.io/corebase-devflow/), not the source repository. The kit includes project starters but excludes product guides, diagrams, evaluation fixtures or the website. A failed package download never falls back to a source download.
+
+The hosted checksum detects corruption, not a compromised publisher. For a retained kit set `DEVFLOW_ARCHIVE_URL` and an independently verified `DEVFLOW_SHA256`. Explicit `DEVFLOW_REF` or `DEVFLOW_REPO` without an archive URL selects the legacy full source download instead. For a controlled deployment, obtain a reviewed bootstrap script, the full Git commit and an independently trusted SHA-256 for the **exact archive bytes**. Do not calculate the expected checksum from an untrusted download. Keep a copy of the verified archive: hosting services may recompress archives.
 
 ```bash
 DEVFLOW_REF="$COMMIT" DEVFLOW_SHA256="$ARCHIVE_SHA256" \
@@ -119,6 +150,6 @@ Before an upgrade, back up the project, including hidden installation files and 
 ### Maintainer checks before publication
 
 1. Record the candidate revision, version, archive digest, environment and test outputs. Run `python3 tools/assess_quality.py --offline-suite` and review the OS/Python matrix. In `website/`, run `npm ci`, `npm run docs:build` and `npm run docs:smoke` with Chrome installed.
-2. Check installation, upgrade, rollback and uninstall using the actual retained artifacts. The offline suite uses a simulated candidate, not a published release.
+2. Check installation, upgrade, rollback and uninstall using the actual retained artifacts. The offline suite checks both local packages and a simulated rollback, not a published release.
 3. In disposable repositories, confirm skill discovery and explicit invocation in each authorized host. Record host versions, observed results and any unintended changes. Layout checks alone do not establish behavior. Obtain a budget before live model calls.
 4. Obtain owner decisions on licensing, acceptance and release separately. Do not publish on the strength of a passing build alone.

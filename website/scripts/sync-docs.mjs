@@ -48,6 +48,8 @@ function rewriteLinks(markdown, sourceAbsPath) {
     const resolvedAbs = path.resolve(sourceDir, pathPart);
     const repoRel = toPosix(path.relative(REPO_ROOT, resolvedAbs));
 
+    if (repoRel === 'shared/policies/skill-document-matrix.md') return `${label}(/docs/reference/skill-document-matrix${hash}${title})`;
+
     // Quickstart at repo root -> /docs/quickstart
     if (repoRel === 'QUICKSTART.md') {
       return `${label}(/docs/quickstart${hash}${title})`;
@@ -118,6 +120,10 @@ async function syncMarkdown() {
   const advisor = execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'advisor.py')]);
   await fs.writeFile(path.join(DOCS_OUT, 'advisor.json'), advisor);
 
+  await fs.mkdir(path.join(DOCS_OUT, 'reference'), { recursive: true });
+  await fs.copyFile(path.join(REPO_ROOT, 'shared/policies/skill-document-matrix.md'),
+    path.join(DOCS_OUT, 'reference/skill-document-matrix.md'));
+
   // 1. Stage QUICKSTART.md -> website/src/docs/quickstart.md
   const quickstartSrc = path.join(REPO_ROOT, 'QUICKSTART.md');
   const quickstartRaw = await fs.readFile(quickstartSrc, 'utf8');
@@ -187,15 +193,34 @@ async function optimizeVisualizations() {
     }
   }
 
-  const gallery = await fs.readFile(path.join(WEBSITE_DIR, 'src/visualizations.md'), 'utf8');
-  const listed = new Set([...gallery.matchAll(/'\/visualizations\/([^']+\.webp)'/g)].map(m => path.join(VIZ_OUT, m[1])));
-  for (const file of listed) {
-    if (!expected.has(file)) throw new Error(`Gallery entry has no source image: ${file}`);
+  const index = await fs.readFile(path.join(VIZ_SRC, 'README.md'), 'utf8');
+  const sections = [];
+  const ids = new Set();
+  for (const line of index.split(/\r?\n/)) {
+    if (line.startsWith('### ')) {
+      const id = line.slice(4).trim();
+      const title = id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+      sections.push({ id, title, items: [] });
+    } else if (line.startsWith('- [')) {
+      const entry = line.match(/^- \[(\d+ [^\]]+)\]\(([^)]+\.png)\) — (.+) \[Source\]\(/);
+      if (!entry) throw new Error(`Invalid diagram entry: ${line}`);
+      const [, title, png, description] = entry;
+      const id = title.split(' ')[0];
+      const section = sections.at(-1);
+      const webp = png.slice(0, -4) + '.webp';
+      if (ids.has(id) || !png.startsWith(`${section.id}/${id}-`) || !expected.delete(path.join(VIZ_OUT, webp))) {
+        throw new Error(`Duplicate or mismatched gallery entry: ${png}`);
+      }
+      ids.add(id);
+      section.items.push([title, description, `/visualizations/${webp}`]);
+    }
   }
+  if (expected.size || !ids.size) throw new Error(`Unlisted diagrams: ${[...expected].join(', ')}`);
+  const listed = new Set(sections.flatMap(section => section.items.map(([, , url]) => path.join(VIZ_OUT, url.slice('/visualizations/'.length)))));
   for (const file of await walk(VIZ_OUT)) {
-    if (file.endsWith('.webp') && !expected.has(file)) await fs.unlink(file);
+    if (file.endsWith('.webp') && !listed.has(file)) await fs.unlink(file);
   }
-  await fs.writeFile(path.join(DOCS_OUT, 'gallery.json'), JSON.stringify({ count: listed.size }));
+  await fs.writeFile(path.join(DOCS_OUT, 'gallery.json'), JSON.stringify({ count: listed.size, sections }));
   return { count: pngs.length, converted, skipped, totalRawBytes, totalWebpBytes };
 }
 

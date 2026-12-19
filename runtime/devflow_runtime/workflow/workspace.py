@@ -20,7 +20,7 @@ def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str,
     return (
         f'---\ntype: WorkRequirements\nwork_id: {work_id}\nstatus: DRAFT\n'
         f'owner_skill: devflow-engineering-specify\n'
-        f'sources:\n  - id: "1"\n    uri: {incident_rel}\napproval: NOT_APPROVED\n---\n\n'
+        f'sources:\n  - id: "1"\n    uri: {incident_rel}\n\n---\n\n'
         f'# Work Requirements — {work_id}\n\n'
         '## Work identity and scope\n'
         f'- Type: {kind_label}\n'

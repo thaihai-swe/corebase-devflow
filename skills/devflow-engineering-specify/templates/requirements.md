@@ -3,8 +3,8 @@ type: WorkRequirements
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-engineering-specify
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Work Requirements — [work ID and title]

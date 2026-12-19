@@ -232,17 +232,22 @@ def auto_reuse(kit: Path | str, project: Path | str, work_id: str, next_skill: s
         file_conditions['existing_plan'] = task_rel
     if next_skill in QUALITY_GATE_SKILLS:
         file_conditions['quality_gates'] = '.corebase-devflow/config/quality-gates.json'
-    if next_skill == 'devflow-engineering-specify' and 'governing_requirements' in declared and 'governing_requirements' not in bindings:
+    if (next_skill == 'devflow-engineering-specify' and 'governing_requirements' in declared
+            and 'governing_requirements' not in bindings
+            and not any(item.startswith('governing_requirements=') for item in source_bindings)):
         docs_root = load_project_paths(base)['docs_root']
-        srs_rel = f'{docs_root}/product/requirements.md'
-        srs_path = safe_file(base, srs_rel, False)
-        if srs_path.is_file():
-            try:
-                srs_text = bounded_read(srs_path, MAX_SOURCE_BYTES).decode('utf-8', errors='replace')
-                if document_status(srs_text) != 'NOT_STARTED' and markdown_has_content(srs_text):
-                    canonical['governing_requirements'] = srs_rel
-            except (OSError, ValueError, UnicodeDecodeError):
-                pass
+        from ..workflow.living_specs import requirement_paths
+        governing = []
+        paths = requirement_paths(base, docs_root)
+        # Capability scope requires an explicit binding, not a broad read.
+        if any('/requirements/features/' in path for path in paths):
+            paths = []
+        for rel in paths:
+            text = bounded_read(safe_file(base, rel), MAX_SOURCE_BYTES).decode('utf-8')
+            if document_status(text) != 'NOT_STARTED' and markdown_has_content(text):
+                governing.append(rel)
+        if len(governing) == 1:
+            bindings['governing_requirements'] = {'paths': governing, 'applicable': True}
     for role, path in file_conditions.items():
         if role in declared and safe_file(base, path, False).is_file():
             if role in bindings:

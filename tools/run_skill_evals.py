@@ -201,19 +201,19 @@ def _seed_fixture_workspace(kit: Path, project: Path, host: str) -> None:
     work = project / 'artifacts/work/FEAT-001-example'
     work.mkdir(parents=True, exist_ok=True)
     (work / 'requirements.md').write_text(
-        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\napproval: NOT_APPROVED\n---\n'
+        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\n\n---\n'
         '# Work Requirements — FEAT-001\n\n## Work identity and scope\nSample.\n\n'
         '## Behavioral specification\n- AC-001: Clamp negative inputs to 0.\n',
         encoding='utf-8',
     )
     (work / 'technical-design.md').write_text(
-        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-design\napproval: NOT_APPROVED\n---\n'
+        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-design\n\n---\n'
         '## Design scope and constraints\n- src/app.py\n## Component and interface changes\n- clamp(x)\n'
         '## Failure, security and compatibility\n- None\n## Portable handoff\n- Draft\n',
         encoding='utf-8',
     )
     (work / 'test-specification.md').write_text(
-        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-tests\napproval: NOT_APPROVED\n---\n'
+        '---\nwork_id: FEAT-001\nstatus: DRAFT\nowner_skill: devflow-engineering-tests\n\n---\n'
         '## Test scope and strategy\n- Unit\n## Planned test scenarios\n- TEST-001 -> AC-001\n'
         '## Negative and boundary cases\n- TEST-002: negative int\n## Portable handoff\n- Draft\n',
         encoding='utf-8',
@@ -256,7 +256,7 @@ def _dry_run_skill(root: Path, skill: str) -> dict:
             expected = sc['expected_output_path']
             out_path = project / expected
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            body = '# Synthetic dry-run output\napproval: NOT_APPROVED\n' + '\n'.join(sc.get('must_contain', [])) + '\n'
+            body = '# Synthetic dry-run output\n\n' + '\n'.join(sc.get('must_contain', [])) + '\n'
             out_path.write_text(body, encoding='utf-8')
             after = snapshot_tree(project)
             res = evaluate_outcome(contract, sc, 'golden', before, after, body, project)

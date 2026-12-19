@@ -52,6 +52,142 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(run.returncode == 0, valid, run.stderr)
                 self.assertEqual(marker.exists(), valid)
 
+    @unittest.skipIf(os.name == 'nt', 'Bash bootstrap')
+    def test_distributed_kit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            downloads = root / 'downloads'
+            command = [sys.executable, ROOT / 'tools/package_kit.py', downloads]
+            first = self.run_command(command)
+            self.assertEqual(self.run_command(command), first)
+            project = root / 'project'
+            project.mkdir()
+            archive = downloads / 'kit.tar.gz'
+            self.assertEqual(list(downloads.glob('*.tar.gz')), [archive])
+            digest = (downloads / (archive.name + '.sha256')).read_text().strip()
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), digest)
+            with tarfile.open(archive) as bundle:
+                paths = [Path(m).relative_to('corebase-devflow') for m in bundle.getnames()]
+            self.assertEqual(sum(p.name == 'SKILL.md' for p in paths), 16)
+            for path in paths:
+                self.assertNotIn(path.parts[0], ('docs', 'website', 'tests', 'evals', '.github'))
+                self.assertNotIn(path.suffix, ('.png', '.webp', '.svg'))
+            self.assertIn(Path('AGENTS.md'), paths)
+            env = dict(os.environ, DEVFLOW_ARCHIVE_URL=archive.as_uri(), DEVFLOW_SHA256=digest, PYTHON=sys.executable)
+            for mode in ('apply', 'validate', 'upgrade', 'uninstall'):
+                args = ['bash', downloads / 'bootstrap.sh', '--target', project, '--' + mode]
+                run = subprocess.run(args, env=env, capture_output=True, timeout=30)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertTrue((project / 'docs/project/project-profile.md').is_file())
+                self.assertFalse((project / 'docs/visualizations').exists())
+
+    @unittest.skipIf(os.name == 'nt', 'POSIX terminal')
+    def test_guided_terminal_default(self):
+        import pty
+        import select
+        with tempfile.TemporaryDirectory() as tmp:
+            master, slave = pty.openpty()
+            try:
+                with subprocess.Popen(install_command(tmp), stdin=slave, stdout=slave, stderr=slave) as child:
+                    try:
+                        for prompt, reply in [(b'Choice:', b''), (b'Choice:', b''), (b'Choice:', b''),
+                                              (b'Numbers separated by commas:', b''), (b'Confirm apply?', b'y'), (b'PASS', None)]:
+                            output = b''
+                            while prompt not in output:
+                                self.assertTrue(select.select([master], [], [], 5)[0], output)
+                                output += os.read(master, 8192)
+                            if reply is not None:
+                                os.write(master, reply + b'\n')
+                        self.assertEqual(child.wait(timeout=5), 0)
+                    finally:
+                        child.kill()
+                self.assertEqual(len(list((Path(tmp) / 'docs').rglob('*.md'))), 41)
+            finally:
+                os.close(master)
+                os.close(slave)
+
+    def test_guided_menu(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def menu(answers, code=0):
+                proc = subprocess.run(install_command(tmp, '--interactive'), input=answers,
+                                      text=True, capture_output=True, timeout=20)
+                self.assertEqual(proc.returncode, code, proc.stderr + proc.stdout)
+                return proc.stdout
+
+            for answers in ('q\n', '', '1\n1\n1\n\n'):
+                menu(answers, 130)
+            self.assertIn('PASS', menu('2\n3\n2\n1\n'))
+            self.assertIn('MISSING', menu('5\n1\n2\n'))
+            self.assertEqual(list(root.iterdir()), [])
+            output = menu('invalid\n1\n2\n3\n\n5,8\n1,4\n2,3,4\n2\ny\n')
+            self.assertIn('Enter a listed number', output)
+            self.assertIn('Select Native only by itself', output)
+            self.assertIn('Optional host setup: OpenCodeReview', output)
+            self.assertIn('Optional host setup: GitNexus', output)
+            self.assertIn('Optional host setup: Context Mode', output)
+            self.assertIn('Documents: applicable design, operations', output)
+            manifest = json.loads((root / '.corebase-devflow/manifest.json').read_text())
+            self.assertFalse(manifest['hosts']['.claude']['host_policy'])
+            self.assertEqual(manifest['topics'], ['design', 'operations'])
+            self.assertIn('PASS', menu('3\n\n'))
+            self.assertEqual(manifest['hosts']['.claude']['provider_guide'], 'gitnexus,context-mode,open-code-review')
+            self.assertIn('Optional host setup: Context Mode', menu('4\n\n\n\ny\n'))
+            menu('6\n\nn\n', 130)
+            self.assertTrue((root / '.claude/skills').is_dir())
+            self.assertIn('PASS', menu('6\n\ny\n'))
+            self.assertTrue((root / 'docs/index.md').is_file())
+
+    def test_provider_guides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for selection, expected in [('both', ['GitNexus', 'Context Mode']), ('native', []),
+                                        ('open-code-review', ['OpenCodeReview']),
+                                        ('gitnexus,open-code-review', ['GitNexus', 'OpenCodeReview'])]:
+                result = json.loads(self.run_command(install_command(tmp, '--dry-run', '--provider-guide', selection)))
+                steps = result['initialization']['provider_steps']
+                self.assertEqual([step.split(':')[0] for step in steps], expected)
+            self.assertFalse(list(Path(tmp).iterdir()))
+
+    def test_document_choices(self):
+        for args, count in [((), 41), (('--docs', 'foundation'), 16),
+                            (('--docs', 'applicable', '--topic', 'design', '--topic', 'operations'), 23)]:
+            with self.subTest(args=args), tempfile.TemporaryDirectory() as tmp:
+                project = Path(tmp)
+                self.run_command(install_command(project, *args))
+                self.install(project, 'validate')
+                self.install(project, 'apply', 'claude')
+                self.assertEqual(len(list((project / 'docs').rglob('*.md'))), count)
+                self.assertEqual((project / 'docs/operations/runbooks').is_dir(), count != 16)
+                self.assertEqual((project / 'docs/knowledge/incidents').is_dir(), count == 41)
+                self.assertFalse((project / 'artifacts').exists())
+                matrix = project / '.corebase-devflow/shared/policies/skill-document-matrix.md'
+                for skill in (ROOT / 'skills').glob('*/SKILL.md'):
+                    self.assertEqual(matrix.read_text().count('`' + skill.parent.name + '`'), 1)
+                custom = project / 'docs/design/overview.md'
+                custom.unlink()
+                self.install(project, 'upgrade')
+                self.assertFalse(custom.exists())
+                self.install(project, 'apply')
+                self.assertTrue(custom.is_file())
+
+    def test_legacy_document_ownership(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            legacy = project / 'docs/product/requirements.md'
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text('Existing SRS')
+            self.install(project, 'apply')
+            self.install(project, 'validate')
+            self.assertEqual(legacy.read_text(), 'Existing SRS')
+            self.assertFalse((project / 'docs/requirements/functional-requirements.md').exists())
+            self.assertIn('../product/requirements.md', (project / 'docs/requirements/index.md').read_text())
+
+    def test_removed_install_option(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_command(install_command(tmp, '--no-init'), expected=2)
+            self.assertFalse(list(Path(tmp).iterdir()))
+
     def test_legacy_manifest_upgrade_and_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / 'project'
@@ -98,10 +234,14 @@ class DistributionTests(unittest.TestCase):
                     for path, expected in record['files'].items():
                         self.assertEqual(hashlib.sha256((project / path).read_bytes()).hexdigest(), expected, path)
                         self.assertNotIn(Path(path).parts[1], ('tools', 'tests', 'evals'))
-                owner_bytes = b'Project-owned instructions\n' if brownfield else (ROOT / 'AGENTS.md').read_bytes()
+                self.assertTrue((project / 'docs/requirements/functional-requirements.md').is_file())
+                self.assertFalse((project / 'artifacts').exists())
+                self.assertTrue(owner_file.is_file())
                 for host in ('codex', 'claude'):
                     self.assertEqual(self.install(project, 'uninstall', host)['status'], 'PASS')
-                    self.assertEqual(owner_file.read_bytes(), owner_bytes)
+                    self.assertTrue(owner_file.is_file())
+                    expected = b'Project-owned instructions\n' if brownfield else (ROOT / 'AGENTS.md').read_bytes()
+                    self.assertEqual(owner_file.read_bytes(), expected)
                 self.assertFalse(manifest_path.exists())
 
     def test_concurrent_installations_preserve_both_host_records(self):

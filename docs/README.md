@@ -1,6 +1,6 @@
 # CoreBase DevFlow — Documentation
 
-**epository-Native AI Specification-Driven Engineering Harness**
+**Repository-Native AI Specification-Driven Engineering Harness**
 
 ## Start here
 
@@ -30,7 +30,9 @@ Kit documentation is not installed into adopter projects.
 
 - [Skills catalog](reference/skills.md) — all 16 `devflow-*` skills, inputs, outputs, and tool profiles.
 - [CLI & Python API](reference/cli-and-api.md) — `corebase-devflow` command groups, flags, and exit codes.
-- [Artifacts & adopter layout](reference/artifacts.md) — artifact ownership, schemas, and target project structure.
+- [Skill reading matrix](../shared/policies/skill-document-matrix.md) — choose relevant sources for one skill.
+- [Target project structure](reference/target-project-structure.md) — installed files, earlier paths and on-demand documents.
+- [Artifact catalog](reference/artifacts.md) — artifact ownership and schemas.
 - [Kit repository layout & glossary](reference/repository-layout.md) — kit source map and shared terminology.
 
 ## Maintainer specifications
@@ -49,10 +51,10 @@ The hierarchy below defines *scope and responsibility*, not automatic approval p
 
 | Question | Canonical owner | Explanation / navigation |
 |---|---|---|
-| Which foundation file is installed, where, and by whom maintained? | `runtime/devflow_runtime/common.py` → `PROJECT_DOCUMENTS` | [System design](specs/system-design.md), [Artifacts & adopter layout](reference/artifacts.md) |
+| Which foundation file is installed, where, and by whom maintained? | `runtime/devflow_runtime/common.py` → `PROJECT_DOCUMENTS` | [System design](specs/system-design.md), [Target project structure](reference/target-project-structure.md) |
 | What may a selected skill consume and produce? | That skill's `references/contract.json` and `procedure.md` | [System design](specs/system-design.md), [Skills catalog](reference/skills.md) |
 | Which cross-skill integrity and handoff policies apply? | `shared/policies/` and `shared/schemas/` | [Workflow playbook](guides/workflows.md) |
-| Who owns current project facts, acceptance and decisions? | Applicable current project-owned `docs/` and `artifacts/` records, with authorized review | [Artifacts & adopter layout](reference/artifacts.md) |
+| Who owns current project facts, acceptance and decisions? | Applicable current project-owned `docs/` and `artifacts/` records, with authorized review | [Target project structure](reference/target-project-structure.md) |
 | What actually passed verification or a runtime gate? | Executed evidence, canonical task state and runtime evaluation | [System design](specs/system-design.md) |
 | What is only initial guidance or a sample? | `workspace-assets/` and skill templates | [System design](specs/system-design.md) |
 

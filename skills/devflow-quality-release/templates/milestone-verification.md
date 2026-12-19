@@ -3,8 +3,8 @@ type: MilestoneVerification
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-release
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Milestone Verification — [milestone ID]

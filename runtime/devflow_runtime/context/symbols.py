@@ -5,13 +5,18 @@ import re
 from pathlib import Path
 
 
-def match_symbol(content, locator, symbol, digest, patterns):
+def python_tree(content):
+    import ast
+    return ast.parse(content)
+
+
+def match_symbol(content, locator, symbol, digest, patterns, prepared=None):
     matches = []
     suffix = Path(locator).suffix.lower()
     if suffix == '.py':
         import ast
         try:
-            tree = ast.parse(content)
+            tree = (prepared.tree if prepared else python_tree)(content)
 
             def walk(node, prefix=''):
                 for child in ast.iter_child_nodes(node):

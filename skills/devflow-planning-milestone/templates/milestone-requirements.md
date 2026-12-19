@@ -3,8 +3,8 @@ type: MilestoneRequirements
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-planning-milestone
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Milestone Requirement Allocation — [milestone ID]

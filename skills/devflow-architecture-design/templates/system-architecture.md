@@ -2,8 +2,8 @@
 type: ArchitectureOverview
 status: DRAFT
 owner_skill: devflow-architecture-design
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Architecture & Shared Design Overview
@@ -36,7 +36,7 @@ approval: NOT_APPROVED
 
 ## Review, risks and unknowns
 - Requirement sources and revisions: UNKNOWN
-- Code conventions: `docs/project/conventions.md`
+- Code conventions: `docs/engineering/conventions.md`
 - Authorized architecture review and evaluated revision: NOT_APPROVED
 
 ## Portable handoff

@@ -1,12 +1,20 @@
 # CoreBase DevFlow quickstart
 
-Install the kit once into your project with Python 3.9 or later:
+Install the engineering kit with Bash and Python 3.9+. From the target project:
 
 ```bash
-bash /path/to/corebase-devflow/install.sh --target /path/to/project --host codex
+curl -fsSL https://thaihai-swe.github.io/corebase-devflow/downloads/bootstrap.sh | bash -s -- --target .
 ```
 
-For Claude Code, replace `--host codex` with `--host claude`. For OpenCode, use `--host opencode`.
+By default the installer adds skills and `.corebase-devflow/`, creates missing project starters (`AGENTS.md` and `docs/`) with `--docs full`. Choose `--docs foundation` or `--docs applicable --topic design` for a smaller set. Only engineering work creates `artifacts/`. Existing project files are preserved. Product guides and visualizations stay on the [website](https://thaihai-swe.github.io/corebase-devflow/). See [installation and integrity checks](docs/guides/installation-and-setup.md) for a reviewed installation.
+
+Alternatively, from a local checkout:
+
+```bash
+bash /path/to/corebase-devflow/install.sh --target /path/to/project
+```
+
+In a terminal, choose an operation, coding host and project documents by number. Press Enter for a marked default, then type `y` to confirm changes. Type `q` to cancel. For scripts, pass `--non-interactive` or explicit installer options.
 
 ## Start using DevFlow (skills only — no manual CLI required)
 

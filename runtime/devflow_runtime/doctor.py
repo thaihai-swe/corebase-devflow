@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .common import (
     MANAGED_GITIGNORE,
-    PROJECT_DOCUMENTS,
+    PROJECT_DOCUMENTS, LEGACY_DOCUMENTS, OPTIONAL_DOCUMENTS,
     atomic_write,
     document_placeholders,
     document_status,
@@ -60,6 +60,7 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
                         p.unlink()
                         fixed.append('Removed corrupt disposable cache file: ' + p.relative_to(base).as_posix())
 
+    check_starters = True  # Older manifests predate optional foundation tracking.
     manifest = project_file(base, '.corebase-devflow/manifest.json', False)
     if not manifest.is_file():
         findings.append(finding(MUST_BLOCK, 'MISSING_RUNTIME', '.corebase-devflow', 'No central manifest',
@@ -70,6 +71,7 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
             if data.get('schema') not in ('devflow-manifest', 2):
                 findings.append(finding(MUST_BLOCK, 'BAD_MANIFEST', '.corebase-devflow/manifest.json', 'Unsupported manifest format',
                                         'Reinstall or upgrade via `install.sh --target . --host <host> --upgrade`'))
+            check_starters = data.get('foundations') is not False
             owned = data['shared']['files']
             hosts = data['hosts']
             if not hosts:
@@ -111,11 +113,14 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
     version_file = base / '.corebase-devflow' / 'VERSION'
     if version_file.is_file():
         findings.append(finding(INFO, 'INSTALLED_VERSION', '.corebase-devflow/VERSION', version_file.read_text(encoding='utf-8').strip()))
-    for rel in STARTERS:
+    for rel in STARTERS if check_starters else ():
         try:
             p = project_file(base, rel, False)
         except ValueError as exc:
             findings.append(finding(MUST_BLOCK, 'BAD_STARTER_PATH', rel, str(exc)))
+            continue
+        if not p.is_file() and (rel in OPTIONAL_DOCUMENTS or any(
+                (base / old).is_file() for old in LEGACY_DOCUMENTS.get(rel, ()))):
             continue
         if not p.is_file():
             findings.append(finding(SHOULD_WARN, 'MISSING_STARTER', rel, 'Project foundation starter not initialized'))
@@ -127,7 +132,7 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
 def lifecycle(root: Path | str, requested=None, proposed=None, authority=None, apply: bool = False) -> tuple[list[dict], list[dict]]:
     base = Path(root).resolve()
     results, changes = [], []
-    names = [requested] if requested else [p for p in STARTERS if not p.startswith('.corebase-devflow/')]
+    names = [requested] if requested else [p for p in STARTERS if not p.startswith('.corebase-devflow/') and (base / p).exists()]
     for name in names:
         try:
             path = project_file(base, name, required=True)

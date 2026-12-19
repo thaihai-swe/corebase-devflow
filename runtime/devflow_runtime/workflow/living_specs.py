@@ -9,7 +9,7 @@ from pathlib import Path
 from ..common import document_placeholders, document_status, load_project_paths
 from ..context.sources import read_source, safe_file
 
-SRS = 'docs/product/requirements.md'
+SRS = 'docs/requirements/functional-requirements.md'
 BLOCK = re.compile(r'^```devflow-requirement-delta-json[ \t]*\n(.*?)\n```[ \t]*$', re.M | re.S)
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 REQ = re.compile(r'REQ-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')
@@ -34,9 +34,11 @@ def parse_delta(text: str, work_id: str) -> dict | None:
         raise ValueError('Expected one requirement delta of at most 64 KiB')
     data = json.loads(blocks[0])
     if (not isinstance(data, dict) or not {'schema', 'work_id', 'base_digest', 'changes'}.issubset(data)
-            or set(data) - {'schema', 'work_id', 'base_digest', 'changes', 'reconciliation'}
+            or set(data) - {'schema', 'work_id', 'base_digest', 'changes', 'reconciliation', 'target'}
             or data['schema'] not in ('devflow-requirement-delta', 'devflow-requirement-delta-v1') or data['work_id'] != work_id):
         raise ValueError('Invalid delta identity or schema')
+    if 'target' in data and not isinstance(data['target'], str):
+        raise ValueError('Expected requirements target path')
     if not isinstance(data['base_digest'], str) or not DIGEST.fullmatch(data['base_digest']):
         raise ValueError('Observed base SRS SHA-256 required')
     if 'reconciliation' in data:
@@ -98,17 +100,85 @@ def _find_req_span(lines: list[str], start_idx: int) -> int:
     return end
 
 
+def visible_lines(lines):
+    fence = None
+    front = bool(lines and lines[0] == '---\n')
+    for i, line in enumerate(lines):
+        if front:
+            if i and line == '---\n':
+                front = False
+            continue
+        marker = re.match(r'^\s*(`{3,}|~{3,})', line)
+        if marker:
+            token = marker.group(1)
+            if fence is None:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence):
+                fence = None
+            continue
+        if fence is None:
+            yield i, line
+
+
+def requirement_paths(project, docs):
+    """Bound the scope of cross-document declaration checks; no arbitrary delta paths."""
+    names = ['product/requirements.md', 'requirements/software-requirements.md',
+             'requirements/functional-requirements.md', 'requirements/non-functional-requirements.md',
+             'requirements/constraints.md']
+    folder = safe_file(project, f'{docs}/requirements/features', False)
+    if folder.is_dir():
+        for i, child in enumerate(folder.iterdir()):
+            if i >= 256:
+                raise ValueError('Capability scan limit exceeded; review requirements manually')
+            if child.suffix == '.md':
+                names.append('requirements/features/' + child.name)
+    return [f'{docs}/{name}' for name in sorted(names) if safe_file(project, f'{docs}/{name}', False).is_file()]
+
+
+def requirement_snapshot(project, paths, target):
+    if target not in paths:
+        raise ValueError('Unknown requirements target')
+    declarations, digests = {}, {}
+    selected = None
+    total = 0
+    for path in paths:
+        content, digests[path] = read_source(project, path)
+        total += len(content.encode())
+        if total > 4 * 1024 * 1024:
+            raise ValueError('Requirements review limit exceeded')
+        if path == target:
+            selected = content
+        for _, line in visible_lines(content.splitlines(keepends=True)):
+            match = REQ.search(line)
+            if match and declaration_pattern(match.group()).match(line):
+                rid = match.group()
+                if rid in declarations:
+                    raise ValueError('Duplicate requirement ID: ' + rid)
+                declarations[rid] = path
+    return declarations, digests, selected
+
+
 def preview(project: Path | str, work_id: str, text: str, expected_target: str | None = None) -> dict:
     import difflib
     delta = parse_delta(text, work_id)
     if delta is None:
         return {'status': 'NOT_DECLARED', 'work_id': work_id, 'state_mutated': False}
     docs_root = load_project_paths(project)['docs_root']
-    srs_path = f'{docs_root}/product/requirements.md'
-    current, digest = read_source(project, srs_path)
+    paths = requirement_paths(project, docs_root)
+    primary = [p for p in paths if p in (f'{docs_root}/requirements/functional-requirements.md',
+                                        f'{docs_root}/requirements/software-requirements.md',
+                                        f'{docs_root}/product/requirements.md')]
+    if 'target' not in delta and len(primary) != 1:
+        raise ValueError('Missing or ambiguous requirements baseline; specify target')
+    srs_path = delta.get('target') if 'target' in delta else primary[0]
+    declared, snapshot, current = requirement_snapshot(project, paths, srs_path)
+    for change in delta['changes']:
+        if declared.get(change['requirement_id'], srs_path) != srs_path:
+            raise ValueError('Requirement ID already declared in ' + declared[change['requirement_id']])
+    digest = snapshot[srs_path]
     result = {
         'schema': 'devflow-requirement-preview', 'work_id': work_id, 'path': srs_path,
-        'observed_digest': digest, 'base_digest': delta['base_digest'],
+        'baseline_digests': snapshot, 'observed_digest': digest, 'base_digest': delta['base_digest'],
         'approval': 'NOT_EVALUATED', 'verification': 'NOT_EVALUATED', 'state_mutated': False,
     }
     rec = delta.get('reconciliation')
@@ -130,30 +200,11 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
         normalized_current += '\n'
     lines = normalized_current.splitlines(keepends=True)
 
-    def visible_lines():
-        fence = None
-        front = bool(lines and lines[0] == '---\n')
-        for i, line in enumerate(lines):
-            if front:
-                if i and line == '---\n':
-                    front = False
-                continue
-            marker = re.match(r'^\s*(`{3,}|~{3,})', line)
-            if marker:
-                token = marker.group(1)
-                if fence is None:
-                    fence = token
-                elif token[0] == fence[0] and len(token) >= len(fence):
-                    fence = None
-                continue
-            if fence is None:
-                yield i, line
-
     if digest != delta['base_digest']:
         matches = expected_target == digest
         if matches:
             for c in delta['changes']:
-                hits = [i for i, line in visible_lines() if declaration_pattern(c['requirement_id']).match(line)]
+                hits = [i for i, line in visible_lines(lines) if declaration_pattern(c['requirement_id']).match(line)]
                 if c['operation'] == 'remove':
                     if hits:
                         matches = False
@@ -173,16 +224,16 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
     for c in delta['changes']:
         rid, op = c['requirement_id'], c['operation']
         pattern = declaration_pattern(rid)
-        hits = [i for i, line in visible_lines() if pattern.match(line)]
+        hits = [i for i, line in visible_lines(lines) if pattern.match(line)]
         if op == 'add':
             if hits:
                 raise ValueError('Requirement already exists: ' + rid)
-            headings = [i for i, line in visible_lines() if re.match(r'^##\s+Functional Requirements\b', line)]
+            headings = [i for i, line in visible_lines(lines) if re.match(r'^##\s+(?:Functional Requirements|Non-Functional Requirements|Constraints|Capability Requirements)\b', line)]
             if len(headings) != 1:
-                raise ValueError('Add requires one ## Functional Requirements heading')
+                raise ValueError('Add requires one declaration section for the selected requirements document')
             start = headings[0] + 1
-            end = next((i for i, line in visible_lines() if i >= start and re.match(r'^#{1,2} ', line)), len(lines))
-            tables = [i for i, line in visible_lines() if start <= i < end and line.startswith('| Requirement ID |')]
+            end = next((i for i, line in visible_lines(lines) if i >= start and re.match(r'^#{1,2} ', line)), len(lines))
+            tables = [i for i, line in visible_lines(lines) if start <= i < end and line.startswith('| Requirement ID |')]
             block_lines = [ln + '\n' for ln in c['after'].splitlines()]
             if c['after'].startswith('|'):
                 if len(tables) != 1 or tables[0] + 1 >= end or not re.fullmatch(r'\|(?:[ :\-]+\|){6}\n', lines[tables[0] + 1]):
@@ -220,7 +271,7 @@ def preview(project: Path | str, work_id: str, text: str, expected_target: str |
 
 def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
                 expected_target: str | None = None) -> dict:
-    """Atomically apply a verified, human-authorized SRS delta into docs/product/requirements.md."""
+    """Atomically apply a verified, human-authorized SRS delta into a single selected requirements document."""
     import os
     import tempfile
     from datetime import datetime, timezone
@@ -265,8 +316,9 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
             f.write(revised.encode('utf-8'))
             f.flush()
             os.fsync(f.fileno())
+        paths = requirement_paths(base, load_project_paths(base)['docs_root'])
         if (read_source(base, locator)[1] != proposal_digest
-                or read_source(base, prev['path'])[1] != prev['observed_digest']):
+                or requirement_snapshot(base, paths, prev['path'])[1] != prev['baseline_digests']):
             raise ValueError('Proposal or SRS changed during application; preview and review again')
         os.replace(tmp, srs_file)
     finally:

@@ -7,7 +7,7 @@ Kit product overview, scope, capabilities, use cases, normative DF-* requirement
 **Status:** CURRENT — skills-first edition. **Owner:** kit maintainers.
 
 ### Purpose
-**CoreBase DevFlow — epository-Native AI Specification-Driven Engineering Harness**
+**CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness**
 
 CoreBase DevFlow helps AI coding agents understand existing systems, produce testable specifications, implement authorized changes, verify actual outcomes and keep engineering knowledge current throughout the software lifecycle.
 
@@ -96,7 +96,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 | Engineering traceability and handoffs | Stable IDs, source refs, stage-owned artifacts, optional inline continuity, evidence state and suggestion-only handoffs | Structural checks cannot prove meaning or authorization |
 | Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
-| Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, no-init, safe conflicts | No migration of legacy managed files |
+| Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, safe conflicts | No migration of legacy managed files |
 | Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root; [preview layouts](../guides/installation-and-setup.md#preview-host-layouts) for Copilot, Cursor and Kiro | Real host discovery is not independently established |
 | Provider integration | Host-native plugin and MCP use | No automatic provider install, authentication or sandbox |
 | Package and artifact checks | Local-link/skill checks and opt-in generated artifact validator | PASS does not imply tests or approval |
@@ -149,7 +149,7 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-ART-03 | SHOULD | Mark affected documents for review when upstream requirements change and record the impact | Change assessment pilot |
 | DF-CTX-01 | MUST | Select mandatory sources first and report missing or stale sources; optional sources can be deferred | Skill review and host pilot |
 | DF-KNOW-01 | SHOULD | Store durable project knowledge with provenance, review trigger, supersession and data minimization | Knowledge template review |
-| DF-INST-01 | MUST | Support install, dry-run, validation, uninstall and no-init; do not replace pre-existing project documents | Installer unit tests |
+| DF-INST-01 | MUST | Install managed engineering files and missing project starters by default. Support dry-run, validation and uninstall; never distribute product guides or visualizations to targets or replace existing project documents | Installer unit tests |
 | DF-INST-02 | MUST | Track package ownership with checksums; refuse to overwrite unowned or modified files | Ownership and conflict tests |
 | DF-INST-03 | MUST | Reject unsafe host paths, traversal and symlink escape | Host safety tests |
 | DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `python3 -m devflow_runtime.validators.contracts` |
@@ -220,7 +220,7 @@ Generated work records stable IDs and source references. Planned scenarios are d
 
 ### Installation and validation — DF-INST-01..03, DF-VAL-01..02
 
-Apply, dry-run, validate, no-init and uninstall have distinct effects. Hash ownership prevents accidental takeover or deletion. Standalone validators report contract structure, selected context metadata and artifact references, not truth, skill execution or permission. See [installation design](../specs/system-design.md) and [validation design](../specs/system-design.md).
+Apply, dry-run, validate and uninstall have distinct effects. Hash ownership prevents accidental takeover or deletion. Standalone validators report contract structure, selected context metadata and artifact references, not truth, skill execution or permission. See [installation design](../specs/system-design.md) and [validation design](../specs/system-design.md).
 
 ### Portability and distribution — DF-PORT-01..02, DF-REL-01
 

@@ -2,8 +2,8 @@
 type: ProjectProfile
 status: DRAFT
 owner_skill: devflow-product-discover
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Project Profile

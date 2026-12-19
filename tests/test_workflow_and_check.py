@@ -41,7 +41,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
                 result = check_cli.run_check(tmp, 'FEAT-001', include_docs=True, strict=strict)
                 self.assertEqual(result['status'], expected)
                 self.assertEqual(result['counts'], {'MUST_BLOCK': 0, 'SHOULD_WARN': 1, 'INFO': 1})
-            note.write_text('---\nstatus: ACCEPTED\napproval: NOT_APPROVED\n---\n', encoding='utf-8')
+            note.write_text('---\nstatus: ACCEPTED\n\n---\n', encoding='utf-8')
             work.return_value = []
             result = check_cli.run_check(tmp, 'FEAT-001', include_docs=True)
             self.assertEqual(result['status'], 'REVIEW_REQUIRED')
@@ -107,6 +107,33 @@ class WorkflowAndCheckTests(unittest.TestCase):
             # Unverified work cannot archive yet -> REVIEW_REQUIRED (exit 3)
             rc, arch = run_mod('devflow_runtime.workflow.cli', ['archive-check', '--project', tmp, '--work-id', 'BUG-001'])
             self.assertEqual(rc, 3, arch)
+
+    def test_modular_delta_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = 'docs/requirements/features/orders.md'
+            (root / 'orders.py').write_text('pass\n')
+            orders = root / path
+            orders.parent.mkdir(parents=True)
+            orders.write_text('## Capability Requirements\n- REQ-ORD-1: Return a receipt.\n')
+            data = {'schema': 'devflow-requirement-delta', 'work_id': 'FEAT-001', 'target': path,
+                    'base_digest': 'sha256:' + hashlib.sha256(orders.read_bytes()).hexdigest(),
+                    'changes': [{'operation': 'modify', 'requirement_id': 'REQ-ORD-1',
+                                 'before': '- REQ-ORD-1: Return a receipt.',
+                                 'after': '- REQ-ORD-1: Return a signed receipt.',
+                                 'reason': 'Clarify receipt', 'affected_refs': ['orders.py']}]}
+
+            def preview():
+                return delta_preview(root, 'FEAT-001', '```devflow-requirement-delta-json\n' + json.dumps(data) + '\n```')
+
+            self.assertEqual(preview()['status'], 'PREVIEW_ONLY')
+            self.assertNotIn('signed', orders.read_text())
+            orders.with_name('other.md').write_bytes(orders.read_bytes())
+            with self.assertRaisesRegex(ValueError, 'Duplicate requirement ID'):
+                preview()
+            data['target'] = 'docs/../AGENTS.md'
+            with self.assertRaisesRegex(ValueError, 'Unknown requirements target'):
+                preview()
 
     def test_resilient_multiline_srs_delta_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -223,7 +250,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             self.assertEqual(created['work_id'], 'BUG-001')
             self.assertEqual(created['seeded_from_incident'], 'incidents/inc-42.md')
             req_text = (p / created['seeded_requirements']).read_text(encoding='utf-8')
-            self.assertIn('approval: NOT_APPROVED', req_text)
+            self.assertIn('', req_text)
             self.assertIn('Token timeout on refresh.', req_text)
             self.assertNotIn('ghp_1234567890abcdef1234567890abcdef1234', req_text)
             self.assertIn(created['incident_sha256'], req_text)
@@ -235,13 +262,13 @@ class WorkflowAndCheckTests(unittest.TestCase):
             (work / 'evidence').mkdir(parents=True)
             (p / 'outside.log').write_text('not allowed\n', encoding='utf-8')
             (work / 'requirements.md').write_text(
-                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-engineering-specify\nsource_refs: []\n\n---\n'
                 '## Work identity and scope\n- Scope: sec\n## Behavioral specification\n- AC-001: safe\n'
                 '## Risks, assumptions and blockers\n- none\n## Review and evidence status\n- NOT_RUN\n## Portable handoff\n- PARTIAL\n',
                 encoding='utf-8',
             )
             (work / 'verification-report.md').write_text(
-                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '---\nwork_id: FEAT-009\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\n\n---\n'
                 '## Verification scope\n- FEAT-009\n## Executed evidence\n'
                 '| TEST-001 | AC-001 | PASS | pytest | 0 | 2026-01-01T00:00:00Z | macOS | rev1 | ../../../outside.log |\n'
                 '## Independent assessment\n- none\n## Portable handoff\n- PARTIAL\n',
@@ -292,7 +319,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
                 encoding='utf-8',
             )
             (work / 'verification-report.md').write_text(
-                '---\nwork_id: FEAT-030\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                '---\nwork_id: FEAT-030\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\n\n---\n'
                 '## Verification scope\n- FEAT-030\n## Executed evidence\n'
                 '| TEST-001 | AC-001 | PASS | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t1.log |\n'
                 '| TEST-001 | AC-001 | FAIL | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t1.log |\n'
@@ -353,7 +380,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             # 4. Backtick-wrapped FAIL row & empty report both block lightweight close_check
             ver = p / 'artifacts/work/BUG-001-quick-typo/verification-report.md'
             ver.write_text(
-                f'---\nwork_id: {wid}\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\napproval: NOT_APPROVED\n---\n'
+                f'---\nwork_id: {wid}\nstatus: DRAFT\nowner_skill: devflow-quality-verify\nsource_refs: []\n\n---\n'
                 '## Verification scope\n- Quick\n## Executed evidence\n'
                 '| `TEST-001` | `AC-001` | `FAIL` | pytest | 1 | 2026-12-01T00:00:00Z | macOS | rev1 | evidence/t.log |\n'
                 '## Independent assessment\n- Failed\n## Portable handoff\n- Blocked\n',

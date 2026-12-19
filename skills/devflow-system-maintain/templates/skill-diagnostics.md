@@ -3,8 +3,8 @@ type: SkillDiagnostics
 work_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-system-maintain
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Skill Diagnostics — [work ID]

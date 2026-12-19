@@ -8,7 +8,8 @@ from pathlib import Path
 
 from ..common import IDENTIFIER, resolve_task_file
 from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_TASK_BYTES
-from ..tasks.lifecycle import freshness_details, selected
+from ..tasks.lifecycle import selected
+from ..tasks.freshness import freshness_details
 from ..tasks.store import load_work
 from .sources import (
     _source_reader,

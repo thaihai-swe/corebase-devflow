@@ -15,12 +15,12 @@ See SKILL.md.
 
 ## Decision rules and boundaries
 
-- Reconcile existing `docs/delivery/milestone-roadmap.md` without overwriting project-owned content. A roadmap starter does not mandate milestone planning for standalone features; never claim milestone acceptance without evidence.
+- Reconcile existing `docs/delivery/roadmap.md` without overwriting project-owned content. A roadmap starter does not mandate milestone planning for standalone features; never claim milestone acceptance without evidence.
 - Anti-rationalization: never disguise waterfall phases ("Design", "Build", "Test") as outcome milestones or hide unverified dependencies inside an optimistic milestone; surface integration prerequisites early.
 
 ## Output and handoff
 
-Populate `templates/roadmap.md` at `docs/delivery/milestone-roadmap.md` (or reconciled equivalent). Handoff: milestone dependencies; suggest `devflow-planning-milestone` manually.
+Populate `templates/roadmap.md` at `docs/delivery/roadmap.md` (or reconciled equivalent). Handoff: milestone dependencies; suggest `devflow-planning-milestone` manually.
 
 ## Acceptance checklist
 

@@ -34,7 +34,7 @@ corebase-devflow/
 
 `docs/` here is **kit documentation** (never installed into adopter projects); each adopter project separately owns its own `docs/`. Historical release records, maturity scores and internal work backlogs are not bundled as active reference documents. Preserve history in version control, not duplicated active files. See [artifacts & adopter layout](artifacts.md).
 
-The authoritative starter contents are the 8 top-level Markdown files in `workspace-assets/project-foundation/`, mapped to installed paths and maintenance owners by `PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py`. Root `AGENTS.md` is copied verbatim as the project-owned engineering instruction file when absent. Skill `templates/` supply deliverable structures for manually invoked work; they are not a second default documentation set. Link validation checks foundation links in their installed layout.
+The authoritative starter contents are the mapped top-level Markdown files in `workspace-assets/project-foundation/`, mapped to installed paths and maintenance owners by `PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py`. With `--init`, root `AGENTS.md` is copied verbatim as the project-owned engineering instruction file when absent. Skill `templates/` supply deliverable structures for manually invoked work; they are not a second default documentation set. Link validation checks foundation links in their installed layout.
 
 ---
 

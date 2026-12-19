@@ -2,8 +2,8 @@
 title: Project Knowledge Changelog
 status: NOT_STARTED
 owner: project maintainers
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Project Knowledge Changelog

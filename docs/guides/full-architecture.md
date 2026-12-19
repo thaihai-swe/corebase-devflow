@@ -543,7 +543,7 @@ For example:
 
 ```yaml
 status: DRAFT
-approval: NOT_APPROVED
+
 ```
 
 A template must not assume approval, successful verification or the absence of blockers.

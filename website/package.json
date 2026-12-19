@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Product landing page, portfolio case study, and documentation site for CoreBase DevFlow",
   "scripts": {
-    "sync": "node scripts/sync-docs.mjs",
+    "sync": "node scripts/sync-docs.mjs && node scripts/diagrams.mjs",
     "docs:dev": "npm run sync && vitepress dev src",
-    "docs:build": "npm run sync && vitepress build src",
+    "docs:build": "npm run sync && vitepress build src && python3 ../tools/package_kit.py src/.vitepress/dist/downloads",
     "docs:preview": "vitepress preview src",
     "docs:smoke": "node scripts/smoke.mjs"
   },

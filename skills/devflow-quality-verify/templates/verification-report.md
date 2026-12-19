@@ -4,8 +4,8 @@ work_id: UNKNOWN
 task_id: UNKNOWN
 status: DRAFT
 owner_skill: devflow-quality-verify
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Verification Report — [work ID]

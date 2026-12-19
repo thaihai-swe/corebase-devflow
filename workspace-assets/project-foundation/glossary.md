@@ -2,8 +2,8 @@
 type: Glossary
 status: NOT_STARTED
 owner: project maintainers
-sources: []
-approval: NOT_APPROVED
+
+
 ---
 
 # Project Glossary

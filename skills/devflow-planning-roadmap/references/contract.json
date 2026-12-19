@@ -49,7 +49,7 @@
     {
       "id": "roadmap",
       "owner": "devflow-planning-roadmap",
-      "default_path": "docs/delivery/milestone-roadmap.md"
+      "default_path": "docs/delivery/roadmap.md"
     }
   ],
   "handoff": {

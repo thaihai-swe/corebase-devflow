@@ -37,7 +37,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             # Simulate a Python project for stack auto-detection (6.1)
             (p / 'pyproject.toml').write_text('[project]\nname = "demo"\n', encoding='utf-8')
 
-            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
+            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--init'])
             self.assertEqual(rc, 0, res)
             self.assertEqual(res['skill_count'], 16)
             self.assertEqual(json.loads((p / '.corebase-devflow/VERSION').read_text()), {'kit_version': __version__})
@@ -50,7 +50,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertIn('corebase-devflow', (p / 'docs/README.md').read_text(encoding='utf-8'))
 
             # Second host: claude with disable-model-invocation & allowed-tools (7.3)
-            rc, cl = run_installer(['--target', tmp, '--host', 'claude', '--apply', '--no-init'])
+            rc, cl = run_installer(['--target', tmp, '--host', 'claude', '--apply'])
             self.assertEqual(rc, 0, cl)
             impl_skill = (p / '.claude/skills/devflow-development-implement/SKILL.md').read_text(encoding='utf-8')
             self.assertIn('disable-model-invocation: true', impl_skill)
@@ -109,7 +109,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             p = Path(tmp)
             custom = b'# Custom Project AGENTS\nDo not overwrite.\n'
             (p / 'AGENTS.md').write_bytes(custom)
-            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
+            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--init'])
             self.assertEqual(rc, 0, res)
             self.assertEqual((p / 'AGENTS.md').read_bytes(), custom)
 
@@ -212,7 +212,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             self.assertEqual(run_restore.returncode, 0, run_restore.stderr or run_restore.stdout)
 
             # Multi-host uninstall reports clean conflict instead of FileNotFoundError when shared file is missing
-            rc, _ = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--no-init'])
+            rc, _ = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0)
             (p / '.corebase-devflow/VERSION').unlink()
             rc_un, un_out = run_installer(['--target', tmp, '--host', 'codex', '--uninstall'])

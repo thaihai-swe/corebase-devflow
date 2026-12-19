@@ -1,7 +1,7 @@
 {
   "skill": "devflow-architecture-design",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/product/requirements.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/requirements/index.md --outline --format slim",
   "inputs": [
     {
       "id": "requirements",

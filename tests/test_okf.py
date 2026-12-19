@@ -134,7 +134,7 @@ class OkfTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -147,8 +147,8 @@ class OkfTests(unittest.TestCase):
             self.assertEqual(rc, 0, val)
             self.assertEqual(val['status'], 'OKF_CONFORMANT')
             self.assertEqual(val['detected_okf_version'], '0.3')
-            self.assertEqual(val['summary']['concepts'], 6)
-            self.assertEqual(val['summary']['index_files'], 1)
+            self.assertEqual(val['summary']['concepts'], 36)
+            self.assertEqual(val['summary']['index_files'], 3)
             self.assertEqual(val['summary']['log_files'], 1)
             self.assertEqual(val['summary']['ignored_non_okf'], 1)
 
@@ -168,7 +168,7 @@ class OkfTests(unittest.TestCase):
                 'sources:\n'
                 '  - id: "1"\n'
                 '    uri: README.md\n'
-                'approval: NOT_APPROVED\n'
+                '\n'
                 'x_team: core\n'
                 '---\n\n'
                 '# Project Profile\n\n## Project identity and scope\n- Project name: Demo\n',
@@ -200,8 +200,8 @@ class OkfTests(unittest.TestCase):
             work.mkdir(parents=True)
             (work / 'requirements.md').write_text(
                 '---\ntype: WorkRequirements\ntitle: Req\nwork_id: FEAT-001\nstatus: DRAFT\n'
-                'owner_skill: devflow-engineering-specify\nsource_refs: []\nsources: []\n'
-                'stale_after: 2020-01-01\napproval: NOT_APPROVED\n---\n\n# Req\n\n'
+                'owner_skill: devflow-engineering-specify\nsource_refs: []\n\n'
+                'stale_after: 2020-01-01\n\n---\n\n# Req\n\n'
                 '## Work identity and scope\nScope\n\n## Behavioral specification\nAC-001\n\n'
                 '## Risks, assumptions and blockers\nNone\n\n## Review and evidence status\nNOT_RUN\n\n'
                 '## Portable handoff\nReady\n',
@@ -228,7 +228,7 @@ class OkfTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -244,7 +244,7 @@ class OkfTests(unittest.TestCase):
             rc_v, vres = run_mod('devflow_runtime.okf', ['validate', '--project', tmp, '--include-work'])
             self.assertEqual(rc_v, 0, vres)
             self.assertEqual(vres['status'], 'OKF_CONFORMANT')
-            self.assertEqual(vres['summary']['concepts'], 8)  # 6 foundation + 2 work requirements
+            self.assertEqual(vres['summary']['concepts'], 38)  # 36 concepts + 2 work requirements
 
             # Add legacy uppercase memory/INDEX.md, a verified doc, and export standalone OKF v0.3 bundle
             mem_dir = p / 'docs/project/memory'

@@ -34,12 +34,62 @@ PROJECT_DOCUMENTS = {
     'docs-log.md': ('docs/log.md', 'project maintainers'),
     'docs-readme.md': ('docs/README.md', 'project documentation index'),
     'project-profile.md': ('docs/project/project-profile.md', 'devflow-product-discover'),
-    'conventions.md': ('docs/project/conventions.md', 'project maintainers'),
+    'conventions.md': ('docs/engineering/conventions.md', 'project maintainers'),
     'glossary.md': ('docs/project/glossary.md', 'project maintainers'),
     'product-definition.md': ('docs/product/product-definition.md', 'devflow-product-define'),
-    'requirements.md': ('docs/product/requirements.md', 'devflow-product-define'),
+    'requirements.md': ('docs/requirements/functional-requirements.md', 'devflow-product-define'),
     'architecture-overview.md': ('docs/architecture/overview.md', 'devflow-architecture-design'),
     'config-readme.md': ('.corebase-devflow/config/README.md', 'project maintainers'),
+    'repository-map.md': ('docs/project/repository-map.md', 'project maintainers'),
+    'development-setup.md': ('docs/project/development-setup.md', 'project maintainers'),
+    'requirements-index.md': ('docs/requirements/index.md', 'devflow-product-define'),
+    'non-functional-requirements.md': ('docs/requirements/non-functional-requirements.md', 'devflow-product-define'),
+    'design-overview.md': ('docs/design/overview.md', 'project maintainers'),
+    'code-design.md': ('docs/engineering/code-design.md', 'project maintainers'),
+    'testing.md': ('docs/engineering/testing.md', 'project maintainers'),
+}
+
+SPECIALIZED_DOCUMENTS = {
+    'tool-providers.md': ('docs/project/tool-providers.md', 'project maintainers'),
+    'discovery.md': ('docs/product/discovery.md', 'devflow-product-discover'),
+    'domain-model.md': ('docs/product/domain-model.md', 'project maintainers'),
+    'business-rules.md': ('docs/product/business-rules.md', 'project maintainers'),
+    'user-journeys.md': ('docs/product/user-journeys.md', 'project maintainers'),
+    'constraints.md': ('docs/requirements/constraints.md', 'devflow-product-define'),
+    'system-context.md': ('docs/architecture/system-context.md', 'devflow-architecture-design'),
+    'components.md': ('docs/architecture/components.md', 'devflow-architecture-design'),
+    'integrations.md': ('docs/architecture/integrations.md', 'devflow-architecture-design'),
+    'deployment.md': ('docs/architecture/deployment.md', 'devflow-architecture-design'),
+    'api-design.md': ('docs/design/api-design.md', 'project maintainers'),
+    'data-design.md': ('docs/design/data-design.md', 'project maintainers'),
+    'security-design.md': ('docs/design/security-design.md', 'project maintainers'),
+    'error-handling.md': ('docs/design/error-handling.md', 'project maintainers'),
+    'security.md': ('docs/engineering/security.md', 'project maintainers'),
+    'performance.md': ('docs/engineering/performance.md', 'project maintainers'),
+    'dependencies.md': ('docs/engineering/dependencies.md', 'project maintainers'),
+    'version-control.md': ('docs/engineering/version-control.md', 'project maintainers'),
+    'roadmap.md': ('docs/delivery/roadmap.md', 'devflow-planning-roadmap'),
+    'release-process.md': ('docs/delivery/release-process.md', 'project maintainers'),
+    'environments.md': ('docs/delivery/environments.md', 'project maintainers'),
+    'deployment-guide.md': ('docs/operations/deployment-guide.md', 'project maintainers'),
+    'observability.md': ('docs/operations/observability.md', 'project maintainers'),
+    'troubleshooting.md': ('docs/operations/troubleshooting.md', 'project maintainers'),
+    'knowledge-index.md': ('docs/knowledge/index.md', 'devflow-system-knowledge'),
+}
+
+OPTIONAL_DOCUMENTS = {path for path, _ in SPECIALIZED_DOCUMENTS.values()}
+PROJECT_DOCUMENTS.update(SPECIALIZED_DOCUMENTS)
+DOCUMENT_FOLDERS = ('requirements/features', 'architecture/decisions', 'architecture/diagrams',
+                    'design/components', 'design/flows', 'operations/runbooks',
+                    'knowledge/lessons', 'knowledge/patterns', 'knowledge/incidents')
+LEGACY_DOCUMENTS = {
+    'docs/requirements/functional-requirements.md': ('docs/product/requirements.md', 'docs/requirements/software-requirements.md'),
+    'docs/engineering/conventions.md': ('docs/project/conventions.md', 'docs/project/engineering-conventions.md'),
+    'docs/architecture/overview.md': ('docs/architecture/architecture-overview.md',),
+    'docs/design/overview.md': ('docs/design/design-overview.md',),
+    'docs/engineering/code-design.md': ('docs/project/code-design.md',),
+    'docs/delivery/roadmap.md': ('docs/delivery/milestone-roadmap.md',),
+    'docs/knowledge/index.md': ('docs/project/memory/index.md', 'docs/project/memory/INDEX.md'),
 }
 
 

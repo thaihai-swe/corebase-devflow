@@ -11,7 +11,7 @@ Run `workflow close-check --work-id ID` (plus `workflow archive-check --work-id 
 3. Review cross-work interaction risks (even when individual features passed), packaging integrity, compatibility, migrations, observability, rollback, and recovery readiness with source-backed evidence.
 4. Check user-visible docs, known issues, required approvals, and living requirement delta reconciliation (`workflow delta-preview` / `archive-check`); retain `NOT_RUN` where evidence is absent and block archival on unreconciled deltas.
 5. Only when release scope explicitly includes a named milestone closure assessment, evaluate its plan, work allocation, and integration gates and write separate `artifacts/milestones/{milestone-id-and-name}/milestone-verification.md`; otherwise record `NOT_APPLICABLE`.
-6. **Retro Capture:** Record 3 concise bullets: (a) root cause of any surprise/rework, (b) guardrail/test preventing recurrence, (c) pointer to update `docs/project/conventions.md` or `docs/project/memory/` via `devflow-system-knowledge` if warranted.
+6. **Retro Capture:** Record 3 concise bullets: (a) root cause of any surprise/rework, (b) guardrail/test preventing recurrence, (c) pointer to update `docs/engineering/conventions.md` or `docs/knowledge/` via `devflow-system-knowledge` if warranted.
 7. Produce an advisory `GO | NO-GO | CONDITIONAL` recommendation linked to evidence, residual risks, and authorized decision owner; leave sign-off `NOT_APPROVED` until granted.
 
 For current layouts run `check --release FOLDER` for plans and rehearsal evidence. Only after external deployment, add `--post-release` and refer drift to the specification owner. Never infer sign-off.
