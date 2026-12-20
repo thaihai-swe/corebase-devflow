@@ -10,9 +10,10 @@ from pathlib import Path
 from skill_evaluation import ROOT, SLIM_BUDGETS, fixture, inventory
 from install_skills import HOST_SURFACES, desired_files, starter_files
 from devflow_runtime.validators.contracts import SKILL_INSTRUCTIONS
+from devflow_runtime.context.assembly import assemble_context, save_seen
 from devflow_runtime.context.formatters import present, render_slim
 from devflow_runtime.context.handoff import create_handoff, resume_record
-from devflow_runtime.context.retrieval import retrieve_sources
+from devflow_runtime.context.retrieval import direct_sources, retrieve_sources
 from devflow_runtime.context.reuse import reuse_plan
 
 
@@ -89,6 +90,51 @@ def benchmark(root, count):
             'slim_bytes': len(slim.encode()), 'complete': result['mandatory_context_complete']}
 
 
+def context_samples(root, encoder=None):
+    """Measure selected text, not provider replay or actual policy loading."""
+    def size(*texts):
+        result = {'bytes': sum(len(text.encode()) for text in texts)}
+        if encoder:
+            result['tokens'] = sum(len(encoder.encode_ordinary(text)) for text in texts)
+        return result
+
+    work = root / 'artifacts/work/FEAT-002-demo'
+    work.mkdir(parents=True)
+    requirements = work / 'requirements.md'
+    reuse = {}
+    for phase in ('cold', 'repeat', 'changed', 'reset'):
+        if phase in ('cold', 'changed'):
+            requirements.write_text('# Requirements\nAC-001: ' + phase + '\n' + 'Shared constraint.\n' * 15,
+                                    encoding='utf-8')
+        session = 'new' if phase == 'reset' else 'active'
+        delivered = {}
+        assembly = assemble_context(ROOT, root, 'FEAT-002', 'devflow-engineering-design',
+                                    not_applicable=('architecture_constraints', 'existing_code_and_tests'),
+                                    session=session, shared_delta=True, delivered=delivered)
+        text = render_slim(assembly)
+        expected = {'cold': 'AC-001: cold', 'repeat': 'unchanged_since_last_assemble=',
+                    'changed': 'AC-001: changed', 'reset': 'AC-001: changed'}[phase]
+        reuse[phase] = dict(size(text), complete=assembly['mandatory_context_complete'],
+                            correct=expected in text and (phase != 'repeat' or 'Shared constraint.' not in text))
+        if delivered:
+            save_seen(root, 'FEAT-002', session, delivered)
+
+    path = 'sample.py'
+    (root / path).write_text('class Example:\n    def run(self):\n        return 42\n', encoding='utf-8')
+    selectors = [{'path': path, 'symbol': name, 'reason': 'fixture'} for name in ('Example', 'run')]
+    overlap = render_slim(retrieve_sources(root, selectors))
+    policy = 'shared/policies/task-workflow.md'
+    sections = {}
+    for heading in ('Scope review', 'Authorization and verification guards',
+                    'Decision boundaries and recovery', 'Verification report contract'):
+        result = direct_sources(ROOT, root, policies=['task-workflow.md'], headings=[heading])
+        sections[heading] = dict(size(render_slim(result)), complete=result['mandatory_context_complete'])
+    return {'session_reuse': reuse, 'nested_symbols': dict(size(overlap), body_copies=overlap.count('return 42')),
+            'task_policy_raw': size((ROOT / policy).read_text(encoding='utf-8')),
+            'policy_responses': sections,
+            'markdown_templates': size(*(p.read_text(encoding='utf-8') for p in ROOT.glob('skills/*/templates/*.md')))}
+
+
 def handoff_cost(root):
     """Measure actual serialized views, including the cost of a changed-source follow-up."""
     work = root / 'artifacts/work/FEAT-001-demo'
@@ -159,6 +205,7 @@ def main():
     rows = profiles(encoder)
     with tempfile.TemporaryDirectory() as tmp:
         observed = benchmark(Path(tmp), args.files)
+        samples = context_samples(Path(tmp), encoder)
         handoffs = handoff_cost(Path(tmp))
         bindings = {role: {'paths': ['source-000.md'], 'applicable': True}
                     for role in ('work_requirements', 'acceptance_criteria')}
@@ -168,7 +215,12 @@ def main():
     installation = host_footprint(encoder)
     session = fixture(ROOT, encoder=encoder) if args.session else None
     ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
-              for r in handoffs['views']) and workflow['cold_bytes'] <= 29000 and
+              for r in handoffs['views']) and workflow['cold_bytes'] <= 24000 and
+          workflow['protocol_bytes'] <= 1500 and workflow['single_protocol_read_bytes'] <= 18500 and
+          samples['nested_symbols']['body_copies'] == 1 and
+          all(s['complete'] and s['bytes'] <= 2048 for s in samples['policy_responses'].values()) and
+          all(s['complete'] and s['correct'] for s in samples['session_reuse'].values()) and
+          samples['session_reuse']['repeat']['bytes'] < samples['session_reuse']['cold']['bytes'] and
           workflow['all_description_bytes'] <= 1500 and len(rows) == 16 and
           max(r['entry_bytes'] for r in rows) <= 12288 and
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
@@ -177,7 +229,7 @@ def main():
                       'installation': installation, 'planning_observations': reads,
                       'scripted_cli_output': session['cli_transport'] if session else 'NOT_RUN',
                       'response_comparison': session_cost(session) if session else 'NOT_RUN',
-                      'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
+                      'context_samples': samples, 'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
                       'tokenizer_model': args.model, 'host_tokens': 'NOT_MEASURED'}, indent=2))
     return 0 if ok else 1
 

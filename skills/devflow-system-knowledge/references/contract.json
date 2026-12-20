@@ -60,6 +60,5 @@
       "necessity": "conditional",
       "condition": "when adding, updating, or superseding cue-indexed experience lessons"
     }
-  ],
-  "handoff": {}
+  ]
 }

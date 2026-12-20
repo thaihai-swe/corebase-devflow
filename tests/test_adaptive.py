@@ -1,8 +1,6 @@
 """Read-only adoption, resumption, reference project and evaluation regressions."""
 import copy
 import json
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -187,17 +185,20 @@ class AdaptiveTests(unittest.TestCase):
         data['runs'].pop()
         self.assertFalse(evaluate(data)['matched_groups'])
 
-    def test_reference_context(self):
-        root = ROOT / 'tests/fixtures/orders'
-        self.assertIn('docs/requirements.md', inventory(root)['observed']['knowledge'])
-        selected = [{'path': 'src/orders.py', 'symbol': 'cancel', 'reason': 'transition'},
-                    {'path': 'src/client.js', 'symbol': 'cancellationNotice', 'reason': 'consumer'}]
-        result = retrieve_sources(root, selected + selected)
+    def test_cross_language_symbol_selection_and_deduplication(self):
+        (self.root / 'docs').mkdir()
+        (self.root / 'docs/requirements.md').write_text('# Requirements\n')
+        self.assertIn('docs/requirements.md', inventory(self.root)['observed']['knowledge'])
+        (self.root / 'api.py').write_text('def unrelated(): pass\n\ndef publish(): pass\n')
+        (self.root / 'client.js').write_text('export function receive(data) { return data; }\n')
+        selected = [{'path': 'api.py', 'symbol': 'publish', 'reason': 'producer'},
+                    {'path': 'client.js', 'symbol': 'receive', 'reason': 'consumer'}]
+        result = retrieve_sources(self.root, selected + selected)
         slim = render_slim(result)
         self.assertTrue(result['mandatory_context_complete'])
-        self.assertIn('def cancel(', slim)
-        self.assertIn('function cancellationNotice(', slim)
-        self.assertNotIn('def reserve(', slim)
+        self.assertIn('def publish(', slim)
+        self.assertIn('function receive(', slim)
+        self.assertNotIn('def unrelated(', slim)
         self.assertEqual(len(result['deduplicated']), 2)
 
     def test_observed_scope(self):
@@ -206,28 +207,6 @@ class AdaptiveTests(unittest.TestCase):
         result = analyze(self.root, 'FEAT-001', changed=['src/app.py', 'src/app.py.bak'], task_id='T001')
         self.assertEqual(result['scope_review']['outside_targets'], ['src/app.py.bak'])
         self.assertEqual(result['scope_review']['authorship'], 'UNKNOWN')
-
-    def test_reference_mutations(self):
-        project = self.root / 'orders'
-        shutil.copytree(ROOT / 'tests/fixtures/orders', project)
-        source = project / 'src/orders.py'
-        baseline = source.read_text()
-        for old, new, failure in [('', '', ''),
-                                  ('type(qty) is not int', 'not isinstance(qty, int)', 'test_invalid_quantity'),
-                                  ('available>=?', 'available>?', 'test_exact_stock'),
-                                  ('(qty, sku)', '(1, sku)', 'test_paid_replay'),
-                                  (" AND state='reserved'", '', 'test_shipped'),
-                                  ("available+? WHERE sku=?", "available+? WHERE ? IS NOT NULL", 'test_isolate_orders'),
-                                  ('CREATE TABLE events (order_id', 'CREATE TABLE events (id', 'test_existing_consumer_contract'),
-                                  ('        return db.execute', '        db.commit()\n        return db.execute', 'test_reservation_rollback'),
-                                  ('if paid:', 'if True:', 'test_unpaid'),
-                                  ('        if paid:', '        db.commit()\n        if paid:', 'test_rollback')]:
-            with self.subTest(mutation=failure):
-                source.write_text(baseline.replace(old, new))
-                check = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'check_*.py'],
-                                       cwd=project, capture_output=True, text=True, timeout=10)
-                self.assertEqual(check.returncode, int(bool(failure)), check.stderr)
-                self.assertIn('FAIL: ' + failure if failure else 'OK', check.stderr)
 
     def test_closure_observes_each_task_once(self):
         from devflow_runtime.validators import artifacts

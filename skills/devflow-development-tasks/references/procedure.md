@@ -22,11 +22,11 @@ Respect delivery-unit dependencies and shared contracts. Return missing task lin
 
 ## Output and handoff
 
-Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Handoff: task, prerequisites. `context handoff --create --validate --work-id ID --skill devflow-development-tasks`.
+Complete the ledger. Handoff: task, prerequisites. `context handoff --create --validate --work-id ID --skill devflow-development-tasks`.
 
 ## Acceptance checklist
 
 - [ ] Task ledger JSON validates via `task validate`; task IDs are unique and dependencies are acyclic.
 - [ ] Each task defines objective/AC, test IDs, target paths, preservation/exclusions, completion evidence, and stop conditions.
 - [ ] Unapproved design changes and missing preconditions remain visible; approval is `NOT_APPROVED` until explicitly approved.
-- [ ] Plan revisions preserve execution/verification history; apply shared completion checks.
+- [ ] Plan revisions preserve execution/verification history.

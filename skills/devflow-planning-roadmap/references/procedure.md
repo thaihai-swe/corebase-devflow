@@ -27,4 +27,4 @@ Populate `templates/roadmap.md` at `docs/delivery/roadmap.md` (or reconciled equ
 - [ ] Milestones represent measurable outcomes rather than task bundles.
 - [ ] Dependency edges have explicit reasons; cycles and missing prerequisites are flagged.
 - [ ] Exit criteria require concrete evidence, not elapsed time.
-- [ ] Dates/capacities state assumptions and are not presented as commitments; apply shared completion checks.
+- [ ] Dates/capacities state assumptions and are not presented as commitments.

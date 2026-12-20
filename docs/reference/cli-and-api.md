@@ -6,7 +6,7 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 
 | Package / module | Responsibility |
 |---|---|
-| `devflow_runtime/common.py` | Path containment, `.corebase-devflow/paths.json` & `local.json` resolution, bounded JSON parsing |
+| `devflow_runtime/common.py` | Path containment, `.corebase-devflow/paths.json` resolution, bounded JSON parsing |
 | `devflow_runtime/errors.py` | Structured `DevFlowError` (`DF_ERR_*`), remediation hints, 3-tier severities (`MUST_BLOCK`/`SHOULD_WARN`/`INFO`), exit codes (`0/1/2/3`), opt-in telemetry (`DEVFLOW_TELEMETRY=1`) |
 | `devflow_runtime/limits.py` | Centralized size, line, depth, and file-budget constants |
 | `devflow_runtime/tasks/` | JSON canonical ledger (`schema.py`), atomic locked store (`store.py`), transitions (`lifecycle.py`), `freshness_details` (`freshness.py`), check capture (`execution.py`), scope/evidence integrity (`evidence.py`), `task` CLI |
@@ -130,7 +130,7 @@ DevFlow uses one kit version. JSON format names and slim headers no longer have 
 
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
 - `workflow status` and `resume` use `devflow-workspace-status`. Use `applicability` instead of the former `stages` presence flags. Check `delivery_status` and blockers for verification, not file presence.
-- Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. `--short-hash`, `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
+- Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. Slim output shortens hashes by default; remove `--short-hash`. `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
 - Optional `workflow route` returns `devflow-workflow-route`. See [workflow routing](workflow-routing.md) for new requests versus `--work-id` continuation, nullable `first_skill`, safeguards and recovery. There is no `--inspect`, assurance label, omission advice or future skill list. [Inspect sources separately](workflow-routing.md#inspect-relevant-sources).
 - `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. If the summary exceeds 8 KiB, resume returns `REVIEW_REQUIRED` rather than clipping. Retrieve the full record with `workflow resume --work-id ID --format json`. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
 

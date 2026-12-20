@@ -50,6 +50,5 @@
       "owner": "devflow-system-maintain",
       "default_path": "docs/project/maintenance/{work_id}/skill-diagnostics.md"
     }
-  ],
-  "handoff": {}
+  ]
 }

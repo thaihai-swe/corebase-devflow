@@ -30,7 +30,7 @@ For changed public interfaces cite the canonical schema, not a copy. For breakin
 |---|---|---|---|---|---|
 
 ### Delivery units
-Only for independently deliverable slices. Identify data ownership and an integration check. Use `UNIT-*`, `NONE` for no dependencies and `UNPLANNED` until task IDs exist. The task ledger governs execution.
+Independent slices only: `UNIT-*`, data owner, integration check. Use `NONE` for no dependencies, `UNPLANNED` until task IDs exist. The ledger governs execution.
 
 | Unit ID | Responsibility and ownership | AC ID | Dependencies | Task IDs | Integration check |
 |---|---|---|---|---|---|

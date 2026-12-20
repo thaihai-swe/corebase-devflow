@@ -6,7 +6,7 @@
 
 | Exercise | Evidence | Cannot establish |
 |---|---|---|
-| [Orders workshop](../guides/workshop.md) | A seeded regression is detectable | General performance on unseen tasks |
+| [Retry workshop](../guides/workshop.md) | How to distinguish outcomes in a specification | General performance on unseen tasks |
 | `python3 tools/assess_quality.py` | Requirements mapping and package structure | Completeness of product behavior |
 | `python3 tools/context_cost.py --help` | Available context measurement options | Provider billing from bytes alone |
 | [Reference scenarios](../specs/reference-evaluation.md) | Expected observations for representative changes | Live agent behavior |

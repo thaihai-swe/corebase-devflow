@@ -22,6 +22,22 @@ def run_installer(argv):
 
 
 class InstallerAndDoctorTests(unittest.TestCase):
+    def test_retired_install_inputs_and_saved_provider_preference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = ['--target', tmp, '--host', 'codex']
+            self.assertEqual(run_installer([*args, '--init'])[0], 2)
+            self.assertNotEqual(run_installer([*args, '--provider-guide', 'both'])[0], 0)
+            self.assertEqual(run_installer(args)[0], 0)
+            path = Path(tmp) / '.corebase-devflow/manifest.json'
+            manifest = json.loads(path.read_text())
+            manifest['hosts']['.agents']['provider_guide'] = 'both'
+            path.write_text(json.dumps(manifest))
+            before = path.read_bytes()
+            rc, preview = run_installer([*args, '--dry-run'])
+            self.assertEqual(rc, 0, preview)
+            self.assertEqual(preview['initialization']['provider_guide'], 'gitnexus,context-mode')
+            self.assertEqual(path.read_bytes(), before)
+
     def test_kit_version_mirrors(self):
         metadata = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
         project = metadata.split('[project]', 1)[1].split('\n[', 1)[0]
@@ -37,7 +53,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             # Simulate a Python project for stack auto-detection (6.1)
             (p / 'pyproject.toml').write_text('[project]\nname = "demo"\n', encoding='utf-8')
 
-            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--init'])
+            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
             self.assertEqual(res['skill_count'], 16)
             self.assertEqual(json.loads((p / '.corebase-devflow/VERSION').read_text()), {'kit_version': __version__})
@@ -109,7 +125,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
             p = Path(tmp)
             custom = b'# Custom Project AGENTS\nDo not overwrite.\n'
             (p / 'AGENTS.md').write_bytes(custom)
-            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply', '--init'])
+            rc, res = run_installer(['--target', tmp, '--host', 'codex', '--apply'])
             self.assertEqual(rc, 0, res)
             self.assertEqual((p / 'AGENTS.md').read_bytes(), custom)
 
@@ -151,7 +167,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
                 'artifacts_root': 'work-items',
             }), encoding='utf-8')
             (cfg_dir / 'local.json').write_text(json.dumps({
-                'default_format': 'slim', 'short_hash': True,
+                'default_format': 'json', 'short_hash': True,
             }), encoding='utf-8')
             work = p / 'work-items/FEAT-009-custom'
             work.mkdir(parents=True)
@@ -164,7 +180,7 @@ class InstallerAndDoctorTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(run.returncode, 0, run.stderr or run.stdout)
-            # local.json default_format=slim produces the compact plain-text envelope
+            # Historical local.json cannot override slim output.
             self.assertIn('# devflow-slim', run.stdout)
             self.assertIn('Hello', run.stdout)
 

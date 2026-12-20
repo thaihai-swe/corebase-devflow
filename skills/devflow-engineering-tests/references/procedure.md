@@ -23,11 +23,11 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/test-specification.md` at `artifacts/work/{work-id-and-name}/test-specification.md`. For current work tables, run `check --work-id ID --spec` after filling AC links and independent oracles. Review legacy layouts. Handoff: AC links, gaps. `context handoff --create --validate --work-id ID --skill devflow-engineering-tests`.
+Complete the test specification. For current work tables, run `check --work-id ID --spec` after filling AC links and independent oracles. Review legacy layouts. Handoff: AC links, gaps. `context handoff --create --validate --work-id ID --skill devflow-engineering-tests`.
 
 ## Acceptance checklist
 
 - [ ] Every applicable `AC-*` maps to at least one `TEST-*` scenario or a documented gap.
 - [ ] Scenarios define setup, action, independent expected oracle, and cleanup.
 - [ ] Negative, boundary, security, and recovery applicability evaluated explicitly.
-- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped; apply shared completion checks.
+- [ ] All planned scenarios remain `NOT_RUN`; no tests weakened/skipped.

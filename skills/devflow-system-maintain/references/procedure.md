@@ -26,4 +26,4 @@ Populate `templates/skill-diagnostics.md` at `docs/project/maintenance/{work_id}
 - [ ] Maintenance target is strictly the kit, not the adopter application.
 - [ ] Installer-managed files and project-owned files are cleanly distinguished.
 - [ ] Failures include reproducible evidence; hypotheses are not asserted as facts.
-- [ ] Multi-host install, upgrade, and uninstall safety evaluated; apply shared completion checks.
+- [ ] Multi-host install, upgrade, and uninstall safety evaluated.

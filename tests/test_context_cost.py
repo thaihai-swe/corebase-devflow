@@ -84,6 +84,27 @@ class ContextCostTests(unittest.TestCase):
         self.assertIn('Opposing requirements', render_slim(result))
         self.assertEqual(self.assemble(['a.md'], 'tests', shared=False)['selected_selector_count'], 1)
 
+    def test_verification_never_inherits_or_publishes_shared_excerpts(self):
+        (self.root / 'a.md').write_text('AC-001: Current evidence')
+        self.assemble(['a.md'])
+        for _ in range(2):
+            review = self.assemble(['a.md'], 'devflow-quality-verify')
+            self.assertIn('Current evidence', render_slim(review))
+        (self.root / 'a.md').write_text('AC-001: Revised evidence')
+        self.assemble(['a.md'], 'devflow-quality-verify')
+        self.assertIn('Revised evidence', render_slim(self.assemble(['a.md'])))
+
+    def test_nested_symbols_share_lines_only_within_one_render(self):
+        (self.root / 'x.py').write_text('class C:\n    def run(self):\n        return 42\n')
+        for names in (('C', 'run'), ('run', 'C')):
+            result = retrieve_sources(self.root, [{'path': 'x.py', 'symbol': name, 'reason': 'test'} for name in names])
+            for _ in range(2):
+                text = render_slim(result)
+                self.assertEqual(text.count('return 42'), 1)
+                self.assertIn('above L2-3', text)
+                self.assertIn('class C:', text)
+            self.assertEqual(sum(len(s['excerpt']['lines']) for s in result['sources']), 5)
+
     def test_local_dependency_change(self):
         (self.root / 'pkg').mkdir()
         (self.root / 'pkg/a.py').write_text('from .b import value\ndef compute():\n    return value')

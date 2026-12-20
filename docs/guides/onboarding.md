@@ -4,17 +4,10 @@ Follow the [quickstart](../../QUICKSTART.md) to run `install.sh` once and confir
 
 ## 1. Mental Model & Repository Layout
 
-Every CoreBase DevFlow repository separates four areas cleanly:
-
-| Directory | Owner | Purpose |
-|---|---|---|
-| `docs/` | Your team | Stable project knowledge: profile, conventions, glossary, product definition, optional SRS, system architecture, ADRs, optional roadmap, durable memory. |
-| `artifacts/` | Your team (per work item) | Scoped work records under `artifacts/work/FEAT-001-slug/` (or `BUG-*`, `EN-*`), plus optional `milestones/`, `releases/`, and `archive/`. |
-| `<host>/skills/` | Installer-managed | The 16 `devflow-*` skill bundles (`.agents/skills/` for Codex, `.claude/skills/` for Claude Code, `.opencode/skills/` for OpenCode). **Never hand-edit.** |
-| `.corebase-devflow/` | Installer-managed | Internal zero-dependency Python 3.9+ runtime invoked by skills (`bin/corebase-devflow`), shared protocol, SHA-256 `manifest.json`, `VERSION`, `.gitignore`, optional `paths.json` / `local.json`. |
+Your team owns `docs/` and work records under `artifacts/`. The installer manages `<host>/skills/` and runtime assets under `.corebase-devflow/`. See the [installed project layout](../reference/target-project-structure.md) and [installation guide](installation-and-setup.md) for file ownership and upgrades.
 
 ### Five Golden Rules
-1. **Skills only, one per invocation:** Invoke skills manually (`$devflow-*` or `/devflow-*`). Skills suggest the next step—they never auto-chain, and you never need to type raw CLI commands.
+1. **Skills only, one per invocation:** Invoke skills manually (`$devflow-*` or `/devflow-*`). Skills never auto-chain. Ask for routing only if you want a suggestion.
 2. **Find a skill by responsibility:** The [skill catalog](../reference/skills.md) lists each skill and its main output.
 3. **Never treat `NOT_STARTED` starters as approved truth:** Starters provide structure until your team populates and explicitly accepts them in chat.
 4. **Never conflate the five orthogonal states:** Document (`NOT_STARTED|DRAFT|IN_REVIEW|ACCEPTED|BLOCKED|STALE|SUPERSEDED`), Task (`pending|in_progress|implemented|blocked`), Check (`NOT_RUN|PASS|FAIL|BLOCKED|DEFERRED|WAIVED`), Verification (`not_run|passed|failed|blocked|stale`), and Human Approval (`NOT_APPROVED|APPROVED|REJECTED|BLOCKED|CONDITIONAL`).
@@ -72,7 +65,7 @@ Run these when onboarding a repository, starting a major initiative, or updating
 
 ## 3. Daily Real-World Scenarios (All in Chat)
 
-- **Resume work or check status in a fresh chat:** Ask *"What is the status of FEAT-001 and what skill should I invoke next?"* — the agent queries `workflow status` / `workflow next` / `context handoff --compact-summary` internally.
+- **Resume work or check status in a fresh chat:** Ask *"What is the status of FEAT-001 and what skill should I invoke next?"* — the agent queries `workflow resume` and, for requested routing, `workflow next` internally.
 - **Investigate an unknown production bug:** Invoke `devflow-engineering-investigate` and paste the stack trace or incident report path.
 - **Approve a task plan & start coding:** Review `implementation-tasks.json` from `devflow-development-tasks`, then invoke `devflow-development-implement` with explicit confirmation (e.g. *"Approve plan and implement T001 as Alice"*).
 - **Configure stack quality gates:** Ask `devflow-product-discover` to initialize quality gates for your detected stack.

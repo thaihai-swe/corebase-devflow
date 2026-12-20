@@ -10,8 +10,7 @@
     "entry_command",
     "inputs",
     "context",
-    "outputs",
-    "handoff"
+    "outputs"
   ],
   "properties": {
     "skill": { "type": "string", "pattern": "^devflow-[a-z]+(?:-[a-z]+)+$" },

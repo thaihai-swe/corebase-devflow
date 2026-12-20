@@ -206,7 +206,7 @@ def main(argv=None) -> int:
             extras = {'fixed': fixed} if fixed else {}
             if args.check_all:
                 from .validators.artifacts import check_docs
-                from .workflow.helpers import workspace_status
+                from .workflow.status import workspace_status
                 doc_findings = check_docs(args.project)
                 findings.extend(doc_findings)
                 extras['docs_findings_count'] = len(doc_findings)

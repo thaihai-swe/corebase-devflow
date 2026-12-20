@@ -70,7 +70,10 @@ class ContractsAndEvalsTests(unittest.TestCase):
     def test_optional_legacy_suggestions(self):
         name = 'devflow-product-define'
         raw = json.loads((ROOT / 'skills' / name / 'references/contract.json').read_text())
-        self.assertNotIn('suggested_next', raw['handoff'])
+        self.assertNotIn('handoff', raw)
+        self.assertEqual(validate_contract(raw, name), [])
+        raw['handoff'] = {}
+        self.assertEqual(validate_contract(raw, name), [])
         for suggestions in ([], ['devflow-engineering-specify']):
             raw['handoff']['suggested_next'] = suggestions
             self.assertEqual(validate_contract(raw, name), [])
@@ -114,7 +117,7 @@ class ContractsAndEvalsTests(unittest.TestCase):
                 self.assertEqual(payload['findings'], [])
             if '--benchmark-transport' in args:
                 self.assertTrue(payload['equivalent_selected_content'])
-                self.assertEqual(payload['strategies']['batch_slim_short']['median_stdout_bytes'],
+                self.assertEqual(payload['strategies']['batch_slim']['median_stdout_bytes'],
                                  payload['strategies']['batch_default']['median_stdout_bytes'])
                 self.assertLess(payload['strategies']['batch_default']['median_stdout_bytes'],
                                 payload['strategies']['batch_json']['median_stdout_bytes'])

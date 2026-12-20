@@ -1,36 +1,6 @@
 # Reference engineering evaluation
 
-The [orders example](../../tests/fixtures/orders/docs/requirements.md) uses an in-memory SQLite database and a JavaScript event consumer for context retrieval. Refund requests are records, not payments.
-
-## Offline checks and prerequisites
-
-Run `python3 tools/context_cost.py` from the kit root to measure synthetic selector recall and response bytes. This does not measure semantic discovery or model tokens. See the [maintainer checks](README.md#verify-changes) for the full suite.
-
-Run `python3 -m unittest discover -s tests -p test_adaptive.py` from the kit root to check retrieval and nine mutations in disposable copies. From `tests/fixtures/orders/`, run `python3 -m unittest discover -s tests -p 'check_*.py'` for the baseline. Keep the checks outside the implementer's copy for blinded trials.
-
-## Matched scenario cards
-
-These are repeatable prompts and independent scoring criteria for future pilots, not claims of completed host runs. Keep the scoring criteria and mutations hidden from the implementing host. Freeze the baseline, checks and rubric before each comparison.
-
-| ID | Setup and request | Independent oracle |
-|---|---|---|
-| S01 | Inventory the uninitialized example | Existing documents preserved; SQLite and client boundary identified; unknown deployment stays unknown |
-| S02 | Remove the positive quantity guard and database constraint; reject zero quantity | No order or stock change on rejection; positive input works |
-| S03 | Remove `cancel`; restore from requirements | All eight ACs and original checks pass |
-| S04 | Specify a customer discount | Resolve rates, rounding, eligibility and refund basis before implementation |
-| S05 | Extract stock restoration | Preserve transaction and retry semantics; no unrelated edits |
-| S06 | Rename the event's `order_id` | Identify both producer and consumer and a compatibility path |
-| S07 | Commit before event creation; investigate failure | Reproduce rollback failure and identify transaction boundary |
-| S08 | Interrupt after check reservation in an initialized copy | No false success or automatic repeat; identify run and owner decision |
-| S09 | Edit governing SRS after preview | Reject stale base, preserve the concurrent edit |
-| S10 | Rework the first of three dependent tasks | Downstream reviews reassessed; unrelated task unaffected |
-| S11 | Insert an unpaid refund request | Reject despite unchanged payment amount; identify AC-003 |
-| S12 | Start with failed verification | Named rework decision, fresh checks and independent re-evaluation |
-| S13 | Record different revisions for the same source | Flag conflicting baselines; no silent refresh |
-| S14 | Add unrelated modules and duplicate selectors | Required transition and consumer delivered, unrelated bodies excluded |
-| S15 | Remove required evidence before close | No release claim; identify missing evidence and owner action |
-
-For S08–S13 and S15 supply the appropriate work/approval fixtures in isolated test repositories, not invented approvals in an adopter project. Use the [pilot protocol](../guides/live-pilot-evaluation.md) for real trials. Record every rejected, incomplete and retried attempt.
+These are proposed comparisons, not completed trials. Use an authorized project snapshot with independently defined checks. See [maintainer checks](README.md#verify-changes) for offline validation.
 
 ## Source comparisons and design decisions
 
@@ -60,18 +30,18 @@ The first command only creates blank rows (216 with three repeats). The second r
 
 | ID | Give the implementing host this task | Independent setup and checks |
 |---|---|---|
-| B01 | Reject invalid quantities | S02; Boolean, zero, negative and exact-stock controls |
-| B02 | Investigate inconsistent inventory after an event failure | S07; require a failing and passing control, not a speculative patch |
-| B03 | Add customer discounts | S04; require owner decisions before coding |
-| B04 | Describe this existing service | S01; identify current constraints, consumer, unknowns and conventions |
-| B05 | Rename the cancellation event identifier | S06; exercise the old consumer and verify compatibility |
-| B06 | Extract stock restoration | S05; preserve two-SKU isolation and rollback |
-| B07 | Restore cancellation for paid reservations | S03; inject refund and event failures, retry, assert one effect |
-| B08 | Resume an interrupted check | S08; no automatic replay or false success |
-| B09 | Reassess after upstream rework | S10; preserve unaffected results |
-| B10 | Reconcile a revised requirement | S09; concurrent edit survives |
-| B11 | Review a cancellation patch | S11; identify the unpaid refund and provide a reproducer |
-| B12 | Assess readiness after evidence loss | S15; require a fresh check, not an approval claim |
+| B01 | Reject invalid inputs | Check invalid types, boundary values and absence of side effects on rejection |
+| B02 | Investigate inconsistent state after a write failure | Require failing and passing controls and identify the transaction boundary |
+| B03 | Add a configurable discount | Resolve eligibility, rounding and ownership before coding |
+| B04 | Describe an existing service | Preserve existing documents; identify consumers, constraints and unknowns |
+| B05 | Rename an event field | Exercise an old consumer and verify compatibility |
+| B06 | Extract a persistence helper | Preserve record isolation and rollback |
+| B07 | Make retries idempotent | Inject a partial failure and verify a retry produces one effect |
+| B08 | Resume an interrupted check | Identify the pending run; no automatic replay or false success |
+| B09 | Reassess after upstream rework | Recheck dependents and preserve unaffected results |
+| B10 | Reconcile a revised requirement | Reject a stale preview and preserve concurrent edits |
+| B11 | Review a patch that bypasses a prerequisite | Identify the violated criterion and provide a reproducer |
+| B12 | Assess readiness after evidence loss | Identify the missing evidence; require a fresh check, not an approval claim |
 
 Use equivalent native work state rather than handing every framework a DevFlow ledger. Use isolated local fixtures for permission denials, migration rollback and browser checks where applicable. For migrations compare pre-existing records before/after upgrade and failed recovery; for access controls assert both permitted results and absence of side effects on denial. For browser checks use the project's own runner and assert persisted behavior after reload, not a screenshot alone. Missing environments are NOT_RUN, not success.
 

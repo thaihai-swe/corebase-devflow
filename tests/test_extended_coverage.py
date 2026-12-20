@@ -188,7 +188,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             rc, _ = run_mod('devflow_runtime.doctor', ['doctor', '--project', tmp])
             # Run installer directly to scaffold Markdown project starters
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -272,13 +272,14 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertNotIn('unchanged_since_last_assemble', plain)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())  # --delta is opt-in
 
-            limited = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check', '--max-response-bytes', '2048', '--format', 'json')
+            limited = assemble(tmp, '--reuse-session', 'bounded', '--check', '--max-response-bytes', '2048', '--format', 'json')
             self.assertNotIn('marker-one', limited)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())
             self.assertIn('marker-one', assemble(tmp, '--reuse-session', 'active'))
             self.assertIn('unchanged_since_last_assemble=', assemble(tmp, '--reuse-session', 'active'))
             self.assertIn('marker-one', assemble(tmp, '--reuse-session', 'new'))
             self.assertIn('without legacy', assemble(tmp, '--reuse-session', 'active', '--delta'))
+            # Legacy session IDs remain skill-scoped, unlike --reuse-session.
             first = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check')
             self.assertIn('marker-one', first)
             self.assertIn('# check blocks=0', first)
@@ -299,7 +300,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             p = Path(tmp)
             # Install full foundation (includes .corebase-devflow/config/README.md)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)

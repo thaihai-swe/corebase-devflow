@@ -164,9 +164,11 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
     unchanged_sources, seen_ledger, all_requests = [], {}, ordered_requests
     cache_keys = {}
     reused_docs = []
-    if session is not None:
-        if not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', session):
-            raise ValueError('Invalid continuation session ID')
+    if session is not None and not re.fullmatch(r'[A-Za-z0-9_.-]{1,128}', session):
+        raise ValueError('Invalid continuation session ID')
+    # Independent review neither consumes nor publishes delivery hints.
+    reuse_enabled = session is not None and skill != 'devflow-quality-verify'
+    if reuse_enabled:
         namespace = 'shared' if shared_delta else skill
         selector_scope = f'{namespace}|lines={limits(preferences)["max_excerpt_lines"]}'
         seen_ledger = _load_seen(project, work_id, session)
@@ -286,7 +288,7 @@ def assemble_context(kit: Path | str, project: Path | str, work_id: str, skill: 
         result['okf_signals'] = okf_signals
     if refresh_diffs:
         result['refresh_diffs'] = refresh_diffs
-    if session is not None:
+    if reuse_enabled:
         ok = {(s.get('path'), s.get('role')) for s in retrieved_sources if s.get('status') == 'RETRIEVED'}
         for req in ordered_requests:
             if (req['path'], req['role']) in ok:

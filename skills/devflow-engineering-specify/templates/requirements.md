@@ -19,18 +19,18 @@ owner_skill: devflow-engineering-specify
 
 ## Behavioral specification
 ### Functional & non-functional requirements
-For new work, give each requirement a `REQ-*` or `NFR-*` ID and source. Link ACs to local IDs in the final column. State measurable constraints, affected consumers and compatibility checks where relevant. Record decisions with owner and status; never invent thresholds.
+New work: source each `REQ-*`/`NFR-*`; link ACs to local IDs in the last column. Include applicable measurable constraints, consumers, compatibility checks and decision owners/status.
 | ID | Requirement / Observable behavior | Priority | Source / Parent REQ |
 |---|---|---|---|
 
 ### Quality targets
-For applicable performance, reliability, accessibility, privacy, recovery or cost constraints, link each NFR to an owner-sourced threshold. Keep unresolved targets blocked.
+Link performance, reliability, accessibility, privacy, recovery and cost NFRs to owner-sourced thresholds. Block unknown targets.
 
 | NFR ID | Operating conditions | Metric | Target | Measurement method |
 |---|---|---|---|---|
 
 ### Related repositories
-Only for cross-repository changes. Record identifiers, not credentials or checkout paths. Each owner verifies their own revision independently.
+Cross-repository only: identifiers, never credentials or checkout paths. Owners independently verify their revisions.
 
 | Repository | Work ID | Pinned revision | Shared contract | Owner |
 |---|---|---|---|---|

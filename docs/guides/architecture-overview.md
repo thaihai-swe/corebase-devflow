@@ -112,7 +112,7 @@ Owner decision → Requirement → Acceptance criterion → Planned test
                               Observations → Owner reassessment
 ```
 
-These arrows describe evidence links, not automatic execution. For the cancellation example, a plan can cover every criterion while still missing the effect of a retry. The [orders workshop](workshop.md) shows how to challenge the implementation. If a retry defect recurs, record the correction and its scope for review. Change the governing specification only when the intended behavior changes.
+These arrows describe evidence links, not automatic execution. For the cancellation example, a plan can cover every criterion while still missing the effect of a retry. The [retry workshop](workshop.md) shows how to challenge the criteria. If a retry defect recurs, record the correction and its scope for review. Change the governing specification only when the intended behavior changes.
 
 ## Where to look next
 

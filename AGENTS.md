@@ -1,9 +1,5 @@
 # AGENTS.md — General Engineering Agent Instructions
 
-Understand the goal. Do only the authorized work. Verify the outcome and report it accurately.
-
-These are shared defaults, not a mandatory workflow. Apply the relevant guidance regardless of language, tools, repository layout, or delivery process.
-
 ## 1. Establish scope and authority
 
 - Follow the environment's instruction hierarchy. Within it, the user's request and applicable project instructions take precedence over these defaults. Apply project contracts within their scope. Preferences never override authorization, safety, evidence integrity, or approval gates. Distinguish requirements from examples and conventions.

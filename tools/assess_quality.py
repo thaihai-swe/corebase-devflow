@@ -108,7 +108,6 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
             'batch_default': [base + selection],
             'batch_json': [base + selection + ['--format', 'json']],
             'batch_slim': [base + selection + ['--format', 'slim']],
-            'batch_slim_short': [base + selection + ['--format', 'slim', '--short-hash']],
             'individual_default': [base + ['--id', i] for i in ids],
         }
         durations = {k: [] for k in scenarios}

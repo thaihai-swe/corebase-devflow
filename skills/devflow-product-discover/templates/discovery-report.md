@@ -14,12 +14,12 @@ owner_skill: devflow-product-discover
 - Evidence criteria: UNKNOWN
 
 ## Finding ledger
-- For targeted reverse engineering, run `workflow inventory --module PATH` on the selected service. Trace one request from entry through domain decisions, data writes and outbound contracts to a test. Cite each edge and mark unresolved consumers UNKNOWN. Do not extrapolate beyond the inspected path.
-- For practices discovery, compare instructions and CI with representative examples and counterexamples. Record disagreements and a proposed owner question separately from the system trace. Frequency is not approval.
+- Targeted service: `workflow inventory --module PATH`. Cite each edge of one request: entry → decisions → writes → outbound contracts → test. Mark unresolved consumers UNKNOWN; do not extrapolate.
+- Practices: compare instructions and CI with examples and counterexamples. Note conflicts and an owner question. Frequency is not approval.
 | Finding ID | Observation / claim | Source + revision | Confidence (`OBSERVED\|INFERRED\|ASSUMED\|UNKNOWN`) | Observed vs. desired |
 |---|---|---|---|---|
 
-For targeted brownfield work, use separate finding rows for the behavior trace and for observed team practices. Cite the entry point, downstream consumer, test and any contrary example where applicable.
+Brownfield: separate trace and practice rows. Cite entry, consumer, test and applicable counterexamples.
 
 ## Opportunities, constraints and open questions
 | Item | Impact | Concrete evidence needed to resolve | Owner |

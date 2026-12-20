@@ -58,10 +58,19 @@ Task snapshots hash files in chunks and stop at 10,000 files, 20,000 visited ent
 
 Plan approval covers the plan, not permission to edit. Obtain separate execution and review decisions. Name each task with `--task-id`; use `--all-tasks` only for explicit whole-plan permission. Plan revision is plan-wide. Actors are recorded assertions, not authenticated identities.
 
-Read `task next` delivery_status and action_task_id, not execution status alone. For REWORK_REQUIRED obtain a new implementation authorization with `--rework` and named tasks, then start, correct, rerun checks, finish and request independent review. Reopening archives the old checks and review. For VERIFICATION_BLOCKED resolve prerequisites, not code by default. For STALE inspect `task show` stale_reasons. Resume interrupted execution with the current digest and authorized actor; never replay a stale write.
+Read `task next` delivery_status and action_task_id, not execution status alone.
+- REWORK_REQUIRED: obtain new implementation authorization with `--rework` and named tasks, then start, correct, rerun checks, finish and request independent review. Reopening archives prior checks and review.
+- VERIFICATION_BLOCKED: resolve prerequisites, not code by default.
+- STALE: inspect `task show` stale reasons. Resume interrupted execution with the current digest and authorized actor; never replay a stale write.
 
 ## Verification report contract
 
-Use one report per evaluation. Even without a ledger, closure requires a passed verdict, both axes PASS, passing test rows and passing assessment rows for every declared AC linked to those tests. With a ledger set work_id and task_id, one `Verdict: passed|failed|blocked`, and one five-cell assessment row per task AC (PASS, FAIL, BLOCKED or NOT_RUN). A pass needs both axes PASS. List comma-separated test IDs in each AC row and AC IDs in each nine-cell test row. Each planned task test must pass with observed provenance, execution revision and a work-relative path supplied via `--evidence` (repeat as needed). Use simple pipe tables without embedded pipes. Retain independent findings for failed and blocked outcomes. The report and receipt are archived before the next task replaces the working report. Old snapshots remain historical records, not new evaluations.
+Use one report per evaluation. Closure requires a passed verdict, both axes PASS and passing tests linked to passing assessments for every declared AC, even without a ledger.
+
+With a ledger, set work_id, task_id and one `Verdict: passed|failed|blocked`. Use pipe tables without embedded pipes:
+- One five-cell assessment per task AC (PASS, FAIL, BLOCKED or NOT_RUN); list comma-separated test IDs.
+- Each nine-cell test row lists comma-separated AC IDs. For a pass, every planned task test needs a passing result, observed provenance, execution revision and work-relative `--evidence` path (repeat as needed).
+
+Keep independent findings for failed or blocked outcomes. Archived reports and receipts remain historical, not new evaluations.
 
 For runtime-run checks, `revision` is the scoped content fingerprint (`scope_sha256`), not Git HEAD. Record HEAD and dirty state separately. Never substitute a commit ID for a scoped check revision.

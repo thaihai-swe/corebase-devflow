@@ -81,6 +81,5 @@
       "necessity": "conditional",
       "condition": "when canonical implementation-tasks.json exists; otherwise use the existing bounded-change evidence workflow"
     }
-  ],
-  "handoff": {}
+  ]
 }

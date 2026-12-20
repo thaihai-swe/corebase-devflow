@@ -36,4 +36,4 @@ Populate `templates/project-profile.md` at `docs/project/project-profile.md` and
 - [ ] Project-owned docs and managed files are separated; existing profiles reconciled without overwrite.
 - [ ] Stack claims and findings cite sources with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`); gaps marked `UNKNOWN`.
 - [ ] Observed behavior is separated from desired behavior; unproven hypotheses are not promoted to requirements.
-- [ ] Missing paths and open questions specify evidence needed; apply shared completion checks.
+- [ ] Missing paths and open questions specify evidence needed.

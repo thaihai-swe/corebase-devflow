@@ -1,36 +1,20 @@
 # Engineering cookbook
 
-Choose a scenario, not a sequence. Select the named skill manually. Each prompt is illustrative. Only the five local orders checks below are executable examples; the other scenarios require your own decisions and evidence.
+Choose a scenario, not a sequence. Select the named skill manually. Each prompt is illustrative. Use your own project evidence.
 
 ## Start a product or adopt a repository
 
 **New product — `devflow-product-define`.** “Define a reservation service for a single shop.” Ask who owns stock and whether backorders exist. Draft the smallest scope: reserve available inventory, reject excess requests. Review a ten-item stock example with the owner: should requesting eleven reject the whole order? Record the answer and exclude payment settlement until requested.
 
-**Existing project — `devflow-product-discover`.** “Trace cancellation from policy to storage without changing files.” In the [workshop copy](../guides/workshop.md), follow `docs/requirements.md` → `src/orders.py` → `tests/check_orders.py`. Compare the actual persisted effects with the policy. Report missing rules separately from observed implementation; ask before updating the project profile.
+**Existing project — `devflow-product-discover`.** “Trace cancellation from policy to storage without changing files.” Trace the governing requirement, implementation and regression tests in your project. Compare the actual persisted effects with the policy. Report missing rules separately from observed implementation; ask before updating the project profile.
 
 ## Feature, defect or incident?
 
-**New feature — `devflow-engineering-specify`.** “Allow cancellation of unpaid reservations.” Ask whether a refund should exist. Record the criterion: stock restored, no refund row. Plan separate assertions for both: `test_unpaid` checks only the refund side. Review [the specification](../guides/specification-driven-development.md) before implementation.
+**New feature — `devflow-engineering-specify`.** “Allow cancellation of unpaid reservations.” Ask whether a refund should exist. Record the criterion: stock restored, no refund row. Plan separate assertions for both. Review [the specification](../guides/specification-driven-development.md) before implementation.
 
-**Known bug — `devflow-engineering-specify`.** “Restoration increments by one regardless of reservation size.” In the workshop copy introduce the one-unit defect. Record expected stock 10, actual 8 after cancelling three. Require a failing `test_paid_replay` before an authorized repair and all five checks after. A single-item test would miss this.
+**Known bug — `devflow-engineering-specify`.** “Restoration increments by one regardless of reservation size.” Reproduce with a multi-item reservation. Record expected and actual stock and require a failing check before an authorized repair. A single-item test would miss this.
 
-**Incident — `devflow-engineering-investigate`.** “An event write failed; did we partially cancel?” Use the local `test_rollback` simulation only. Compare all four tables before and after failure. The injected error and unchanged snapshot establish local rollback, not what happened in production. Request redacted incident evidence before attributing a real cause.
-
-## Run the local checks
-
-From the disposable project root, not the kit root:
-
-```bash
-python3 -m unittest discover -s tests -p 'check_*.py' -v
-```
-
-| Check | Expected observation on the original fixture |
-|---|---|
-| `test_invalid_quantity` | Invalid inputs leave the snapshot unchanged. |
-| `test_paid_replay` | Stock returns to ten. One refund and event survive a retry unchanged. |
-| `test_shipped` | Cancellation is rejected without mutation. |
-| `test_unpaid` | No refund is recorded. |
-| `test_rollback` | Event failure rolls back all effects. |
+**Incident — `devflow-engineering-investigate`.** “An event write failed; did we partially cancel?” Compare persisted state before and after a simulated failure in an isolated environment. A local rollback does not establish what happened in production. Request redacted evidence before attributing a cause.
 
 ## Change boundaries safely
 
@@ -46,7 +30,7 @@ python3 -m unittest discover -s tests -p 'check_*.py' -v
 
 **Interrupted work — `devflow-development-implement`.** “Inspect only; my session ended after a write.” Compare the receipt, diff and recorded task revision using [session recovery](../guides/session-management.md). If the write landed but tests did not run, request verification rather than replaying the edit.
 
-**Requirement change — `devflow-engineering-specify`.** “Revisit the shipped-order rule.” Record the existing prohibition and proposed exception. Identify affected consumers and `test_shipped`. Get owner confirmation before changing the expected result. Keep the retry constraint and rerun unaffected regression cases too.
+**Requirement change — `devflow-engineering-specify`.** “Revisit the shipped-order rule.” Record the existing prohibition and proposed exception. Identify affected consumers and regression checks. Get owner confirmation before changing the expected result. Keep the retry constraint and rerun unaffected regression cases too.
 
 **Multiple repositories — `devflow-engineering-design`.** “Coordinate the producer and mobile reader.” Pin each revision, owner and compatibility check. Ask the reader owner to test the proposed event independently. Link their result to the producer decision. A missing consumer report remains unresolved even if producer tests pass.
 

@@ -181,7 +181,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_provider_guides(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for selection, expected in [('both', ['GitNexus', 'Context Mode']), ('native', []),
+            for selection, expected in [('gitnexus,context-mode', ['GitNexus', 'Context Mode']), ('native', []),
                                         ('open-code-review', ['OpenCodeReview']),
                                         ('gitnexus,open-code-review', ['GitNexus', 'OpenCodeReview'])]:
                 result = json.loads(self.run_command(install_command(tmp, '--dry-run', '--provider-guide', selection)))

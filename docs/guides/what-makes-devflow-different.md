@@ -42,7 +42,7 @@ After each pilot, review rejected work and unnecessary effort. For each proposed
 
 ## Risk 3: insufficient real-world evidence
 
-**Proposed study, not completed results.** Use the [live pilot protocol](live-pilot-evaluation.md) for telemetry and the [scenario cards](../specs/reference-evaluation.md) for ideas. Use the [orders fixture](../../tests/fixtures/orders/docs/requirements.md) for rehearsal, not as evidence of real-world performance.
+**Proposed study, not completed results.** Use the [live pilot protocol](live-pilot-evaluation.md) for telemetry and the [scenario cards](../specs/reference-evaluation.md) for ideas.
 
 1. **Prepare real cases.** With permission, select five historical changes from at least two projects: a new feature, ambiguous request, bounded fix, compatibility change and revised requirement after implementation. Start before each change. Withhold the solution, later history and independent checks. Have project owners freeze expected behavior, allowed answers to questions and critical violations.
 2. **Run a feasibility pilot.** Compare pinned DevFlow and Spec Kit versions using each method’s documented workflow. Use three fresh sessions per method per case (30 runs). Match host, model, repository revision, permissions, cache conditions, time budget and owner answers. Randomize order within pairs. Record setup effort separately. Obtain authorization before external transfers or paid trials.

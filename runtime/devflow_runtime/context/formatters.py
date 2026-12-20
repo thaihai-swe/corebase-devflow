@@ -132,6 +132,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     if task and sources is None:
         sources = []
     if isinstance(sources, list):
+        shown = set()
         for item in sources:
             snippet = item.get('excerpt') if isinstance(item.get('excerpt'), dict) else item
             sel = ''
@@ -148,11 +149,29 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                 lines.append(f'# closest_headings={hints}')
             if item.get('local_imports'):
                 lines.append('# local_imports=' + ', '.join(str(x) for x in item['local_imports']))
+            overlap = None
             for entry in snippet.get('lines') or []:
                 if isinstance(entry, dict):
-                    lines.append(f'{entry["line"]}: {entry["text"]}')
+                    number, text = entry['line'], entry['text']
                 elif isinstance(entry, list) and len(entry) == 2:
-                    lines.append(f'{entry[0]}: {entry[1]}')
+                    number, text = entry
+                else:
+                    continue
+                # Only refer to identical lines already visible in this response.
+                if item.get('path') and item.get('sha256'):
+                    key = (item['path'], item['sha256'], number, text)
+                    if key in shown:
+                        if overlap is None:
+                            overlap = number
+                        last = number
+                        continue
+                    shown.add(key)
+                if overlap is not None:
+                    lines.append(f'# above L{overlap}-{last}')
+                    overlap = None
+                lines.append(f'{number}: {text}')
+            if overlap is not None:
+                lines.append(f'# above L{overlap}-{last}')
             if snippet.get('continuation'):
                 lines.append('# continuation=' + json.dumps(snippet['continuation'], separators=(',', ':'), ensure_ascii=False))
         deduped = result.get('deduplicated')

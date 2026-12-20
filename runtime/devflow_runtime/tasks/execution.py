@@ -3,7 +3,8 @@ from __future__ import annotations
 import datetime
 import uuid
 from pathlib import Path
-from ..common import bounded_command, valid_identifier
+from ..commands import bounded_command
+from ..common import valid_identifier
 from ..limits import MAX_EVIDENCE_BYTES
 from .schema import local
 from .store import atomic, digest

@@ -41,11 +41,11 @@ L1 identifies scope, not permission. Enter L2 before changing anything; follow c
 
 ## Stable instructions and host-managed prompt caching
 
-Keep stable instructions (project `AGENTS.md`, `core-protocol.md`, active skill `SKILL.md` + `contract.json`) cleanly separated from volatile work context (diffs, task projections, handoff payloads).
+Keep stable instructions (project `AGENTS.md`, `core-protocol.md`, active `SKILL.md` and procedure) cleanly separated from volatile work context (diffs, task projections, handoff payloads).
 
 ### Session task-batching for KV-cache reuse
 
-When multiple independent tasks within one work item share the same `requirements.md`, `technical-design.md`, and `test-specification.md`, batch sequential approved tasks inside the same skill session when host permissions allow, rather than starting a cold session per task. Use `context assemble --work-id ID --skill SKILL --task-id T002` to retrieve the selected task and its inputs. Assembly can include a short diff against Git HEAD for a source marked REFRESH. For a diff since an earlier task, run `context get --git-diff REF` with the recorded Git ref.
+For separately authorized tasks sharing visible inputs in one intact session, use `context assemble --work-id ID --skill SKILL --task-id T002 --reuse-session SESSION` with the same session ID from the first assembly. After compaction, interruption or doubt, omit reuse. Verify independently in a fresh authorized session. REFRESH may show a diff against HEAD; for an earlier task use `context get --git-diff REF` with its recorded Git ref.
 
 Hosts and model providers control prompt composition, compaction, and caching; DevFlow never configures provider caches or guarantees cache hits.
 

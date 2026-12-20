@@ -21,11 +21,11 @@ If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `-
 
 ## Output and handoff
 
-Populate `templates/investigation.md` at `artifacts/work/{work-id-and-name}/investigation.md`. Handoff: reproducer, cause. `context handoff --create --validate --work-id ID --skill devflow-engineering-investigate`.
+Complete the investigation. Handoff: reproducer, cause. `context handoff --create --validate --work-id ID --skill devflow-engineering-investigate`.
 
 ## Acceptance checklist
 
 - [ ] Exact reproduction command, environment, revision, exit code, and `evidence/` log recorded (or `NOT_REPRODUCED` with gaps).
 - [ ] Ranked hypotheses tested with falsifying evidence; confirmed root cause separated from `INFERRED`/`UNKNOWN`.
 - [ ] All affected callers, blast radius, and security/compatibility risks enumerated.
-- [ ] Zero application source or test files modified; apply shared completion checks.
+- [ ] Zero application source or test files modified.

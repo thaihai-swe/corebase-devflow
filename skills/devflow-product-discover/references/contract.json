@@ -72,6 +72,5 @@
       "necessity": "conditional",
       "condition": "when product or codebase research findings beyond workspace profiling are requested"
     }
-  ],
-  "handoff": {}
+  ]
 }

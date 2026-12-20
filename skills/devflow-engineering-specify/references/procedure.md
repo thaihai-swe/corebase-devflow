@@ -26,7 +26,7 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requirements.md`. Handoff: REQ/AC changes. `context handoff --create --validate --work-id ID --skill devflow-engineering-specify`.
+Complete requirements. Handoff: REQ/AC changes. `context handoff --create --validate --work-id ID --skill devflow-engineering-specify`.
 
 ## Acceptance checklist
 
@@ -34,4 +34,4 @@ Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requi
 - [ ] Required headings present (`Work identity and scope`, `Behavioral specification`, `Risks, assumptions and blockers`, `Review and evidence status`, `Portable handoff`).
 - [ ] Observable scenarios, negative/edge cases, contracts, and unique `AC-*` IDs defined.
 - [ ] Parent REQ links explicit without copying SRS text; no downstream placeholders created.
-- [ ] Approval/evidence state honest; apply shared completion checks.
+- [ ] Approval/evidence state honest.

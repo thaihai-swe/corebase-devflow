@@ -1,8 +1,6 @@
 # CLI Cookbook & Practical Examples
 
-Hands-on `corebase-devflow` command reference and worked end-to-end examples.
-
-## CoreBase DevFlow — CLI Practical Guide
+Use these worked examples alongside the [CLI reference](../reference/cli-and-api.md) for flags and exit codes.
 
 All local utilities run on **plain Python 3.9+ standard library** (zero third-party installs) through the project-local launcher:
 
@@ -58,9 +56,9 @@ corebase-devflow context get --work-id FEAT-001 --task-id T001 --evidence --fail
 # Priority-ordered contract assembly
 corebase-devflow context assemble --work-id FEAT-001 --skill devflow-engineering-design --format slim
 
-# Handoff creation, validation, compact summary, embedding, and resume check
+# Handoff creation, validation, fresh-session prompt, embedding, and resume check
 corebase-devflow context handoff --create --validate --work-id FEAT-001 --skill devflow-engineering-specify
-corebase-devflow context handoff --compact-summary --work-id FEAT-001 --prompt
+corebase-devflow workflow resume --work-id FEAT-001 --prompt
 corebase-devflow context handoff --resume --record .corebase-devflow/cache/handoffs/FEAT-001/devflow-engineering-specify.json
 corebase-devflow context handoff --embed artifacts/work/FEAT-001-session-timeout/requirements.md --work-id FEAT-001 --record /tmp/context.json
 

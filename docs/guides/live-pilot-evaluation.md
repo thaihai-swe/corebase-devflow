@@ -46,7 +46,7 @@ python3 tools/assess_quality.py --benchmark-feature --host claude
 python3 tools/assess_quality.py --benchmark-feature --host opencode
 ```
 
-Offline fixtures verify deterministic CLI behavior, contract parity, transport byte reductions (`batch_default`, `batch_json`, `batch_slim_short`), and negative security/staleness paths. They do **not** call an AI model, measure live host tokens, or prove semantic correctness.
+Offline fixtures verify deterministic CLI behavior, contract parity, transport byte reductions (`batch_default`, `batch_json`, `batch_slim`), and negative security/staleness paths. They do **not** call an AI model, measure live host tokens, or prove semantic correctness.
 
 ## Executable skill behavioral evals (`tools/run_skill_evals.py`)
 

@@ -2,11 +2,7 @@
 
 ## 1. Product overview
 
-**CoreBase DevFlow is a repository-native, specification-driven AI engineering harness.**
-
-It helps AI coding agents understand existing software, make appropriate engineering decisions, implement authorized changes, verify actual behavior and preserve engineering knowledge throughout the software lifecycle.
-
-It is not another AI coding agent. It provides the engineering discipline around AI coding agents.
+For a worked example, see the [architecture overview](architecture-overview.md). The [architecture specification](../specs/architecture.md) defines component boundaries. The diagrams below show how the parts interact.
 
 The fundamental principle is:
 
@@ -2821,41 +2817,7 @@ It does not establish live AI engineering effectiveness.
 
 ---
 
-### 18.2 Behavioral reference fixture
-
-The orders reference application provides an executable engineering example.
-
-```text
-tests/fixtures/orders/
-├── docs/
-│   └── requirements.md
-├── src/
-│   ├── orders.py
-│   └── client.js
-└── tests/
-    └── check_orders.py
-```
-
-The fixture exercises:
-
-- Invalid quantities.
-- Exact-stock behavior.
-- Paid cancellation.
-- Unpaid cancellation.
-- Shipped-order rejection.
-- Inventory restoration.
-- Transaction rollback.
-- Retry behavior.
-- Consumer event contracts.
-- Isolation between orders.
-
-The reference checks detect all nine currently seeded mutations.
-
-This demonstrates the sensitivity of the fixture's tests, not independently measured AI defect-discovery performance.
-
----
-
-### 18.3 Competitive evaluation
+### 18.2 Competitive evaluation
 
 DevFlow also provides offline worksheet generation and externally observed trial evaluation.
 

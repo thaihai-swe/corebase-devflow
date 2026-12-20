@@ -12,7 +12,7 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/engineering/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
 4. Check commands, exits, logs and revisions for drift. Predict a defect before reading tests; test a real boundary and negative control. Flag surviving defects or missing evidence.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
-6. Write `verification-report.md` FIRST (task_id, Verdict, both axes). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
+6. Write `verification-report.md` first (`task-workflow.md` → `Verification report contract` for row and revision rules). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
 7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
 ## Decision rules and boundaries
@@ -29,4 +29,4 @@ Write `artifacts/work/{work-id-and-name}/verification-report.md`. No ledger: emb
 - [ ] Axis 1 (spec) and Axis 2 (engineering) assessed separately with observed evidence.
 - [ ] Every `PASS` cites cmd, exit code, UTC time, env, rev, and evidence path.
 - [ ] Report written before `task verify --from-report`; distinct evaluator; stale/missing never `PASS`.
-- [ ] Approval stays `NOT_APPROVED`; apply shared completion checks.
+- [ ] Approval stays `NOT_APPROVED`.

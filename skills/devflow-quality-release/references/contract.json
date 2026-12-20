@@ -80,6 +80,5 @@
       "necessity": "conditional",
       "condition": "when selected release scope includes a named milestone closure assessment with its plan and integration evidence available"
     }
-  ],
-  "handoff": {}
+  ]
 }

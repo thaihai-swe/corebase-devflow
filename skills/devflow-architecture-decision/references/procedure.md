@@ -28,4 +28,4 @@ Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{w
 - [ ] At least two feasible alternatives (or documented one-option constraint) evaluated.
 - [ ] Consequences, reversibility, and migration impact are explicit.
 - [ ] Prior accepted ADRs preserved with supersession links, never overwritten.
-- [ ] Proposal/approval state and authority are recorded accurately; apply shared completion checks.
+- [ ] Proposal/approval state and authority are recorded accurately.

@@ -27,4 +27,4 @@ Populate `templates/milestone-plan.md` (and `templates/milestone-requirements.md
 - [ ] Selected milestone, sources, and readiness evidence recorded with revisions.
 - [ ] Independent work IDs and canonical paths preserved; proposed work marked `PROPOSED` / `NOT_CREATED`.
 - [ ] Optional `milestone-requirements.md` applicability recorded and kept under `artifacts/milestones/`.
-- [ ] Cross-work integration gates and expected evidence explicit; no fabricated tests or approvals; apply shared completion checks.
+- [ ] Cross-work integration gates and expected evidence explicit; no fabricated tests or approvals.

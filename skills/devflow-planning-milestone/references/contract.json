@@ -58,6 +58,5 @@
       "necessity": "conditional",
       "condition": "when separate local milestone requirement allocation is useful for the selected milestone"
     }
-  ],
-  "handoff": {}
+  ]
 }

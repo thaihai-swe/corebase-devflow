@@ -291,7 +291,7 @@
     {
       "requirement_id": "DF-VAL-03",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; tests/test_adaptive.py: test_reference_mutations; partial proxy, semantic two-axis review unverified",
+      "verification": "tests/test_extended_coverage.py: test_e2_apply_delta_archive_init_doctor_check_all_and_empty_evidence; tests/test_tasks.py: test_full_json_task_lifecycle_and_stale_reasons; partial proxy, semantic two-axis review unverified",
       "verification_kind": "offline-proxy",
       "limitations": "Offline structural fixtures; neither semantic correctness nor observed model-token improvements proven. Verification describes available methods, not a guarantee of execution or complete coverage."
     },

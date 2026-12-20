@@ -10,7 +10,8 @@ import time
 from collections import deque
 from pathlib import Path
 
-from ..common import bounded_command, load_project_paths, resolve_task_file, valid_identifier
+from ..commands import bounded_command
+from ..common import load_project_paths, resolve_task_file, valid_identifier
 from ..context.formatters import present
 from ..context.sources import git_snapshot, read_source, reference, safe_file
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry

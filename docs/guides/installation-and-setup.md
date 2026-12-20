@@ -39,7 +39,7 @@ Skills install into `<host>/skills/`. Shared contracts, the stdlib runtime packa
 
 - `.corebase-devflow/manifest.json` records SHA-256 hashes for each registered host and the shared runtime. Unowned or locally modified managed files block upgrades and uninstall instead of being overwritten.
 - `.corebase-devflow/VERSION` stores the installed kit version (`corebase-devflow doctor` displays it).
-- `.corebase-devflow/.gitignore` ignores machine-local overrides (`.corebase-devflow/local.json`) so developer preferences never leak into Git.
+- `.corebase-devflow/.gitignore` keeps historical `local.json` files ignored. The runtime no longer reads these preferences.
 - `.corebase-devflow/paths.json` (optional, committed) overrides default `docs/` and `artifacts/` directories for monorepos or custom layouts.
 - Uninstalling one host preserves `.corebase-devflow/` while another registered host remains installed.
 - Apply, upgrade, and uninstall share a per-project OS lock. The empty `.corebase-devflow/.devflow-install.lock` file stays after the last uninstall so waiting installers use the same lock. The OS releases the lock when the installer exits.

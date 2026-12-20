@@ -29,4 +29,4 @@ Write `docs/knowledge/lessons/{work_id}.md` from `templates/knowledge-record.md`
 - [ ] Every claim and `(Cue, Lesson, Evidence)` cites a canonical source with freshness and OKF frontmatter (`type: KnowledgeRecord`, `sources`).
 - [ ] Domain vs. invariant scope, standard applicability, and glossary bounded context are explicit.
 - [ ] `docs/knowledge/index.md` updated; conflicts and supersession pointers preserved.
-- [ ] Unreviewed notes not promoted into policy; apply shared completion checks.
+- [ ] Unreviewed notes not promoted into policy.

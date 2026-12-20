@@ -55,8 +55,6 @@ PROVIDER_GUIDES = {
 def provider_choices(value):
     if not isinstance(value, str):
         raise ValueError('Expected tool provider names')
-    if value == 'both':  # Pre-multiselect preference
-        return ['gitnexus', 'context-mode']
     names = list(dict.fromkeys(part.strip() for part in value.split(',')))
     if any(name not in PROVIDER_GUIDES for name in names) or ('native' in names and len(names) > 1):
         raise ValueError('Choose native alone or a comma-separated list of gitnexus, context-mode, open-code-review')
@@ -188,6 +186,8 @@ def load_state(root: Path) -> dict:
                 or not set(record).issubset({'files', 'host_policy', 'provider_guide'})
                 or ('host_policy' in record and not isinstance(record['host_policy'], bool))):
             raise ValueError('Malformed host entry')
+        if record.get('provider_guide') == 'both':  # Pre-multiselect manifests
+            record['provider_guide'] = 'gitnexus,context-mode'
         provider_choices(record.get('provider_guide', 'native'))
         validate_hashmap(root, record['files'], host)
     return data
@@ -680,7 +680,6 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     for name in ('apply', 'upgrade', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
-    parser.add_argument('--init', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--docs', choices=('full', 'foundation', 'applicable'), help='Project documents (default: full on first install)')
     parser.add_argument('--topic', choices=TOPICS, action='append', default=[], help='Repeat for each applicable documentation area')
     parser.add_argument('--provider-guide', help='Guidance only: native or comma-separated gitnexus,context-mode,open-code-review')
@@ -688,7 +687,7 @@ def main() -> None:
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
     parser.set_defaults(host_policy=None)
     a = parser.parse_args()
-    configured = any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic or a.init
+    configured = any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic
     if a.interactive and configured:
         parser.error('Use --interactive with --target only; choose the remaining options in the menu')
     try:

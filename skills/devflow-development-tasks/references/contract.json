@@ -51,6 +51,5 @@
       "owner": "devflow-development-tasks",
       "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json"
     }
-  ],
-  "handoff": {}
+  ]
 }

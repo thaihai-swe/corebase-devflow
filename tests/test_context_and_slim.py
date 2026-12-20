@@ -98,6 +98,7 @@ class ContextAndSlimTests(unittest.TestCase):
             self.assertIn('complete=false', partial['raw'])
 
     def test_legacy_context_aliases_are_removed(self):
+        self.assertEqual(run_ctx(['get', '--file', 'AGENTS.md', '--short-hash'])[0], 2)
         for legacy in ('plan', 'sources', 'symbol', 'inspect', 'resume', 'reuse-auto', 'handoff-create', 'prompt-layout'):
             rc, _ = run_ctx([legacy, '--project', str(ROOT)])
             self.assertEqual(rc, 2, f'Legacy context alias {legacy} must be rejected')
@@ -123,6 +124,25 @@ class ContextAndSlimTests(unittest.TestCase):
             self.assertIn('closest_headings=', miss['raw'])
             self.assertIn('Authentication Flow', miss['raw'])
 
+    def test_single_python_definition_uses_spare_budget_without_crossing_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'sample.py'
+            args = ['get', '--project', tmp, '--file', source.name, '--symbol', 'target']
+            source.write_text('def target():\n' + '    pass\n' * 30 + '    return 42\nother = 1\n')
+            rc, result = run_ctx(args)
+            self.assertEqual(rc, 0, result)
+            self.assertIn('return 42', result['raw'])
+            self.assertNotIn('other =', result['raw'])
+            for limit in (['--max-lines', '25'], ['--budget', 'scope']):
+                rc, result = run_ctx(args + limit)
+                self.assertEqual(rc, 3, result)
+                self.assertIn('continuation', result['raw'])
+                self.assertNotIn('return 42', result['raw'])
+            source.write_text('def target():\n' + '    pass\n' * 80)
+            rc, result = run_ctx(args)
+            self.assertEqual(rc, 3, result)
+            self.assertIn('continuation', result['raw'])
+
     def test_symbol_with_imports_multi_section_and_slim_short_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
@@ -138,7 +158,7 @@ class ContextAndSlimTests(unittest.TestCase):
             # Slim plain-text envelope with short-hash and local imports
             rc, sym_slim = run_ctx([
                 'get', '--project', tmp, '--file', 'src/service.py', '--symbol', 'handle',
-                '--with-imports', '--format', 'slim', '--short-hash',
+                '--with-imports', '--format', 'slim',
             ])
             self.assertEqual(rc, 0, sym_slim)
             self.assertIn('# devflow-slim', sym_slim['raw'])

@@ -292,6 +292,10 @@ def _dry_run_skill(root: Path, skill: str) -> dict:
                 'semantic_review': 'NOT_EVALUATED',
             })
 
+    return _skill_summary(skill, contract, results)
+
+
+def _skill_summary(skill: str, contract: dict, results: list) -> dict:
     passed = sum(r['status'] == 'PASS' for r in results)
     return {
         'skill': skill,
@@ -350,15 +354,7 @@ def _live_run_skill(root: Path, skill: str, runner: str, timeout: int) -> dict:
                     'semantic_review': 'NOT_EVALUATED',
                 }
             results.append(outcome)
-    passed = sum(r['status'] == 'PASS' for r in results)
-    return {
-        'skill': skill,
-        'tool_profile': contract['tool_profile'],
-        'scenarios_total': len(results),
-        'scenarios_passed': passed,
-        'status': 'PASS' if passed == len(results) else 'FAIL',
-        'results': results,
-    }
+    return _skill_summary(skill, contract, results)
 
 
 def run_evals(root: Path, mode: str = 'dry-run', skills: list[str] | None = None,

@@ -29,4 +29,4 @@ Populate `templates/product-requirements.md` at `docs/product/product-definition
 - [ ] Functional requirements have observable acceptance evidence; NFRs have conditions, metrics, or explicit `TBD`.
 - [ ] Capabilities and user journeys link to stable requirement IDs.
 - [ ] Product baseline never silently supersedes an approved SRS.
-- [ ] Approval state is honest; apply shared completion checks.
+- [ ] Approval state is honest.

@@ -136,7 +136,7 @@ class OkfTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)
@@ -230,7 +230,7 @@ class OkfTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             inst = subprocess.run(
-                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply', '--init'],
+                [sys.executable, str(ROOT / 'tools/install_skills.py'), '--target', tmp, '--host', 'codex', '--apply'],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(inst.returncode, 0, inst.stderr or inst.stdout)

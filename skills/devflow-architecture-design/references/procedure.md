@@ -27,4 +27,4 @@ Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (
 - [ ] NFRs and major components map to explicit evidence or decisions.
 - [ ] Trust zones, interfaces, state/data owners, and failure paths are specified.
 - [ ] Consequential tradeoffs identify alternatives and unresolved decisions.
-- [ ] Proposed architecture is never described as approved or already implemented; apply shared completion checks.
+- [ ] Proposed architecture is never described as approved or already implemented.

@@ -7,7 +7,7 @@ import time
 
 from ..common import bounded_json, kit_root, runtime_project_root
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
-from ..limits import DEFAULT_CONTEXT_LIMITS
+from ..limits import CONTEXT_LIMIT_BOUNDS, DEFAULT_CONTEXT_LIMITS, MAX_EXCERPT_BYTES
 from ..validators.artifacts import check_work_artifacts
 from ..validators.contracts import load_contract
 from .assembly import assemble_context, material_plan, save_seen
@@ -59,7 +59,6 @@ def main(argv=None) -> int:
         if name in ('get', 'assemble'):
             p.add_argument('--budget', choices=['auto', *BUDGETS], help='Select a bounded operation profile')
             p.add_argument('--format', choices=('slim', 'json'), help='Slim by default; JSON for automation')
-            p.add_argument('--short-hash', action='store_true', help=argparse.SUPPRESS)
             p.add_argument('--full-hash', action='store_true', help='Display full 64-char SHA-256 digest in slim output')
             p.add_argument('--max-lines', type=int, default=None)
             p.add_argument('--max-sources', type=int, default=None)
@@ -175,6 +174,14 @@ def main(argv=None) -> int:
                 line_count = args.lines if args.lines is not None else options['max_excerpt_lines']
                 result = inspect_excerpt(args.project, args.file, args.start_line, line_count)
             else:
+                # A single Python definition has an AST end, not a heuristic window.
+                # Spend the available excerpt budget only when no tighter limit applies.
+                if (args.file and args.file.lower().endswith('.py') and len(args.symbol or ()) == 1
+                        and not (args.id or args.heading or args.section or args.policy)
+                        and args.max_lines is None and args.lines is None
+                        and options['max_context_bytes'] >= MAX_EXCERPT_BYTES
+                        and maximum >= 2 * MAX_EXCERPT_BYTES):
+                    options['max_excerpt_lines'] = CONTEXT_LIMIT_BOUNDS['max_excerpt_lines'][1]
                 result = direct_sources(args.kit, args.project, args.file, args.policy,
                                         args.id, args.heading, options, symbols=args.symbol,
                                         sections=args.section, with_imports=args.with_imports)

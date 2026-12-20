@@ -120,19 +120,6 @@ def load_project_paths(root: Path | str) -> dict:
     return defaults
 
 
-def load_local_settings(root: Path | str) -> dict:
-    """Read optional gitignored .corebase-devflow/local.json machine-local preferences."""
-    base = Path(root).resolve()
-    cfg = base / '.corebase-devflow' / 'local.json'
-    if not cfg.is_file() or cfg.is_symlink():
-        return {}
-    try:
-        data = bounded_json(cfg, 16_384)
-        return data if isinstance(data, dict) else {}
-    except (ValueError, OSError):
-        return {}
-
-
 def parse_frontmatter(content: str) -> dict:
     """Parse leading YAML 1.2 subset frontmatter (flat scalars, lists, and nested OKF mappings)."""
     from .frontmatter import parse_yaml_frontmatter

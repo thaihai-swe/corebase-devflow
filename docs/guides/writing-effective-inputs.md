@@ -4,7 +4,7 @@ Give the agent a source, an observable change, a boundary and a stopping point. 
 
 **Too broad:** “Fix checkout.”
 
-**Investigate:** “In the local orders fixture, a repeat cancellation appears to change inventory twice. Compare stock before and after both calls. Reproduce first; report the failing assertion and stop before editing.”
+**Investigate:** “In our test environment, a repeat cancellation appears to change inventory twice. Compare stock before and after both calls. Reproduce first; report the failing assertion and stop before editing.”
 
 **Specify:** “For paid cancellations, use the refund policy at the supplied revision. Keep the existing response shape. Ask the owner about expired orders. Draft criteria only.”
 

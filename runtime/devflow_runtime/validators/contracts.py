@@ -14,7 +14,6 @@ from ..common import (
     bounded_read,
     json_object,
     kit_root,
-    parse_frontmatter,
     project_file,
     shared_dir,
     validate_structure,
@@ -77,8 +76,9 @@ def hydrate_contract(contract: dict) -> dict:
         if 'required' not in ctx and isinstance(hydrated.get('inputs'), list):
             ctx['required'] = [i['id'] for i in hydrated['inputs'] if isinstance(i, dict) and i.get('necessity') == 'required' and isinstance(i.get('id'), str)]
         hydrated['context'] = ctx
-    handoff = dict(hydrated.get('handoff') or {}) if isinstance(hydrated.get('handoff'), dict) else hydrated.get('handoff')
+    handoff = hydrated.get('handoff', {})
     if isinstance(handoff, dict):
+        handoff = dict(handoff)
         for key, default in CONTRACT_DEFAULTS['handoff'].items():
             if key not in handoff:
                 handoff[key] = list(default) if isinstance(default, list) else default
@@ -260,7 +260,7 @@ def check_handoff_graph(contracts: dict[str, dict]) -> list[str]:
     failures = []
     produced_outputs = {out['id'] for c in contracts.values() for out in c['outputs']}
     for skill, contract in sorted(contracts.items()):
-        for nxt in contract['handoff'].get('suggested_next', []):
+        for nxt in contract.get('handoff', {}).get('suggested_next', []):
             if nxt not in contracts:
                 failures.append(f'{skill}: suggested_next points to unknown skill {nxt}')
                 continue
@@ -379,8 +379,6 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 failures.append(skill + ': routine next-skill recommendation in entry')
             if '.corebase-devflow/shared/policies/core-protocol.md' not in skill_text:
                 failures.append(skill + ': missing shared core-protocol reference')
-            if 'references/contract.json' not in skill_text:
-                failures.append(skill + ': SKILL.md must reference its contract')
         contract_file = folder / 'references/contract.json'
         if not contract_file.is_file():
             failures.append(skill + ': missing references/contract.json')
@@ -390,6 +388,8 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 errs = validate_contract(raw_contract, skill, _schema=schema)
                 failures.extend(errs)
                 if not errs:
+                    if skill_file.is_file() and raw_contract['entry_command'] not in skill_text:
+                        failures.append(skill + ': entry command missing from SKILL.md')
                     contracts[skill] = hydrate_contract(raw_contract)
             except (ValueError, UnicodeError) as exc:
                 failures.append(skill + ': invalid contract JSON: ' + str(exc))

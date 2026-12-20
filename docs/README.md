@@ -15,7 +15,7 @@
 | Implement and check | [Execution](guides/reliable-execution.md) · [Verification](guides/engineering-assurance.md) · [Recovery](guides/session-management.md) |
 | Find an example | [Engineering cookbook](examples/README.md) · [Playbook](guides/workflows.md) · [Workshop](guides/workshop.md) |
 | Introduce DevFlow to a team | [Onboarding](guides/onboarding.md) · [Team adoption](guides/team-adoption.md) |
-| Evaluate results | [Comparison](guides/what-makes-devflow-different.md) · [Reference checks](specs/reference-evaluation.md) · [Live pilot](guides/live-pilot-evaluation.md) |
+| Evaluate results | [Comparison](guides/what-makes-devflow-different.md) · [Pilot scenarios](specs/reference-evaluation.md) · [Live pilot](guides/live-pilot-evaluation.md) |
 
 Kit documentation is not installed into adopter projects.
 

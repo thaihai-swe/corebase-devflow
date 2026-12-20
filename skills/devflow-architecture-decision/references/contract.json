@@ -50,6 +50,5 @@
       "owner": "devflow-architecture-decision",
       "default_path": "docs/architecture/decisions/{work_id}.md"
     }
-  ],
-  "handoff": {}
+  ]
 }

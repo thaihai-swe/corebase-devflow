@@ -16,7 +16,7 @@ tags: []
 - Edit scope (`domain | invariant`): domain
 
 ## Source-backed findings
-For local drift checks, populate frontmatter `sources` with `path` (project-relative) and `sha256` (`sha256:` plus the observed hash) per source.
+Drift checks: each frontmatter `sources` entry needs project-relative `path` and observed `sha256` (`sha256:` prefix).
 | Finding ID | Claim | Canonical source + revision | Freshness |
 |---|---|---|---|
 
@@ -25,7 +25,7 @@ For local drift checks, populate frontmatter `sources` with `path` (project-rela
 |---|---|---|---|---|
 
 ## Correction follow-up
-- On subsequent applicable work, inspect the source again. Record one opportunity per reviewed change and one repeat if the same defect recurred, with evidence references. Zero opportunities is not success. Return recurrence or drift to the owner for reassessment.
+- Reinspect applicable sources. Count one opportunity per reviewed change, one repeat if the defect recurs. Cite evidence; zero opportunities is not success. Escalate recurrence or drift to the owner.
 Optional for reusable corrections. Scope is a project-relative file or directory ending in `/`. Counts are observed, not estimated.
 
 | Cue | Scope | Proposed prevention | Owner | Repeats | Opportunities |

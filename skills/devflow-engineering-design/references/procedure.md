@@ -21,7 +21,7 @@ For interface changes trace producer and consumers; plan compatibility checks an
 
 ## Output and handoff
 
-Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Handoff: interfaces, ADRs. `context handoff --create --validate --work-id ID --skill devflow-engineering-design`.
+Complete the design. Handoff: interfaces, ADRs. `context handoff --create --validate --work-id ID --skill devflow-engineering-design`.
 
 ## Acceptance checklist
 
@@ -29,4 +29,3 @@ Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/t
 - [ ] Design-to-AC mapping covers all in-scope behavior or records blockers.
 - [ ] Existing source signatures are verified (`OBSERVED`) rather than assumed.
 - [ ] `promote_to_adr` is explicitly evaluated (`true` or `false`); negative/security/recovery seams are defined.
-- [ ] Apply shared completion checks.

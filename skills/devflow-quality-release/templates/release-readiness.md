@@ -23,7 +23,7 @@ owner_skill: devflow-quality-release
 |---|---|---|---|
 
 ## Operational evidence
-Record the candidate/environment and cite original evidence. For migration and incidents only, `NOT_APPLICABLE` requires a reason. Post-release rows remain `NOT_RUN` until external observations are available. Reconcile changed behavior with the specification owner and link follow-up work. Do not deploy.
+Cite candidate, environment and original evidence. `NOT_APPLICABLE` only for migration/incidents, with reason. Post-release: `NOT_RUN` until externally observed. Reconcile changes with the specification owner; link follow-up work. Never deploy.
 
 | Gate | Owner | Evidence or reason | Outcome |
 |---|---|---|---|

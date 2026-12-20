@@ -10,7 +10,7 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 | Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |
 | Adopter project layout & artifacts | [Artifacts & adopter layout](../reference/artifacts.md) |
 
-See [reference evaluation](reference-evaluation.md) for the orders fixture prerequisites, upstream comparisons and scenario rubrics.
+See [reference evaluation](reference-evaluation.md) for upstream comparisons and pilot rubrics.
 
 ## Verify changes
 
