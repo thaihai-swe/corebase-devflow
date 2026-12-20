@@ -17,6 +17,8 @@ from devflow_runtime.workflow.living_specs import preview as delta_preview  # no
 
 
 def run_mod(mod: str, argv):
+    if mod == 'devflow_runtime.validators.check_cli' and '--format' not in argv:
+        argv = ['--format', 'json', *argv]
     run = subprocess.run(
         [sys.executable, '-m', mod, *argv],
         env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
@@ -50,9 +52,9 @@ class WorkflowAndCheckTests(unittest.TestCase):
     def test_slim_route_keeps_risk_and_authority_boundaries(self):
         module = 'devflow_runtime.workflow.cli'
         args = ['route', '--intent', 'fix', '--signal', 'localized', '--risk', 'billing']
-        rc, full = run_mod(module, args)
+        rc, full = run_mod(module, args + ['--format', 'json'])
         self.assertEqual(rc, 0)
-        rc, slim = run_mod(module, args + ['--format', 'slim'])
+        rc, slim = run_mod(module, args)
         self.assertEqual(rc, 0, slim)
         self.assertIn(full['safeguards']['billing'], slim['raw'])
         self.assertIn('No approval', slim['raw'])
@@ -61,7 +63,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
 
     def test_route_combines_safeguards_without_prescribing_a_sequence(self):
         module = 'devflow_runtime.workflow.cli'
-        rc, result = run_mod(module, ['route', '--intent', 'api', '--signal', 'unknown-cause',
+        rc, result = run_mod(module, ['route', '--format', 'json', '--intent', 'api', '--signal', 'unknown-cause',
                                       '--risk', 'billing', '--risk', 'security', '--risk', 'billing'])
         self.assertEqual(rc, 0, result)
         self.assertEqual(result['schema'], 'devflow-workflow-route')
@@ -87,6 +89,12 @@ class WorkflowAndCheckTests(unittest.TestCase):
             ])
             self.assertEqual(rc, 0, created)
             self.assertEqual(created['work_id'], 'BUG-001')
+            self.assertNotIn('next_manual_skill', created)
+            self.assertNotIn('suggested_command', created)
+            rc, status = run_mod('devflow_runtime.workflow.cli', ['status', '--project', tmp])
+            self.assertEqual(rc, 0, status)
+            self.assertIn('# workflow-status', status['raw'])
+            self.assertNotIn('Manual action:', status['raw'])
 
             # Write requirements.md before recording stage omissions
             req = p / 'artifacts/work/BUG-001-off-by-one/requirements.md'

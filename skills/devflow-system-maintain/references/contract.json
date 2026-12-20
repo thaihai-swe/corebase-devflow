@@ -51,7 +51,5 @@
       "default_path": "docs/project/maintenance/{work_id}/skill-diagnostics.md"
     }
   ],
-  "handoff": {
-    "suggested_next": []
-  }
+  "handoff": {}
 }

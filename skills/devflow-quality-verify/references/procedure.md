@@ -7,8 +7,8 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 ## Work method
 
 1. Use `workflow status --work-id ID --engineering` to identify gaps, not as independent evidence.
-   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` scope review.
-2. **Axis 1 — Specification:** Verify accepted requirements/ACs match objective and constraints; map each AC to planned tests and observed evidence.
+   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` → `Scope review`.
+2. **Axis 1 — Specification:** Check accepted requirements against intent and constraints. Link ACs to test IDs and observed evidence paths; detail discrepancies, not copied logs.
 3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/engineering/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
 4. Check commands, exits, logs and revisions for drift. Predict a defect before reading tests; test a real boundary and negative control. Flag surviving defects or missing evidence.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
@@ -17,18 +17,16 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 
 ## Decision rules and boundaries
 
-- Never edit code, self-verify, grant approval, or update the ledger before writing `verification-report.md`.
-- **Red Flags (Reject):** "Infer PASS from code", "Reuse stale evidence", "Self-verify".
-- Good: `TEST-001 PASS (cmd: python3 -m unittest, exit 0, rev a1b2c3, evidence: evidence/t001.log); TEST-002 NOT_RUN -> Verdict: BLOCKED.`
-- Bad: `TEST-002 PASS` from code inspection without an execution receipt or revision.
+- Never edit code, self-verify, grant approval, infer PASS from source or reuse stale evidence. Write the report before updating the ledger.
+- Example: `TEST-001 PASS (python3 -m unittest, exit 0, rev a1b2c3, evidence/t001.log); TEST-002 NOT_RUN -> Verdict: BLOCKED.`
 
 ## Output and handoff
 
-Write `artifacts/work/{work-id-and-name}/verification-report.md`. No ledger: embed reviewed `workflow baseline --work-id ID --implementation PATH` block. Handoff: axes, AC gaps. `context handoff --create --validate --format slim --work-id ID --skill devflow-quality-verify`.
+Write `artifacts/work/{work-id-and-name}/verification-report.md`. No ledger: embed reviewed `workflow baseline --work-id ID --implementation PATH` block. Handoff: axes, AC gaps. `context handoff --create --validate --work-id ID --skill devflow-quality-verify`.
 
 ## Acceptance checklist
 
 - [ ] Axis 1 (spec) and Axis 2 (engineering) assessed separately with observed evidence.
 - [ ] Every `PASS` cites cmd, exit code, UTC time, env, rev, and evidence path.
 - [ ] Report written before `task verify --from-report`; distinct evaluator; stale/missing never `PASS`.
-- [ ] Approval stays `NOT_APPROVED`; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Approval stays `NOT_APPROVED`; apply shared completion checks.

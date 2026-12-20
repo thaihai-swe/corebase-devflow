@@ -45,7 +45,7 @@ Use the full `devflow-` skill name in the host. Discovery and slash-command beha
 
 ## Handoffs and evidence
 
-Each handoff should name the work item, source paths and revisions, output paths, decisions, assumptions, blockers, required approvals, and next skill. Use existing project paths where possible. Suggested default ownership is in [artifact-contracts.md](../../shared/policies/artifact-contracts.md).
+Each handoff should name the work item, source paths and revisions, output paths, decisions, assumptions, blockers and required approvals. Use existing project paths where possible. Suggested default ownership is in [artifact-contracts.md](../../shared/policies/artifact-contracts.md).
 
 Record actual commands, environment, result, and evidence. A planned check is not a test result. A generated report is not an approval. The project CI and authorized reviewers control acceptance. See [approvals and evidence](../../shared/policies/approvals-and-done.md#approvals-and-evidence-based-gates).
 

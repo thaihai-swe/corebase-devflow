@@ -19,7 +19,7 @@ CoreBase DevFlow ships a pure Python 3.9+ standard-library package (`runtime/dev
 
 ## Exit codes
 
-All CLI commands emit deterministic JSON (compact by default; `--human` for indented JSON) and use uniform exit codes:
+Slim is the default for context get/assemble and handoff create/resume, task show/list and individual task updates, workflow route/status/resume, check and OKF. Scripts needing full records must explicitly pass `--format json` on those commands. JSON-only operations (including source plans and traces), errors and artifact exports retain their own contracts. `task graph` returns structured data by default; `--format ascii` and `--format mermaid` are visualization exports specific to that command. Exit codes:
 - `0` — `OK` / `STRUCTURAL_PASS` (never implies human approval or semantic certification)
 - `1` — Runtime / validation / I/O / schema error (`DF_ERR_*` with `remediation`)
 - `2` — CLI argument / usage error (`argparse`)
@@ -44,9 +44,9 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 ### Context CLI (`context`)
 
 `context` exposes exactly four verbs:
-- `context get`: `--file PATH` (with `--outline`, `--heading`, `--id`, `--symbol [--with-imports]`, `--lines`), `--section path.md#Heading` (repeatable), `--policy NAME.md` (repeatable, with `--heading`), `--git-diff REF`, `--work-id ID --task-id T001`, `--work-id ID --evidence`, `--format json|compact|slim`, `--short-hash`.
-- `context assemble`: `--work-id ID --skill SKILL [--from-skill PREV] [--task-id T001] [--heading ROLE=H] [--source ROLE=PATH] [--not-applicable ROLE] [--max-context-bytes N] [--format json|compact|slim] [--short-hash] [--delta --session-id ID] [--check]`. Priority-ordered budgeting and auto-binding for `devflow-quality-verify`. Delta mode omits unchanged excerpts delivered under the same session ID. Use a new ID for a fresh session, host, or context reset. With no session ID, assembly returns full selected context. The disposable cache records emitted excerpts and never establishes a provider cache hit. `--check` appends structural work-check findings to the same response.
-- `context handoff`: `--create [--validate]`, `--compact-summary [--prompt]`, `--embed PATH --work-id ID --record FILE`, `--resume --record FILE`. Create/resume support `--format json|slim` (default JSON). On resume, optional `--work-id` and `--skill` constrain the record identity. Supply `--source-plan FILE` at creation for matching material sources. `--no-write` skips cache persistence. `--validate` findings describe this invocation, not the stored receipt. Both views report review-required exit 3 for stale references, absent source lists in automatic receipts or incomplete output. A review-required exit after creation may follow a successful cache write. Inspect read-only before retrying.
+- `context get`: `--file PATH` (with `--outline`, `--heading`, `--id`, `--symbol [--with-imports]`, `--lines`), `--section path.md#Heading` (repeatable), `--policy NAME.md` (repeatable, with `--heading`), `--git-diff REF`, `--work-id ID --task-id T001`, `--work-id ID --task-id T001 --evidence`, `--format slim|json`, `--full-hash`.
+- `context assemble`: `--work-id ID --skill SKILL [--from-skill PREV] [--task-id T001] [--heading ROLE=H] [--source ROLE=PATH] [--not-applicable ROLE] [--max-context-bytes N] [--format slim|json] [--full-hash] [--delta --session-id ID] [--check]`. Priority-ordered budgeting and auto-binding for `devflow-quality-verify`. Delta mode omits unchanged excerpts delivered under the same session ID. Use a new ID for a fresh session, host, or context reset. With no session ID, assembly returns full selected context. The disposable cache records emitted excerpts and never establishes a provider cache hit. `--check` appends structural work-check findings to the same response.
+- `context handoff`: `--create [--validate]`, `--compact-summary [--prompt]`, `--embed PATH --work-id ID --record FILE`, `--resume --record FILE`. Create/resume default to slim. On resume, optional `--work-id` and `--skill` constrain the record identity. Supply `--source-plan FILE` at creation for matching material sources. `--no-write` skips cache persistence. `--validate` findings describe this invocation, not the stored receipt. Both views report review-required exit 3 for stale references, absent source lists in automatic receipts or incomplete output. A review-required exit after creation may follow a successful cache write. Inspect read-only before retrying.
 - `context metrics`: `--selection FILE` (selected excerpt bytes & validated `host_telemetry`).
 
 ### Measurement and normalized cache accounting
@@ -63,7 +63,11 @@ Put options after the operation. Use `workflow OPERATION --help` for its options
 
 `next`, `status` items and `close-check` expose `applicability`: `PRESENT` records presence only, `OMITTED` requires a sourced declaration, `UNRESOLVED` needs a decision or content, and `REVIEW_REQUIRED` signals a status or approval issue. Requirements need accepted/approved status and recorded approval before implementation advice. This is not authorization. Task execution, verification freshness and human decisions remain separate. After verification `recommended_next_manual_skill` and `suggested_command` may be null. Release assessment requires explicit intent.
 
-Use `workflow resume --work-id ID --format slim` for continuation or `--prompt` for a fresh-session request. Prefer JSON for automation and slim for reading; compact remains compatible. `context assemble --reuse-session ID` replaces the three shared delta options for an uninterrupted session only. Never reuse after compaction or for independent review.
+Use `workflow resume --work-id ID --format slim` for continuation or `--prompt` for a fresh-session request. The old `--format compact` and `local.json` format override are retired. `context assemble --reuse-session ID` replaces the three shared delta options for an uninterrupted session only. Never reuse after compaction or for independent review.
+
+`task start|progress|check|finish|block|verify` accept `--format slim` before the command separator `--`. These updates emit a small JSON object: action, work/task IDs, plan approval, execution and verification states, check count, current full `expected` and applicable blockers or stale reasons. `check` includes only the selected check’s ID, result, exit code, revision and evidence path. `UPDATED` means the record was processed, **not** that a check passed. Inspect `check.result` and `check.exit_code`. Use `task show T001 --work-id ID --history --format json` for full records. Do not repeat a mutation to obtain more detail.
+
+Reuse `expected` from the latest observation or update of the same ledger. On conflict or interruption reload current state, inspect side effects and reassess before retrying. These options do not grant permission or bypass validation.
 
 ### Unified verification & workflow commands
 
@@ -77,7 +81,7 @@ corebase-devflow workflow route --intent feature --risk security
 corebase-devflow workflow next --work-id FEAT-001
 corebase-devflow check --work-id FEAT-001
 corebase-devflow task approve --work-id FEAT-001 --actor "Jane Doe" --note "Reviewed" --expected DIGEST
-corebase-devflow task check T001 --work-id FEAT-001 --expected DIGEST --authorization auth.json --run -- python3 -m unittest
+corebase-devflow task check T001 --work-id FEAT-001 --expected DIGEST --authorization auth.json --format slim --run -- python3 -m unittest
 corebase-devflow task authorize --work-id FEAT-001 --task-id T001 --skill devflow-quality-verify --actor Reviewer --note "Independent review"
 # Use the returned authorization_path instead of auth.json.
 corebase-devflow task verify T001 --work-id FEAT-001 --from-report --result passed --evidence evidence/CHECK.log --expected DIGEST --authorization auth.json
@@ -126,9 +130,9 @@ DevFlow uses one kit version. JSON format names and slim headers no longer have 
 
 - `workflow inventory [--project DIR]` reports `observed` marker paths, `unknown` unsafe/unavailable paths and `not_observed` categories. This is a shallow inventory, not a command detector or approval.
 - `workflow status` and `resume` use `devflow-workspace-status`. Use `applicability` instead of the former `stages` presence flags. Check `delivery_status` and blockers for verification, not file presence.
-- Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. `--format compact`, `--short-hash`, `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
+- Use `workflow resume --prompt --work-id ID` for fresh sessions. Legacy `context handoff --compact-summary` uses the same assessment and may now return 3 for unresolved approvals. `--short-hash`, `--delta`, `--session-id` and `--shared-delta` are deprecated but accepted. Prefer JSON or slim (`--full-hash` if needed). Legacy skill-only delta is narrower than `--reuse-session`; do not enable cross-skill reuse without intact context.
 - Optional `workflow route` returns `devflow-workflow-route`. See [workflow routing](workflow-routing.md) for new requests versus `--work-id` continuation, nullable `first_skill`, safeguards and recovery. There is no `--inspect`, assurance label, omission advice or future skill list. [Inspect sources separately](workflow-routing.md#inspect-relevant-sources).
-- `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. Slim responses over 8 KiB request JSON rather than silently clipping. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
+- `workflow resume --work-id ID [--format slim]` projects a single current work item, Git revision/tree state, recorded check counts (not a fresh verdict), issues, live delta status, start receipt checks, recovery findings and ledger `expected` when available. Readiness is structural; permission is verified again at mutation. Review findings can return exit 3. If the summary exceeds 8 KiB, resume returns `REVIEW_REQUIRED` rather than clipping. Retrieve the full record with `workflow resume --work-id ID --format json`. Inspect the [recovery table](../guides/adaptive-work.md#continue-safely).
 
 ### Specification readiness and planning coverage
 
@@ -151,7 +155,7 @@ Blocking findings return exit 3. A structural pass does not establish business c
 
 `task parallel-ready --work-id ID` lists dependency-ready pending tasks, excluding equal or nested targets shared with other candidates or active work. It conservatively folds case. Exit 3 indicates conflicts or blockers. Missing approval or interrupted writes suppress suggestions. It does not reserve files, inspect undocumented shared state or grant execution permission. Check contract, migration, generated-file and cross-work collisions separately.
 
-`workflow status --work-id ID --format slim` shows plan approval, overlap count, eligible pending tasks, next manual skill and fresh passing verification across **ledger-mapped** ACs only. A criterion counts only when every linked task has fresh passing verification. Use JSON for conflict details and `workflow resume` before continuing interrupted work.
+`workflow status --work-id ID --format slim` shows plan approval, overlap count, eligible pending tasks and fresh passing verification across **ledger-mapped** ACs only. A criterion counts only when every linked task has fresh passing verification. Use JSON for conflict details and `workflow resume` before continuing interrupted work.
 
 ### Operational review
 

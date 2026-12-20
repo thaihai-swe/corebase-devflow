@@ -1,7 +1,7 @@
 {
   "skill": "devflow-product-define",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/product/discovery.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/index.md --outline",
   "inputs": [
     {
       "id": "product_intent",
@@ -59,10 +59,5 @@
       "condition": "when the user explicitly requests an applicable project-wide requirements baseline; reconcile existing canonical authority and preserve established requirement IDs"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-architecture-design",
-      "devflow-planning-roadmap"
-    ]
-  }
+  "handoff": {}
 }

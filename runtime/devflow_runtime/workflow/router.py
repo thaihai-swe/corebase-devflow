@@ -80,7 +80,7 @@ def route(*, risk_flags=(), signals=(), intent=None, project='.', work_id=None) 
             manual = 'devflow-engineering-investigate'
             item.update(recommended_next_manual_skill=manual, action_task_id=None,
                         suggested_command=None, reason=SIGNALS['unknown-cause'])
-        prompt, truncated = continuation_prompt(current)
+        prompt, truncated = continuation_prompt(current, routing=True)
         result.update({key: item.get(key) for key in (
             'work_id', 'delivery_status', 'reason', 'blockers', 'recovery', 'task_issues',
             'recommended_next_manual_skill', 'action_task_id', 'suggested_command')})

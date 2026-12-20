@@ -36,10 +36,10 @@ class HandoffViews(unittest.TestCase):
         path = self.root / 'receipt.json'
         path.write_text(json.dumps(r))
         args = self.args + ['--resume', '--record', str(path)]
-        rc, data = run_ctx(args)
+        rc, data = run_ctx(args + ['--format', 'json'])
         self.assertEqual(rc, 3)
         self.assertEqual([row['observed_state'] for row in data['source_rechecks']], ['CURRENT_AS_CHECKED', 'CHANGED'])
-        rc, view = run_ctx(args + ['--format', 'slim'])
+        rc, view = run_ctx(args)
         self.assertEqual(rc, 3)
         self.assertIn('CHANGED "policy.md"', view['raw'])
         self.assertNotIn('original', view['raw'])
@@ -68,13 +68,13 @@ class HandoffViews(unittest.TestCase):
 
     def test_no_plan_no_write_and_validation_parity(self):
         args = self.args + ['--create', '--no-write']
-        rc, raw = run_ctx(args + ['--format', 'slim'])
+        rc, raw = run_ctx(args)
         self.assertEqual(rc, 0)
         self.assertIn('NOT_SUPPLIED', raw['raw'])
         self.assertIn('validation=NOT_RUN', raw['raw'])
         self.assertNotIn('cache=', raw['raw'])
         self.assertFalse((self.root / '.corebase-devflow/cache/handoffs').exists())
-        rc, data = run_ctx(args + ['--validate'])
+        rc, data = run_ctx(args + ['--validate', '--format', 'json'])
         slim_rc, slim = run_ctx(args + ['--validate', '--format', 'slim'])
         self.assertEqual(rc, slim_rc)
         for finding in data['validation_findings']:
@@ -115,5 +115,6 @@ class HandoffViews(unittest.TestCase):
             self.assertIn('Handoff:', output)
             if '--create' in output:
                 receipts += 1
-                self.assertIn('--validate --format slim', output)
+                self.assertIn('--create --validate', output)
+                self.assertNotIn('--format', output)
         self.assertEqual(receipts, 7)

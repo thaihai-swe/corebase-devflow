@@ -14,6 +14,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.validators.contracts import SKILL_INSTRUCTIONS, load_contract, shared_policy_paths
+from devflow_runtime.context.formatters import present
+from devflow_runtime.tasks.projections import mutation_summary
+
+
+# Fixture-only (bytes, optional tokenizer tokens); never truncate production output to fit.
+SLIM_BUDGETS = {
+    'start': (512, 150), 'progress': (512, 150), 'check': (768, 250),
+    'finish': (640, 200), 'verify': (768, 250), 'handoff': (512, 150),
+    'assemble': (2048, 600), 'verification_assembly': (4096, 1000), 'stale_summary': (1536, 400),
+}
+
+
+def _json_line(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
 
 
 def inventory(root: Path | str) -> dict:
@@ -42,13 +56,17 @@ def digest(path: Path) -> str:
 
 
 class InstalledFeature:
-    def __init__(self, kit: Path, project: Path, host: str):
+    def __init__(self, kit: Path, project: Path, host: str, encoder=None):
         self.kit = kit
         self.project = project
         self.env = dict(os.environ, PYTHON=sys.executable, PYTHONDONTWRITEBYTECODE='1')
         self.cli = str(project / '.corebase-devflow/bin/corebase-devflow')
-        self.cli_calls = 0
+        self.encoder = encoder
+        self.cli_transport = {}
         self.context_transport = {}
+        self.response_costs = []
+        self.comparison_transport = {}
+        self.expected = None
         self.scenario = 'standard'
         subprocess.run(['bash', str(kit / 'install.sh'), '--target', str(project), '--host', host, '--apply'],
                        capture_output=True, check=True, timeout=30, env=self.env)
@@ -60,28 +78,61 @@ class InstalledFeature:
         self.evidence = self.work / 'evidence'
         self.evidence.mkdir()
 
-    def invoke(self, *args, expected_exit: int = 0):
-        self.cli_calls += 1
-        run = subprocess.run([self.cli, *args], cwd=self.project, env=self.env, capture_output=True, timeout=30)
+    def record_output(self, stdout, comparison=False):
+        tokens = len(self.encoder.encode_ordinary(stdout.decode('utf-8'))) if self.encoder else None
+        for totals in ([self.cli_transport, self.comparison_transport] if comparison else [self.cli_transport]):
+            row = totals.setdefault(self.scenario, {'calls': 0, 'stdout_bytes': 0,
+                                                    'stdout_tokens': 0 if self.encoder else 'NOT_MEASURED'})
+            row['calls'] += 1
+            row['stdout_bytes'] += len(stdout)
+            if tokens is not None:
+                row['stdout_tokens'] += tokens
+
+    def compare_response(self, operation, full, slim):
+        # Same observation in both formats, never repeat a mutation for measurement.
+        row = {'operation': operation, 'full_bytes': len(full), 'slim_bytes': len(slim)}
+        if self.encoder:
+            row.update(full_tokens=len(self.encoder.encode_ordinary(full.decode())),
+                       slim_tokens=len(self.encoder.encode_ordinary(slim.decode())))
+        kind = 'verification_assembly' if operation.endswith('quality-verify:assemble') else operation.split(':')[-1]
+        byte_limit, token_limit = SLIM_BUDGETS[kind]
+        if (len(slim) >= len(full) or len(slim) > byte_limit or
+                (self.encoder and row['slim_tokens'] > token_limit)):
+            raise ValueError(f'Slim response regression: {row}; budget={SLIM_BUDGETS[kind]}')
+        self.response_costs.append(row)
+
+    def invoke(self, *args, expected_exit: int = 0, comparison=False):
+        # The fixture validates full records, independently of the agent-facing slim default.
+        machine = (args[0] in ('context', 'check') or
+                   args[0] == 'task' and args[1] in ('show', 'start', 'progress', 'check', 'finish', 'verify'))
+        index = 1 if args[0] == 'check' else 2
+        command = (*args[:index], '--format', 'json', *args[index:]) if machine and '--format' not in args else args
+        run = subprocess.run([self.cli, *command], cwd=self.project, env=self.env, capture_output=True, timeout=30)
         if run.returncode != expected_exit:
             diag = (run.stderr or run.stdout).decode('utf-8', errors='replace')
             raise ValueError(f'Fixture command {args}: exit {run.returncode}, expected {expected_exit}: {diag}')
+        self.record_output(run.stdout, comparison)
         if args[0] == 'context':
             key = self.scenario + ':' + args[1]
             item = self.context_transport.setdefault(key, {'calls': 0, 'stdout_bytes': 0})
             item['calls'] += 1
             item['stdout_bytes'] += len(run.stdout)
-        return json.loads(run.stdout), len(run.stdout)
+        result = json.loads(run.stdout)
+        if args[:2] in (('context', 'assemble'), ('context', 'handoff')) and '--format' not in args:
+            text = present(result, fmt='slim', short_hash=True)[1]
+            skill = args[args.index('--skill') + 1]
+            self.compare_response(self.scenario + ':' + skill + ':' + args[1], run.stdout, (text + '\n').encode())
+        return result, len(run.stdout)
 
     def handoff(self, skill: str) -> None:
         result, _ = self.invoke('context', 'handoff', '--create', '--skill', skill, '--work-id', self.work_id)
         if result['approval'] != 'NOT_INFERRED' or result['next_skill_auto_invoked']:
             raise ValueError('Fixture handoff crossed the approval or invocation boundary')
 
-    def assemble(self, skill: str, previous: str | None, *args, expected_exit: int = 0):
+    def assemble(self, skill: str, previous: str | None, *args, expected_exit: int = 0, comparison=False):
         source = ('--from-skill', previous) if previous else ()
         result, size = self.invoke('context', 'assemble', '--skill', skill, '--work-id', self.work_id,
-                                   *source, *args, expected_exit=expected_exit)
+                                   *source, *args, expected_exit=expected_exit, comparison=comparison)
         status = 'STRUCTURALLY_READY' if expected_exit == 0 else 'REVIEW_REQUIRED'
         if result['work_id'] != self.work_id or result['status'] != status:
             raise ValueError('Unexpected fixture assembly readiness')
@@ -89,10 +140,13 @@ class InstalledFeature:
 
     def change_task(self, action: str, auth: str | None, *args):
         task = () if action == 'approve' else ('T001',)
-        current, _ = self.invoke('task', 'validate', '--work-id', self.work_id)
         auth_args = ('--authorization', auth) if auth else ()
         result, _ = self.invoke('task', action, *task, '--work-id', self.work_id,
-                                '--expected', current['expected'], *auth_args, *args)
+                                '--expected', self.expected, *auth_args, *args)
+        self.expected = result['expected']
+        if task:
+            slim = mutation_summary(result['task'], action, result.get('check'))
+            self.compare_response('task:' + action, _json_line(result), _json_line(slim))
         return result
 
 
@@ -110,10 +164,10 @@ def plan_fixture(flow: InstalledFeature, criteria: list[str], skill: str) -> Non
     (flow.work / 'implementation-tasks.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
 
-def fixture(root: Path | str, host: str = 'codex') -> dict:
+def fixture(root: Path | str, host: str = 'codex', *, encoder=None) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         started = time.perf_counter()
-        flow = InstalledFeature(Path(root).resolve(), Path(folder).resolve(), host)
+        flow = InstalledFeature(Path(root).resolve(), Path(folder).resolve(), host, encoder)
         specify, design, tests, plan, implement, verify = (
             'devflow-' + stage for stage in (
                 'engineering-specify', 'engineering-design', 'engineering-tests',
@@ -131,10 +185,10 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         design_selectors = (*ac_heading, '--heading', 'work_requirements=Behavioral specification',
                             '--not-applicable', 'architecture_constraints', '--not-applicable', 'existing_code_and_tests')
         t0 = time.perf_counter()
-        fresh, fresh_bytes = flow.assemble(design, None, *design_selectors, '--format', 'compact')
+        fresh, fresh_bytes = flow.assemble(design, None, *design_selectors, '--format', 'json')
         fresh_elapsed = (time.perf_counter() - t0) * 1000
         t0 = time.perf_counter()
-        backed, backed_bytes = flow.assemble(design, specify, *design_selectors, '--format', 'compact')
+        backed, backed_bytes = flow.assemble(design, specify, *design_selectors, '--format', 'json', comparison=True)
         backed_elapsed = (time.perf_counter() - t0) * 1000
 
         def coverage(result):
@@ -146,17 +200,17 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         if coverage(fresh) != coverage(backed):
             raise ValueError('Fresh and receipt-backed content, digests, or blockers differ')
         for assembly in (fresh, backed):
-            assembled = '\n'.join(text for item in assembly['retrieval']['sources'] for _, text in item['excerpt']['lines'])
+            assembled = '\n'.join(line['text'] for item in assembly['retrieval']['sources'] for line in item['excerpt']['lines'])
             if required not in assembled:
                 raise ValueError('Assembly omitted required acceptance criteria')
         unresolved = design_selectors[:-2]
-        fresh_blocked, _ = flow.assemble(design, None, *unresolved, '--format', 'compact', expected_exit=3)
-        backed_blocked, _ = flow.assemble(design, specify, *unresolved, '--format', 'compact', expected_exit=3)
+        fresh_blocked, _ = flow.assemble(design, None, *unresolved, '--format', 'json', expected_exit=3, comparison=True)
+        backed_blocked, _ = flow.assemble(design, specify, *unresolved, '--format', 'json', expected_exit=3, comparison=True)
         if coverage(fresh_blocked) != coverage(backed_blocked):
             raise ValueError('Fresh and receipt-backed assembly disagree on unresolved scope')
         result, response_bytes = flow.invoke('context', 'get', '--file', flow.relative + '/requirements.md',
-                                             '--heading', 'Behavioral specification', '--format', 'compact')
-        selected = '\n'.join(text for _, text in result['sources'][0]['excerpt']['lines'])
+                                             '--heading', 'Behavioral specification', '--format', 'json', comparison=True)
+        selected = '\n'.join(line['text'] for line in result['sources'][0]['excerpt']['lines'])
         if result['status'] != 'RETRIEVED' or not result['mandatory_context_complete'] or required not in selected:
             raise ValueError('Required acceptance fragment not retrieved')
 
@@ -169,7 +223,8 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         flow.handoff(tests)
         flow.assemble(plan, tests, '--source', 'technical_design=' + design_path, '--not-applicable', 'existing_plan')
         plan_fixture(flow, criteria, plan)
-        flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id)
+        initial, _ = flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id)
+        flow.expected = initial['expected']
         execution = flow.invoke('task', 'authorize', '--work-id', flow.work_id, '--task-id', 'T001',
                                 '--skill', implement, '--actor', 'fixture-implementer', '--note', 'Fixture scope')[0]['authorization_path']
         review = flow.invoke('task', 'authorize', '--work-id', flow.work_id, '--task-id', 'T001',
@@ -179,15 +234,16 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         flow.handoff(plan)
         selection = ('--task-id', 'T001', '--objective', 'Implement clamp behavior',
                      '--source', 'relevant_design=' + design_path, '--not-applicable', 'quality_gates')
-        projected, json_bytes = flow.assemble(implement, plan, *selection)
-        flow.cli_calls += 1
+        projected, json_bytes = flow.assemble(implement, plan, *selection, comparison=True)
         slim = subprocess.check_output([flow.cli, 'context', 'assemble', '--skill', implement,
-                                        '--from-skill', plan, '--work-id', flow.work_id, *selection,
-                                        '--format', 'slim'], cwd=flow.project, env=flow.env, timeout=30)
+                                        '--from-skill', plan, '--work-id', flow.work_id, *selection],
+                                       cwd=flow.project, env=flow.env, timeout=30)
+        flow.record_output(slim)
         task_line = next(line for line in slim.decode().splitlines() if line.startswith('# task='))
         summary = json.loads(task_line[len('# task='):])
-        detail, detail_bytes = flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id)
-        if (summary['expected'] != detail['expected'] or summary['task_id'] != 'T001'
+        detail, detail_bytes = flow.invoke('task', 'show', 'T001', '--work-id', flow.work_id, comparison=True)
+        if (summary['expected'] != detail['expected'] or summary['expected'] != flow.expected
+                or summary['task_id'] != 'T001'
                 or summary['spec'] != {k: v for k, v in detail['spec'].items() if v != []}
                 or b'Unrelated fixture task' in slim or len(slim) > 1100 or len(slim) >= json_bytes):
             raise ValueError('Slim implementation context lost scope, digest or size advantage')
@@ -216,6 +272,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         # Verify auto-binding of implemented_change & actual_execution_evidence from task (5.4)!
         verify_args = ('--task-id', 'T001', *ac_heading, '--not-applicable', 'quality_gates')
         verification, _ = flow.assemble(verify, implement, *verify_args)
+        flow.expected = verification['task_context']['expected']
         if verification['task_context']['spec']['ac'] != criteria:
             raise ValueError('Verification projection lost acceptance IDs')
         report = flow.work / 'verification-report.md'
@@ -241,6 +298,12 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         if stale['task_context']['verification']['status'] != 'stale' or not stale['task_context']['verification'].get('stale_reasons'):
             raise ValueError('Changed implementation did not report stale verification with stale_reasons')
 
+        stale_task = stale['task_context']
+        summary = present(stale_task, fmt='slim', short_hash=True)[1]
+        if 'quantity.py' not in summary or '# stale=' not in summary or 'REVIEW_REQUIRED' not in summary:
+            raise ValueError('Stale summary must identify the changed source and preserve review status')
+        flow.compare_response('stale_recheck:stale_summary', _json_line(stale_task), (summary + '\n').encode())
+
         flow.scenario = 'lightweight'
         bug, _ = flow.invoke('workflow', 'init-work', '--type', 'BUG', '--slug', 'empty-label')
         bug_dir = flow.project / bug['workspace']
@@ -256,7 +319,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         for stage in ('technical-design.md', 'test-specification.md', 'implementation-tasks.json'):
             flow.invoke('workflow', 'set-omission', '--work-id', bug['work_id'], '--stage', stage,
                         '--reason', 'Existing scoped regression decision', '--source-ref', bug_req)
-        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', implement, '--format', 'compact',
+        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', implement, '--format', 'json',
                     '--objective', 'Fix the empty label', '--not-applicable', 'relevant_design',
                     '--source', 'implementation_tasks=' + bug_req, '--source', 'planned_tests=' + bug_req,
                     '--heading', 'implementation_tasks=Bounded fix', '--heading', 'planned_tests=Bounded fix',
@@ -273,7 +336,7 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
                         'source_sha256': digest(label)}) + '\n' + before.stderr.decode('utf-8'),
             encoding='utf-8',
         )
-        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', verify, '--format', 'compact',
+        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', verify, '--format', 'json',
                     '--source', 'implemented_change=label.py', '--source', 'actual_execution_evidence=' + log,
                     '--heading', 'acceptance_criteria=Bounded fix',
                     '--not-applicable', 'implementation_tasks', '--not-applicable', 'quality_gates')
@@ -293,12 +356,15 @@ def fixture(root: Path | str, host: str = 'codex') -> dict:
         return {
             'schema': 'devflow-scripted-feature',
             'context_invoke_transport': flow.context_transport,
+            'response_costs': flow.response_costs,
+            'comparison_only_subset': flow.comparison_transport,
             'context_totals': {scenario: {metric: sum(v[metric] for k, v in flow.context_transport.items()
                                                       if k.startswith(scenario + ':'))
                                           for metric in ('calls', 'stdout_bytes')}
                                for scenario in ('standard', 'lightweight', 'stale_recheck')},
             'basis': 'installed CLI with scripted edit and synthetic approval/evaluation',
-            'installed_host_layout': host, 'work_id': flow.work_id, 'cli_calls': flow.cli_calls,
+            'installed_host_layout': host, 'work_id': flow.work_id, 'cli_transport': flow.cli_transport,
+            'cli_calls': sum(row['calls'] for row in flow.cli_transport.values()),
             'required_acceptance_fragments': len(criteria), 'source_sha256': digest(req),
             'full_source_bytes': req.stat().st_size, 'selected_text_bytes': len(selected.encode()),
             'response_bytes': response_bytes, 'before_exit_code': before_code,

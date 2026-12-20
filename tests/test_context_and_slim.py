@@ -149,9 +149,10 @@ class ContextAndSlimTests(unittest.TestCase):
                 'get', '--project', tmp, '--file', 'src/service.py', '--symbol', 'handle',
                 '--with-imports', '--format', 'compact',
             ])
-            self.assertEqual(rc, 0, sym_compact)
-            self.assertEqual(sym_compact.get('excerpt_line_encoding'), 'number-text-pairs')
-            self.assertTrue(any('local_imports' in s for s in sym_compact.get('sources', [])))
+            self.assertEqual(rc, 2, sym_compact)
+            rc, default = run_ctx(['get', '--project', tmp, '--file', 'src/helper.py', '--symbol', 'clean'])
+            self.assertEqual(rc, 0, default)
+            self.assertIn('# devflow-slim', default['raw'])
 
             # Multi-file --section path.md#Heading (9.8)
             rc, sec = run_ctx([
@@ -183,7 +184,7 @@ class ContextAndSlimTests(unittest.TestCase):
                 encoding='utf-8',
             )
             rc, ho = run_ctx([
-                'handoff', '--project', tmp, '--create', '--validate',
+                'handoff', '--project', tmp, '--create', '--validate', '--format', 'json',
                 '--work-id', 'FEAT-001', '--skill', 'devflow-engineering-specify',
             ])
             self.assertEqual(rc, 0, ho)
@@ -330,7 +331,7 @@ class ContextAndSlimTests(unittest.TestCase):
                     {'path_or_uri': 'user-request', 'revision_or_digest': 'UNKNOWN'},
                 ],
             }), encoding='utf-8')
-            rc_res, res_out = run_ctx(['handoff', '--project', tmp, '--resume', '--record', str(rec_path)])
+            rc_res, res_out = run_ctx(['handoff', '--project', tmp, '--resume', '--record', str(rec_path), '--format', 'json'])
             self.assertEqual(rc_res, 3, res_out)
             self.assertTrue(res_out['recheck_required'])
             self.assertEqual(res_out['source_rechecks'][0]['observed_state'], 'CONFLICTED')

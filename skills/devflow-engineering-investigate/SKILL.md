@@ -6,6 +6,5 @@ description: Investigate bugs, regressions or incidents with read-only probes. I
 # devflow-engineering-investigate
 
 - **Owns:** `artifacts/work/{work-id-and-name}/investigation.md` (plus raw logs under `evidence/`) · **Avoid:** Never modify application source code, weaken tests, fabricate a root cause when unreproducible, grant approval, or auto-invoke the next skill.
-- **Entry:** Run `./.corebase-devflow/bin/corebase-devflow workflow init-work --type BUG --slug NAME` (with `--from-incident PATH` if given) or `context assemble --work-id ID --skill devflow-engineering-investigate --format slim` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
+- **Entry:** For new work only, run `./.corebase-devflow/bin/corebase-devflow workflow init-work --type BUG --slug NAME` (with `--from-incident PATH` if given). For both new and existing work, use the work ID to run `corebase-devflow context assemble --work-id ID --skill devflow-engineering-investigate` (machine contract: `references/contract.json`). Follow `.corebase-devflow/shared/policies/core-protocol.md`.
 - **Steps & output:** Follow `references/procedure.md` using `templates/investigation.md`. Validate against `## Acceptance checklist`.
-- **Manual next:** devflow-engineering-specify, devflow-engineering-tests.

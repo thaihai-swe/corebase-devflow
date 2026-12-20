@@ -7,8 +7,8 @@ import json
 import tempfile
 from pathlib import Path
 
-from skill_evaluation import ROOT, inventory
-from install_skills import HOST_SURFACES, desired_files
+from skill_evaluation import ROOT, SLIM_BUDGETS, fixture, inventory
+from install_skills import HOST_SURFACES, desired_files, starter_files
 from devflow_runtime.validators.contracts import SKILL_INSTRUCTIONS
 from devflow_runtime.context.formatters import present, render_slim
 from devflow_runtime.context.handoff import create_handoff, resume_record
@@ -28,6 +28,8 @@ def profiles(encoder=None):
                      'description_bytes': len(description.encode()),
                      'skill_bytes': len(instructions['SKILL.md']),
                      'procedure_bytes': len(instructions['references/procedure.md']),
+                     'procedure_tokens': len(encoder.encode_ordinary(instructions['references/procedure.md'].decode()))
+                     if encoder else 'NOT_MEASURED',
                      'description_tokens': len(encoder.encode_ordinary(description)) if encoder else 'NOT_MEASURED',
                      'templates_available_bytes': entry['template_bytes'],
                      'entry_tokens': sum(len(encoder.encode_ordinary(b.decode())) for b in bodies)
@@ -37,7 +39,12 @@ def profiles(encoder=None):
 
 def host_footprint(encoder=None):
     """Installed bytes, not a claim about automatic loading or prompt caching."""
-    starter = (ROOT / 'AGENTS.md').read_bytes()
+    with tempfile.TemporaryDirectory() as tmp:
+        full = starter_files(Path(tmp))
+        foundation = starter_files(Path(tmp), topics=())
+    starter = foundation['AGENTS.md']
+    footprints = {mode: {'files': len(files), 'bytes': sum(map(len, files.values()))}
+                  for mode, files in (('foundation', foundation), ('full', full))}
     hosts = {}
     for host, surface in HOST_SURFACES.items():
         files = desired_files(host, include_shared=False)
@@ -48,7 +55,7 @@ def host_footprint(encoder=None):
             'frontmatter_tokens': sum(len(encoder.encode_ordinary(h.decode())) for h in headers)
             if encoder else 'NOT_MEASURED',
         }
-    return {'starter_agents_bytes': len(starter),
+    return {'empty_project_starters': footprints, 'starter_agents_bytes': len(starter),
             'starter_agents_tokens': len(encoder.encode_ordinary(starter.decode())) if encoder else 'NOT_MEASURED',
             'host_layouts': hosts}
 
@@ -119,10 +126,26 @@ def handoff_cost(root):
     return {'views': metrics, 'changed_and_follow_up': recovery}
 
 
+def session_cost(run):
+    """One assembly, five task updates and one handoff; exclude fixture comparison calls."""
+    implementation = [row for row in run['response_costs']
+                      if row['operation'].startswith('standard:devflow-development-implement:')
+                      or row['operation'] in ('task:start', 'task:check', 'task:progress', 'task:finish')]
+    if [row['operation'].split(':')[-1] for row in implementation] != [
+            'assemble', 'start', 'check', 'progress', 'check', 'finish', 'handoff']:
+        raise ValueError('Implementation cost comparison requires the complete seven-response sequence')
+    totals = {key: sum(row[key] for row in implementation) for key in implementation[0] if key != 'operation'}
+    return {'basis': 'Same scripted observations projected as JSON and slim; not host usage',
+            'implementation': totals, 'responses': run['response_costs'],
+            'comparison_only_subset_of_cli_output': run['comparison_only_subset'],
+            'fixture_limits_bytes_tokens': SLIM_BUDGETS}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--files', type=int, default=1000)
     parser.add_argument('--model', help='Optional locally installed tiktoken model mapping (may fetch encoding data)')
+    parser.add_argument('--session', action='store_true', help='Measure scripted installed CLI output, not model usage')
     args = parser.parse_args()
     if not 3 <= args.files <= 10000:
         parser.error('choose 3–10000 files')
@@ -142,6 +165,8 @@ def main():
         plan = reuse_plan(ROOT, tmp, 'devflow-engineering-design', 'FEAT-001', {'bindings': bindings})
         reads = plan['planning_observations']
     workflow = workflow_cost(rows)
+    installation = host_footprint(encoder)
+    session = fixture(ROOT, encoder=encoder) if args.session else None
     ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
               for r in handoffs['views']) and workflow['cold_bytes'] <= 29000 and
           workflow['all_description_bytes'] <= 1500 and len(rows) == 16 and
@@ -149,7 +174,9 @@ def main():
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
           observed['deduplicated'] == 3 and not observed['irrelevant_bodies'] and observed['slim_bytes'] <= 1024)
     print(json.dumps({'gate': 'PASS' if ok else 'FAIL',
-                      'installation': host_footprint(encoder), 'planning_observations': reads,
+                      'installation': installation, 'planning_observations': reads,
+                      'scripted_cli_output': session['cli_transport'] if session else 'NOT_RUN',
+                      'response_comparison': session_cost(session) if session else 'NOT_RUN',
                       'handoffs': handoffs, 'retrieval': observed, 'profiles': rows, 'instruction_workflow': workflow,
                       'tokenizer_model': args.model, 'host_tokens': 'NOT_MEASURED'}, indent=2))
     return 0 if ok else 1

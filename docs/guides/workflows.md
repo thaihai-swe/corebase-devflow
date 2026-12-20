@@ -57,7 +57,7 @@ A milestone is optional coordination that references this work path. It does not
 
 #### Offline contract regression boundary
 
-The kit includes `tests/test_context_and_slim.py` to check each recommended handoff in the six-skill sequence, verify that none auto-invokes the next skill, and exercise traceability and evidence-negative paths on isolated sample artifacts. Run it with `python3 tests/test_context_and_slim.py` from the kit root. These checks establish **contract and validator behavior**, not a completed AI coding workflow. Actual coding, test execution, code review, and approval require a separately authorized host-backed pilot with recorded source revision and reproducible evidence; see [live pilot evaluation](../guides/live-pilot-evaluation.md).
+In an installed project, run `corebase-devflow doctor` and the applicable project checks. The distributed kit excludes maintainer tests. From the DevFlow source repository, maintainers can run `python3 -m unittest discover -s tests -p test_context_and_slim.py` to check context retrieval and handoff behavior. These checks establish **contract and validator behavior**, not a completed AI coding workflow. Actual coding, test execution, code review, and approval require a separately authorized host-backed pilot with recorded source revision and reproducible evidence; see [live pilot evaluation](../guides/live-pilot-evaluation.md).
 
 ### Workflow selection and consistency review
 

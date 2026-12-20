@@ -219,14 +219,14 @@ sources:
             self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
             return json.loads(proc.stdout)
         self.assertFalse(run('task', 'parallel-ready', '--work-id', 'FEAT-001', code=3)['eligible_pending'])
-        item = run('workflow', 'status', '--work-id', 'FEAT-001')['items'][0]
+        item = run('workflow', 'status', '--work-id', 'FEAT-001', '--format', 'json')['items'][0]
         self.assertEqual(item['tasks']['mapped_acs_verified'], 0)
         self.assertEqual(item['tasks']['mapped_acs'], 1)
         report = self.root / 'artifacts/releases/R1-books/release-readiness.md'
         report.parent.mkdir(parents=True)
         report.write_text('## Operational evidence\n')
-        self.assertFalse(run('check', '--release', 'R1-books', code=3)['evidence_verified'])
-        args = ('workflow', 'status', '--engineering', '--work-id', 'FEAT-001')
+        self.assertFalse(run('check', '--release', 'R1-books', '--format', 'json', code=3)['evidence_verified'])
+        args = ('workflow', 'status', '--engineering', '--work-id', 'FEAT-001', '--format', 'json')
         before = {p: p.read_bytes() for p in self.work.iterdir()}
         result = run(*args, '--release', 'R1-books', code=3)
         item = result['items'][0]

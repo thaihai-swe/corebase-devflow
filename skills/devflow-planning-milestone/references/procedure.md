@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Milestone planning is optional for standalone work.
+Milestone planning is optional for standalone work. Resolve the selected milestone from project authority. Read the roadmap only when a formal one exists and readiness evidence for continuing milestones. Block on unresolved applicable inputs; the index is navigation only.
 
 ## Work method
 
@@ -20,11 +20,11 @@ Milestone planning is optional for standalone work.
 
 ## Output and handoff
 
-Populate `templates/milestone-plan.md` (and `templates/milestone-requirements.md` only when applicable). Handoff: scope and exit criteria; suggest `devflow-engineering-specify` manually when work requirements are needed.
+Populate `templates/milestone-plan.md` (and `templates/milestone-requirements.md` only when applicable). Handoff: scope and exit criteria.
 
 ## Acceptance checklist
 
 - [ ] Selected milestone, sources, and readiness evidence recorded with revisions.
 - [ ] Independent work IDs and canonical paths preserved; proposed work marked `PROPOSED` / `NOT_CREATED`.
 - [ ] Optional `milestone-requirements.md` applicability recorded and kept under `artifacts/milestones/`.
-- [ ] Cross-work integration gates and expected evidence explicit; no fabricated tests or approvals; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Cross-work integration gates and expected evidence explicit; no fabricated tests or approvals; apply shared completion checks.

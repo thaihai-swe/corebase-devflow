@@ -105,11 +105,40 @@ class ContextCostTests(unittest.TestCase):
             self.assertEqual(result['selected_selector_count'], 1)
             self.assertTrue(result['runtime_metrics']['continuation_required'])
 
+    def test_scope_review_policy_section_is_complete_without_other_sections(self):
+        result = retrieve_sources(ROOT, [{'path': 'shared/policies/task-workflow.md',
+                                         'heading': 'Scope review', 'reason': 'scope'}])
+        self.assertTrue(result['mandatory_context_complete'])
+        text = render_slim(result)
+        self.assertIn('report uncertain attribution for human review', text)
+        self.assertNotIn('## Verification report contract', text)
+
+    def test_stale_task_summary_matches_assembly_without_replaying_snapshots(self):
+        task = {'schema': 'devflow-task-context', 'task_id': 'T001', 'work_id': 'FEAT-001',
+                'status': 'RETRIEVED', 'readiness': 'REVIEW_REQUIRED', 'expected': 'a' * 64,
+                'verification': {'status': 'stale', 'stale_reasons': [
+                    {'path': f'{i}.py', 'reason': 'changed', 'actual': 'b' * 64} for i in range(6)]},
+                'material_sources': [{'path': 'not-needed.md'}], 'blockers': ['stale evidence']}
+        for value in (task, {'task_context': task, 'status': 'REVIEW_REQUIRED'}):
+            text = render_slim(value)
+            self.assertIn('REVIEW_REQUIRED', text)
+            self.assertIn('0.py', text)
+            self.assertIn('1 more stale findings', text)
+            self.assertIn('task show', text)
+            self.assertNotIn('details=JSON', text)
+            self.assertNotIn('request JSON', text)
+            self.assertEqual(text.count('stale evidence'), 1)
+            self.assertEqual(text.count('a' * 64), 1)
+            self.assertNotIn('b' * 64, text)
+            self.assertNotIn('not-needed.md', text)
+
     def test_evidence_slim(self):
         row = {'id': 'C1', 'result': 'FAIL', 'source_state': 'MISSING', 'command': 'verbose command'}
         result = render_slim({'schema': 'devflow-context-evidence', 'status': 'REVIEW_REQUIRED',
-                              'outcome_counts': {'FAIL': 1}, 'task_id': 'T001', 'verification': 'failed',
-                              'omitted_check_count': 0, 'checks': [row]})
+                              'outcome_counts': {'FAIL': 1, 'PASS': 1}, 'task_id': 'T001', 'verification': 'failed',
+                              'omitted_check_count': 0, 'checks': [
+                                  {'id': 'C2', 'result': 'PASS', 'source_state': 'CURRENT_AS_CHECKED'}, row]})
+        self.assertLess(result.index('C1 FAIL'), result.index('C2 PASS'))
         self.assertIn('C1 FAIL MISSING', result)
         self.assertNotIn('verbose command', result)
 

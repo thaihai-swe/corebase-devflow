@@ -24,7 +24,9 @@ from .lifecycle import (
 from .schema import EXECUTION, local, parse
 from .store import load, mutate
 from .authorization import authorize, issue_authorization, receipt
-from .projections import next_ready_task, parallel_ready, task_graph, view
+from .projections import mutation_summary, next_ready_task, parallel_ready, task_graph, view
+
+TASK_UPDATES = ('start', 'progress', 'check', 'finish', 'block', 'verify')
 
 
 def main(argv=None) -> int:
@@ -39,11 +41,11 @@ def main(argv=None) -> int:
         p.add_argument('--human', action='store_true', help='Indented JSON instead of compact JSON')
         if name == 'graph':
             p.add_argument('--format', choices=('json', 'ascii', 'mermaid'), default='json')
-        elif name in ('show', 'list'):
-            p.add_argument('--format', choices=('json', 'slim'), default='json')
-        if name in ('show', 'start', 'progress', 'check', 'finish', 'block', 'verify'):
+        elif name in ('show', 'list', *TASK_UPDATES):
+            p.add_argument('--format', choices=('slim', 'json'), default='slim', help='Slim by default; JSON for automation')
+        if name in ('show', *TASK_UPDATES):
             p.add_argument('task_id')
-        if name in ('start', 'progress', 'check', 'finish', 'block', 'verify', 'refresh', 'approve', 'revise'):
+        if name in (*TASK_UPDATES, 'refresh', 'approve', 'revise'):
             p.add_argument('--expected', required=True, help='SHA-256 returned by show/list/validate; prevents lost updates')
             p.add_argument('--authorization', required=(name != 'approve'), help='Project-relative host/reviewer authorization JSON')
         if name == 'authorize':
@@ -168,7 +170,10 @@ def main(argv=None) -> int:
                 require_dependencies(task_cur, data, work, project)
                 run_receipt = run_check_command(project, work, task_cur, cmd, args.run_id, args.timeout)
 
+            recorded_check = None
+
             def operation(current):
+                nonlocal recorded_check
                 if args.action == 'verify':
                     verify(current, args.task_id, project, work, auth_ref, args.receipt,
                            result=args.result, paths=args.evidence, findings=args.findings)
@@ -194,6 +199,7 @@ def main(argv=None) -> int:
                             values['check'] = receipt(project, args.receipt)
                         else:
                             raise ValueError('task check requires --receipt FILE or --run -- <cmd>')
+                        recorded_check = values['check']
                     elif args.action == 'progress':
                         values['changed_files'] = args.changed_file
                     elif args.action == 'finish':
@@ -218,7 +224,11 @@ def main(argv=None) -> int:
             if run_receipt is not None:
                 result['check'] = run_receipt
             if hasattr(args, 'task_id'):
-                result['task'] = view(data, selected(data, args.task_id), token, work, project)
+                detail = view(data, selected(data, args.task_id), token, work, project)
+                if args.format == 'slim':
+                    result = mutation_summary(detail, args.action, recorded_check)
+                else:
+                    result['task'] = detail
         if getattr(args, 'format', 'json') == 'slim' and args.action in ('show', 'list'):
             if args.action == 'list':
                 lines = [f'# tasks | work={result["work_id"]} | expected={result["expected"]}']
@@ -237,6 +247,18 @@ def main(argv=None) -> int:
                 ]
                 if spec.get('depends_on'):
                     lines.append(f'depends_on: {", ".join(spec["depends_on"])}')
+                for blocker in result['execution']['blockers']:
+                    lines.append('blocker: ' + blocker)
+                for reason in result['verification'].get('stale_reasons', []):
+                    lines.append(f"stale: {reason['path']} | {reason['reason']}")
+                for dep in result.get('dependencies', []):
+                    lines.append(f"{dep['id']} | exec={dep['status']} | verify={dep['verification']}")
+                if args.history:
+                    for field in ('execution', 'verification'):
+                        for record in result[field].get('history', []):
+                            if not isinstance(record, dict) or not isinstance(record.get('status'), str):
+                                raise ValueError(f'Invalid {field} history record')
+                            lines.append(f"{field} history: {record['status']} | revision={record.get('revision')}")
                 rendered = '\n'.join(lines)
         else:
             rendered = json.dumps(result, indent=2 if args.human else None,

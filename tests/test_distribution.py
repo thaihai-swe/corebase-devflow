@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -197,6 +198,16 @@ class DistributionTests(unittest.TestCase):
                 self.install(project, 'validate')
                 self.install(project, 'apply', 'claude')
                 self.assertEqual(len(list((project / 'docs').rglob('*.md'))), count)
+                self.assertFalse((project / 'docs/product/discovery.md').exists())
+                for name in ('devflow-product-define', 'devflow-planning-milestone'):
+                    installed = project / '.agents/skills' / name / 'references/contract.json'
+                    command = shlex.split(json.loads(installed.read_text())['entry_command'])
+                    self.assertEqual(command[:3], ['corebase-devflow', 'context', 'get'])
+                    result = subprocess.run([sys.executable, '-m', 'devflow_runtime.context.cli', *command[2:]],
+                                            cwd=project, env=dict(os.environ, PYTHONPATH=str(project / '.corebase-devflow')),
+                                            capture_output=True, text=True, timeout=20)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn('docs/index.md', result.stdout)
                 self.assertEqual((project / 'docs/operations/runbooks').is_dir(), count != 15)
                 self.assertEqual((project / 'docs/knowledge/incidents').is_dir(), count == 26)
                 self.assertFalse((project / 'artifacts').exists())
@@ -357,10 +368,10 @@ install_skills.install(sys.argv[2])
             self.assertEqual(json.loads(invoke('doctor', cwd=other))['operation'], 'doctor')
             source = 'file with spaces and !.md'
             (project / source).write_text('# Title\n\nText to retrieve.\n', encoding='utf-8')
-            result = json.loads(invoke('context', 'get', '--project', str(project), '--file', source, cwd=other))
+            result = json.loads(invoke('context', 'get', '--project', str(project), '--file', source, '--format', 'json', cwd=other))
             self.assertEqual(result['status'], 'RETRIEVED')
             self.assertIn('Text to retrieve.', json.dumps(result))
             self.assertEqual(json.loads(invoke('check', expected=1))['status'], 'ERROR')
             invoke('unknown', expected=2)
-            review = json.loads(invoke('context', 'get', '--file', source, '--heading', 'Missing heading', expected=3))
+            review = json.loads(invoke('context', 'get', '--file', source, '--heading', 'Missing heading', '--format', 'json', expected=3))
             self.assertEqual(review['status'], 'REVIEW_REQUIRED')

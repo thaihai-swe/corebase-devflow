@@ -12,8 +12,8 @@ Starter guidance is advisory. An unfinished starter cannot satisfy a required pr
 ## Eight-phase protocol (one manually invoked skill)
 
 1. **Identify:** Confirm work ID, explicit user objective, and manual skill selection.
-2. **Bootstrap:** Read `SKILL.md` and `shared/policies/core-protocol.md`, and run the skill's `entry_command` (`context assemble --format slim`) instead of reading raw `contract.json`.
-3. **Resolve:** Bind every `required` and applicable `conditional` input role (`context assemble --work-id ID --skill SKILL --format slim`).
+2. **Bootstrap:** Read `SKILL.md` and `shared/policies/core-protocol.md`, and run the skill's `entry_command` instead of reading raw `contract.json`.
+3. **Resolve:** Bind every `required` and applicable `conditional` input role.
 4. **Inspect:** Read bounded outlines, exact headings, or symbol definitions (`context get --outline`, `--heading`, `--symbol --with-imports`, `--git-diff`).
 5. **Expand:** Fetch additional references only for a named unresolved dependency or conflict.
 6. **Reconcile:** Record conflicts, stale digests, and missing mandatory sources as `BLOCKED`; never invent missing authority.
@@ -33,11 +33,11 @@ Use the selected row of [the skill reading matrix](skill-document-matrix.md) if 
 
 ### Task and engineering retrieval
 
-- **Level 1 (Scope):** Work ID, contract, objective, and selected task projection (`corebase-devflow context get --work-id ID --task-id T001 --format slim`).
-- **Level 2 (Engineering):** Bounded contract, heading, symbol, import, or git-diff retrieval (`corebase-devflow context assemble --work-id ID --skill SKILL --format slim` or `context get --file PATH --section path.md#Heading --format slim`). Supports repeatable `--policy` and `--section`, polyglot outlines/symbols (Python AST, TS/JS, Go, Rust, Java), and closest-heading hints on `MISSING`.
-- **Level 3 (Evidence):** Inspect compact check summaries first (`context get --work-id ID --evidence --format slim`); open raw logs only by named check ID.
+- **Level 1 (Scope):** Work ID, contract, objective, and selected task projection (`corebase-devflow context get --work-id ID --task-id T001`).
+- **Level 2 (Engineering):** Bounded contract, heading, symbol, import, or git-diff retrieval (`corebase-devflow context assemble --work-id ID --skill SKILL` or `context get --file PATH --section path.md#Heading`). Supports repeatable `--policy` and `--section`, polyglot outlines/symbols (Python AST, TS/JS, Go, Rust, Java), and closest-heading hints on `MISSING`.
+- **Level 3 (Evidence):** Inspect compact check summaries first (`context get --work-id ID --task-id T001 --evidence`); open raw logs only by named check ID.
 
-L1 identifies scope, not permission. Enter L2 before changing anything; follow continuation cursors until `mandatory_context_complete` or report unresolved roles and stop. For convention-sensitive changes use `check --docs --knowledge-map --scope-path PATH --format slim`; inspect matching canonical rules and exceptions, never treat examples as policy. Enter L3 for verification or claims about outcomes. If scope or evidence changes, return to the affected L1/L2 decision and recheck dependent evidence. These levels select information, not workflow modes.
+L1 identifies scope, not permission. Enter L2 before changing anything; follow continuation cursors until `mandatory_context_complete` or report unresolved roles and stop. For convention-sensitive changes use `check --docs --knowledge-map --scope-path PATH`; inspect matching canonical rules and exceptions, never treat examples as policy. Enter L3 for verification or claims about outcomes. If scope or evidence changes, return to the affected L1/L2 decision and recheck dependent evidence. These levels select information, not workflow modes.
 
 ## Stable instructions and host-managed prompt caching
 
@@ -45,7 +45,7 @@ Keep stable instructions (project `AGENTS.md`, `core-protocol.md`, active skill 
 
 ### Session task-batching for KV-cache reuse
 
-When multiple independent tasks within one work item share the same `requirements.md`, `technical-design.md`, and `test-specification.md`, batch sequential approved tasks inside the same skill session when host permissions allow, rather than starting a cold session per task. Use `context assemble --work-id ID --skill SKILL --task-id T002 --format slim` to retrieve the selected task and its inputs. Assembly can include a short diff against Git HEAD for a source marked REFRESH. For a diff since an earlier task, run `context get --git-diff REF --format slim` with the recorded Git ref.
+When multiple independent tasks within one work item share the same `requirements.md`, `technical-design.md`, and `test-specification.md`, batch sequential approved tasks inside the same skill session when host permissions allow, rather than starting a cold session per task. Use `context assemble --work-id ID --skill SKILL --task-id T002` to retrieve the selected task and its inputs. Assembly can include a short diff against Git HEAD for a source marked REFRESH. For a diff since an earlier task, run `context get --git-diff REF` with the recorded Git ref.
 
 Hosts and model providers control prompt composition, compaction, and caching; DevFlow never configures provider caches or guarantees cache hits.
 
@@ -57,9 +57,7 @@ Hosts and model providers control prompt composition, compaction, and caching; D
 - Uncached input is `input_tokens - cached_tokens - cache_write_tokens` when `cache_accounting: "total-input"` and all counters are supplied.
 - Missing values remain `NOT_MEASURED`. All supplied telemetry is labeled `HOST_REPORTED_UNAUDITED`; byte savings are never reported as billed token savings.
 
-## Compact and slim retrieval
+## Retrieval checks
 
-Default to `--format slim` (with optional `--short-hash` for 12-char SHA-256 display prefixes) on `context get` and `context assemble`:
-- Encodes numbered lines as `[line_number, text]` pairs (`excerpt_line_encoding: number-text-pairs`).
-- Prunes empty arrays, `null`, and empty string fields without dropping any status, blocker, digest, or continuation cursor.
-- Applies priority ordering during assembly (`required` inputs → `conditional` inputs → `git_diff` → `on_demand` excerpts) so high-priority contracts are never evicted by low-priority snippets.
+Check status, blockers and continuation before relying on excerpts. Display hashes are prefixes, not mutation tokens.
+Assembly prioritizes inputs (`required` inputs → `conditional` inputs → `git_diff` → `on_demand` excerpts) so high-priority contracts are never evicted by low-priority snippets.

@@ -2,7 +2,7 @@
 
 For new work, `workflow route --intent fix --signal localized --risk authorization` suggests one manual entry point. Inspect the source evidence before deciding which activities apply. For existing work, use `workflow route --work-id FEAT-001`. The ID selects one workspace; missing work is an error, not a new request. Current readiness and recovery take precedence over an intent's default entry point. Declared risks still add safeguards.
 
-`workflow status --format slim` shows each item's continuation status, next manual action, task and recovery findings. `workflow resume --work-id FEAT-001 --format slim` adds Git and recorded check details. Use [session recovery](../guides/session-management.md) before retrying anything. `workflow next` gives the underlying readiness advice. None of these commands authorizes execution.
+`workflow status --format slim` shows each item's continuation status, task and recovery findings without proposing another skill. `workflow resume --work-id FEAT-001 --format slim` adds Git and recorded check details. Use [session recovery](../guides/session-management.md) before retrying anything. `workflow next` gives the underlying readiness advice. None of these commands authorizes execution.
 
 Use `workflow route --format slim` for a short manual recommendation with safeguards. The last consideration advises Quick for new localized fixes/refactors without other signals or risks, Assured for risks, broad scope or ambiguity, and Standard otherwise. Confirm actual scope and risk first. These are suggestions, not stored profiles, approvals or permission to omit work. Existing work still follows readiness and recovery.
 

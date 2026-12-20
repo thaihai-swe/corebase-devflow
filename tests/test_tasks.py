@@ -19,6 +19,8 @@ from task_support import SAMPLE_LEDGER
 
 
 def run_task(argv):
+    if argv[0] in ('show', 'list', 'start', 'progress', 'check', 'finish', 'block', 'verify') and '--format' not in argv:
+        argv = [argv[0], '--format', 'json', *argv[1:]]
     run = subprocess.run(
         [sys.executable, '-m', 'devflow_runtime.tasks.cli', *argv],
         env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
@@ -28,6 +30,62 @@ def run_task(argv):
 
 
 class TasksTests(unittest.TestCase):
+    def test_slim_updates_preserve_history_and_reject_stale_tokens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            work = project / 'artifacts/FEAT-001-demo'
+            (work / 'evidence').mkdir(parents=True)
+            (project / 'src').mkdir()
+            (project / 'src/app.py').write_text('value = 1\n')
+            ledger = work / 'implementation-tasks.json'
+            ledger.write_bytes(dump(SAMPLE_LEDGER))
+            common = ['--project', tmp, '--work-id', 'FEAT-001']
+            initial = run_task(['validate', *common])[1]['expected']
+            rc, plan = run_task(['approve', *common, '--actor', 'reviewer', '--note', 'Approved', '--expected', initial])
+            self.assertEqual(rc, 0, plan)
+            rc, grant = run_task(['authorize', *common, '--skill', 'devflow-development-implement',
+                                  '--task-id', 'T001', '--actor', 'dev', '--note', 'Implement'])
+            self.assertEqual(rc, 0, grant)
+            args = ['T001', *common, '--format', 'slim', '--authorization', grant['authorization_path']]
+            expected = plan['expected']
+
+            def update(action, *extra):
+                nonlocal expected
+                rc, result = run_task([action, *args, '--expected', expected, *extra])
+                self.assertEqual(rc, 0, result)
+                self.assertNotIn('task', result)
+                self.assertNotIn('checks', result)
+                self.assertEqual(result['action'], action)
+                expected = result['expected']
+                self.assertEqual(json.dumps(result).count(expected), 1)
+                return result
+
+            self.assertEqual(update('start')['execution'], 'in_progress')
+            original = ledger.read_bytes()
+            rc, rejected = run_task(['block', *args, '--expected', plan['expected'], '--reason', 'stale'])
+            self.assertEqual(rc, 1, rejected)
+            self.assertEqual(rejected['error_code'], 'DF_ERR_STALE_DIGEST')
+            self.assertEqual(ledger.read_bytes(), original)
+            self.assertEqual(update('block', '--reason', 'review')['blockers'], ['review'])
+            update('start')
+            self.assertEqual(update('progress', '--changed-file', 'src/app.py')['changed_file_count'], 1)
+            for identifier in ('RUN-001', 'RUN-002'):
+                result = update('check', '--run', '--run-id', identifier, '--', sys.executable, '-c', 'print(1)')
+                self.assertEqual(result['check']['id'], identifier)
+                self.assertEqual(result['check']['exit_code'], 0)
+                self.assertEqual(json.dumps(result).count(result['check']['revision']), 1)
+            self.assertNotIn('RUN-001', json.dumps(result))
+            full = run_task(['show', 'T001', *common])[1]
+            checks = full['execution']['checks']
+            self.assertEqual([c['id'] for c in checks], ['RUN-001', 'RUN-002'])
+            (project / 'retry.json').write_text(json.dumps(checks[0]))
+            retry = update('check', '--receipt', 'retry.json')
+            self.assertEqual(retry['check']['id'], 'RUN-001')
+            self.assertEqual(retry['check_count'], 2)
+            finished = update('finish', '--revision', result['check']['revision'])
+            self.assertEqual(finished['execution'], 'implemented')
+            self.assertEqual(finished['verification'], 'not_run')
+
     def test_full_json_task_lifecycle_and_stale_reasons(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
@@ -217,6 +275,13 @@ class TasksTests(unittest.TestCase):
             self.assertEqual(run_check(project, 'FEAT-001', include_trace=True)['task_trace'][0]['verification'], 'stale')
             log.write_bytes(original_log)
             saved = json.loads((project / verified['task']['verification']['receipt']).read_text())
+            (project / 'unchanged.json').write_text(json.dumps(saved))
+            rc, slim = run_task([*verify_args, '--receipt', 'unchanged.json', '--expected', expected, '--format', 'slim'])
+            self.assertEqual(rc, 0, slim)
+            self.assertEqual(slim['verification'], 'passed')
+            self.assertEqual(slim['report'], verified['task']['verification']['report'])
+            self.assertNotIn('task', slim)
+            expected = slim['expected']
             saved['ac']['AC-001'] = 'FAIL'
             (project / 'conflict.json').write_text(json.dumps(saved))
             rc, rejected = run_task([*verify_args, '--receipt', 'conflict.json', '--expected', expected])
@@ -292,12 +357,12 @@ class TasksTests(unittest.TestCase):
             self.assertIn('[x] T001', gr['ascii'])
             self.assertIn('T001 --> T002', gr['mermaid'])
 
-            # Regression: task show --format slim works without KeyError and schema allows optional migration
+            # Default task show is slim and schema allows optional migration
             import os
             import subprocess
             env = dict(os.environ, PYTHONPATH=str(ROOT / 'runtime'), PYTHONDONTWRITEBYTECODE='1')
             slim = subprocess.run(
-                [sys.executable, '-m', 'devflow_runtime.tasks.cli', 'show', 'T001', '--project', tmp, '--work-id', 'FEAT-002', '--format', 'slim'],
+                [sys.executable, '-m', 'devflow_runtime.tasks.cli', 'show', 'T001', '--project', tmp, '--work-id', 'FEAT-002'],
                 capture_output=True, text=True, env=env, check=False,
             )
             self.assertEqual(slim.returncode, 0, slim.stderr or slim.stdout)

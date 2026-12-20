@@ -106,7 +106,7 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
         selection = [arg for identifier in ids for arg in ('--id', identifier)]
         scenarios = {
             'batch_default': [base + selection],
-            'batch_compact': [base + selection + ['--format', 'compact']],
+            'batch_json': [base + selection + ['--format', 'json']],
             'batch_slim': [base + selection + ['--format', 'slim']],
             'batch_slim_short': [base + selection + ['--format', 'slim', '--short-hash']],
             'individual_default': [base + ['--id', i] for i in ids],
@@ -125,7 +125,7 @@ def benchmark_transport(root: Path | str, repeats: int = 5) -> dict:
                 sizes[label].append(sum(len(r.stdout) for r in responses))
                 observed = {}
                 for response in responses:
-                    if label.startswith('batch_slim'):
+                    if label != 'batch_json':
                         text_out = response.stdout.decode('utf-8')
                         if 'status=RETRIEVED' not in text_out or 'complete=true' not in text_out:
                             raise ValueError('Slim benchmark retrieval incomplete')

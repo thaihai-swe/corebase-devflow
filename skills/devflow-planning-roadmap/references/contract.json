@@ -1,7 +1,7 @@
 {
   "skill": "devflow-planning-roadmap",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/product/product-definition.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/product/product-definition.md --outline",
   "inputs": [
     {
       "id": "product_scope",
@@ -52,9 +52,5 @@
       "default_path": "docs/delivery/roadmap.md"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-planning-milestone"
-    ]
-  }
+  "handoff": {}
 }

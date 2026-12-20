@@ -23,7 +23,7 @@ All commands run via `corebase-devflow task <op> --project . --work-id ID`:
 | `validate` | Validate the task schema, unique IDs, acyclic dependencies, and freshness |
 | `list` | List all tasks with compact status summary |
 | `next` | Identify the next dependency-ready task to execute |
-| `graph` | Render task dependency DAG (`--format json\|ascii\|mermaid`) |
+| `graph` | Inspect task dependencies |
 | `show` | Project one task (`T001 [--with-deps]`) with current digest and `stale_reasons` |
 | `authorize` | Emit an explicit authorization receipt under `evidence/` (`--skill SKILL --task-id T001 --actor NAME --note TEXT`) |
 | `approve` | Record human plan approval (`--actor NAME --note TEXT [--pr-url URL \| --git-ref REF] --expected DIGEST`) |
@@ -44,7 +44,10 @@ All commands run via `corebase-devflow task <op> --project . --work-id ID`:
 
 ## Scope review
 
-Record the starting Git revision and working-tree changes before implementation. Before independent verification, compare the tracked diff and paths reported by `impact analyze --work-id ID --base-revision REV`, including untracked files. Where a file was already dirty, compare against its recorded starting diff or digest. Reconcile differences with task targets, exclusions, and the declared changed files. Flag generated files and concurrent or pre-existing edits separately. Preserve them and report uncertain attribution for human review.
+Record the starting Git revision and working-tree changes before implementation.
+Before independent verification, compare the tracked diff and paths reported by `impact analyze --work-id ID --base-revision REV`, including untracked files.
+Where a file was already dirty, compare against its recorded starting diff or digest. Reconcile differences with task targets, exclusions, and the declared changed files.
+Flag generated files and concurrent or pre-existing edits separately. Preserve them and report uncertain attribution for human review.
 
 Use a fresh reviewer session where supported. The ledger records separate actor names and their authorization and evidence references. The host and reviewers establish actual independence and control execution permissions.
 

@@ -1,7 +1,7 @@
 {
   "skill": "devflow-planning-milestone",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/delivery/roadmap.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/index.md --outline",
   "inputs": [
     {
       "id": "selected_milestone",
@@ -59,9 +59,5 @@
       "condition": "when separate local milestone requirement allocation is useful for the selected milestone"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-engineering-specify"
-    ]
-  }
+  "handoff": {}
 }

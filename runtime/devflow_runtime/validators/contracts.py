@@ -49,10 +49,11 @@ CONTRACT_DEFAULTS = {
         'retrieval_policy': 'task-engineering-evidence',
     },
     'handoff': {
+        'suggested_next': [],
         'auto_invoke': False,
         'minimum_fields': [
             'work_id', 'producing_skill', 'artifact_path', 'sources',
-            'output_status', 'evidence_status', 'blockers', 'suggested_next_manual_skill',
+            'output_status', 'evidence_status', 'blockers',
         ],
     },
     'checks': {
@@ -157,7 +158,7 @@ def validate_contract(contract: dict, skill: str, allowed=REQUIRED_SKILLS, *, _s
     if any(name not in allowed for name in contract['handoff']['suggested_next']):
         error('handoff suggests unknown skill')
     mandatory = {'work_id', 'producing_skill', 'artifact_path', 'sources', 'output_status',
-                 'evidence_status', 'blockers', 'suggested_next_manual_skill'}
+                 'evidence_status', 'blockers'}
     if not mandatory.issubset(contract['handoff']['minimum_fields']):
         error('handoff minimum continuity fields incomplete')
     return errors
@@ -259,7 +260,7 @@ def check_handoff_graph(contracts: dict[str, dict]) -> list[str]:
     failures = []
     produced_outputs = {out['id'] for c in contracts.values() for out in c['outputs']}
     for skill, contract in sorted(contracts.items()):
-        for nxt in contract['handoff']['suggested_next']:
+        for nxt in contract['handoff'].get('suggested_next', []):
             if nxt not in contracts:
                 failures.append(f'{skill}: suggested_next points to unknown skill {nxt}')
                 continue
@@ -335,7 +336,7 @@ def check_package(root: Path | str | None = None) -> list[str]:
     elif len(core_protocol.read_bytes()) > CORE_PROTOCOL_MAX_BYTES:
         failures.append(f'shared/policies/core-protocol.md exceeds {CORE_PROTOCOL_MAX_BYTES}-byte core budget')
     elif not all(label in core_protocol.read_text(encoding='utf-8') for label in
-                 ('Outcome (', 'Changes (', 'Verification (', 'Remaining (', 'Next (manual)')):
+                 ('Outcome (', 'Changes (', 'Verification (', 'Remaining (')):
         failures.append('Missing shared skill reply fields')
     contracts = {}
     for skill in sorted(REQUIRED_SKILLS):
@@ -374,6 +375,8 @@ def check_package(root: Path | str | None = None) -> list[str]:
                 failures.append(skill + ': frontmatter explicitly allows implicit invocation')
             if len(skill_text.encode('utf-8')) > SKILL_ENTRY_MAX_BYTES:
                 failures.append(skill + ': SKILL.md exceeds 2048-byte entry budget')
+            if '**Manual next:**' in skill_text:
+                failures.append(skill + ': routine next-skill recommendation in entry')
             if '.corebase-devflow/shared/policies/core-protocol.md' not in skill_text:
                 failures.append(skill + ': missing shared core-protocol reference')
             if 'references/contract.json' not in skill_text:

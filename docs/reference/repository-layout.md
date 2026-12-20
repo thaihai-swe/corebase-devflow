@@ -55,7 +55,7 @@ The authoritative starter contents are the mapped top-level Markdown files in `w
 | Acceptance criterion (AC) | Observable required behavior for the work item |
 | Test scenario | Planned positive/negative case; not executed evidence |
 | Evidence | Observed command/CI result with source revision and reproducible reference |
-| Handoff | Recorded inputs, outputs, state, blockers and next skill |
+| Handoff | Recorded inputs, outputs, state and blockers |
 | Stale | Evidence or artifact requires reassessment after its source changed |
 | Reviewer approval | Authorized decision made outside DevFlow skill text |
 

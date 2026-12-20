@@ -1,7 +1,7 @@
 {
   "skill": "devflow-engineering-tests",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-tests",
   "inputs": [
     {
       "id": "acceptance_criteria",
@@ -58,9 +58,5 @@
       ]
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-development-tasks"
-    ]
-  }
+  "handoff": {}
 }

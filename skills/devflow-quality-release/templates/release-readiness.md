@@ -52,4 +52,3 @@ Record the candidate/environment and cite original evidence. For migration and i
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
-- Suggested next manual skill: none

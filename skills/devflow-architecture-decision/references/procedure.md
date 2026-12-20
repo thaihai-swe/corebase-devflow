@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Use entry inputs.
 
 ## Work method
 
@@ -20,7 +20,7 @@ See SKILL.md.
 
 ## Output and handoff
 
-Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{work_id}.md` (or reconciled equivalent). Handoff: ADR state and consequences; suggest `devflow-architecture-design` or `devflow-engineering-design` manually.
+Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{work_id}.md` (or reconciled equivalent). Handoff: ADR state and consequences.
 
 ## Acceptance checklist
 
@@ -28,4 +28,4 @@ Populate `templates/architecture-decision.md` at `docs/architecture/decisions/{w
 - [ ] At least two feasible alternatives (or documented one-option constraint) evaluated.
 - [ ] Consequences, reversibility, and migration impact are explicit.
 - [ ] Prior accepted ADRs preserved with supersession links, never overwritten.
-- [ ] Proposal/approval state and authority are recorded accurately; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Proposal/approval state and authority are recorded accurately; apply shared completion checks.

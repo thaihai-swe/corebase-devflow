@@ -23,6 +23,7 @@ from devflow_runtime.validators.contracts import (  # noqa: E402
     check_install_parity,
     check_package,
     load_contract,
+    validate_contract,
 )
 
 
@@ -56,6 +57,32 @@ class ContractsAndEvalsTests(unittest.TestCase):
         self.assertEqual(check_cli_doc_parity(ROOT), [])
         contracts = {s: load_contract(ROOT, s) for s in sorted(REQUIRED_SKILLS)}
         self.assertEqual(check_handoff_graph(contracts), [])
+        for name, contract in contracts.items():
+            folder = ROOT / 'skills' / name
+            self.assertIn('`' + contract['entry_command'] + '`', (folder / 'SKILL.md').read_text(), name)
+            self.assertEqual(contract['handoff']['suggested_next'], [], name)
+            self.assertNotIn('suggested_next_manual_skill', contract['handoff']['minimum_fields'])
+            for source in (ROOT / 'skills' / name).rglob('*.md'):
+                text = source.read_text(encoding='utf-8')
+                self.assertNotIn('Suggested next manual skill:', text, source)
+                self.assertNotIn('; suggest `devflow-', text, source)
+
+    def test_optional_legacy_suggestions(self):
+        name = 'devflow-product-define'
+        raw = json.loads((ROOT / 'skills' / name / 'references/contract.json').read_text())
+        self.assertNotIn('suggested_next', raw['handoff'])
+        for suggestions in ([], ['devflow-engineering-specify']):
+            raw['handoff']['suggested_next'] = suggestions
+            self.assertEqual(validate_contract(raw, name), [])
+        raw['handoff']['suggested_next'] = ['unknown-skill']
+        self.assertIn(name + ': handoff suggests unknown skill', validate_contract(raw, name))
+
+    def test_handoff_and_distribution_guidance(self):
+        cookbook = (ROOT / 'docs/guides/cli-cookbook.md').read_text()
+        self.assertNotIn('one suggested next manual skill', cookbook)
+        self.assertNotIn('report `BLOCKED` or `PARTIAL`', cookbook)
+        guide = (ROOT / 'docs/guides/workflows.md').read_text()
+        self.assertNotIn('The kit includes `tests/', guide)
 
     def test_all_16_behavioral_eval_specs_valid(self):
         eval_dir = ROOT / 'evals' / 'skills'
@@ -87,8 +114,10 @@ class ContractsAndEvalsTests(unittest.TestCase):
                 self.assertEqual(payload['findings'], [])
             if '--benchmark-transport' in args:
                 self.assertTrue(payload['equivalent_selected_content'])
-                self.assertLess(payload['strategies']['batch_slim_short']['median_stdout_bytes'],
-                                payload['strategies']['batch_default']['median_stdout_bytes'])
+                self.assertEqual(payload['strategies']['batch_slim_short']['median_stdout_bytes'],
+                                 payload['strategies']['batch_default']['median_stdout_bytes'])
+                self.assertLess(payload['strategies']['batch_default']['median_stdout_bytes'],
+                                payload['strategies']['batch_json']['median_stdout_bytes'])
             if '--prompt-layout' in args:
                 layer = payload['ordered_layers'][1]
                 contract = next(r for r in layer['references'] if r['kind'] == 'selected_skill_contract')

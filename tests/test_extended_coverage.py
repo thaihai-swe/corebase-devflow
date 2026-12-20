@@ -17,6 +17,8 @@ from devflow_runtime.workflow.helpers import workspace_status  # noqa: E402
 
 
 def run_mod(mod: str, argv):
+    if mod == 'devflow_runtime.validators.check_cli' and '--format' not in argv:
+        argv = ['--format', 'json', *argv]
     run = subprocess.run(
         [sys.executable, '-m', mod, *argv],
         env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
@@ -87,7 +89,8 @@ class ExtendedCoverageTests(unittest.TestCase):
                 '--expected', expected, '--authorization', auth_path,
             ])
             self.assertEqual(rc, 0, blk)
-            self.assertEqual(blk['task']['execution']['status'], 'blocked')
+            self.assertEqual(blk['execution'], 'blocked')
+            self.assertNotIn('task', blk)
             expected = blk['expected']
 
             # workflow status dashboard summarizes active work item
@@ -269,7 +272,7 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertNotIn('unchanged_since_last_assemble', plain)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())  # --delta is opt-in
 
-            limited = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check', '--max-response-bytes', '2048', '--format', 'compact')
+            limited = assemble(tmp, '--delta', '--session-id', 'codex-1', '--check', '--max-response-bytes', '2048', '--format', 'json')
             self.assertNotIn('marker-one', limited)
             self.assertFalse((Path(tmp) / '.corebase-devflow/cache/seen').exists())
             self.assertIn('marker-one', assemble(tmp, '--reuse-session', 'active'))

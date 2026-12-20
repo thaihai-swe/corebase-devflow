@@ -1,7 +1,7 @@
 {
   "skill": "devflow-architecture-decision",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/architecture/overview.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/architecture/overview.md --outline",
   "inputs": [
     {
       "id": "decision_question",
@@ -51,10 +51,5 @@
       "default_path": "docs/architecture/decisions/{work_id}.md"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-architecture-design",
-      "devflow-engineering-design"
-    ]
-  }
+  "handoff": {}
 }

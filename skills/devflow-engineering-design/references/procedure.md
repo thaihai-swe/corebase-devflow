@@ -2,16 +2,16 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Use entry inputs.
 
 ## Work method
 
 1. Resolve accepted work requirements/ACs and governing architecture constraints with exact source revisions.
 2. Inspect code, tests and installed APIs. Cite `OBSERVED | INFERRED | ASSUMED | UNKNOWN`. Compare reuse, no change and the smallest alternative against ACs, failure cost and reversibility. Name the deciding constraint.
-3. Define **deep modules** (narrow interfaces hiding internals; no premature abstractions before 3 concrete uses) with concrete signatures, types, schemas, state transitions, invariants, errors, compatibility constraints, and explicit **Testable Seams** (narrow adapters isolating I/O, network, DB, or clock).
-4. Run a **3-lens critique** (Architect: boundaries/invariants; Simplifier: Chesterton's Fence—verify consumers, error behavior, and side effects before removing/simplifying; Adversary: abuse/failure/recovery paths) and define concrete test seams (`NOT_RUN`).
-5. **ADR Promotion Trigger:** Evaluate whether any decision changes system-wide architecture, introduces a new external dependency, breaks a public contract, or alters a security/trust boundary. If yes, set frontmatter `promote_to_adr: true`, name the proposed ADR question, and recommend `devflow-architecture-decision` in handoff; otherwise set `promote_to_adr: false`.
-6. Map every design decision to AC IDs, affected code locations, and migration/rollback effects; record unresolved decisions as blockers.
+3. Hide internals behind narrow interfaces. Specify signatures, types, schemas, transitions, invariants, errors and compatibility. Isolate I/O and clocks at test seams (`NOT_RUN`); avoid abstractions before three concrete uses.
+4. Review boundaries and invariants, consumer dependencies and side effects before simplification, and abuse, failure and recovery paths.
+5. Set `promote_to_adr: true` for system architecture changes, new external dependencies, public contract breaks or trust/security boundary changes. State the ADR question; otherwise set `promote_to_adr: false`.
+6. Link decisions to AC IDs and code locations without restating requirements. Record migration/rollback effects and unresolved blockers.
 
 For interface changes trace producer and consumers; plan compatibility checks and rollback. For larger changes group by independently verifiable delivery units and name integration seams. Review `check --work-id ID --spec` on current layouts.
 
@@ -21,7 +21,7 @@ For interface changes trace producer and consumers; plan compatibility checks an
 
 ## Output and handoff
 
-Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Handoff: interfaces, ADRs. `context handoff --create --validate --format slim --work-id ID --skill devflow-engineering-design`; suggest `devflow-engineering-tests` (or `devflow-architecture-decision` when `promote_to_adr: true`).
+Populate `templates/technical-design.md` at `artifacts/work/{work-id-and-name}/technical-design.md`. Handoff: interfaces, ADRs. `context handoff --create --validate --work-id ID --skill devflow-engineering-design`.
 
 ## Acceptance checklist
 

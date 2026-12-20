@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Require explicit product intent. Read discovery findings only when discovery was performed and existing requirements when revising a product. Block on unresolved applicable inputs; the index is navigation only.
 
 ## Work method
 
@@ -22,11 +22,11 @@ See SKILL.md.
 
 ## Output and handoff
 
-Populate `templates/product-requirements.md` at `docs/product/product-definition.md` (and `docs/requirements/functional-requirements.md` when applicable). Handoff: REQ IDs and open decisions; suggest `devflow-architecture-design` or `devflow-planning-roadmap` manually.
+Populate `templates/product-requirements.md` at `docs/product/product-definition.md` (and `docs/requirements/functional-requirements.md` when applicable). Handoff: REQ IDs and open decisions.
 
 ## Acceptance checklist
 
 - [ ] Functional requirements have observable acceptance evidence; NFRs have conditions, metrics, or explicit `TBD`.
 - [ ] Capabilities and user journeys link to stable requirement IDs.
 - [ ] Product baseline never silently supersedes an approved SRS.
-- [ ] Approval state is honest; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Approval state is honest; apply shared completion checks.

@@ -9,7 +9,7 @@ New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-inci
 1. Inspect artifacts including `investigation.md`. Preserve IDs/paths; allocate unused IDs.
 2. Check scope, failures, contracts, security and `docs/engineering/conventions.md`. Trace actor → permission → state change → retry/rollback. Resolve from authority first; ask only material open questions with alternatives and trade-offs. Name owner; block unsafe assumptions.
 3. Record objective, initial scope vs. exclusions, dependencies, and governing requirements (`NOT_APPLICABLE` + reason if none); link parent REQ IDs without copying SRS text.
-4. Brownfield: inspect behavior (`context get --file PATH --outline --format slim`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
+4. Brownfield: inspect behavior (`context get --file PATH --outline`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. For SRS changes declare a delta (`workflow set-delta` + `workflow delta-preview`) without editing the canonical SRS directly.
 7. Record bounded design/task omissions with `workflow set-omission`.
@@ -26,7 +26,7 @@ Example:
 
 ## Output and handoff
 
-Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requirements.md`. Handoff: REQ/AC changes. `context handoff --create --validate --format slim --work-id ID --skill devflow-engineering-specify`; suggest `devflow-engineering-design` or `devflow-engineering-tests`.
+Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requirements.md`. Handoff: REQ/AC changes. `context handoff --create --validate --work-id ID --skill devflow-engineering-specify`.
 
 ## Acceptance checklist
 
@@ -34,4 +34,4 @@ Populate `templates/requirements.md` at `artifacts/work/{work-id-and-name}/requi
 - [ ] Required headings present (`Work identity and scope`, `Behavioral specification`, `Risks, assumptions and blockers`, `Review and evidence status`, `Portable handoff`).
 - [ ] Observable scenarios, negative/edge cases, contracts, and unique `AC-*` IDs defined.
 - [ ] Parent REQ links explicit without copying SRS text; no downstream placeholders created.
-- [ ] Approval/evidence state honest; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Approval/evidence state honest; apply shared completion checks.

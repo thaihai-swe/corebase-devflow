@@ -57,4 +57,3 @@ Only for cross-repository changes. Record identifiers, not credentials or checko
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
-- Suggested next manual skill: none unless justified

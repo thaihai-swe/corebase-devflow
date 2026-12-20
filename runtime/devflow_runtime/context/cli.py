@@ -5,7 +5,7 @@ import argparse
 import sys
 import time
 
-from ..common import bounded_json, kit_root, load_local_settings, runtime_project_root
+from ..common import bounded_json, kit_root, runtime_project_root
 from ..errors import EXIT_ERROR, classify_error, log_telemetry, status_exit_code
 from ..limits import DEFAULT_CONTEXT_LIMITS
 from ..validators.artifacts import check_work_artifacts
@@ -58,8 +58,7 @@ def main(argv=None) -> int:
         p.add_argument('--max-response-bytes', type=int, default=None)
         if name in ('get', 'assemble'):
             p.add_argument('--budget', choices=['auto', *BUDGETS], help='Select a bounded operation profile')
-            p.add_argument('--format', choices=('json', 'compact', 'slim'), metavar='{json,slim}', default=None,
-                           help='JSON or bounded slim text')
+            p.add_argument('--format', choices=('slim', 'json'), help='Slim by default; JSON for automation')
             p.add_argument('--short-hash', action='store_true', help=argparse.SUPPRESS)
             p.add_argument('--full-hash', action='store_true', help='Display full 64-char SHA-256 digest in slim output')
             p.add_argument('--max-lines', type=int, default=None)
@@ -109,7 +108,7 @@ def main(argv=None) -> int:
 
     # 3. handoff
     h = commands['handoff']
-    h.add_argument('--format', choices=('json', 'slim'), default='json')
+    h.add_argument('--format', choices=('slim', 'json'), help='Create/resume default to slim')
     h.add_argument('--create', action='store_true', help='Create derived handoff receipt')
     h.add_argument('--validate', action='store_true', help='Combine artifact validation with --create in one call')
     h.add_argument('--compact-summary', action='store_true', help=argparse.SUPPRESS)
@@ -132,7 +131,6 @@ def main(argv=None) -> int:
     try:
         session = None
         delivered = {}
-        local_cfg = load_local_settings(args.project)
         overrides = {}
         options = limits({'max_response_bytes': args.max_response_bytes} if args.max_response_bytes is not None else None)
         maximum = options['max_response_bytes']
@@ -202,6 +200,8 @@ def main(argv=None) -> int:
         elif args.command == 'handoff':
             if sum(bool(v) for v in (args.create, args.resume, args.embed, args.compact_summary)) != 1:
                 raise ValueError('Choose exactly one handoff operation')
+            if args.format is None and (args.create or args.resume):
+                args.format = 'slim'
             if args.format == 'slim' and not (args.create or args.resume):
                 raise ValueError('Slim handoff requires --create or --resume')
             if args.compact_summary:
@@ -247,7 +247,7 @@ def main(argv=None) -> int:
         else:
             result = context_metrics(args.project, bounded_json(args.selection))
 
-        fmt = getattr(args, 'format', None) or (local_cfg.get('default_format') if args.command in ('get', 'assemble') else None)
+        fmt = getattr(args, 'format', None) or ('slim' if args.command in ('get', 'assemble') else 'json')
         short_hash = fmt == 'slim' and not getattr(args, 'full_hash', False)
         output, rendered = present(result, options['max_response_bytes'] - 1, args.human, fmt=fmt, short_hash=short_hash)
         rc = status_exit_code(output)

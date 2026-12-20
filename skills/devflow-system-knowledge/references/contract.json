@@ -1,7 +1,7 @@
 {
   "skill": "devflow-system-knowledge",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context get --file docs/engineering/conventions.md --outline --format slim",
+  "entry_command": "corebase-devflow context get --file docs/engineering/conventions.md --outline",
   "inputs": [
     {
       "id": "knowledge_topic",
@@ -61,7 +61,5 @@
       "condition": "when adding, updating, or superseding cue-indexed experience lessons"
     }
   ],
-  "handoff": {
-    "suggested_next": []
-  }
+  "handoff": {}
 }

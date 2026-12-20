@@ -22,6 +22,8 @@ from devflow_runtime.okf import (  # noqa: E402
 
 
 def run_mod(module: str, args: list[str]) -> tuple[int, dict]:
+    if module in ('devflow_runtime.okf', 'devflow_runtime.validators.check_cli', 'devflow_runtime.context.cli') and '--format' not in args:
+        args = [*args, '--format', 'json']
     env = dict(os.environ, PYTHONPATH=str(ROOT / 'runtime'))
     proc = subprocess.run(
         [sys.executable, '-m', module, *args],

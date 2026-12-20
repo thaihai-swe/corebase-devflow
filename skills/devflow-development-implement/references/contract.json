@@ -1,7 +1,7 @@
 {
   "skill": "devflow-development-implement",
   "tool_profile": "code_and_tests",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-implement",
   "inputs": [
     {
       "id": "approved_or_authorized_task",
@@ -82,9 +82,5 @@
       "condition": "when canonical implementation-tasks.json exists; otherwise use the existing bounded-change evidence workflow"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-quality-verify"
-    ]
-  }
+  "handoff": {}
 }

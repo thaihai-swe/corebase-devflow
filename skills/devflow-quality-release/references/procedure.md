@@ -29,4 +29,4 @@ Populate `templates/release-readiness.md` at `artifacts/releases/{release-id-and
 - [ ] Included independent work IDs, candidate revision, target environment, and current verification reports cited.
 - [ ] Cross-work integration, migration, rollback, and operational evidence assessed; unrun checks remain `NOT_RUN`.
 - [ ] Milestone closure applicability recorded and kept separate from `release-readiness.md`.
-- [ ] Advisory recommendation separated from authorized sign-off; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Advisory recommendation separated from authorized sign-off; apply shared completion checks.

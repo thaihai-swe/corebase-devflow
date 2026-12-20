@@ -1,7 +1,7 @@
 {
   "skill": "devflow-development-tasks",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-tasks --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-development-tasks",
   "inputs": [
     {
       "id": "technical_design",
@@ -52,9 +52,5 @@
       "default_path": "artifacts/work/{work-id-and-name}/implementation-tasks.json"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-development-implement"
-    ]
-  }
+  "handoff": {}
 }

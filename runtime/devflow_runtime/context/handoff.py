@@ -161,7 +161,7 @@ def compact_summary(project: Path | str, work_id: str, as_prompt: bool = False) 
     task_bits = [item['delivery_status'], item['reason']]
     git_short = snap['revision'][:12] if snap['revision'] != 'UNKNOWN' else 'UNKNOWN'
     rel_work = item['path']
-    recovery = f'Run `corebase-devflow workflow resume --work-id {work_id} --format slim` before continuing.'
+    recovery = f'Run `corebase-devflow workflow resume --work-id {work_id}` before continuing.'
     identity = f'WORK={work_id} | PATH={rel_work} | GIT={git_short}({snap["working_tree"]})'
     issues = 'BLOCKERS=' + ('; '.join(blockers) if blockers else 'NONE')
     details = ['TASKS=' + (', '.join(task_bits) if task_bits else 'NONE'),

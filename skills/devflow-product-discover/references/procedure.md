@@ -17,7 +17,7 @@ Include the project profile outline when relevant. Verify `workflow inventory` m
 ### Phase B — Product & codebase discovery (`discovery.md`)
 
 6. Frame discovery questions, stakeholders, scope, and evidence criteria before investigating.
-7. Inspect minimal docs, source outlines (`context get --file PATH --outline --format slim`), observed behaviors, and user statements with origin and revision.
+7. Inspect minimal docs, source outlines (`context get --file PATH --outline`), observed behaviors, and user statements with origin and revision.
    - For nested services use `workflow inventory --module PATH`; follow the template for tracing and practices.
 8. Separate current observed behavior from desired behavior and speculative explanations.
 9. Record findings with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`); surface disagreements between stakeholder claims and code.
@@ -29,11 +29,11 @@ Include the project profile outline when relevant. Verify `workflow inventory` m
 
 ## Output and handoff
 
-Populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Handoff: gaps and conflicts; suggest `devflow-product-define` or `devflow-engineering-specify` manually.
+Populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Handoff: gaps and conflicts.
 
 ## Acceptance checklist
 
 - [ ] Project-owned docs and managed files are separated; existing profiles reconciled without overwrite.
 - [ ] Stack claims and findings cite sources with Evidence Confidence (`OBSERVED | INFERRED | ASSUMED | UNKNOWN`); gaps marked `UNKNOWN`.
 - [ ] Observed behavior is separated from desired behavior; unproven hypotheses are not promoted to requirements.
-- [ ] Missing paths and open questions specify evidence needed; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Missing paths and open questions specify evidence needed; apply shared completion checks.

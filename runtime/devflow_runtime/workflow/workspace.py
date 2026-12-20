@@ -39,7 +39,6 @@ def _seed_requirements_from_incident(work_id: str, kind: str, incident_rel: str,
         '- Approval decision: NOT_APPROVED\n\n'
         '## Portable handoff\n'
         '- Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: Unverified incident reproduction\n'
-        '- Suggested next manual skill: `devflow-engineering-specify`\n'
     )
 
 
@@ -77,8 +76,6 @@ def init_work(project: Path | str, kind: str, slug: str, from_incident: str | No
     result = {
         'schema': 'devflow-init-work', 'status': 'CREATED',
         'work_id': work_id, 'workspace': rel,
-        'next_manual_skill': 'devflow-engineering-specify',
-        'suggested_command': f'corebase-devflow context assemble --work-id {work_id} --skill devflow-engineering-specify --format slim',
         'next_skill_auto_invoked': False,
     }
     if incident_payload is not None:

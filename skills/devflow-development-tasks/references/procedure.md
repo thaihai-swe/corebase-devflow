@@ -2,17 +2,17 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Use entry inputs.
 
 ## Work method
 
-1. Resolve accepted requirements/ACs, applicable design decisions, and test strategy (existing authoritative scoped decisions suffice for small fixes without inventing extra files).
-2. Decompose into **vertical-slice "tracer bullet" tasks** (thin end-to-end testable slices crossing layers) rather than horizontal layer-only splits (`models` / `service` / `tests`), with stable IDs (`T001`, `T002`, ...) and bounded objectives; split any task spanning multiple independent concerns.
-3. For each task in `implementation-tasks.json`, specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion`, and `stop_conditions`. Use `null` for unavailable optional sources.
+1. Resolve accepted ACs, requirements, design and test strategy. Reuse authoritative scoped decisions for small fixes; avoid extra files.
+2. Plan independently testable vertical slices, not layer-only tasks. Give each one bounded objective and a stable ID (`T001`, …).
+3. Specify `objective`, `ac`, `tests`, `depends_on`, `targets`, `preserve`, `exclude`, `completion` and `stop_conditions`. Reference AC/test IDs instead of copying text. Use `null` for unavailable optional sources.
 4. Order prerequisite contracts and high-risk tasks before integration; verify the dependency graph is acyclic.
 5. Separate implementation, migration, regression, and integration checks when distinct acceptance evidence is needed; keep unapproved scope as explicit blockers.
 6. Validate with `corebase-devflow task validate --work-id ID`. For authorized revisions to an existing ledger, use `task revise --proposal FILE --expected DIGEST --authorization FILE` while preserving execution/verification history.
-7. Leave `plan.approval` as `NOT_APPROVED`. Present a concise plan summary and ask the user to review and explicitly approve it in chat when invoking `devflow-development-implement` (do not ask the user to run CLI commands manually).
+7. Keep `plan.approval` at `NOT_APPROVED`. Summarize the plan; request explicit chat approval on implementation invocation, not manual CLI commands.
 
 Respect delivery-unit dependencies and shared contracts. Return missing task links to the design owner; never edit the design. Use `task parallel-ready --work-id ID` to review target overlap, not as authority to start work.
 
@@ -22,11 +22,11 @@ Respect delivery-unit dependencies and shared contracts. Return missing task lin
 
 ## Output and handoff
 
-Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Handoff: task, prerequisites. `context handoff --create --validate --format slim --work-id ID --skill devflow-development-tasks`; suggest `devflow-development-implement`.
+Write `artifacts/work/{work-id-and-name}/implementation-tasks.json` from `templates/implementation-tasks.json`. Handoff: task, prerequisites. `context handoff --create --validate --work-id ID --skill devflow-development-tasks`.
 
 ## Acceptance checklist
 
 - [ ] Task ledger JSON validates via `task validate`; task IDs are unique and dependencies are acyclic.
 - [ ] Each task defines objective/AC, test IDs, target paths, preservation/exclusions, completion evidence, and stop conditions.
 - [ ] Unapproved design changes and missing preconditions remain visible; approval is `NOT_APPROVED` until explicitly approved.
-- [ ] Plan revisions preserve execution/verification history; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Plan revisions preserve execution/verification history; apply shared completion checks.

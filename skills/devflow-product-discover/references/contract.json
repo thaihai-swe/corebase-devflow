@@ -73,10 +73,5 @@
       "condition": "when product or codebase research findings beyond workspace profiling are requested"
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-product-define",
-      "devflow-engineering-specify"
-    ]
-  }
+  "handoff": {}
 }

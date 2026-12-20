@@ -2,7 +2,7 @@
 
 <!-- devflow:starter -->
 
-Use a known reference directly. Otherwise choose a topic below and retrieve just the relevant heading. For an outline: `corebase-devflow context get --file docs/index.md --outline --format slim`.
+Use a known reference directly. Otherwise choose a topic below and retrieve just the relevant heading. For an outline: `corebase-devflow context get --file docs/index.md --outline`.
 
 ## Authority and maintenance
 

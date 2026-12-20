@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Use entry inputs.
 
 ## Work method
 
@@ -20,11 +20,11 @@ See SKILL.md.
 
 ## Output and handoff
 
-Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Handoff: boundaries and contracts; suggest `devflow-architecture-decision`, `devflow-planning-roadmap`, or `devflow-engineering-design` manually.
+Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Handoff: boundaries and contracts.
 
 ## Acceptance checklist
 
 - [ ] NFRs and major components map to explicit evidence or decisions.
 - [ ] Trust zones, interfaces, state/data owners, and failure paths are specified.
 - [ ] Consequential tradeoffs identify alternatives and unresolved decisions.
-- [ ] Proposed architecture is never described as approved or already implemented; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Proposed architecture is never described as approved or already implemented; apply shared completion checks.

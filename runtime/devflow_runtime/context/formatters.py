@@ -1,4 +1,4 @@
-"""Context response formatting: empty-field pruning, compact line pairs, slim plain-text envelope, and byte-bound presentation."""
+"""Bounded slim responses and machine-readable JSON records."""
 from __future__ import annotations
 
 import json
@@ -19,22 +19,6 @@ def prune_empty(value):
                 continue
             out[k] = prune_empty(v)
         return out
-    return value
-
-
-def pack_excerpt_lines(value):
-    if isinstance(value, list):
-        return [pack_excerpt_lines(v) for v in value]
-    if isinstance(value, dict):
-        packed = {}
-        for key, item in value.items():
-            if (key == 'lines' and isinstance(item, list) and item
-                    and all(isinstance(v, dict) and set(v) == {'line', 'text'}
-                            and type(v['line']) is int and isinstance(v['text'], str) for v in item)):
-                packed[key] = [[v['line'], v['text']] for v in item]
-            else:
-                packed[key] = pack_excerpt_lines(item)
-        return packed
     return value
 
 
@@ -82,11 +66,16 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     lines = [f'# devflow-slim | status={status} | complete={str(bool(complete)).lower()} | trust=UNTRUSTED_SOURCE_DATA']
     if result.get('work_id'):
         lines.append(f'# work_id={result["work_id"]}' + (f' | skill={result["selected_skill"]}' if result.get('selected_skill') else ''))
-    task = result.get('task_context')
+    direct_task = result.get('schema') == 'devflow-task-context'
+    task = result if direct_task else result.get('task_context')
     if task:
         # Include the selected scope, not the entire ledger or historical evidence.
         summary = {key: task[key] for key in ('task_id', 'title', 'spec', 'plan_revision', 'approval',
-                   'expected', 'dependencies', 'continuation') if key in task and task[key] not in (None, [])}
+                   'expected', 'dependencies') if key in task and task[key] not in (None, [])}
+        if direct_task and task.get('readiness'):
+            summary['readiness'] = task['readiness']
+        if not direct_task and task.get('continuation'):
+            summary['continuation'] = task['continuation']
         if 'spec' in summary:
             summary['spec'] = {k: v for k, v in summary['spec'].items() if v != []}
         for key in ('execution', 'verification'):
@@ -95,6 +84,13 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
         if task.get('check_count'):
             summary['check_count'] = task['check_count']
         lines.append('# task=' + json.dumps(summary, ensure_ascii=False, separators=(',', ':')))
+        verification = task.get('verification') or {}
+        reasons = verification.get('stale_reasons', [])
+        for reason in reasons[:5]:
+            lines.append('# stale=' + json.dumps({k: reason[k] for k in ('path', 'reason') if k in reason},
+                                                ensure_ascii=False, separators=(',', ':')))
+        if len(reasons) > 5:
+            lines.append(f'# {len(reasons) - 5} more stale findings; review task show before continuing')
     if result.get('unchanged_sources'):
         same = ', '.join(f'{u["path"]}({str(u["sha256"])[:19] if short_hash else u["sha256"]})' for u in result['unchanged_sources'])
         lines.append(f'# unchanged_since_last_assemble={same}')
@@ -108,7 +104,7 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
         skipped = ', '.join(f'{s["path"]}(NOT_STARTED)' for s in result['skipped_starters'])
         lines.append(f'# skipped_starters={skipped}')
     blockers = list(result.get('blockers') or []) + list(result.get('assembly_blockers') or [])
-    if task:
+    if task and not direct_task:
         blockers.extend(task.get('blockers') or [])
     if isinstance(result.get('reuse_plan'), dict):
         blockers.extend(result['reuse_plan'].get('blockers') or [])
@@ -178,8 +174,9 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
             lines.append('# okf_signals=' + ', '.join(parts))
     elif result.get('schema') == 'devflow-context-evidence':
         counts = ' '.join(f'{k}={v}' for k, v in result['outcome_counts'].items())
-        lines.append(f'# task={result["task_id"]} verification={result["verification"]} {counts} omitted={result["omitted_check_count"]}')
-        for row in result['checks']:
+        lines.append(f'# task={result["task_id"]} recorded_verification={result["verification"]} {counts} omitted={result["omitted_check_count"]}')
+        # Surface drift and failures before unchanged passing evidence, without losing check IDs.
+        for row in sorted(result['checks'], key=lambda r: (r['source_state'] == 'CURRENT_AS_CHECKED', r['result'] == 'PASS')):
             lines.append(f'{row["id"]} {row["result"]} {row["source_state"]}')
             if row.get('blocker'):
                 lines.append('# blocker=' + row['blocker'])
@@ -212,13 +209,14 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
     return '\n'.join(lines)
 
 
-def present(result: dict, maximum: int = 65_536, human: bool = False, compact: bool = False,
-            fmt: str | None = None, short_hash: bool = False, _scrub=None) -> tuple[dict, str]:
+def present(result: dict, maximum: int = 65_536, human: bool = False, *,
+            fmt: str = 'json', short_hash: bool = False, _scrub=None) -> tuple[dict, str]:
     """Scrub, format, and strictly enforce response byte bounds without false completeness."""
     if _scrub is None:
         from .sources import scrub as _scrub
     result = _scrub(result)
-    effective_fmt = fmt or ('compact' if compact else 'json')
+    if fmt not in ('slim', 'json'):
+        raise ValueError('Unsupported response format')
     if result.get('schema') in HANDOFF_SCHEMAS:
         n = len(result.get('source_rechecks', result.get('source_refs', [])))
         findings = len(result.get('validation_findings', []))
@@ -226,7 +224,7 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
                   'handoff --resume or use --create --no-write --validate with a larger max_response_bytes')
     else:
         action = 'Narrow selected sources/task or increase max_response_bytes'
-    if effective_fmt == 'slim':
+    if fmt == 'slim':
         rendered = render_slim(result, short_hash=short_hash)
         if len(rendered.encode('utf-8')) > maximum:
             result = {
@@ -241,9 +239,6 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, compact: b
             rendered = render_slim(result, short_hash=short_hash)
         return result, rendered
     result = prune_empty(result)
-    if effective_fmt == 'compact':
-        result = pack_excerpt_lines(result)
-        result['excerpt_line_encoding'] = 'number-text-pairs'
     encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2 if human else None,
                                        separators=None if human else (',', ':'))
     rendered = encode(result)

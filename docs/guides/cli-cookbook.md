@@ -10,7 +10,7 @@ All local utilities run on **plain Python 3.9+ standard library** (zero third-pa
 - **Windows:** `.\.corebase-devflow\bin\corebase-devflow.cmd`
 - **Optional shell shortcut:** `export PATH="$(pwd)/.corebase-devflow/bin:$PATH"`
 
-All commands emit compact JSON by default (pass `--human` for indented JSON) and follow uniform exit codes: `0` = OK / structurally checked, `1` = error (`DF_ERR_*` + `remediation`), `2` = CLI usage error, `3` = review required / partial / blocked / stale.
+Commands with slim output use it by default. Automation requiring full records must use `--format json` on those commands. Exit codes: `0` = OK / structurally checked, `1` = error (`DF_ERR_*` + `remediation`), `2` = CLI usage error, `3` = review required / partial / blocked / stale.
 
 ### 1. Diagnostics & lifecycle (`doctor`, `lifecycle`)
 
@@ -41,7 +41,7 @@ corebase-devflow workflow archive-check --work-id FEAT-001 --human
 
 ### 3. Bounded context retrieval (`context`)
 
-`context` provides exactly four verbs: `get`, `assemble`, `handoff`, and `metrics`. Add `--format slim` (and optionally `--short-hash`) to minimize transport bytes.
+`context` provides exactly four verbs: `get`, `assemble`, `handoff`, and `metrics`. Get, assemble and handoff create/resume use slim output automatically.
 
 ```bash
 # Outlines, headings, symbols with local imports, multi-file sections, policies, git diffs
@@ -165,7 +165,7 @@ Under all three variations, milestones can reference the canonical work item, an
 
 ### Handoff sample
 
-`Work ID: FEAT-001; milestone: none; source revision: UNKNOWN; produced: artifacts/work/FEAT-001-session-timeout/test-specification.md; evidence: NOT_RUN; blockers: recorded; suggested next manually invoked skill: devflow-development-tasks.`
+`Work ID: FEAT-001; milestone: none; source revision: UNKNOWN; produced: artifacts/work/FEAT-001-session-timeout/test-specification.md; evidence: NOT_RUN; blockers: recorded; decision needed: resolve blockers.`
 
 ### Scenario-first prompt index (all 16 skills)
 
@@ -225,9 +225,9 @@ For milestone closure, choose the corresponding milestone ID and output; do not 
 
 **16 — Maintenance — `devflow-system-maintain`:** “Use `devflow-system-maintain` to diagnose a documented DevFlow installation or skill-compatibility issue in this repository. Preserve project-owned files, record diagnostics, and require maintainer approval before modifications. Do not claim tests or repairs that were not performed.”
 
-### Every prompt must end with a portable handoff
+### Reporting and portable handoffs
 
-The invoked skill should state: work ID, exact created/changed paths, sources and known revisions, output state, real test/evidence state (`PASS`, `FAIL`, `NOT_RUN`, etc.), blockers, affected evidence requiring recheck, and **one suggested next manual skill**. See [normative handoff requirements](../../shared/policies/workflow-and-handoffs.md). If required inputs are missing, report `BLOCKED` or `PARTIAL`; never fill gaps with fictional requirements, tests, decisions, dates or approvals.
+The invoked skill should state: work ID, exact created/changed paths, sources and known revisions, output state, real test/evidence state (`PASS`, `FAIL`, `NOT_RUN`, etc.), blockers and affected evidence requiring recheck. Suggest another skill only when asked. See [normative handoff requirements](../../shared/policies/workflow-and-handoffs.md). Partial retrieval (`PARTIAL`) describes incomplete information, not permission to proceed. If required or applicable inputs remain unresolved, report the dependent activity as `BLOCKED`; never fill gaps with fictional requirements, tests, decisions, dates or approvals.
 
 ### Three worked end-to-end transcripts
 

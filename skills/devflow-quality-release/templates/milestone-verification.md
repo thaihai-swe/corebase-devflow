@@ -27,4 +27,3 @@ owner_skill: devflow-quality-release
 
 ## Portable handoff
 - Output status: PARTIAL | Evidence status: NOT_RUN | Blockers: UNKNOWN
-- Suggested next manual skill: none

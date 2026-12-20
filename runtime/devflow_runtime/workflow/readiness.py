@@ -67,7 +67,7 @@ def advise(base, work, work_id, ready, details):
     cmd = None
     if skill and skill.startswith('devflow-'):
         task_arg = f' --task-id {action_id}' if action_id else ''
-        cmd = f'corebase-devflow context assemble --work-id {work_id} --skill {skill}{task_arg} --format slim'
+        cmd = f'corebase-devflow context assemble --work-id {work_id} --skill {skill}{task_arg}'
     elif skill == 'human-plan-approval':
         cmd = ready['suggested_commands'][0]
     return {

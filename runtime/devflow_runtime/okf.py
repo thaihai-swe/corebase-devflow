@@ -347,7 +347,7 @@ def main(argv=None) -> int:
         sp = sub.add_parser(name, help=help_text)
         sp.add_argument('--project', default='.')
         sp.add_argument('--include-work', action='store_true')
-        sp.add_argument('--format', choices=('json', 'slim'), default='json')
+        sp.add_argument('--format', choices=('slim', 'json'), default='slim', help='Slim by default; JSON for automation')
         sp.add_argument('--human', action='store_true')
         if name == 'validate':
             sp.add_argument('--dir', dest='bundle_dir')

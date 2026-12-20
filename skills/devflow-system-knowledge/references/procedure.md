@@ -7,7 +7,7 @@ Inspect `docs/knowledge/index.md` (or legacy `INDEX.md`) if present.
 ## Work method
 
 1. Select one scoped knowledge question, retro capture, convention, or glossary term; name its bounded domain and consumers.
-2. Run `corebase-devflow check --docs --knowledge-map --scope-path PATH --format slim` for matching standards and drift (omit scope for all; JSON for links). Review affected consumers; propose corrections to owners, never silently refresh hashes. Read the canonical source with revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
+2. Run `corebase-devflow check --docs --knowledge-map --scope-path PATH` for matching standards and drift (omit scope for all). Review affected consumers; propose corrections to owners, never silently refresh hashes. Read the canonical source with revision/digest; classify each assertion as `OBSERVED | APPROVED | PROPOSED | SUPERSEDED`.
 3. Check glossary, conventions, and `docs/knowledge/index.md` for aliases, duplicates, stale examples, or contradictions.
 4. Record reusable lessons as `(Cue, Lesson, Evidence)` triples (exact trigger, what to do/avoid, source path + revision).
    - Keep one-off corrections in the work record. For a recurring issue, cite the source and digest, check conflicting practices and propose a scoped prevention (convention, decision or regression test) with an owner. Leave it PROPOSED until separately reviewed. Do not install checks or change permissions.
@@ -22,11 +22,11 @@ Inspect `docs/knowledge/index.md` (or legacy `INDEX.md`) if present.
 
 ## Output and handoff
 
-Write `docs/knowledge/lessons/{work_id}.md` from `templates/knowledge-record.md` and update `docs/knowledge/index.md`. Optionally run `corebase-devflow okf validate --format slim`. Handoff: changed IDs and conflicts; no auto-step.
+Write `docs/knowledge/lessons/{work_id}.md` from `templates/knowledge-record.md` and update `docs/knowledge/index.md`. Optionally run `corebase-devflow okf validate`. Handoff: changed IDs and conflicts; no auto-step.
 
 ## Acceptance checklist
 
 - [ ] Every claim and `(Cue, Lesson, Evidence)` cites a canonical source with freshness and OKF frontmatter (`type: KnowledgeRecord`, `sources`).
 - [ ] Domain vs. invariant scope, standard applicability, and glossary bounded context are explicit.
 - [ ] `docs/knowledge/index.md` updated; conflicts and supersession pointers preserved.
-- [ ] Unreviewed notes not promoted into policy; Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md` complete.
+- [ ] Unreviewed notes not promoted into policy; apply shared completion checks.

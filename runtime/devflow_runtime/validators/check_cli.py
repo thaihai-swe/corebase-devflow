@@ -133,9 +133,11 @@ def main(argv=None) -> int:
     parser.add_argument('--changed-file', action='append', default=[])
     parser.add_argument('--changed-id', action='append', default=[])
     parser.add_argument('--base-revision')
-    parser.add_argument('--format', choices=('json', 'slim'), default='json')
+    parser.add_argument('--format', choices=('slim', 'json'), help='Slim by default; JSON for automation')
     parser.add_argument('--human', action='store_true')
     args = parser.parse_args(argv)
+    if args.format is None:
+        args.format = 'json' if args.trace else 'slim'
     try:
         if args.team is not None and not args.knowledge_map:
             raise ValueError('--team requires --knowledge-map')

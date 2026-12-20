@@ -31,7 +31,7 @@ def main(argv=None) -> int:
         if name not in ('inventory', 'init-work'):
             cmd.add_argument('--work-id')
         if name in ('status', 'resume', 'route'):
-            cmd.add_argument('--format', choices=('json', 'slim'), default='json')
+            cmd.add_argument('--format', choices=('slim', 'json'), default='slim', help='Slim by default; JSON for automation')
         if name in ('status', 'close-check'):
             cmd.add_argument('--engineering', action='store_true')
         if name in ('apply-delta', 'delta-preview'):
@@ -141,9 +141,6 @@ def main(argv=None) -> int:
                 if item['blockers']:
                     lines.extend('Needs attention: ' + (issue if isinstance(issue, str) else json.dumps(issue, ensure_ascii=False))
                                  for issue in item['blockers'] if issue != item['reason'])
-                manual = item['recommended_next_manual_skill']
-                if manual:
-                    lines.append(f"Manual action: {manual}")
                 lines.append('Continuation: ' + item['continuation_status'])
                 if item.get('action_task_id'):
                     lines.append('Task: ' + item['action_task_id'])
@@ -177,7 +174,7 @@ def main(argv=None) -> int:
             rendered = redact('\n'.join(lines))
             if op == 'resume' and len(rendered.encode()) > 8192:
                 result['status'] = 'REVIEW_REQUIRED'
-                rendered = 'REVIEW_REQUIRED: resume exceeds slim limit; request JSON before continuing'
+                rendered = 'REVIEW_REQUIRED: resume exceeds 8 KiB; review the full continuation record before proceeding'
         else:
             rendered = json.dumps(result, indent=2 if args.human else None,
                                   separators=None if args.human else (',', ':'), ensure_ascii=False)

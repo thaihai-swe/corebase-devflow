@@ -1,7 +1,7 @@
 {
   "skill": "devflow-engineering-investigate",
   "tool_profile": "diagnostics",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-investigate --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-investigate",
   "inputs": [
     {
       "id": "symptom_or_incident",
@@ -61,10 +61,5 @@
       ]
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-engineering-specify",
-      "devflow-engineering-tests"
-    ]
-  }
+  "handoff": {}
 }

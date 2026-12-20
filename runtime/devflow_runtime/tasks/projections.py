@@ -35,6 +35,29 @@ def view(data: dict, task: dict, token: str, work: Path, project: Path,
     return result
 
 
+def mutation_summary(task_view: dict, action: str, check=None) -> dict:
+    """AI-facing update. The full view remains available via task show."""
+    execution = task_view['execution']
+    verification = task_view['verification']
+    result = {key: task_view[key] for key in ('work_id', 'task_id', 'expected', 'approval')}
+    result.update(status='UPDATED', action=action, execution=execution['status'],
+                  verification=verification['status'], check_count=len(execution['checks']),
+                  details='task show')
+    if execution['blockers']:
+        result['blockers'] = execution['blockers']
+    if verification.get('stale_reasons'):
+        result['stale_reasons'] = verification['stale_reasons']
+    if action == 'progress':
+        result['changed_file_count'] = len(execution['changed_files'])
+    elif action == 'check':
+        result['check'] = {key: check[key] for key in ('id', 'result', 'exit_code', 'revision', 'evidence')}
+    elif action == 'finish':
+        result['revision'] = execution['revision']
+    elif action == 'verify':
+        result['report'] = verification.get('report')
+    return result
+
+
 def next_ready_task(data: dict, work: Path | str, project: Path | str, token: str = '') -> dict:
     """Deterministically select the next unblocked task (in_progress first, else first ready pending task)."""
     cache = {}
@@ -85,7 +108,7 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
         tid = chosen['id']
         delivery = 'READY' if chosen['execution']['status'] == 'pending' else 'IN_PROGRESS'
         reason = f'{tid}: {chosen["execution"]["status"]}; confirm scope and authorization before continuing'
-        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill {IMPLEMENT} --task-id {tid} --format slim')
+        suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill {IMPLEMENT} --task-id {tid}')
         if delivery == 'READY':
             suggested.append(f'corebase-devflow task start {tid} --work-id {wid} --expected {token or "DIGEST"} --authorization AUTH_FILE')
         else:
@@ -107,7 +130,7 @@ def next_ready_task(data: dict, work: Path | str, project: Path | str, token: st
                 delivery, skill, reason = outcome, VERIFY, f'{action_id}: {message}'
                 if state != 'not_run':
                     blockers.append(reason)
-                suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill {VERIFY} --task-id {action_id} --format slim')
+                suggested.append(f'corebase-devflow context assemble --work-id {wid} --skill {VERIFY} --task-id {action_id}')
                 break
     return {
         'schema': 'devflow-task-next',

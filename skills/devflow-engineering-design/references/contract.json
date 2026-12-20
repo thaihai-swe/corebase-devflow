@@ -1,7 +1,7 @@
 {
   "skill": "devflow-engineering-design",
   "tool_profile": "docs_only",
-  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-design --format slim",
+  "entry_command": "corebase-devflow context assemble --work-id ID --skill devflow-engineering-design",
   "inputs": [
     {
       "id": "work_requirements",
@@ -72,9 +72,5 @@
       ]
     }
   ],
-  "handoff": {
-    "suggested_next": [
-      "devflow-engineering-tests"
-    ]
-  }
+  "handoff": {}
 }

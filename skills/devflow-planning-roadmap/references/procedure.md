@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-See SKILL.md.
+Use entry inputs.
 
 ## Work method
 
@@ -20,11 +20,11 @@ See SKILL.md.
 
 ## Output and handoff
 
-Populate `templates/roadmap.md` at `docs/delivery/roadmap.md` (or reconciled equivalent). Handoff: milestone dependencies; suggest `devflow-planning-milestone` manually.
+Populate `templates/roadmap.md` at `docs/delivery/roadmap.md` (or reconciled equivalent). Handoff: milestone dependencies.
 
 ## Acceptance checklist
 
 - [ ] Milestones represent measurable outcomes rather than task bundles.
 - [ ] Dependency edges have explicit reasons; cycles and missing prerequisites are flagged.
 - [ ] Exit criteria require concrete evidence, not elapsed time.
-- [ ] Dates/capacities state assumptions and are not presented as commitments; complete Shared completion checks in `.corebase-devflow/shared/policies/core-protocol.md`.
+- [ ] Dates/capacities state assumptions and are not presented as commitments; apply shared completion checks.
