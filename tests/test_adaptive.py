@@ -201,6 +201,42 @@ class AdaptiveTests(unittest.TestCase):
         self.assertNotIn('def unrelated(', slim)
         self.assertEqual(len(result['deduplicated']), 2)
 
+    def test_impact_resolves_one_snapshot_and_reports_only_affected_link_gaps(self):
+        from devflow_runtime.workflow import impact
+        from devflow_runtime.context import sources
+        (self.work / 'implementation-tasks.json').write_bytes(dump(self.data))
+        req = self.work / 'requirements.md'
+        req.write_text('REQ-001: AC-001\nAC-001: Validate.\nAC-002: Other.\nTEST-001: Validate.\n')
+        with patch.object(sources, '_read_source', wraps=sources._read_source) as read:
+            result = impact.analyze(self.root, 'FEAT-001', identifiers=['REQ-001'])
+        self.assertEqual(read.call_count, 1)
+        self.assertEqual(result['impact_summary']['criteria_without_test_links'], ['id:AC-001'])
+        req.write_text(req.read_text() + 'TEST-001 | AC-001\n')
+        linked = impact.analyze(self.root, 'FEAT-001', identifiers=['REQ-001'])
+        self.assertEqual(linked['impact_summary']['criteria_without_test_links'], [])
+        self.assertEqual(linked['approval'], 'NOT_EVALUATED')
+
+    def test_impact_custom_heading_and_concurrent_edit(self):
+        from devflow_runtime.workflow import impact
+        self.data['tasks'][0]['spec']['tests'] = ['Retry behavior']
+        (self.work / 'implementation-tasks.json').write_bytes(dump(self.data))
+        req = self.work / 'requirements.md'
+        req.write_text('AC-001: Validate.\n## Retry behavior\nOnly one effect.\n')
+        result = impact.analyze(self.root, 'FEAT-001')
+        self.assertNotIn('Definition missing or ambiguous: Retry behavior', result['unknown_boundaries'])
+        req.write_text('AC-001: Validate.\n## Retry behavior\n')
+        empty = impact.analyze(self.root, 'FEAT-001')
+        self.assertIn('Definition missing or ambiguous: Retry behavior', empty['unknown_boundaries'])
+        resolve = impact.reference
+
+        def edited(*args, **kwargs):
+            req.write_text('AC-001: Changed.\n')
+            return resolve(*args, **kwargs)
+
+        with patch.object(impact, 'reference', side_effect=edited):
+            with self.assertRaisesRegex(ValueError, 'Source changed'):
+                impact.analyze(self.root, 'FEAT-001')
+
     def test_observed_scope(self):
         from devflow_runtime.workflow.impact import analyze
         (self.work / 'implementation-tasks.json').write_bytes(dump(self.data))

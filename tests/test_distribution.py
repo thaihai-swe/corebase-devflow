@@ -199,6 +199,12 @@ class DistributionTests(unittest.TestCase):
                 self.install(project, 'apply', 'claude')
                 self.assertEqual(len(list((project / 'docs').rglob('*.md'))), count)
                 self.assertFalse((project / 'docs/product/discovery.md').exists())
+                check = subprocess.run([sys.executable, '-m', 'devflow_runtime.validators.check_cli',
+                                        '--docs', '--knowledge-map', '--format', 'json'], cwd=project,
+                                       env=dict(os.environ, PYTHONPATH=str(project / '.corebase-devflow')),
+                                       capture_output=True, text=True, timeout=20)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+                self.assertNotIn('MISSING_FRONTMATTER', [f['code'] for f in json.loads(check.stdout)['findings']])
                 for name in ('devflow-product-define', 'devflow-planning-milestone'):
                     installed = project / '.agents/skills' / name / 'references/contract.json'
                     command = shlex.split(json.loads(installed.read_text())['entry_command'])

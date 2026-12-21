@@ -19,7 +19,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0f766e' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'CoreBase DevFlow' }],
-    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness' }],
+    ['meta', { property: 'og:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
     [
       'meta',
       {
@@ -29,7 +29,7 @@ export default defineConfig({
     ],
     ['meta', { property: 'og:image', content: OG_IMAGE }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness' }],
+    ['meta', { name: 'twitter:title', content: 'CoreBase DevFlow — Repository-Native AI Engineering Harness' }],
     [
       'meta',
       {
@@ -115,7 +115,7 @@ export default defineConfig({
             { text: 'Reliable Execution', link: '/docs/guides/reliable-execution' },
             { text: 'Session Recovery', link: '/docs/guides/session-management' },
             { text: 'Engineering Assurance', link: '/docs/guides/engineering-assurance' },
-            { text: 'Team Adoption', link: '/docs/guides/team-adoption' },
+            { text: 'AI Software Factory for Teams', link: '/docs/guides/team-adoption' },
             { text: 'Worked Examples', link: '/docs/examples/' },
             { text: 'CLI Cookbook', link: '/docs/guides/cli-cookbook' },
             { text: 'Evaluation Methodology', link: '/docs/evaluation/' },
@@ -159,7 +159,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: GITHUB_URL }],
 
     footer: {
-      message: 'CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness (Python 3.9+ stdlib only)',
+      message: 'CoreBase DevFlow — Repository-Native AI Engineering Harness (Python 3.9+ stdlib only)',
       copyright: 'Built for grounded, auditable software engineering.',
     },
 

@@ -13,7 +13,7 @@ from pathlib import Path
 from ..commands import bounded_command
 from ..common import load_project_paths, resolve_task_file, valid_identifier
 from ..context.formatters import present
-from ..context.sources import git_snapshot, read_source, reference, safe_file
+from ..context.sources import _source_reader, git_snapshot, read_source, reference, safe_file
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from ..limits import (
     IMPACT_MAX_CHANGED_FILES,
@@ -173,35 +173,39 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                 if len(row) == 9 and TEST_ID.fullmatch(row[0]):
                     test = node('id:' + row[0], 'test', reference=row[0])
                     edge(test, verification, 'Recorded test result')
+                    if row[2] in ('NOT_RUN', 'BLOCKED'):
+                        unknown.append(f'{row[0]} recorded as {row[2]}; execution not established')
                     for ac in map(str.strip, row[1].split(',')):
                         if AC.fullmatch(ac):
-                            edge(node('id:' + ac, 'acceptance_criterion', reference=ac), test, 'Executed coverage')
+                            edge(node('id:' + ac, 'acceptance_criterion', reference=ac), test, 'Reported test link')
         except (OSError, ValueError) as exc:
             unknown.append('Incomplete lightweight impact: ' + str(exc))
     else:
         if len(data['tasks']) > IMPACT_MAX_TASKS:
             raise ValueError(f'Impact analysis supports at most {IMPACT_MAX_TASKS} tasks per work item')
         documents = {}
+        read = _source_reader(root)
         for role, path in data['plan']['sources'].items():
             if path is None:
                 continue
             locator = (work / path).relative_to(root).as_posix()
             f = file_node(locator)
             try:
-                text, sha = read_source(root, locator)
+                text, sha = read(locator)
                 nodes[f]['sha256'] = sha
                 documents[role] = (locator, text)
             except (ValueError, OSError) as exc:
                 unknown.append('Source unavailable: ' + locator + ': ' + str(exc))
         for role, (locator, content) in documents.items():
+            source = file_node(locator)
             for line in content.splitlines():
                 refs = sorted(set(re.findall(r'(?<![A-Za-z0-9_-])(?:REQ|FR|NFR|AC|TEST|ADR)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?![A-Za-z0-9_-])', line)))
                 for identifier in refs:
                     kind = 'test' if identifier.startswith('TEST-') else 'acceptance_criterion' if identifier.startswith('AC-') else 'requirement'
                     key = node('id:' + identifier, kind, reference=identifier)
-                    edge(file_node(locator), key, 'ID occurs in canonical ' + role)
+                    edge(source, key, 'ID occurs in canonical ' + role)
                     if role == 'design':
-                        edge(key, file_node(locator), 'Design references ID')
+                        edge(key, source, 'Design references ID')
                     for other in refs:
                         if (identifier.startswith(('REQ-', 'FR-', 'NFR-')) and other.startswith('AC-')) or (identifier.startswith('AC-') and other.startswith('TEST-')):
                             edge(key, node('id:' + other, 'test' if other.startswith('TEST-') else 'acceptance_criterion', reference=other), 'Same-line traceability reference')
@@ -221,15 +225,19 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                     if kind == 'tests':
                         edge(tid, ref, 'Task declares applicable test')
                     resolved = False
-                    for _, (locator, text) in documents.items():
-                        if re.search(r'(?<![A-Za-z0-9_-])' + re.escape(identifier) + r'(?![A-Za-z0-9_-])', text):
-                            ckey = (locator, identifier)
-                            if ckey not in ref_cache:
-                                ref_cache[ckey] = reference(root, locator, identifier, 1)
-                            res = ref_cache[ckey]
-                            edge(file_node(locator), ref, 'Canonical source mentions ID (' + res['status'] + ')')
-                            if res['status'] in ('RETRIEVED', 'PARTIAL'):
-                                resolved = True
+                    for locator, text in documents.values():
+                        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(identifier) + r'(?![A-Za-z0-9_-])', text):
+                            continue
+                        ckey = (locator, identifier)
+                        if ckey not in ref_cache:
+                            result = reference(root, locator, identifier, _read=read)
+                            if result.get('sha256') != nodes['file:' + locator]['sha256']:
+                                raise ValueError('Source changed during impact analysis; retry: ' + locator)
+                            ref_cache[ckey] = result['status']
+                        status = ref_cache[ckey]
+                        edge(file_node(locator), ref, 'Canonical source mentions ID (' + status + ')')
+                        if status in ('RETRIEVED', 'PARTIAL'):
+                            resolved = True
                     if not resolved:
                         unknown.append('Definition missing or ambiguous: ' + identifier)
             for target in task['spec']['targets']:
@@ -288,6 +296,11 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                     classification='UNKNOWN' if previous == 'UNKNOWN' else 'POSSIBLY_BREAKING',
                     evidence=reasons.get(key, []), candidate_actions=actions.get(item['kind'], ['review']))
         affected.append(item)
+    # Only explicit criterion-to-test edges count. Sharing a task is not a mapping.
+    unlinked = [item['id'] for item in affected if item['kind'] == 'acceptance_criterion'
+                and not any(nodes[link['target']]['kind'] == 'test' for link in adjacency.get(item['id'], ()))]
+    if unlinked:
+        unknown.append('Affected criteria lack direct test links in reviewed sources; inspect the test plan or report')
     unmapped = [s for s in starts if s not in adjacency and s not in nodes]
     unknown.extend('No declared relationship: ' + s for s in unmapped)
     if boundary:
@@ -299,7 +312,7 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
         'cross_work_dependents': cross_work,
         'impact_summary': {'direct': [a['id'] for a in affected if a['distance'] == 1],
                            'possible': [a['id'] for a in affected if a['distance'] > 1],
-                           'unmapped': unmapped},
+                           'unmapped': unmapped, 'criteria_without_test_links': unlinked},
         'affected': affected, 'unknown_boundaries': sorted(set(unknown)), 'depth_boundary': sorted(boundary),
         'state_mutated': False, 'approval': 'NOT_EVALUATED', 'next_skill_auto_invoked': False,
     }

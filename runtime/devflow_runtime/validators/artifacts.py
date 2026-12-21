@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from ..common import is_starter
 from ..common import markdown_has_content
 from ..common import (
     document_placeholders,
@@ -266,7 +267,8 @@ def check_docs(root: Path | str, *, check_okf: bool = False, knowledge=None) -> 
         if parse_err:
             findings.append({'severity': MUST_BLOCK, 'code': 'OKF_INVALID_YAML', 'path': rel, 'message': parse_err})
         elif not low_meta:
-            findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel, 'message': 'Missing YAML frontmatter metadata'})
+            if check_okf or not is_starter(text):
+                findings.append({'severity': SHOULD_WARN, 'code': 'MISSING_FRONTMATTER', 'path': rel, 'message': 'Missing YAML frontmatter metadata'})
         else:
             if status == 'ACCEPTED':
                 if (str(low_meta.get('approval') or '').upper() == 'NOT_APPROVED'

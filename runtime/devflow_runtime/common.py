@@ -137,6 +137,10 @@ def update_frontmatter(content: str, updates: dict) -> str:
     return update_yaml_frontmatter(content, updates)
 
 
+def is_starter(content: str) -> bool:
+    return content.startswith('# ') and content.partition('\n')[2].startswith('\n' + STARTER_MARKER + '\n')
+
+
 def document_status(content: str, *, metadata: dict | None = None) -> str | None:
     """Read document status metadata from YAML frontmatter (DevFlow or OKF status) or top-header Status."""
     from .knowledge_trust import OKF_TO_DEVFLOW_STATUS
@@ -151,7 +155,7 @@ def document_status(content: str, *, metadata: dict | None = None) -> str | None
         if low in OKF_TO_DEVFLOW_STATUS:
             return OKF_TO_DEVFLOW_STATUS[low]
         return raw_status.strip().upper()
-    if content.startswith('# ') and content.partition('\n')[2].startswith('\n' + STARTER_MARKER + '\n'):
+    if is_starter(content):
         return 'NOT_STARTED'
     fenced = False
     for line in content.splitlines()[:80]:

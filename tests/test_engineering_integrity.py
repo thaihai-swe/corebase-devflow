@@ -121,6 +121,15 @@ Done
         self.assertIn('id:REQ-999', impact['unmapped'])
         self.assertEqual(close_check(self.base, self.wid, engineering=True)['reconciliation']['status'], 'UNKNOWN')
 
+    def test_lightweight_test_link_is_not_execution(self):
+        from devflow_runtime.workflow.impact import analyze
+        self.report.write_text(self.report.read_text().replace('PASS | pytest', 'NOT_RUN | pytest'))
+        result = analyze(self.base, self.wid, identifiers=['AC-001'])
+        self.assertEqual(result['impact_summary']['criteria_without_test_links'], [])
+        self.assertTrue(any('NOT_RUN' in issue for issue in result['unknown_boundaries']))
+        test = next(item for item in result['affected'] if item['id'] == 'id:TEST-001')
+        self.assertEqual(test['evidence'][0]['basis'], 'Reported test link')
+
     def test_lightweight_interruption(self):
         from devflow_runtime.tasks.execution import RESERVATION
         block = preview(self.base, self.wid, ['app.py'])['block']

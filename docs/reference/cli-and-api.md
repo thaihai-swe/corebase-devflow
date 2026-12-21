@@ -57,6 +57,8 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 
 `impact analyze --work-id FEAT-001 --task-id T001 --base-revision HEAD` compares observed paths (including untracked, non-ignored files) with declared targets. Repeat `--changed-file PATH` for an explicit comparison instead. `outside_targets` requires review: changes may be unrelated, pre-existing or generated. The report neither identifies authors nor authorizes changes.
 
+`impact analyze --work-id FEAT-001 --changed-id REQ-001` follows declared links within the requested depth. `impact_summary.criteria_without_test_links` lists reached criterion nodes without a direct test reference in reviewed sources. Tracked work uses same-line `AC-…` and `TEST-…` references; lightweight work uses test rows in the verification report. A shared task alone is not a mapping. An empty list does not establish completeness or passing tests. Inspect unmapped IDs, depth limits and `unknown_boundaries` before relying on the result.
+
 ### Reading workflow advice
 
 Put options after the operation. Use `workflow OPERATION --help` for its options. `init-work --quick` was removed; initialization no longer supplies omission reasons. Repeat `--stage` on `set-omission` to share a reason and sources. All entries validate before one write.

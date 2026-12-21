@@ -1,6 +1,6 @@
 ---
 layout: home
-title: Repository-Native AI Specification-Driven Engineering Harness
+title: Repository-Native AI Engineering Harness
 description: Turn requirements into testable behavior with CoreBase DevFlow. Keep specifications, code and verification evidence together in your repository.
 ---
 
@@ -17,7 +17,7 @@ const pillars = [
   ['Adaptive workflow', 'Choose the checks a change needs, from a small fix to a migration.', 'adaptive-work'],
   ['Context engineering', 'Give the agent relevant code, constraints and decisions.', 'context-and-memory'],
   ['Reliable execution', 'Resume from saved tasks and evidence after an interruption.', 'reliable-execution'],
-  ['Engineering assurance', 'Review the spec and the delivered behavior separately.', 'live-pilot-evaluation']
+  ['Engineering assurance', 'Review the spec and the delivered behavior separately.', 'engineering-assurance']
 ]
 
 const paths = [
@@ -34,9 +34,9 @@ const featuredDiagrams = gallery.sections.flatMap(section => section.items)
 
 <section class="cb-section cb-intro">
   <div>
-    <span class="cb-eyebrow">Repository-Native AI Specification-Driven Engineering Harness · Kit {{ advisor.version }}</span>
-    <h1>Keep the code<br />in sync with <em>the spec.</em></h1>
-    <p class="cb-section-lead">CoreBase DevFlow helps your coding agent turn requests into testable requirements, implement approved changes and check the result. The decisions and evidence stay in your repository.</p>
+    <span class="cb-eyebrow">Repository-Native AI Engineering Harness · Kit {{ advisor.version }}</span>
+    <h1>Engineer software with AI.<br /><em>Not just generate code.</em></h1>
+    <p class="cb-section-lead">Build an AI software factory with the tools you already use. Connect requirements, authorized changes and verification evidence in your repository. Your team decides what to accept and release.</p>
     <div class="cb-cta-actions">
       <a class="cb-btn-primary" :href="withBase('/docs/quickstart')">Get started →</a>
       <a class="cb-btn-secondary" href="#install">Install DevFlow</a>
@@ -61,7 +61,7 @@ const featuredDiagrams = gallery.sections.flatMap(section => section.items)
       <span>0{{ i + 1 }} ↗</span><strong>{{ title }}</strong>{{ detail }}
     </a>
   </div>
-  <a class="cb-guide-link" :href="withBase('/docs/guides/what-makes-devflow-different')">What makes DevFlow different? →</a>
+  <a class="cb-guide-link" :href="withBase('/docs/guides/team-adoption')">How to build an AI software factory →</a>
 </section>
 
 <section class="cb-section">

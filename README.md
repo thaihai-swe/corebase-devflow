@@ -1,6 +1,8 @@
-# CoreBase DevFlow — Repository-Native AI Specification-Driven Engineering Harness
+# CoreBase DevFlow — Repository-Native AI Engineering Harness
 
-**Keep the code in sync with the spec.**
+**Engineer software with AI. Not just generate code.**
+
+[Build an AI software factory](docs/guides/team-adoption.md) with your existing tools. DevFlow connects specifications, authorized changes and verification evidence. Your team controls acceptance and release.
 
 Start with one question. For example, in Codex:
 
