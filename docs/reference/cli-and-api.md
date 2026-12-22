@@ -55,6 +55,8 @@ Installed launcher: `./.corebase-devflow/bin/corebase-devflow` (Windows: `.coreb
 
 `context assemble --source-plan-only` emits JSON references for `context handoff --create --source-plan FILE` instead of excerpts. Use with fresh assembly, not delta or combined checks. Preserve full digests. See [lightweight verification and reassessment](../guides/adaptive-work.md#verify-lightweight-work-without-a-ledger).
 
+`trace` · `trace view --work-id FEAT-001 --html trace.html` generates a new offline [engineering traceability snapshot](../specs/engineering-traceability.md). Optional `--focus AC-001` and repeatable `--source PATH` select linked records.
+
 `impact analyze --work-id FEAT-001 --task-id T001 --base-revision HEAD` compares observed paths (including untracked, non-ignored files) with declared targets. Repeat `--changed-file PATH` for an explicit comparison instead. `outside_targets` requires review: changes may be unrelated, pre-existing or generated. The report neither identifies authors nor authorizes changes.
 
 `impact analyze --work-id FEAT-001 --changed-id REQ-001` follows declared links within the requested depth. `impact_summary.criteria_without_test_links` lists reached criterion nodes without a direct test reference in reviewed sources. Tracked work uses same-line `AC-…` and `TEST-…` references; lightweight work uses test rows in the verification report. A shared task alone is not a mapping. An empty list does not establish completeness or passing tests. Inspect unmapped IDs, depth limits and `unknown_boundaries` before relying on the result.

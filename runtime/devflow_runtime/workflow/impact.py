@@ -84,6 +84,14 @@ def _scan_cross_work_dependents(project: Path, target_work_id: str) -> list[dict
 
 
 def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base: str | None = None, depth: int = 4, task_id=None) -> dict:
+    return _collect(project, work_id, changed, identifiers, base, depth, task_id, False)
+
+
+def trace_graph(project, work_id):
+    return _collect(project, work_id, (), (), None, 4, None, True)
+
+
+def _collect(project, work_id, changed, identifiers, base, depth, task_id, trace):
     root = Path(project).resolve()
     if not valid_identifier(work_id) or type(depth) is not int or not 1 <= depth <= IMPACT_MAX_DEPTH:
         raise ValueError(f'Invalid work ID or depth (1..{IMPACT_MAX_DEPTH})')
@@ -99,6 +107,8 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
     if any(not valid_identifier(identifier) for identifier in identifiers):
         raise ValueError('Invalid changed identifier')
 
+    if trace:
+        from .living_specs import visible_lines
     nodes, edges, unknown = {}, [], []
     scope = {}
     if task_id is not None:
@@ -133,7 +143,7 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
         return node('file:' + path, 'file', path=path)
 
     plan = resolve_task_file(work).relative_to(root).as_posix()
-    cross_work = _scan_cross_work_dependents(root, work_id)
+    cross_work = [] if trace else _scan_cross_work_dependents(root, work_id)
     work_node = node('work:' + work_id, 'work', work_id=work_id)
     for dep in cross_work:
         dep_node = node('work:' + dep['work_id'], 'work', work_id=dep['work_id'], path=dep['path'])
@@ -150,7 +160,10 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
         try:
             req = (work / 'requirements.md').relative_to(root).as_posix()
             requirements, _ = read_source(root, req)
-            for line in requirements.splitlines():
+            lines = requirements.splitlines(keepends=True)
+            if trace:
+                lines = [line for _, line in visible_lines(lines)]
+            for line in lines:
                 for ac in set(AC.findall(line)):
                     criterion = node('id:' + ac, 'acceptance_criterion', reference=ac)
                     edge(file_node(req), criterion, 'Declared acceptance criterion')
@@ -169,6 +182,8 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                     edge(file_node(path), verification, 'Reviewed implementation')
                 for ref in recorded['evidence']:
                     edge(file_node((work / ref).relative_to(root).as_posix()), verification, 'Reviewed evidence')
+            if trace:
+                text = ''.join(line for _, line in visible_lines(text.splitlines(keepends=True)))
             for row in report_rows(text):
                 if len(row) == 9 and TEST_ID.fullmatch(row[0]):
                     test = node('id:' + row[0], 'test', reference=row[0])
@@ -198,7 +213,10 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                 unknown.append('Source unavailable: ' + locator + ': ' + str(exc))
         for role, (locator, content) in documents.items():
             source = file_node(locator)
-            for line in content.splitlines():
+            lines = content.splitlines(keepends=True)
+            if trace:
+                lines = [line for _, line in visible_lines(lines)]
+            for line in lines:
                 refs = sorted(set(re.findall(r'(?<![A-Za-z0-9_-])(?:REQ|FR|NFR|AC|TEST|ADR)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?![A-Za-z0-9_-])', line)))
                 for identifier in refs:
                     kind = 'test' if identifier.startswith('TEST-') else 'acceptance_criterion' if identifier.startswith('AC-') else 'requirement'
@@ -240,6 +258,9 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                             resolved = True
                     if not resolved:
                         unknown.append('Definition missing or ambiguous: ' + identifier)
+            if trace:
+                for path in task['execution']['changed_files']:
+                    edge(tid, file_node(path), 'Recorded change, not proof of authorship')
             for target in task['spec']['targets']:
                 edge(file_node(target), tid, 'Declared task target prefix')
                 for path in paths:
@@ -266,6 +287,9 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
                 if verification['report']:
                     edge(file_node((work / verification['report']).relative_to(root).as_posix()), key, 'Verification report')
         unknown.append('Undeclared code callers and external consumers require review')
+
+    if trace:
+        return nodes, edges, unknown, work
 
     starts = ['file:' + p for p in paths] + ['id:' + i for i in identifiers]
     adjacency = {}

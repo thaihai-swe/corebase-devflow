@@ -4,7 +4,7 @@ This is the repository **using** DevFlow, not the [DevFlow source repository](re
 
 ## Full installed tree
 
-This is the complete result of installing **Full** into an empty `my-project/` for Codex: **171 files and 80 subdirectories**. For the default Foundation layout, omit every `Specialized` entry. Comments label the purpose or installation choice; they are not part of the names. Existing application files stay where they are. [Work records](#conditional-engineering-records) are not installed.
+This is the complete result of installing **Full** into an empty `my-project/` for Codex: **172 files and 80 subdirectories**. For the default Foundation layout, omit every `Specialized` entry. Comments label the purpose or installation choice; they are not part of the names. Existing application files stay where they are. [Work records](#conditional-engineering-records) are not installed.
 
 ```bash
 bash install.sh --target ./my-project --host codex --docs full --non-interactive
@@ -243,6 +243,7 @@ my-project/
     │       ├── recovery.py
     │       ├── router.py
     │       ├── status.py
+    │       ├── trace.py
     │       └── workspace.py
     ├── manifest.json                            # Installation choices and managed file hashes
     └── shared/                                  # Shared policies and schemas

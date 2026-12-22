@@ -47,6 +47,8 @@ In a terminal, choose the operation, host and documents by number. Review before
 - Installation adds host skills, `.corebase-devflow/`, and missing project starters including `AGENTS.md`. [Choose foundation (default), full or applicable topics](docs/reference/target-project-structure.md). Product documentation and diagrams stay on the [documentation site](https://thaihai-swe.github.io/corebase-devflow/).
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
 
+[Explore engineering traceability](docs/specs/engineering-traceability.md) — generate an offline HTML report for one work item, inspect test results and find missing links. [View the payment retry example](website/src/public/examples/payment-retry.html).
+
 ## For maintainers: reproduce the checks
 
 Users can start with a skill; these commands are for evaluating the source checkout.

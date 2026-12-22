@@ -1,22 +1,34 @@
 # Engineering traceability: from objective to learning
 
-**Design proposal, not an installed command.** Generate one offline HTML snapshot on request. Start with a work ID, not an individual file or the entire repository. An artifact is a source or a focus within that view. See the [skill update matrix](../reference/skill-update-matrix.md) for intended writers, not evidence of actual authorship.
+Generate a standalone HTML report for one work item. Follow a requirement to its tests, inspect a reported result, or see where the evidence stops. The report works offline without a server or external assets.
+
+[Open the payment retry example](../../website/src/public/examples/payment-retry.html) · [Generate your own report](#generate-a-snapshot) · [Technical implementation](#technical-implementation)
 
 ## What the reviewer sees
 
-Illustrative work `FEAT-042` — prevent duplicate charges. The order is for reading, not a mandatory workflow. The left rail shows all twelve stages. Select a record to see incoming and outgoing links, their basis, source locator, revision and freshness. Offer a table alternative with the same information.
+The example uses synthetic data for `FEAT-042`. Start in **Lifecycle** and select `TEST-04`. Its reported `PASS` is tied to revision A. Follow the link to `AC-01`, then use **Previous record** to return or **Escape** to close the inspector. Compare `TEST-05`: it has a criterion link but was not run.
+
+| View | What to look for |
+|---|---|
+| Lifecycle | Twelve stages grouped by purpose. A blank stage means no record in this view, not a failed check or a mandatory step. |
+| Graph | Follow outgoing references and inspect the basis for each link. An arrow does not establish causality. |
+| Matrix | Compare the source, target and basis of each relationship in a table. |
+| Evidence | Expand a record to inspect its fields, source location, revision and freshness when available. |
+| Gaps | Review unresolved links and other notes across the whole work item, even when the report has a narrower focus. |
+
+Search filters the current view. Switch views to clear the search. Without JavaScript, the five views appear as sections on one page. The [skill update matrix](../reference/skill-update-matrix.md) identifies intended writers, not evidence of actual authorship.
 
 ```text
 FEAT-042 · Retry a payment                     Snapshot: example
 
-Intent       01 Business objective     Reduce duplicate charges
+Business     01 Business objective     Reduce duplicate charges
              02 Business rule          One charge per payment key
-             03 Requirement            REQ-042 · replay stored result
+Specification 03 Requirement            REQ-042 · replay stored result
              04 Acceptance criterion   AC-01 · second request creates no charge
 
 Solution     05 Architecture decision  ADR-07 · durable idempotency
              06 Design or component    Payment handler
-             07 Implementation         Revision A · handler change
+Implementation 07 Implementation         Revision A · handler change
              08 Test result            TEST-04 passed on A · TEST-05 not run
 
 Delivery     09 Build artifact         Build B · digest D · from A
@@ -26,7 +38,7 @@ Feedback     11 Production observation Unattributed · version unknown
              12 Reviewed learning      No reviewed lesson linked
 ```
 
-Show a connector only when the source supports it. Example: `AC-01 → TEST-04` means a mapping, not a pass. A separate run record supports the result. Keep the observation disconnected from build B until deployment evidence connects them. Show branches for multiple criteria, components, retries and environments. Do not imply an ADR is required for every criterion.
+In **Gaps**, `BUILD-01` and `OBS-01` both lack a deployment reference. Neither a passing test nor a production observation identifies which build was deployed.
 
 ## Scope and sources
 
@@ -37,23 +49,59 @@ Show a connector only when the source supports it. Example: `AC-01 → TEST-04` 
 | Release | Linked release, CI and deployment records | Tested revision → immutable artifact digest → environment and deployment time |
 | Operations | Sanitized observations and reviewed lesson references | Deployed version and observation window → findings and reviewed follow-up |
 
-For shared releases, show the selected work’s contribution, not unrelated work as its implementation. A future release view can aggregate explicitly included work IDs. A requirement focus can follow consumers across work only when scope is declared. Namespace local IDs by work and source; never merge matching `AC-01` labels across work items.
+## Generate a snapshot
 
-## Proposed Python interface
+From the target project root, substitute an existing work ID. Use `./.corebase-devflow/bin/corebase-devflow` if the launcher is not on your `PATH`.
 
 ```bash
-# Proposed, not available yet
+mkdir -p reports
 corebase-devflow trace view --work-id FEAT-042 --html reports/FEAT-042.html
 ```
 
-The user supplies a new output path in an existing directory. Do not write to work evidence, modify the ledger, start a server, publish or open a browser. The report is disposable; regenerate after source changes. No mandatory report directory, tracking file or skill.
+Open `reports/FEAT-042.html` in a browser. Choose a new project-relative `.html` filename in an existing directory outside `evidence/` each time. The command refuses overwrites and symlinks. It does not update the ledger or publish the report. Regenerate after source changes.
 
-## Delivery plan
+Use `--focus REQ-042` to follow incoming and outgoing paths, or `--focus file:artifacts/work/FEAT-042-payment-retry/requirements.md` for a file node. Gaps remain work-wide. Exit 0 means the HTML was generated, not that verification passed. Treat reports as private: source names and labels may be sensitive.
 
-1. **Work view.** Factor out the bounded relationship collector used by `impact analyze`. Impact follows downstream effects of changes; trace needs both upstream and downstream links, even without a changed ID. Preserve impact behavior. Support ledger-free work. Render all stages including gaps using Python standard library, escaped HTML, inline CSS and accessible links. No remote assets. Show revision, scope and truncation prominently.
-2. **Project links.** Resolve explicit objective, rule, governing requirement, decision and component references. Keep proposal and accepted baseline distinct. Report ambiguous, superseded, stale or conflicting references without selecting by recency.
-3. **Delivery and feedback.** Read explicitly linked sanitized evidence only. Reject ambiguous build-to-deployment matches. Distinguish no observation from observed success. A reviewed lesson can propose a change but cannot update the baseline automatically.
-4. **Optional aggregate views.** Add release and cross-work focus only after testing shared dependencies, duplicate IDs, multiple builds and rollback windows.
+### Optional relationships
+
+The command reads the work graph and visible `Trace:` lines in requirements, technical design, test specification and verification report. Add up to 12 related Markdown files with repeated `--source docs/product/product-definition.md` options. Only select records for this work; all supplied declarations share one ID namespace. Duplicate declarations block generation. No separate graph file is required.
+
+```text
+Trace: OBJ-01 | Reduce duplicate charges
+Trace: BR-01 | One charge per key | OBJ-01
+Trace: REQ-042 | Replay stored result | BR-01
+Trace: AC-01 | Same key returns same receipt | REQ-042
+```
+
+Use `Trace: ID | short label | upstream IDs separated by spaces` outside code fences. Supported prefixes: `OBJ BR REQ FR NFR AC ADR DESIGN IMPL TEST BUILD DEPLOY OBS LESSON`. These links are declarations only. Existing task checks and nine-column verification rows supply reported results; no external CI or monitoring system is queried. A missing link is not a failed test. The relationship matrix lists edges, not inferred combinations across shared tasks.
+
+## Technical implementation
+
+**The interactive template is shared by every new report.** The example uses the same renderer as `trace view`, not a separately maintained web page. Existing HTML files are snapshots and do not change when the template changes.
+
+| Source | Responsibility |
+|---|---|
+| [Shared Python renderer](../../runtime/devflow_runtime/workflow/trace.py) | `collect()` combines the bounded work graph with selected Markdown declarations. `render()` builds the HTML using the embedded `STYLE` and `SCRIPT` templates. |
+| [Example generator](../../tools/example_trace.py) | Creates temporary synthetic payment records and calls the same collection and rendering functions. |
+| [Generated example](../../website/src/public/examples/payment-retry.html) | Standalone output served by the documentation site. Regenerate it rather than editing the HTML directly. |
+| [Report tests](../../tests/test_trace_view.py) | Check the CLI, safe output paths, escaped content, script hash and agreement between the renderer and the saved example. |
+
+The renderer escapes repository values as text. The content security policy permits the embedded script by its SHA-256 hash. No third-party JavaScript, Python packages or network requests are needed to view the report.
+
+### Update the template and example
+
+From the DevFlow source repository, edit the shared renderer for layout or interaction changes. Edit the example generator only to change the scenario. Then run:
+
+```bash
+python3 tools/example_trace.py
+PYTHONPATH=tests python3 -m unittest test_trace_view
+```
+
+The first command replaces the generated website example. Open it locally and check navigation, search, record links and keyboard dismissal on desktop and narrow screens.
+
+## Scope limits
+
+`impact analyze` follows downstream effects of changes. `trace view` shows incoming and outgoing relationships within one work item, with or without a task ledger. It does not aggregate releases, validate external deployment identities or establish production outcomes. Implementation, verification, acceptance and release remain separate decisions.
 
 ## Acceptance checks
 

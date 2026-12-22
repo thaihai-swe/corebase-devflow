@@ -104,6 +104,16 @@ corebase-devflow quality validate
 corebase-devflow quality evaluate --work-id FEAT-001 --task-id T001
 ```
 
+#### Review work in an offline HTML report
+
+Use an existing work ID and a new output filename. Add `--focus AC-001` to follow a single criterion and its links.
+
+```bash
+corebase-devflow trace view --work-id FEAT-001 --html FEAT-001.html
+```
+
+Open the HTML in a browser. See the [five report views and payment retry example](../specs/engineering-traceability.md).
+
 ### 6. Maintainer commands (source kit only)
 
 See [maintainer checks](../specs/README.md#verify-changes) for offline diagnostics and benchmarks. Use the [pilot guide](live-pilot-evaluation.md) for externally observed runs.
