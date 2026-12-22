@@ -51,6 +51,13 @@ class ContractsAndEvalsTests(unittest.TestCase):
             source.read_text(encoding='utf-8') for source in runtime)))
         self.assertFalse(set(codes) - literals)
 
+    def test_skill_update_matrix_matches_declared_outputs(self):
+        matrix = (ROOT / 'docs/reference/skill-update-matrix.md').read_text()
+        pairs = re.findall(r'^\| `([^`]+)` \| `(devflow-[^`]+)` \|', matrix, re.M)
+        expected = [(output['default_path'], skill) for skill in REQUIRED_SKILLS
+                    for output in load_contract(ROOT, skill)['outputs']]
+        self.assertCountEqual(pairs, expected)
+
     def test_package_contracts_and_parity_pass(self):
         self.assertEqual(check_package(ROOT), [])
         self.assertEqual(check_install_parity(ROOT), [])

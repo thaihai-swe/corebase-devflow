@@ -32,7 +32,7 @@ In a terminal, choose the operation, host and documents by number. Review before
 
 - [Choose the smallest safe workflow](docs/guides/adaptive-work.md) — start with one intent, resume interrupted work and protect existing projects.
 - [What makes DevFlow different?](docs/guides/what-makes-devflow-different.md) — specification-driven development and how to measure its value.
-- [Architecture overview](docs/guides/architecture-overview.md) — how the host, skills, runtime and project evidence fit together.
+- [AI software factory architecture](docs/guides/architecture-overview.md#ai-software-factory-architecture) — what DevFlow owns and what stays with your team, host and delivery tools.
 - [Quickstart](QUICKSTART.md) — installation, host discovery and your first skill.
 - [Onboarding guide](docs/guides/onboarding.md) — skill-first walkthrough of all 16 skills.
 - [Workflow playbook](docs/guides/workflows.md) — feature, bug-fix, greenfield, brownfield, milestone, and recovery flows.
@@ -44,7 +44,7 @@ In a terminal, choose the operation, host and documents by number. Review before
 
 - Standalone work lives under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
 - Structured task plans use `implementation-tasks.json` with deterministic updates, `task approve --actor --note`, `task authorize`, `task next`, `task graph`, `task check --run`, and `task verify --from-report`.
-- Installation adds host skills, `.corebase-devflow/`, and missing project starters including `AGENTS.md`. [Choose full (default), foundation or applicable topics](docs/reference/target-project-structure.md). Product documentation and diagrams stay on the [documentation site](https://thaihai-swe.github.io/corebase-devflow/).
+- Installation adds host skills, `.corebase-devflow/`, and missing project starters including `AGENTS.md`. [Choose foundation (default), full or applicable topics](docs/reference/target-project-structure.md). Product documentation and diagrams stay on the [documentation site](https://thaihai-swe.github.io/corebase-devflow/).
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.
 
 ## For maintainers: reproduce the checks

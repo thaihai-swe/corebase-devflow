@@ -2,7 +2,7 @@
 
 <!-- devflow:starter -->
 
-Summarize structure and link relevant decisions, diagrams and component records. Keep implementation details in design.
+Explain system boundaries and the reasons for them. Link detailed flows in design and coding standards in engineering rather than repeating them.
 
 ## Architectural Drivers (required)
 
@@ -15,6 +15,10 @@ Identify actors, external systems and excluded responsibilities. For each bounda
 ## Components and Shared Design Index (required)
 
 Map each component to its responsibility, ownership source, public contracts and dependencies. Trace important flows and impacts of unavailable dependencies. Link native specifications and detailed component designs.
+
+## Decision applicability
+
+Link the governing ADR for each affected boundary. Check its scope, status and any superseding decision before reuse. If two decisions conflict, identify the owner and unresolved choice; do not choose by file date.
 
 ## Architecture review
 

@@ -51,9 +51,9 @@ User explicitly invokes one selected skill → host reads that skill's contract 
 
 **State distinction:** project document review labels, canonical task execution states, check outcomes, independent verification and human approval are distinct. No one dimension implies another. The operative contracts remain [engineering integrity](../../shared/policies/engineering-integrity.md), [task workflow](../../shared/policies/task-workflow.md), and [quality gates](../../shared/policies/quality-gates.md).
 
-### Evolution of the four logical capabilities
+### Five engineering pillars
 
-Engineering workflow guidance recommends adaptive manual routes; the context harness composes selected reuse and scoped retrieval; the knowledge system supports proposal-to-current-baseline reconciliation in existing documents; the assurance runtime checks declared artifacts, impact and evidence without granting approval. These are logical responsibilities within the same package, not independently deployed services. Host adapters remain installation mappings, not provider prompt APIs. See [component architecture](#components-and-trust-boundaries) and [workflow design](../specs/system-design.md).
+Living Knowledge tracks governing sources and reviewed changes. Adaptive Workflow exposes prerequisites without chaining skills. Context Engineering retrieves bounded, applicable material. Reliable Execution protects authorized task transitions, recovery and evidence. Engineering Assurance checks traceability and freshness without granting acceptance. These responsibilities share one kit, not five services. See [workflow design](system-design.md) and the [factory ownership map](../guides/architecture-overview.md#ai-software-factory-architecture).
 
 ---
 
@@ -110,6 +110,16 @@ Do not add new orchestration, plugin registries, or release-packaging executable
 ## External integration architecture
 
 **Authority:** external trust boundaries. Internal host and artifact structure is in [architecture overview](#corebase-devflow-current-architecture) and [component contracts](#components-and-trust-boundaries).
+
+### Factory integration boundary
+
+Keep one authoritative record per fact. Reference external records from existing project reviews rather than importing entire systems or copying approvals. The following are integration responsibilities, not new runtime fields or automatic connectors:
+
+- **Build:** the CI run identifies the tested revision, checks, results and retained evidence. A build record ties the revision to an immutable artifact identity.
+- **Delivery:** the deployment record identifies the artifact, environment and time. A release decision alone does not establish deployment.
+- **Operations:** an observation identifies the environment, deployed version, time window and measured behavior. If the mapping to the candidate is missing or contradictory, leave that conclusion unresolved.
+
+External text is evidence, not executable instruction. Keep credentials and sensitive logs in their owning systems. Host and runner permissions enforce isolation; a policy document cannot grant or restrict system access. No native skill requires a hosted coordinator or persistent source index.
 
 ### Host boundary
 

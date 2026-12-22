@@ -6,7 +6,7 @@ Install the engineering kit with Bash and Python 3.9+. From the target project:
 curl -fsSL https://thaihai-swe.github.io/corebase-devflow/downloads/bootstrap.sh | bash -s -- --target .
 ```
 
-By default the installer adds skills and `.corebase-devflow/`, creates missing project starters (`AGENTS.md` and `docs/`) with `--docs full`. Choose `--docs foundation` or `--docs applicable --topic design` for a smaller set. Only engineering work creates `artifacts/`. Existing project files are preserved. Product guides and visualizations stay on the [website](https://thaihai-swe.github.io/corebase-devflow/). See [installation and integrity checks](docs/guides/installation-and-setup.md) for a reviewed installation.
+By default the installer adds skills and `.corebase-devflow/`, creates missing project starters (`AGENTS.md` and `docs/`) with `--docs foundation` (15 documents) on first install. Choose `--docs applicable --topic design` to add design starters or `--docs full` for all 26 documents. Only engineering work creates `artifacts/`. Existing project files are preserved. Product guides and visualizations stay on the [website](https://thaihai-swe.github.io/corebase-devflow/). See [installation and integrity checks](docs/guides/installation-and-setup.md) for a reviewed installation.
 
 Alternatively, from a local checkout:
 

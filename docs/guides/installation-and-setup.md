@@ -27,7 +27,7 @@ For automation use `--non-interactive` for JSON defaults. Providing explicit hos
 
 `--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--docs`, `--topic`, `--host-policy`, and `--no-host-policy`.
 
-- Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--docs full` on first install.
+- Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--docs foundation` on first install. Saved selections take precedence on subsequent runs; older manifests without a selection retain Full.
 - Declarative host surfaces (`HOST_SURFACES`): `--host codex` (`.agents`), `--host claude` (`.claude`, injecting `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`), `--host opencode` (`.opencode`), or any custom project-relative host directory.
 - `--upgrade` preserves custom adopter files and skips re-scaffolding, updating managed kit files atomically and recording the kit version in `.corebase-devflow/VERSION`.
 - `--template-diff` compares starter templates against adopter docs (`MISSING`, `UNCHANGED`, or `CUSTOMIZED`) without writing.
@@ -58,8 +58,8 @@ Windows users can invoke `.\.corebase-devflow\bin\corebase-devflow.cmd`. For an 
 ### Project scaffolding and stack detection
 
 ```bash
-bash install.sh --target ./my-project                         # Full (default)
-bash install.sh --target ./my-project --docs foundation       # Category A
+bash install.sh --target ./my-project                         # Foundation (initial default)
+bash install.sh --target ./my-project --docs full             # All 26 documents
 bash install.sh --target ./my-project --docs applicable --topic design --topic operations
 ```
 

@@ -11,7 +11,11 @@ Identify the approved scope, reviewer and applicable REQ IDs. Route to functiona
 
 ## Capability references
 
-Link existing capability files by scope and requirement ID. Keep each declaration in one place. Reference applicable constraints separately.
+Link existing capability files by scope and requirement ID. Split independent capabilities only when retrieval, ownership or review needs differ. Keep each declaration in one place. Reference applicable constraints separately.
+
+## Trace behavior
+
+Follow the requirement ID to its scoped acceptance criteria, applicable decision, implementation targets and tests. Record explicit criterion-to-test pairs in the work test specification and actual results in the verification report. A shared task does not prove coverage.
 
 ## Change review
 

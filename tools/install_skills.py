@@ -167,7 +167,7 @@ def validate_hashmap(root: Path, files: dict, prefix: str) -> None:
 def load_state(root: Path) -> dict:
     path = within(root, MANIFEST)
     if not path.exists():
-        return {'schema': 'devflow-manifest', 'kit_version': __version__, 'foundations': False, 'hosts': {}, 'shared': {'files': {}}}
+        return {'schema': 'devflow-manifest', 'kit_version': __version__, 'foundations': False, 'documentation': 'foundation', 'hosts': {}, 'shared': {'files': {}}}
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, UnicodeDecodeError) as exc:
@@ -314,9 +314,23 @@ def starter_files(root: Path, topics=TOPICS) -> dict[str, bytes]:
                        if p in scaffolds or within(root, p).is_file()), None)
         if actual:
             routes.setdefault(path.split('/')[1], []).append(actual)
-    for topic, paths in sorted(routes.items()):
+    purposes = {
+        'project': 'Find entry points, owners and setup',
+        'product': 'Understand users and business rules',
+        'requirements': 'Identify expected behavior and constraints',
+        'architecture': 'Check boundaries and applicable decisions',
+        'design': 'Trace interfaces and state changes',
+        'engineering': 'Implement and verify against local standards',
+        'delivery': 'Review release conditions',
+        'operations': 'Deploy and recover',
+        'knowledge': 'Investigate recurring failures and lessons',
+    }
+    for topic, purpose in purposes.items():
+        paths = routes.get(topic)
+        if not paths:
+            continue
         links = [f'[{Path(p).stem}]({p[5:]})' for p in sorted(paths)]
-        scaffolds['docs/index.md'] += f'\n- **{topic}**: {", ".join(links)}'.encode()
+        scaffolds['docs/index.md'] += f'\n### {purpose} ({topic})\n\n{" · ".join(links)}\n'.encode()
     scaffolds['docs/index.md'] += b'\n'
     primary = 'docs/requirements/functional-requirements.md'
     if primary not in scaffolds:
@@ -680,7 +694,7 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     for name in ('apply', 'upgrade', 'dry-run', 'validate', 'uninstall', 'template-diff'):
         modes.add_argument('--' + name, dest='mode', action='store_const', const=name)
-    parser.add_argument('--docs', choices=('full', 'foundation', 'applicable'), help='Project documents (default: full on first install)')
+    parser.add_argument('--docs', choices=('full', 'foundation', 'applicable'), help='Project documents (default: foundation on first install)')
     parser.add_argument('--topic', choices=TOPICS, action='append', default=[], help='Repeat for each applicable documentation area')
     parser.add_argument('--provider-guide', help='Guidance only: native or comma-separated gitnexus,context-mode,open-code-review')
     parser.add_argument('--host-policy', dest='host_policy', action='store_true')

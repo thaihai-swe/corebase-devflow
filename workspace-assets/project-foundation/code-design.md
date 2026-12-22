@@ -2,7 +2,7 @@
 
 <!-- devflow:starter -->
 
-Define dependency direction, interface boundaries, state ownership and permitted exceptions with examples from this codebase.
+Record reusable implementation conventions and scoped exceptions with local examples. Link component-specific behavior to its design and system-wide decisions to the governing architecture record.
 
 ## Recommended practices
 

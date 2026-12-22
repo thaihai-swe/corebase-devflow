@@ -343,7 +343,7 @@ Validate host/manifest paths and preflight conflicts before apply. Write managed
 
 ### Project scaffold
 
-Default installation creates missing project document folders and copies top-level starter files from [`workspace-assets/project-foundation/`](../../workspace-assets/project-foundation/). Source kit `docs/` are **never** installed as kit documentation. Only engineering work creates `artifacts/`. Existing root `milestones/`, legacy `development-steps/`, and artifact content remain untouched; migration is explicitly owner-approved, never automatic. See [target project structure](../reference/target-project-structure.md).
+A fresh installation defaults to Foundation (15 documents); Full (26) and Applicable (selected topics) are explicit alternatives. Existing selections persist, with Full as the fallback for pre-selection manifests. The installer creates missing selected folders and copies selected starter files from [`workspace-assets/project-foundation/`](../../workspace-assets/project-foundation/). Source kit `docs/` are **never** installed as kit documentation. Only engineering work creates `artifacts/`. Existing root `milestones/`, legacy `development-steps/`, and artifact content remain untouched; migration is explicitly owner-approved, never automatic. See [target project structure](../reference/target-project-structure.md).
 
 `PROJECT_DOCUMENTS` in `runtime/devflow_runtime/common.py` is the sole authoritative package mapping for the starters and their maintaining workflows. Installer output, lifecycle diagnostics and package validation use this mapping. No mapping or document registry is persisted in adopter projects. Foundation links are checked against installed destinations; the source folder is intentionally flat.
 

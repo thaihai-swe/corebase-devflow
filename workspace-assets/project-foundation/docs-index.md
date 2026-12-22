@@ -10,4 +10,8 @@ Starter guidance is advisory. The `devflow:starter` comment marks unfinished con
 
 Keep one canonical source per fact. Link native specifications rather than copying them. Update routes after moves and record material changes in [the knowledge log](log.md). Keep work proposals and execution evidence in work records, not here.
 
-## Topics
+## Resolve gaps before acting
+
+Compare approved intent with the implementation and observations at the relevant revision. If a required source is missing, stale or contradictory, identify the affected decision and its owner. Pause only dependent work. Neither this index nor a passing test grants approval.
+
+## Find knowledge by task

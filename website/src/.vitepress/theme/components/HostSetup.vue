@@ -47,7 +47,7 @@ async function copyText(isPrompt = false) {
       <select v-model="docs" @change="copyStatus = ''">
         <option value="guided">Guided · choose in terminal</option>
         <option value="full">Full · all 26 documents</option>
-        <option value="foundation">Foundation · 15 documents</option>
+        <option value="foundation">Foundation · 15 documents (initial default)</option>
         <option value="applicable">Applicable · foundation plus topics</option>
       </select>
     </label>

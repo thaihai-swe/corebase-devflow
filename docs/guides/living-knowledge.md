@@ -2,6 +2,30 @@
 
 Ask `devflow-system-knowledge` to identify which documents and conventions depend on a changed source, for example `src/orders.py`. The skill reviews references; it does not rewrite requirements or approve a decision.
 
+## Decide where knowledge belongs
+
+Start with [Foundation](../reference/target-project-structure.md). Use the task headings in `docs/index.md` to find an applicable source, not to decide whether it is approved. Existing indexes are preserved: when adding a topic, review `--template-diff` and merge relevant links yourself.
+
+| Question | Governing record | Keep separate |
+|---|---|---|
+| Why does the behavior matter? | Product intent and reviewed business rules | Current implementation quirks |
+| What must hold? | Approved requirement and applicable constraints | Pending changes in work records |
+| Which boundary applies? | Architecture overview and applicable accepted decision | Component flow and state transitions in design |
+| How should engineers implement it? | Conventions, code design and testing strategy | Actual code, native schemas and executable checks |
+| What was established? | Evidence at a specific revision or deployment | Human acceptance and release decisions |
+| What should change next time? | A reviewed lesson with scope and evidence | Session notes, disposable caches and unapproved proposals |
+
+For example, if a requirement says 30 minutes, a test expects 60 and production shows 45, retain all three observations with their revisions. Check configuration and the deployed build. Ask the owner to resolve intent before changing the baseline. Do not vote among sources.
+
+## Grow by capability, not by template count
+
+- Route each requirement ID to one declaration. Split independently maintained capabilities into `docs/requirements/features/` when needed. Link the affected decision and consumers, then follow the [criterion to its evidence](team-adoption.md#review-one-change).
+- In a monorepo, map shared responsibilities centrally and link existing service or package guides from the repository map. Inspect relevant local rules and exceptions explicitly. A project `check --docs` is not proof that every module guide was scanned.
+- If customers need documentation, separate tutorials, task guides, explanations and reference in the existing publishing system. Link generated API references to the native contract.
+- If the **product** uses AI, identify model limits, approved data sources, evaluations, fallback behavior and monitoring in the relevant design and operations records. Using an AI coding host alone does not require model documentation.
+
+Use `check --docs --knowledge-map` for declared relationships and drift, and `impact analyze` for scoped work references. Both are derived views, not inventories of every dependency. Inspect missing links and actual consumers before concluding a change is safe.
+
 ## Author: connect a claim to evidence
 
 In an adopter document, record the project-relative source and the full observed digest from source retrieval. Example shape (replace the illustrative digest before use):

@@ -2,7 +2,7 @@
 
 <!-- devflow:starter -->
 
-Map shared contracts to their authoritative specifications. Keep proposed changes in the relevant work folder.
+Describe component behavior, state transitions and failure paths within the established architecture. Keep proposed changes in the relevant work folder.
 
 ## Design review
 

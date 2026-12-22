@@ -102,7 +102,7 @@ class DistributionTests(unittest.TestCase):
                         self.assertEqual(child.wait(timeout=5), 0)
                     finally:
                         child.kill()
-                self.assertEqual(len(list((Path(tmp) / 'docs').rglob('*.md'))), 26)
+                self.assertEqual(len(list((Path(tmp) / 'docs').rglob('*.md'))), 15)
             finally:
                 os.close(master)
                 os.close(slave)
@@ -190,7 +190,7 @@ class DistributionTests(unittest.TestCase):
             self.assertFalse(list(Path(tmp).iterdir()))
 
     def test_document_choices(self):
-        for args, count in [((), 26), (('--docs', 'foundation'), 15),
+        for args, count in [((), 15), (('--docs', 'full'), 26), (('--docs', 'foundation'), 15),
                             (('--docs', 'applicable', '--topic', 'design', '--topic', 'operations'), 18)]:
             with self.subTest(args=args), tempfile.TemporaryDirectory() as tmp:
                 project = Path(tmp)
@@ -198,6 +198,10 @@ class DistributionTests(unittest.TestCase):
                 self.install(project, 'validate')
                 self.install(project, 'apply', 'claude')
                 self.assertEqual(len(list((project / 'docs').rglob('*.md'))), count)
+                index = (project / 'docs/index.md').read_text()
+                self.assertIn('### Identify expected behavior and constraints (requirements)', index)
+                self.assertEqual('### Deploy and recover (operations)' in index, count != 15)
+                self.assertEqual('### Review release conditions (delivery)' in index, count == 26)
                 self.assertFalse((project / 'docs/product/discovery.md').exists())
                 check = subprocess.run([sys.executable, '-m', 'devflow_runtime.validators.check_cli',
                                         '--docs', '--knowledge-map', '--format', 'json'], cwd=project,
@@ -226,6 +230,20 @@ class DistributionTests(unittest.TestCase):
                 self.assertFalse(custom.exists())
                 self.install(project, 'apply')
                 self.assertTrue(custom.is_file())
+
+    def test_pre_selection_manifest_retains_full_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            self.run_command(install_command(project, '--docs', 'full'))
+            path = project / '.corebase-devflow/manifest.json'
+            state = json.loads(path.read_text())
+            del state['documentation'], state['topics']
+            path.write_text(json.dumps(state))
+            starter = project / 'docs/delivery/roadmap.md'
+            starter.unlink()
+            self.install(project, 'apply')
+            self.assertTrue(starter.exists())
+            self.assertEqual(json.loads(path.read_text())['documentation'], 'full')
 
     def test_legacy_document_ownership(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -30,6 +30,8 @@ Kit documentation is not installed into adopter projects.
 
 - [Skills catalog](reference/skills.md) — all 16 `devflow-*` skills, inputs, outputs, and tool profiles.
 - [CLI & Python API](reference/cli-and-api.md) — `corebase-devflow` command groups, flags, and exit codes.
+- [Skill update matrix](reference/skill-update-matrix.md) — find the responsible writer for a file.
+- [Engineering traceability](specs/engineering-traceability.md) — generate an offline HTML view and understand coverage limits.
 - [Skill reading matrix](../shared/policies/skill-document-matrix.md) — choose relevant sources for one skill.
 - [Target project structure](reference/target-project-structure.md) — installed files, earlier paths and on-demand documents.
 - [Artifact catalog](reference/artifacts.md) — artifact ownership and schemas.

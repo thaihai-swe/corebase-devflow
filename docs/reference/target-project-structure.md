@@ -2,66 +2,289 @@
 
 This is the repository **using** DevFlow, not the [DevFlow source repository](repository-layout.md). The installer adds engineering tools and project-owned starters. It does not copy the product website, its guides, diagrams or sample work into your project.
 
-## Installation choices
+## Full installed tree
+
+This is the complete result of installing **Full** into an empty `my-project/` for Codex: **171 files and 80 subdirectories**. For the default Foundation layout, omit every `Specialized` entry. Comments label the purpose or installation choice; they are not part of the names. Existing application files stay where they are. [Work records](#conditional-engineering-records) are not installed.
 
 ```bash
-bash install.sh --target ./my-project                         # Guided menu in a terminal
-bash install.sh --target ./my-project --docs full             # Full without prompts
-bash install.sh --target ./my-project --docs foundation       # Category A
-bash install.sh --target ./my-project --docs applicable --topic design --topic operations
+bash install.sh --target ./my-project --host codex --docs full --non-interactive
 ```
-
-**Full** creates every named starter and collection directory. **Foundation** installs Category A only. **Applicable** installs A plus the Category B areas you select with repeated `--topic`: `project`, `product`, `requirements`, `architecture`, `design`, `engineering`, `delivery`, `operations`, `knowledge`. No applicability is inferred. You can add topics later by reapplying with the desired selection.
-
-One kit, the same 16 skills, and no `artifacts/` at installation. Engineering work creates its own records. The project manifest remembers the choice across hosts. Switching choices never removes files. Delete unused project documents and maintain `docs/index.md` accordingly. Upgrade preserves deletions; applying again restores missing selected starters. Validation checks the selected layout. Existing documents, including customized indexes, are never overwritten.
-
-## Shared foundation
-
-A fresh Codex installation looks like this. Claude Code uses `.claude/skills/` and OpenCode uses `.opencode/skills/` instead. Each selected host shares the same runtime.
 
 ```text
-target-project/
-├── AGENTS.md                          # Project instructions
-├── .agents/skills/                     # 16 explicitly invoked skills
-├── .corebase-devflow/
-│   ├── bin/                           # POSIX and Windows launchers
-│   ├── devflow_runtime/               # Python runtime
-│   ├── shared/
-│   │   ├── policies/
-│   │   └── schemas/
-│   ├── config/README.md               # Project-owned configuration guidance
-│   ├── .devflow-install.lock
-│   ├── .gitignore
-│   ├── VERSION
-│   └── manifest.json                   # Managed file hashes
-├── docs/
-│   ├── index.md                        # Navigation and maintenance
-│   ├── log.md                          # Knowledge changes
-│   └── …                               # See inventory below
-└── <existing application source and tests>
+my-project/
+├── AGENTS.md                                    # Project instructions
+├── docs/                                        # Project-owned starters
+│   ├── architecture/
+│   │   ├── decisions/                           # Specialized, empty collection
+│   │   ├── deployment.md                        # Specialized
+│   │   ├── diagrams/                            # Specialized, empty collection
+│   │   └── overview.md                          # Foundation
+│   ├── delivery/                                # Specialized
+│   │   ├── release-process.md                   # Specialized
+│   │   └── roadmap.md                           # Specialized
+│   ├── design/
+│   │   ├── api-design.md                        # Specialized
+│   │   ├── components/                          # Specialized, empty collection
+│   │   ├── data-design.md                       # Specialized
+│   │   ├── flows/                               # Specialized, empty collection
+│   │   └── overview.md                          # Foundation
+│   ├── engineering/
+│   │   ├── code-design.md                       # Foundation
+│   │   ├── conventions.md                       # Foundation
+│   │   ├── performance.md                       # Specialized
+│   │   ├── security.md                          # Specialized
+│   │   └── testing.md                           # Foundation
+│   ├── index.md                                 # Foundation
+│   ├── knowledge/                               # Specialized
+│   │   ├── incidents/                           # Specialized, empty collection
+│   │   ├── index.md                             # Specialized
+│   │   ├── lessons/                             # Specialized, empty collection
+│   │   └── patterns/                            # Specialized, empty collection
+│   ├── log.md                                   # Foundation
+│   ├── operations/                              # Specialized
+│   │   ├── deployment-guide.md                  # Specialized
+│   │   └── runbooks/                            # Specialized, empty collection
+│   ├── product/
+│   │   ├── business-rules.md                    # Specialized
+│   │   └── product-definition.md                # Foundation
+│   ├── project/
+│   │   ├── development-setup.md                 # Foundation
+│   │   ├── glossary.md                          # Foundation
+│   │   ├── project-profile.md                   # Foundation
+│   │   ├── repository-map.md                    # Foundation
+│   │   └── tool-providers.md                    # Specialized
+│   └── requirements/
+│       ├── features/                            # Specialized, empty collection
+│       ├── functional-requirements.md           # Foundation
+│       ├── index.md                             # Foundation
+│       └── non-functional-requirements.md       # Foundation
+├── .agents/                                     # Codex host
+│   └── skills/                                  # 16 manually invoked skills
+│       ├── devflow-architecture-decision/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── architecture-decision.md
+│       ├── devflow-architecture-design/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── system-architecture.md
+│       ├── devflow-development-implement/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── execution-check.json
+│       ├── devflow-development-tasks/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── implementation-tasks.json
+│       ├── devflow-engineering-design/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── technical-design.md
+│       ├── devflow-engineering-investigate/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── investigation.md
+│       ├── devflow-engineering-specify/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── requirements.md
+│       ├── devflow-engineering-tests/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── test-specification.md
+│       ├── devflow-planning-milestone/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       ├── milestone-plan.md
+│       │       └── milestone-requirements.md
+│       ├── devflow-planning-roadmap/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── roadmap.md
+│       ├── devflow-product-define/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── product-requirements.md
+│       ├── devflow-product-discover/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       ├── discovery-report.md
+│       │       └── project-profile.md
+│       ├── devflow-quality-release/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       ├── milestone-verification.md
+│       │       └── release-readiness.md
+│       ├── devflow-quality-verify/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── verification-report.md
+│       ├── devflow-system-knowledge/
+│       │   ├── SKILL.md
+│       │   ├── references/
+│       │   │   ├── contract.json
+│       │   │   └── procedure.md
+│       │   └── templates/
+│       │       └── knowledge-record.md
+│       └── devflow-system-maintain/
+│           ├── SKILL.md
+│           ├── references/
+│           │   ├── contract.json
+│           │   └── procedure.md
+│           └── templates/
+│               └── skill-diagnostics.md
+└── .corebase-devflow/                           # Shared foundation for all hosts
+    ├── .devflow-install.lock
+    ├── .gitignore
+    ├── VERSION
+    ├── bin/                                     # POSIX and Windows launchers
+    │   ├── corebase-devflow
+    │   └── corebase-devflow.cmd
+    ├── config/                                  # Project-owned configuration guidance
+    │   └── README.md
+    ├── devflow_runtime/                         # Python runtime
+    │   ├── __init__.py
+    │   ├── commands.py
+    │   ├── common.py
+    │   ├── context/
+    │   │   ├── __init__.py
+    │   │   ├── assembly.py
+    │   │   ├── cli.py
+    │   │   ├── formatters.py
+    │   │   ├── handoff.py
+    │   │   ├── metrics.py
+    │   │   ├── planning.py
+    │   │   ├── retrieval.py
+    │   │   ├── reuse.py
+    │   │   ├── sources.py
+    │   │   ├── symbols.py
+    │   │   └── tasks_proj.py
+    │   ├── doctor.py
+    │   ├── errors.py
+    │   ├── frontmatter.py
+    │   ├── knowledge.py
+    │   ├── knowledge_trust.py
+    │   ├── limits.py
+    │   ├── okf.py
+    │   ├── quality.py
+    │   ├── tasks/
+    │   │   ├── __init__.py
+    │   │   ├── authorization.py
+    │   │   ├── cli.py
+    │   │   ├── evidence.py
+    │   │   ├── execution.py
+    │   │   ├── freshness.py
+    │   │   ├── lifecycle.py
+    │   │   ├── projections.py
+    │   │   ├── schema.py
+    │   │   ├── store.py
+    │   │   └── verification.py
+    │   ├── validators/
+    │   │   ├── __init__.py
+    │   │   ├── artifacts.py
+    │   │   ├── check_cli.py
+    │   │   ├── context_records.py
+    │   │   ├── contracts.py
+    │   │   ├── release.py
+    │   │   └── specification.py
+    │   └── workflow/
+    │       ├── __init__.py
+    │       ├── applicability.py
+    │       ├── baseline.py
+    │       ├── cli.py
+    │       ├── helpers.py
+    │       ├── impact.py
+    │       ├── lifecycle.py
+    │       ├── living_specs.py
+    │       ├── overview.py
+    │       ├── readiness.py
+    │       ├── recovery.py
+    │       ├── router.py
+    │       ├── status.py
+    │       └── workspace.py
+    ├── manifest.json                            # Installation choices and managed file hashes
+    └── shared/                                  # Shared policies and schemas
+        ├── policies/
+        │   ├── approvals-and-done.md
+        │   ├── artifact-contracts.md
+        │   ├── change-impact-rules.md
+        │   ├── context-selection.md
+        │   ├── core-protocol.md
+        │   ├── engineering-integrity.md
+        │   ├── knowledge-and-freshness.md
+        │   ├── quality-gates.md
+        │   ├── skill-document-matrix.md
+        │   ├── task-workflow.md
+        │   └── workflow-and-handoffs.md
+        └── schemas/
+            ├── artifact-headings.json
+            ├── implementation-tasks.schema.json
+            ├── quality-gates.schema.json
+            └── skill-contract.schema.json
 ```
 
-## Documents under docs/
+## Installation choices
 
-| Area | A · Foundation | B · Specialized starters | B · Empty collections |
-| --- | --- | --- | --- |
-| `project/` | `development-setup.md`, `glossary.md`, `project-profile.md`, `repository-map.md` | `tool-providers.md` | — |
-| `product/` | `product-definition.md` | `business-rules.md` | — |
-| `requirements/` | `functional-requirements.md`, `index.md`, `non-functional-requirements.md` | — | `features` |
-| `architecture/` | `overview.md` | `deployment.md` | `decisions`, `diagrams` |
-| `design/` | `overview.md` | `api-design.md`, `data-design.md` | `components`, `flows` |
-| `engineering/` | `code-design.md`, `conventions.md`, `testing.md` | `performance.md`, `security.md` | — |
-| `delivery/` | — | `release-process.md`, `roadmap.md` | — |
-| `operations/` | — | `deployment-guide.md` | `runbooks` |
-| `knowledge/` | — | `index.md` | `lessons`, `patterns`, `incidents` |
+- **Shared foundation:** every selection includes the host skills, `AGENTS.md` and `.corebase-devflow/`. Claude Code uses `.claude/skills/` and OpenCode uses `.opencode/skills/` instead of `.agents/skills/`. Multiple hosts share one runtime.
+- **Foundation** (`--docs foundation`, initial default): the 15 Markdown files marked `Foundation` under `docs/` and their parent directories.
+- **Full** (`--docs full`): Foundation plus all `Specialized` entries, for 26 Markdown files under `docs/`. Empty collections contain no placeholder files and Git does not track empty directories.
+- **Applicable** (`--docs applicable`): Foundation plus the specialized entries in each selected topic. Use the directory name under `docs/` as the topic. For example, `--topic design --topic operations` adds three documents and three empty collections. The `requirements` topic adds only `features/`.
 
-Full installs 26 Markdown documents including the two root files; foundation installs 15. Collections are empty until real capabilities, decisions, diagrams, component designs, flows, runbooks or findings exist. Git does not track empty directories. Configuration such as quality gates is never invented.
+```bash
+bash install.sh --target ./my-project  # Guided menu in a terminal
+bash install.sh --target ./my-project --docs foundation --non-interactive
+bash install.sh --target ./my-project --docs applicable --topic design --topic operations --non-interactive
+```
+
+The manifest remembers the selection across hosts. Changing selections never removes existing files. Upgrade preserves deletions; applying again fills missing selected starters without overwriting project documents. Validation checks the selected layout. Maintain `docs/index.md` as your project changes.
 
 ### Consolidated and on-demand topics
 
 Use `docs/index.md` for navigation and maintenance. Find journeys in product definition, constraints in non-functional requirements, system context and components in architecture overview, environments in deployment architecture, error handling in code design, and dependencies and version control in conventions. Existing separate records remain project-owned; do not migrate or duplicate them automatically.
 
-Create separate discovery, domain model, integrations, security design, observability or troubleshooting records only when authorized and independently useful. See the reading matrix below for paths and content. The requirements topic adds a capability folder, not a duplicate baseline.
+Create separate discovery, domain model, integrations, security design, observability or troubleshooting records only when authorized and independently useful. See the reading matrix below for paths and content.
 
 ### What a starter establishes
 

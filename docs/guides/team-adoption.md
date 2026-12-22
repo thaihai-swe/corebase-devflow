@@ -4,6 +4,12 @@ An AI software factory is a repeatable way to turn a request into a reviewed cha
 
 Pilot one reversible change in a service with known owners. Have one developer propose the criteria and a second independently predict failure cases. Compare elapsed review time, missed cases and rework with a comparable recent task before expanding use.
 
+## Choose who performs the work
+
+Start with one host and explicitly selected skills. Where independent verification is required, use a reviewer who can inspect the original criteria, diff and evidence without relying on the implementer’s verdict. Switching skill names alone does not establish independence.
+
+If multiple agents work in parallel, give each a separate workspace, an explicit scope and a common baseline. Review the combined diff and rerun affected checks on the integrated revision. Keep scheduling and sandbox permissions with the host or CI platform. See [factory architecture](architecture-overview.md#ai-software-factory-architecture) for ownership boundaries.
+
 ## Connect the tools you already use
 
 ```text
@@ -57,9 +63,31 @@ Exit 3 means review is required. Do not convert it to success. Link the CI run, 
 
 ## Learn from delivery
 
-After an authorized release, compare a version-specific observation with the expected behavior. For example, check the duplicate-charge count over the agreed window. Missing data is unknown, not zero. Escalate discrepancies to the owner. Propose a scoped lesson or regression test for review; do not automatically rewrite requirements or agent instructions.
+Follow one retry rule through existing records. These identifiers are illustrative, not evidence or a new required template.
+
+| Question | Where to look | What would prevent a conclusion? |
+|---|---|---|
+| Was `AC-001` exercised? | Inspect `TEST-001` and the persisted charge count in the CI run for revision A. | The test checked only the response code. |
+| Did that build reach production? | Match the artifact digest from the build of A to the deployment record and environment. | Production runs a different digest. |
+| Did retries cause duplicate charges? | Compare duplicate charges with total retries for that version and observation window. | Missing telemetry, mixed versions or no retries. |
+
+If a duplicate appears, preserve a sanitized incident reference and ask the owner to compare the failure with the original rule. If the rule already prohibits duplicates, propose a regression case rather than weakening the requirement. If the rule is ambiguous, seek a decision before changing it. Never promote an observation into an approved instruction automatically.
 
 For a [measured pilot](live-pilot-evaluation.md), compare total AI, execution, retry and human review costs across all attempts per independently accepted outcome. Report no accepted outcomes explicitly rather than dividing by zero. Track escaped defects and rework alongside cost. No telemetry service is required.
+
+## Assess factory readiness
+
+Choose one real change and ask someone outside the implementation to follow it without relying on chat history. Record the source and revision for each answer in the existing review. Mark gaps unknown rather than assigning a maturity score.
+
+| Plane | Evidence to inspect |
+|---|---|
+| Control | Can the reviewer distinguish approved intent, authorized changes and the separate acceptance decision? |
+| Intelligence | Can a fresh host locate the relevant sources, identify a missing prerequisite and stop without inventing permission? |
+| Knowledge | Can the reviewer trace a rule to one current declaration, the applicable decision and affected consumers? |
+| Execution | Can another engineer recover the exact change, reproduce the check and distinguish local results from CI? |
+| Assurance and feedback | Can the reviewer connect independent results to the deployed artifact and an observation, then locate the reviewed follow-up? |
+
+A local kit can support these activities without proving they happened. If the change has not shipped, report deployment and production learning as not assessed. Compare repeat work, escaped defects and review effort before expanding automation.
 
 ## Customization
 

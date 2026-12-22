@@ -2,6 +2,36 @@
 
 DevFlow connects a developer’s request to repository changes and reviewable evidence. The coding host runs the model and controls tools. DevFlow supplies skill instructions and local checks. People decide what to authorize and accept.
 
+## AI software factory architecture
+
+The factory is the team, its tools and the way it delivers software. **DevFlow is the engineering harness inside that factory.** Start with one coding host, a Git repository, the installed kit and your existing tests. Connect CI and production records where available. Nothing here requires a central server or an agent scheduler.
+
+```text
+People decide scope, authorize work and review outcomes
+                         │
+           AI host + DevFlow instructions
+                         │
+          Repository + local runtime checks
+                         │
+            Project tools and CI evidence
+                         │
+          Authorized release and operations
+                         │
+       Observations → owner review → proposed change
+```
+
+The lines show how information travels, not permission to act. The five factory planes below group responsibilities across tools. They are not deployment units or additional DevFlow pillars.
+
+| Factory plane | Components | Who owns the decision or record? |
+|---|---|---|
+| Control | Intent management, workflow, governance and security | People decide scope and approvals. DevFlow records work conditions. Hosts and infrastructure enforce access. |
+| Intelligence | AI intelligence, engineering harness | The host runs the model and tools. DevFlow supplies skills, policies and checks. A generated plan is a proposal. |
+| Knowledge | Knowledge management, context engineering | Project owners maintain requirements and decisions. DevFlow retrieves relevant sources and flags gaps. A session cache is disposable. |
+| Execution | Execution environment, delivery management | Project tools run checks. CI builds artifacts. The delivery platform controls deployment and rollback. DevFlow does not hold production credentials. |
+| Assurance and feedback | Engineering assurance, observability, learning and optimization | Reviewers assess evidence. Operators supply observations. Owners decide whether findings change specifications, tests or conventions. |
+
+Use [the team adoption guide](team-adoption.md) to connect an existing pipeline and review a change. For instance, a passing test on one revision does not establish the behavior of a different deployed build.
+
 ## How the parts fit together
 
 ```text
@@ -49,8 +79,8 @@ DevFlow connects a developer’s request to repository changes and reviewable ev
 │  │ Architecture     │ Retrieval        │ Traceability     │  │
 │  │ Decisions        │ Budgeting        │ Evidence         │  │
 │  │ Conventions      │ Deduplication    │ Quality Gates    │  │
-│  │ Freshness        │ Reuse            │ Authorization    │  │
-│  │ Reconciliation   │ Handoff          │ Acceptance       │  │
+│  │ Freshness        │ Reuse            │ Approval checks  │  │
+│  │ Reconciliation   │ Handoff          │ Readiness        │  │
 │  │                  │                  │                  │  │
 │  └──────────────────┴──────────────────┴──────────────────┘  │
 │                                                              │
@@ -70,7 +100,7 @@ DevFlow connects a developer’s request to repository changes and reviewable ev
 │                            │    │                            │
 │  Context Mode              │    │  Build · Tests · Lint      │
 │  GitNexus MCP              │    │  Formatting · Types · CI   │
-│                            │    │  Project-native commands   │
+│  OpenCodeReview            │    │  Project-native commands   │
 │  Host-managed integrations │    │  Language-specific tools   │
 └────────────────────────────┘    └────────────────────────────┘
 
