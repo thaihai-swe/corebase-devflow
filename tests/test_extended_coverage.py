@@ -244,6 +244,8 @@ class ExtendedCoverageTests(unittest.TestCase):
             )
             self.assertEqual(wf_slim.returncode, 0, wf_slim.stderr)
             self.assertIn('# workflow-status | active=0', wf_slim.stdout)
+            self.assertNotIn('Work needing review:', wf_slim.stdout)
+            self.assertNotIn('Verified tasks in readable ledgers:', wf_slim.stdout)
 
     def test_assemble_delta_omits_unchanged_sources_and_check_flag(self):
         env = {'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'}

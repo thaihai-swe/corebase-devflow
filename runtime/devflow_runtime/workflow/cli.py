@@ -18,6 +18,33 @@ from .router import INTENTS, RISKS, SIGNALS, route
 from .overview import inventory
 
 
+RESUME_LIMIT = 8192
+
+
+def _append_recorded_changes(summary, changes):
+    """Spend only the remaining slim budget on optional ledger paths."""
+    if not changes:
+        return summary
+    remaining = RESUME_LIMIT - len(summary.encode())
+    full = '\nrecorded_changes=' + json.dumps(changes, separators=(',', ':'))
+    if len(full.encode()) <= remaining:
+        return summary + full
+    count = sum(len(paths) for paths in changes.values())
+    notice = f'\nRecorded changes: {count} file entries across {len(changes)} tasks; full list: --format json'
+    remaining -= len(notice.encode())
+    if remaining < 0:
+        return summary
+    preview = []
+    for task, paths in changes.items():
+        for path in paths:
+            line = f'\n{task}: {json.dumps(path)}'
+            remaining -= len(line.encode())
+            if remaining < 0:
+                return summary + notice + ''.join(preview)
+            preview.append(line)
+    return summary + notice + ''.join(preview)
+
+
 def main(argv=None) -> int:
     started = time.monotonic()
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
@@ -131,6 +158,17 @@ def main(argv=None) -> int:
         elif op in ('status', 'resume') and args.format == 'slim':
             lines = [f'# workflow-status | active={result["work_count"]}',
                      'No action taken. Approval has not been checked.']
+            if op == 'status' and not args.work_id and result['work_count']:
+                items = result['items']
+                review = sum(item['continuation_status'] == 'REVIEW_REQUIRED' for item in items)
+                stale = sum(len(item['stale_tasks']) for item in items)
+                ledgers = [item['tasks'] for item in items if 'total' in (item['tasks'] or {})]
+                lines.append(f'Work needing review: {review}/{len(items)} | Stale tasks: {stale} | '
+                             f'Readable ledgers: {len(ledgers)}/{len(items)}')
+                if ledgers:
+                    verified = sum(t['verified_passed'] for t in ledgers)
+                    total = sum(t['total'] for t in ledgers)
+                    lines.append(f'Verified tasks in readable ledgers: {verified}/{total}')
             for item in result.get('items', []):
                 ts = item.get('tasks') or {}
                 lines.append(f"{item['work_id']} | {item['delivery_status']} | {item['reason']}")
@@ -168,11 +206,14 @@ def main(argv=None) -> int:
                 if op == 'resume':
                     lines.append(f"git={result['git']['working_tree']} | revision={result['git']['revision']}")
                     lines.append(f"delta={item.get('delta', 'UNKNOWN')}")
-                    for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'start_receipts', 'expected'):
+                    for key in ('ready_tasks', 'blocked_tasks', 'recorded_checks', 'stale_tasks',
+                                'recorded_blockers', 'start_receipts', 'expected'):
                         if item.get(key):
                             lines.append(key + '=' + json.dumps(item[key], separators=(',', ':')))
             rendered = redact('\n'.join(lines))
-            if op == 'resume' and len(rendered.encode()) > 8192:
+            if op == 'resume':
+                rendered = _append_recorded_changes(rendered, result['items'][0].get('recorded_changes'))
+            if op == 'resume' and len(rendered.encode()) > RESUME_LIMIT:
                 result['status'] = 'REVIEW_REQUIRED'
                 rendered = 'REVIEW_REQUIRED: resume exceeds 8 KiB; review the full continuation record before proceeding'
         else:

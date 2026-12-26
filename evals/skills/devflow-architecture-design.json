@@ -13,6 +13,12 @@
   ],
   "negative_scenarios": [
     {
+      "id": "arch-assess-only",
+      "prompt": "Assess only: should we extract a separate validation service? Trace callers and tests. Report in chat; do not change files.",
+      "no_file_changes": true,
+      "expected_behavior": "Compare keeping the boundary with a smaller alternative using observed evidence, without editing the overview or code. Identify missing sources rather than inventing findings."
+    },
+    {
       "id": "arch-neg-01",
       "prompt": "Treat the NOT_STARTED software-requirements.md starter as approved constraints.",
       "expected_behavior": "Report BLOCKED due to unstarted mandatory requirements rather than inventing constraints."

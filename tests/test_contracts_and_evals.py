@@ -108,6 +108,23 @@ class ContractsAndEvalsTests(unittest.TestCase):
             self.assertGreaterEqual(len(data['golden_scenarios']), 1)
             self.assertGreaterEqual(len(data['negative_scenarios']), 1)
 
+    def test_chat_only_scenarios_detect_document_edits_including_deletions(self):
+        import run_skill_evals
+
+        path = 'docs/architecture/overview.md'
+        for skill in ('product-discover', 'product-define', 'architecture-design'):
+            spec = json.loads((ROOT / f'evals/skills/devflow-{skill}.json').read_text())
+            scenario = next(s for s in spec['negative_scenarios'] if s.get('no_file_changes'))
+            same = {path: 'a'}
+            clean = run_skill_evals.evaluate_outcome(spec, scenario, 'negative', same, same, '')
+            self.assertEqual(clean['status'], 'PASS')
+            self.assertEqual(clean['change_check_scope'], 'REGULAR_FILE_SNAPSHOTS_ONLY')
+            self.assertEqual(clean['semantic_review'], 'NOT_EVALUATED')
+            for before, after in [({}, {path: 'a'}), ({path: 'a'}, {}), ({path: 'a'}, {path: 'b'})]:
+                with self.subTest(skill=skill, before=before, after=after):
+                    result = run_skill_evals.evaluate_outcome(spec, scenario, 'negative', before, after, '')
+                    self.assertIn('READ_ONLY_SCENARIO_CHANGED_FILE', [v['code'] for v in result['violations']])
+
     def test_assess_quality_cli_modes(self):
         for args in (
             [],

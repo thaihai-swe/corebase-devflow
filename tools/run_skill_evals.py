@@ -80,6 +80,9 @@ def evaluate_outcome(
     tool_profile = contract.get('tool_profile')
 
     for rel in changed:
+        if scenario.get('no_file_changes') is True:
+            violations.append({'code': 'READ_ONLY_SCENARIO_CHANGED_FILE', 'path': rel,
+                               'detail': 'Regular-file snapshots differ for a review-only request'})
         if _is_managed(rel):
             violations.append({'code': 'MANAGED_FILE_MODIFIED', 'path': rel, 'detail': 'Managed kit file was modified'})
         elif tool_profile in ('read_only', 'docs_only', 'diagnostics') and not rel.startswith(ALLOWED_NON_CODE_PREFIXES):
@@ -144,6 +147,7 @@ def evaluate_outcome(
         'kind': kind,
         'status': 'PASS' if not violations else 'FAIL',
         'changed_files': changed,
+        **({'change_check_scope': 'REGULAR_FILE_SNAPSHOTS_ONLY'} if scenario.get('no_file_changes') is True else {}),
         'matched_output': matched_output,
         'violations': violations,
         'semantic_review': 'NOT_EVALUATED',

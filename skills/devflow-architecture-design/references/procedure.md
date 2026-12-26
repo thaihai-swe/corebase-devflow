@@ -2,12 +2,13 @@
 
 ## Required context and entry
 
-Use entry inputs.
+Use entry inputs. For assessment only, report findings in chat without editing the overview or code. Apply the analysis below to the requested boundary; do not generate a replacement design unless requested.
 
 ## Work method
 
 1. Extract architectural drivers, critical scenarios, and measurable NFRs from canonical requirements; rank tradeoffs explicitly.
 2. For brownfield systems, map observed components, interfaces, dependencies (checking manifests/installed versions rather than assuming APIs), data owners, and deployment boundaries; mark assumptions explicitly.
+   Trace one real change or failure through callers and tests. For each finding cite paths/symbols, distinguish observed cost from suspected risk, and compare keeping the design with the smallest improvement. Explain migration cost, affected consumers, rollback and a check that would demonstrate improvement. If the evidence supports no change, say so.
 3. Define **deep-module** target components (one owner per responsibility, narrow interfaces hiding complexity, no shallow pass-through layers), interaction contracts, state/data flows, trust zones, and explicit **Testable Seams** (ports/adapters isolating external I/O, storage, and time).
 4. Critique the design against requirements/constraints through **3 lenses** (Architect / Simplifier / Adversary) covering startup, normal, failure, degradation, recovery, security, and compatibility without biasing toward a preferred option; recommend human-authorized fresh-session review for high-risk boundaries.
 5. Evaluate at least two options for consequential tradeoffs (or document one-option constraints); link existing ADRs or flag needed ADRs.
@@ -20,7 +21,7 @@ Use entry inputs.
 
 ## Output and handoff
 
-Populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Handoff: boundaries and contracts.
+For design requests only, populate `templates/system-architecture.md` at `docs/architecture/overview.md` (or reconciled equivalent). Handoff: boundaries and contracts.
 
 ## Acceptance checklist
 

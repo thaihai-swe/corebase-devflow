@@ -2,7 +2,7 @@
 
 ## Required context and entry
 
-Include the project profile outline when relevant. Verify `workflow inventory` markers against source.
+Verify `workflow inventory` markers against source. Inventory only: report in chat, no writes.
 
 ## Work method
 
@@ -16,7 +16,7 @@ Include the project profile outline when relevant. Verify `workflow inventory` m
 
 ### Phase B — Product & codebase discovery (`discovery.md`)
 
-6. Frame discovery questions, stakeholders, scope, and evidence criteria before investigating.
+6. Frame discovery questions, stakeholders, scope, and evidence criteria. Check available sources before asking. For the highest-impact gap, ask for one actual example: who acted, what happened, and what outcome was needed? Skip questions already settled by evidence.
 7. Inspect minimal docs, source outlines (`context get --file PATH --outline`), observed behaviors, and user statements with origin and revision.
    - For nested services use `workflow inventory --module PATH`; follow the template for tracing and practices.
 8. Separate current observed behavior from desired behavior and speculative explanations.
@@ -29,7 +29,7 @@ Include the project profile outline when relevant. Verify `workflow inventory` m
 
 ## Output and handoff
 
-Populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Handoff: gaps and conflicts.
+For authorized drafts, populate `templates/project-profile.md` at `docs/project/project-profile.md` and/or `templates/discovery-report.md` at `docs/product/discovery.md`. Handoff: gaps and conflicts.
 
 ## Acceptance checklist
 

@@ -10,7 +10,9 @@
 |---|---|
 | Understand the product | [Introduction](guides/introduction.md) · [Architecture](guides/architecture-overview.md) · [Full architecture, design and workflow](guides/full-architecture.md) |
 | Set up a host | [Compatibility](guides/hosts/README.md) · [Installation](guides/installation-and-setup.md) · [Troubleshooting](guides/troubleshooting.md) |
-| Work on existing software | [Living knowledge](guides/living-knowledge.md) · [Context](guides/context-and-memory.md) |
+| Adopt DevFlow without replacing existing conventions | [Inspect an existing repository](guides/onboarding.md#start-with-an-existing-repository) · [Living knowledge](guides/living-knowledge.md) · [Context](guides/context-and-memory.md) |
+| Resolve ambiguity or assess a design without edits | [Review-only prompts](guides/writing-effective-inputs.md#ask-for-a-review-before-writing) |
+| Find blocked work or resume after an interruption | [Workspace health](guides/session-management.md#check-workspace-health) · [Session handoff](guides/session-management.md) |
 | Define a change | [Write a request](guides/writing-effective-inputs.md) · [Specification](guides/specification-driven-development.md) · [Decide what applies](guides/adaptive-work.md) |
 | Implement and check | [Execution](guides/reliable-execution.md) · [Verification](guides/engineering-assurance.md) · [Recovery](guides/session-management.md) |
 | Find an example | [Engineering cookbook](examples/README.md) · [Playbook](guides/workflows.md) · [Workshop](guides/workshop.md) |

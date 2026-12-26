@@ -10,7 +10,7 @@ If no work ID exists, run `workflow init-work --type BUG --slug NAME` (adding `-
 2. Inspect suspected code paths, call sites, recent commits (`context get --file PATH --symbol NAME --with-imports`, `rg`, `git log`). Grep every caller of each suspected function.
 3. Rank plausible causes. Predict different outcomes for a failing case and a passing control; vary one condition. Trace the first divergence.
 4. Run the smallest non-destructive reproduction command or targeted test to confirm or falsify each hypothesis; save exact command, exit code, revision, and redacted output under `artifacts/work/{id}/evidence/`.
-5. Classify reproduction honestly (`REPRODUCED | INTERMITTENT | NOT_REPRODUCED`). For `INTERMITTENT` bugs, probe timing/concurrency, env/config, state carryover, or randomness; if unreproducible, record missing inputs/env gaps instead of guessing a fix.
+5. Classify reproduction honestly (`REPRODUCED | INTERMITTENT | NOT_REPRODUCED`). Minimize inputs while preserving the same failure and passing control. For `INTERMITTENT` bugs, compare failures/attempts over bounded, isolated trials before and after changing one factor (timing, seed, config or prior state). A clean run alone proves no fix. If unreproducible, record missing inputs/env gaps.
 6. Document the confirmed systemic root cause (not just the proximate symptom; verify installed dependency versions/APIs if implicated), tagged `OBSERVED | INFERRED | UNKNOWN`, affected callers, blast radius, and security/data/contract risk flags.
 7. Propose candidate target files, exclusions, and an observable regression oracle for the next stage without editing application code.
 

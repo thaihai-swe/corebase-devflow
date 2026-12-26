@@ -21,12 +21,12 @@ def inventory(project, module=None):
         'automation': ('.github/workflows', '.gitlab-ci.yml', 'Jenkinsfile', '.corebase-devflow/config/quality-gates.json'),
         'boundaries': ('src', 'apps', 'packages', 'services', 'modules', 'tests', 'migrations', 'api'),
     }
+    groups['contracts'] = ('openapi.yaml', 'openapi.json', 'schema.graphql', 'proto', 'contracts')
+    groups['practices'] = ('pytest.ini', 'ruff.toml', '.prettierrc', 'eslint.config.js', 'tsconfig.json',
+                           'CODEOWNERS', '.github/CODEOWNERS', 'docs/CODEOWNERS')
     if module:
         if not safe_file(project, module, False).is_dir():
             raise ValueError('Expected an existing module directory')
-        groups['contracts'] = ('openapi.yaml', 'openapi.json', 'schema.graphql', 'proto', 'contracts')
-        groups['practices'] = ('pytest.ini', 'ruff.toml', '.prettierrc', 'eslint.config.js', 'tsconfig.json',
-                               'CODEOWNERS', '.github/CODEOWNERS')
         groups = {group: tuple(module + '/' + ref for ref in refs) for group, refs in groups.items()}
     observed, unknown = {}, []
     for group, refs in groups.items():

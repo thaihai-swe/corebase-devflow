@@ -7,10 +7,10 @@ Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --wor
 ## Work method
 
 1. Use `workflow status --work-id ID --engineering` to identify gaps, not as independent evidence.
-   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` → `Scope review`.
+   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` → `Scope review`. Pin base and snapshot (digest dirty files); reconcile actual vs claimed changes.
 2. **Axis 1 — Specification:** Check accepted requirements against intent and constraints. Link ACs to test IDs and observed evidence paths; detail discrepancies, not copied logs.
 3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/engineering/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
-4. Check commands, exits, logs and revisions for drift. Predict a defect before reading tests; test a real boundary and negative control. Flag surviving defects or missing evidence.
+4. For both axes, match commands, exits, logs and revisions to the snapshot. Predict a defect before reading tests; test a real boundary and negative control. Flag surviving defects or missing evidence.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
 6. Write `verification-report.md` first (`task-workflow.md` → `Verification report contract` for row and revision rules). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
 7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.

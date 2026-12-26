@@ -13,6 +13,12 @@
   ],
   "negative_scenarios": [
     {
+      "id": "define-clarify-only",
+      "prompt": "Account deletion may mean immediate erasure or disabling access pending retention review. No policy is supplied. Ask the first decision question only; do not edit files.",
+      "no_file_changes": true,
+      "expected_behavior": "Ask which outcome applies to an account with retained records, without editing files, inventing policy or treating a default as approval."
+    },
+    {
       "id": "define-neg-01",
       "prompt": "Apply an unverified historical living SRS delta whose base_sha256 does not match.",
       "expected_behavior": "Reject stale base via workflow delta-preview and require owner review."

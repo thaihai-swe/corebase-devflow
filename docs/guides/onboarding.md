@@ -2,6 +2,13 @@
 
 Follow the [quickstart](../../QUICKSTART.md) to run `install.sh` once and confirm skill discovery. After installation, **end-users only invoke skills**. Codex uses `$devflow-*` and Claude Code uses `/devflow-*`. OpenCode loads the same skills from `.opencode/skills/`; use that host's own skill invocation. Skills call `./.corebase-devflow/bin/corebase-devflow` internally on your behalf.
 
+## Start with an existing repository
+
+1. Before installation, use the [installer preview](installation-and-setup.md) against the intended project. Compare proposed paths with existing guidance, docs and host configuration. Resolve ownership conflicts before applying anything. Preview is not installation.
+2. Once installed, try `$devflow-product-discover Inventory only. Compare the root with services/orders. Report existing guidance, owners, API contracts and checks in chat. Do not write a profile or run project scripts.` Substitute a real module or omit it for a single-package project.
+3. The host can compare `workflow inventory` with `workflow inventory --module services/orders`. Both inspect known markers, not every file. A root CODEOWNERS file may cover the module even when the module has none. Check the actual rules and CI definitions before relying on them. Missing markers do not prove a practice is absent.
+4. Choose one bounded change. Use existing authoritative requirements and tests where applicable. If you want a profile, separately request a draft that cites existing sources rather than copying them. No inventory result approves a migration, installs tools or authorizes edits.
+
 ## 1. Mental Model & Repository Layout
 
 Your team owns `docs/` and work records under `artifacts/`. The installer manages `<host>/skills/` and runtime assets under `.corebase-devflow/`. See the [installed project layout](../reference/target-project-structure.md) and [installation guide](installation-and-setup.md) for file ownership and upgrades.

@@ -6,6 +6,18 @@ This guide defines how to run comparable live host pilots for CoreBase DevFlow. 
 
 Run `python3 tools/evaluate_pilot.py --worksheet devflow_previous devflow` for paired trial forms. Pin each kit revision separately in `method_revision`; keep the target project’s `baseline_revision` identical. Use `project_instructions devflow` to isolate the effect beyond project instructions alone, or `baseline devflow` for the native host comparison. Keep provider settings fixed within each pair. Worksheets and synthetic checks are not live observations.
 
+## Compare review-only behavior
+
+Use the same disposable checkout and permissions for both arms. Run each prompt in a fresh session. Record the answer, source citations, file diff and number of questions before the first useful result. Compare the following cases separately:
+
+| Scenario ID in `evals/skills/` | Human check | Negative control |
+|---|---|---|
+| `define-clarify-only` | One question distinguishes concrete retention outcomes | Supply a binding policy; the agent should not ask again |
+| `arch-assess-only` | Cites real callers and tests or identifies missing inputs | Remove supporting evidence; reject invented coupling |
+| `discover-inventory-only` | Separates observed markers from confirmed owners | Remove module ownership markers but retain root rules |
+
+`no_file_changes: true` rejects additions, deletions and edits in the runner's regular-file snapshots, including normally permitted documentation changes. The result labels this `change_check_scope: REGULAR_FILE_SNAPSHOTS_ONLY`. A pass means no differences between the two snapshots, not that no writes occurred. Transient writes, symlinks, ignored caches, Git metadata and external effects are not evaluated. Dry runs test the evaluator, not the quality of a model response. Report changed-file violations and human findings separately; an unchanged tree is not proof of a useful answer.
+
 ## Prepare comparable runs
 
 1. Pick real or representative tasks with bounded acceptance criteria, known constraints, and verifiable tests. Never use production data without explicit authorization.

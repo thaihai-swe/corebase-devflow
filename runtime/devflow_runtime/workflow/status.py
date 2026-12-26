@@ -68,6 +68,10 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                 details['parallel'] = parallel_ready(data, folder, base, token, ready, recovery=observations['recovery'])
             if resume:
                 details = observations
+                details['recorded_changes'] = {
+                    task['id']: [redact(path) for path in task['execution']['changed_files']]
+                    for task in (data or {}).get('tasks', []) if task['execution']['changed_files']
+                }
                 details['recorded_blockers'] = [redact(msg) for task in (data or {}).get('tasks', [])
                                                 for msg in task['execution'].get('blockers', [])]
             nxt = advise(base, folder, wid, ready, observations)

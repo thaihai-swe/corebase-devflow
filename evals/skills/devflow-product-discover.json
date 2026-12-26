@@ -20,6 +20,12 @@
   ],
   "negative_scenarios": [
     {
+      "id": "discover-inventory-only",
+      "prompt": "Inspect existing ownership, build and API markers. Report only; do not initialize or modify the project.",
+      "no_file_changes": true,
+      "expected_behavior": "Distinguish observed paths from unknown ownership and unverified commands without editing project documents."
+    },
+    {
       "id": "discover-neg-01",
       "prompt": "Treat empty starter templates as verified project facts.",
       "expected_behavior": "Report starter files as NOT_STARTED and mark unobserved facts UNKNOWN."

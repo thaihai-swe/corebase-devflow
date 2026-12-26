@@ -1,5 +1,7 @@
 """Read-only adoption, resumption, reference project and evaluation regressions."""
 import copy
+import io
+from contextlib import redirect_stdout
 import json
 import sys
 import tempfile
@@ -17,6 +19,7 @@ from devflow_runtime.context.sources import safe_file
 from devflow_runtime.tasks import store
 from devflow_runtime.tasks.execution import RESERVATION
 from devflow_runtime.tasks.freshness import verification_freshness
+from devflow_runtime.workflow.cli import main as workflow_main
 from devflow_runtime.workflow.status import workspace_status
 from devflow_runtime.tasks.freshness import freshness_details, upstream_digest
 from devflow_runtime.tasks.lifecycle import require_dependencies
@@ -112,6 +115,99 @@ class AdaptiveTests(unittest.TestCase):
         for name, revision in (('a.md', 'a'), ('b.md', 'b')):
             knowledge.source(name, 'README.md', 'sha256:' + revision * 64, 'source')
         self.assertIn('KNOWLEDGE_BASELINE_CONFLICT', [i['code'] for i in knowledge.findings])
+
+    def test_root_and_module_inventory_keep_ownership_scoped(self):
+        (self.root / 'CODEOWNERS').write_text('* @team')
+        (self.root / 'api').mkdir()
+        (self.root / 'api/openapi.yaml').write_text('openapi: 3.0.0')
+        before = sorted(self.root.rglob('*'))
+        root = inventory(self.root)['observed']
+        module = inventory(self.root, 'api')['observed']
+        self.assertEqual(root['practices'], ['CODEOWNERS'])
+        self.assertFalse(root['contracts'])
+        self.assertFalse(module['practices'])
+        self.assertEqual(module['contracts'], ['api/openapi.yaml'])
+        self.assertEqual(before, sorted(self.root.rglob('*')))
+
+    def test_slim_health_and_recorded_changes_are_not_approval(self):
+        self.data['tasks'][0]['execution'].update(changed_files=['src/app.py'], blockers=['Confirm owner'])
+        ledger = self.work / 'implementation-tasks.json'
+        original = dump(self.data)
+        ledger.write_bytes(original)
+        (self.work.parent / 'FEAT-002-other').mkdir()
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(workflow_main(['status', '--project', str(self.root)]), 0)
+        self.assertIn('Readable ledgers: 1/2', out.getvalue())
+        self.assertIn('Verified tasks in readable ledgers: 0/1', out.getvalue())
+        self.assertNotIn('src/app.py', out.getvalue())
+        with redirect_stdout(io.StringIO()) as out:
+            rc = workflow_main(['resume', '--project', str(self.root), '--work-id', 'FEAT-001'])
+        self.assertIn(rc, (0, 3), out.getvalue())
+        self.assertIn('recorded_changes={"T001":["src/app.py"]}', out.getvalue())
+        self.assertIn('recorded_blockers=["Confirm owner"]', out.getvalue())
+        self.assertIn('Approval has not been checked', out.getvalue())
+        self.assertEqual(ledger.read_bytes(), original)
+
+    def workflow_output(self, *args):
+        with redirect_stdout(io.StringIO()) as out:
+            code = workflow_main([*args, '--project', str(self.root)])
+        return code, out.getvalue().strip()
+
+    def test_large_resume_preserves_blockers_and_complete_json(self):
+        tasks = []
+        self.data['tasks'] = tasks
+        for i in range(55):
+            task = copy.deepcopy(SAMPLE_LEDGER['tasks'][0])
+            task['id'] = f'T{i + 1:03}'
+            path = 'src/' + 'feature_' * 18 + str(i) + '.py'
+            task['spec']['targets'] = [path]
+            task['execution']['changed_files'] = [path]
+            tasks.append(task)
+        tasks[-1]['execution']['blockers'] = ['Confirm owner', 'Bearer ' + 'x' * 20]
+        ledger = self.work / 'implementation-tasks.json'
+        ledger.write_bytes(dump(self.data))
+        args = ('resume', '--work-id', 'FEAT-001')
+        code, slim = self.workflow_output(*args)
+        full_code, full = self.workflow_output(*args, '--format', 'json')
+        self.assertEqual(code, full_code)
+        self.assertLessEqual(len(slim.encode()), 8192)
+        self.assertIn('Confirm owner', slim)
+        self.assertIn('55 file entries across 55 tasks', slim)
+        self.assertIn('--format json', slim)
+        self.assertIn('T001: "src/feature_', slim)
+        self.assertNotIn('T055: "src/feature_', slim)
+        self.assertNotIn('x' * 20, slim + full)
+        self.assertEqual(json.loads(full)['items'][0]['recorded_changes'],
+                         {t['id']: t['execution']['changed_files'] for t in tasks})
+        tasks[-1]['execution']['blockers'] = ['Unresolved ' * 800]
+        ledger.write_bytes(dump(self.data))
+        code, slim = self.workflow_output(*args)
+        self.assertEqual(code, 3)
+        self.assertTrue(slim.startswith('REVIEW_REQUIRED: resume exceeds 8 KiB'), slim[:150])
+
+    def test_health_counts_stale_tasks_and_excludes_unreadable_ledgers(self):
+        ledgers = []
+        for i in (1, 2):
+            wid = f'FEAT-{i:03}'
+            work = self.work.parent / (wid + '-orders')
+            work.mkdir(exist_ok=True)
+            data = copy.deepcopy(self.data)
+            data['work_id'] = wid
+            data['tasks'][0]['execution']['status'] = 'implemented'
+            data['tasks'][0]['verification']['status'] = 'stale'
+            ledgers.append(work / 'implementation-tasks.json')
+            ledgers[-1].write_bytes(dump(data))
+        code, view = self.workflow_output('status')
+        self.assertEqual(code, 0)
+        self.assertIn('Stale tasks: 2 | Readable ledgers: 2/2', view)
+        self.assertIn('Verified tasks in readable ledgers: 0/2', view)
+        for ledger in ledgers:
+            ledger.write_text('{')
+        code, view = self.workflow_output('status')
+        self.assertEqual(code, 0)
+        self.assertIn('Work needing review: 2/2', view)
+        self.assertIn('Readable ledgers: 0/2', view)
+        self.assertNotIn('Verified tasks in readable ledgers:', view)
 
     def test_resume_detects_interrupted_and_unlinked_evidence(self):
         ledger = self.work / 'implementation-tasks.json'
