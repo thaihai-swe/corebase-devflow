@@ -9,15 +9,15 @@
 | | `devflow-architecture-design` | `docs/architecture/overview.md` |
 | | `devflow-architecture-decision` | `docs/architecture/decisions/{work_id}.md` |
 | **Optional Planning** | `devflow-planning-roadmap` | `docs/delivery/roadmap.md` |
-| | `devflow-planning-milestone` | `artifacts/milestones/{M-id}/milestone-plan.md` |
-| **Standalone Engineering** | `devflow-engineering-investigate` | `artifacts/work/{id}/investigation.md` |
-| | `devflow-engineering-specify` | `artifacts/work/{id}/requirements.md` |
-| | `devflow-engineering-design` | `artifacts/work/{id}/technical-design.md` |
-| | `devflow-engineering-tests` | `artifacts/work/{id}/test-specification.md` |
-| | `devflow-development-tasks` | `artifacts/work/{id}/implementation-tasks.json` |
+| | `devflow-planning-milestone` | `artifacts/milestones/{milestone-id-and-name}/milestone-plan.md` |
+| **Standalone Engineering** | `devflow-engineering-investigate` | `artifacts/work/{work-id-and-name}/investigation.md` |
+| | `devflow-engineering-specify` | `artifacts/work/{work-id-and-name}/requirements.md` |
+| | `devflow-engineering-design` | `artifacts/work/{work-id-and-name}/technical-design.md` |
+| | `devflow-engineering-tests` | `artifacts/work/{work-id-and-name}/test-specification.md` |
+| | `devflow-development-tasks` | `artifacts/work/{work-id-and-name}/implementation-tasks.json` |
 | | `devflow-development-implement` | `tasks[].execution` + authorized code changes |
-| **Quality & Release** | `devflow-quality-verify` | `artifacts/work/{id}/verification-report.md` + `tasks[].verification` |
-| | `devflow-quality-release` | `artifacts/releases/{R-id}/release-readiness.md` |
+| **Quality & Release** | `devflow-quality-verify` | `artifacts/work/{work-id-and-name}/verification-report.md` + `tasks[].verification` |
+| | `devflow-quality-release` | `artifacts/releases/{release-id-and-name}/release-readiness.md` |
 | **System** | `devflow-system-knowledge` | `docs/knowledge/*.md` |
 | | `devflow-system-maintain` | `docs/project/maintenance/*/skill-diagnostics.md` |
 

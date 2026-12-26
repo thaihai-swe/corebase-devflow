@@ -164,6 +164,58 @@ def plan_fixture(flow: InstalledFeature, criteria: list[str], skill: str) -> Non
     (flow.work / 'implementation-tasks.json').write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
 
+def _lightweight_regression(flow: InstalledFeature, implement: str, verify: str) -> dict:
+    flow.scenario = 'lightweight'
+    bug, _ = flow.invoke('workflow', 'init-work', '--type', 'BUG', '--slug', 'empty-label')
+    bug_dir = flow.project / bug['workspace']
+    (bug_dir / 'evidence').mkdir()
+    bug_req = bug['workspace'] + '/requirements.md'
+    (flow.project / bug_req).write_text(
+        '# Requirements\n\n## Bounded fix\n\nAC-001: An empty label displays as Unknown.\n'
+        'Regression: check an empty label. Scope: label.py. Stop if display contracts change.\n\n## Applicability\n',
+        encoding='utf-8',
+    )
+    label = flow.project / 'label.py'
+    label.write_text('def display(value):\n    return value\n', encoding='utf-8')
+    for stage in ('technical-design.md', 'test-specification.md', 'implementation-tasks.json'):
+        flow.invoke('workflow', 'set-omission', '--work-id', bug['work_id'], '--stage', stage,
+                    '--reason', 'Existing scoped regression decision', '--source-ref', bug_req)
+    flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', implement, '--format', 'json',
+                '--objective', 'Fix the empty label', '--not-applicable', 'relevant_design',
+                '--source', 'implementation_tasks=' + bug_req, '--source', 'planned_tests=' + bug_req,
+                '--heading', 'implementation_tasks=Bounded fix', '--heading', 'planned_tests=Bounded fix',
+                '--not-applicable', 'quality_gates')
+    command = [sys.executable, '-c', 'from label import display; assert display("") == "Unknown"']
+    before = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
+    label.write_text('def display(value):\n    return value or "Unknown"\n', encoding='utf-8')
+    after = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
+    if (before.returncode, after.returncode) != (1, 0):
+        raise ValueError('Ledger-free regression did not fail before and pass after the edit')
+    log = bug['workspace'] + '/evidence/regression.log'
+    (flow.project / log).write_text(
+        json.dumps({'command': command, 'before_exit': before.returncode, 'after_exit': after.returncode,
+                    'source_sha256': digest(label)}) + '\n' + before.stderr.decode('utf-8'),
+        encoding='utf-8',
+    )
+    flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', verify, '--format', 'json',
+                '--source', 'implemented_change=label.py', '--source', 'actual_execution_evidence=' + log,
+                '--heading', 'acceptance_criteria=Bounded fix',
+                '--not-applicable', 'implementation_tasks', '--not-applicable', 'quality_gates')
+
+    (bug_dir / 'verification-report.md').write_text(
+        f'---\nwork_id: {bug["work_id"]}\nstatus: DRAFT\n---\n# Scripted bug verification\n\n'
+        '## Verification scope\n\nAC-001 and label.py.\n\n'
+        '## Executed evidence\n\n'
+        f'Regression exited {before.returncode} before the edit and {after.returncode} after it. '
+        'See [regression log](evidence/regression.log).\n\n'
+        '## Independent assessment\n\nScripted fixture. Live review was not evaluated.\n\n'
+        '## Portable handoff\n\nReview the recorded source digest and regression output.\n',
+        encoding='utf-8',
+    )
+    flow.invoke('check', '--work-id', bug['work_id'])
+    return {'before_exit_code': before.returncode, 'after_exit_code': after.returncode}
+
+
 def fixture(root: Path | str, host: str = 'codex', *, encoder=None) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         started = time.perf_counter()
@@ -304,55 +356,7 @@ def fixture(root: Path | str, host: str = 'codex', *, encoder=None) -> dict:
             raise ValueError('Stale summary must identify the changed source and preserve review status')
         flow.compare_response('stale_recheck:stale_summary', _json_line(stale_task), (summary + '\n').encode())
 
-        flow.scenario = 'lightweight'
-        bug, _ = flow.invoke('workflow', 'init-work', '--type', 'BUG', '--slug', 'empty-label')
-        bug_dir = flow.project / bug['workspace']
-        (bug_dir / 'evidence').mkdir()
-        bug_req = bug['workspace'] + '/requirements.md'
-        (flow.project / bug_req).write_text(
-            '# Requirements\n\n## Bounded fix\n\nAC-001: An empty label displays as Unknown.\n'
-            'Regression: check an empty label. Scope: label.py. Stop if display contracts change.\n\n## Applicability\n',
-            encoding='utf-8',
-        )
-        label = flow.project / 'label.py'
-        label.write_text('def display(value):\n    return value\n', encoding='utf-8')
-        for stage in ('technical-design.md', 'test-specification.md', 'implementation-tasks.json'):
-            flow.invoke('workflow', 'set-omission', '--work-id', bug['work_id'], '--stage', stage,
-                        '--reason', 'Existing scoped regression decision', '--source-ref', bug_req)
-        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', implement, '--format', 'json',
-                    '--objective', 'Fix the empty label', '--not-applicable', 'relevant_design',
-                    '--source', 'implementation_tasks=' + bug_req, '--source', 'planned_tests=' + bug_req,
-                    '--heading', 'implementation_tasks=Bounded fix', '--heading', 'planned_tests=Bounded fix',
-                    '--not-applicable', 'quality_gates')
-        command = [sys.executable, '-c', 'from label import display; assert display("") == "Unknown"']
-        before = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
-        label.write_text('def display(value):\n    return value or "Unknown"\n', encoding='utf-8')
-        after = subprocess.run(command, cwd=flow.project, env=flow.env, capture_output=True, timeout=10)
-        if (before.returncode, after.returncode) != (1, 0):
-            raise ValueError('Ledger-free regression did not fail before and pass after the edit')
-        log = bug['workspace'] + '/evidence/regression.log'
-        (flow.project / log).write_text(
-            json.dumps({'command': command, 'before_exit': before.returncode, 'after_exit': after.returncode,
-                        'source_sha256': digest(label)}) + '\n' + before.stderr.decode('utf-8'),
-            encoding='utf-8',
-        )
-        flow.invoke('context', 'assemble', '--work-id', bug['work_id'], '--skill', verify, '--format', 'json',
-                    '--source', 'implemented_change=label.py', '--source', 'actual_execution_evidence=' + log,
-                    '--heading', 'acceptance_criteria=Bounded fix',
-                    '--not-applicable', 'implementation_tasks', '--not-applicable', 'quality_gates')
-
-        (bug_dir / 'verification-report.md').write_text(
-            f'---\nwork_id: {bug["work_id"]}\nstatus: DRAFT\n---\n# Scripted bug verification\n\n'
-            '## Verification scope\n\nAC-001 and label.py.\n\n'
-            '## Executed evidence\n\n'
-            f'Regression exited {before.returncode} before the edit and {after.returncode} after it. '
-            'See [regression log](evidence/regression.log).\n\n'
-            '## Independent assessment\n\nScripted fixture. Live review was not evaluated.\n\n'
-            '## Portable handoff\n\nReview the recorded source digest and regression output.\n',
-            encoding='utf-8',
-        )
-        flow.invoke('check', '--work-id', bug['work_id'])
-
+        regression = _lightweight_regression(flow, implement, verify)
         return {
             'schema': 'devflow-scripted-feature',
             'context_invoke_transport': flow.context_transport,
@@ -376,7 +380,7 @@ def fixture(root: Path | str, host: str = 'codex', *, encoder=None) -> dict:
                 'fresh_elapsed_ms': round(fresh_elapsed, 2), 'receipt_elapsed_ms': round(backed_elapsed, 2),
             },
             'fixture_verification_after_source_change': 'stale',
-            'ledger_free_regression': {'before_exit_code': before.returncode, 'after_exit_code': after.returncode},
+            'ledger_free_regression': regression,
             'elapsed_ms': round((time.perf_counter() - started) * 1000, 2),
             'host_tokens': 'NOT_MEASURED', 'model_cost': 'NOT_MEASURED', 'independent_review': 'NOT_EVALUATED',
         }

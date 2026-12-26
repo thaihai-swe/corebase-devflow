@@ -1,5 +1,11 @@
 # CoreBase DevFlow — Full Architecture, Design & Workflow
 
+Use this guide for diagrams and design rationale. For a first change, start with [one retry](first-workflow.md); for exact command behavior, use the [CLI reference](../reference/cli-and-api.md).
+
+- **Adopting DevFlow:** [physical layout](#5-physical-architecture) and [skills](#6-skill-architecture).
+- **Following a change:** [workflows](#14-complete-engineering-workflows) and [execution](#11-pillar-4-reliable-execution-architecture).
+- **Maintaining the kit:** [runtime](#13-runtime-architecture) and [evaluation](#18-evaluation-and-quality-architecture).
+
 ## 1. Product overview
 
 For a worked example, see the [architecture overview](architecture-overview.md). The [architecture specification](../specs/architecture.md) defines component boundaries. The diagrams below show how the parts interact.
@@ -3026,26 +3032,7 @@ These are architectural strengths. Their comparative real-world effectiveness st
 
 ## 22. My assessment of our current architecture
 
-I would describe the current design as follows:
-
-| Dimension | Assessment |
-|---|---|
-| Product identity | Clear |
-| Architectural separation | Strong, improved after consolidation |
-| Repository-native design | Strong |
-| Language independence | Strong |
-| Engineering traceability | Strong |
-| Execution integrity | Strong deterministic foundations |
-| Context engineering | Extensive, with further optimization possible |
-| Adaptive engineering | Flexible and human-controlled |
-| Developer experience | Improved, still opportunities for simplification |
-| Semantic engineering intelligence | Primarily dependent on AI skill effectiveness |
-| Real-world effectiveness | Requires live evaluation |
-| Competitive evidence | Framework prepared, trials pending |
-
-The architecture is now sufficiently developed that I would avoid introducing additional major subsystems without a demonstrated engineering need.
-
-The next source of product improvement should be how well the existing skills solve real engineering problems.
+The runtime can check artifact structure, declared relationships and evidence freshness. It cannot decide whether a requirement captures the right behavior or a design fits the project. Use the [live pilot guide](live-pilot-evaluation.md) to assess those judgments independently. The [architecture specification](../specs/architecture.md) owns component boundaries; this guide illustrates them.
 
 ---
 

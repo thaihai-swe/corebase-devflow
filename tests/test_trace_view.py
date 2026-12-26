@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'runtime'), str(ROOT / 'tools')]
 from devflow_runtime.workflow.trace import collect, render
-from example_trace import example
+from example_trace import example, workspace_example
 from task_support import SAMPLE_LEDGER
 
 
@@ -46,6 +46,27 @@ class TraceTests(unittest.TestCase):
         (self.root / 'alias').symlink_to(self.work)
         for path in ('alias/report.html', '../report.html', 'report.md'):
             run(path, 1)
+
+    def test_workspace_dashboard(self):
+        cmd = [sys.executable, '-m', 'devflow_runtime.workflow.trace', 'view', '--workspace', '--html', 'report.html']
+        (self.work / 'implementation-tasks.json').write_text(json.dumps(SAMPLE_LEDGER))
+        (self.work.parent / 'BUG-002-broken').mkdir()
+        (self.work.parent / 'BUG-002-broken/implementation-tasks.json').write_text('{')
+        release = self.root / 'artifacts/releases/R1'
+        release.mkdir(parents=True)
+        (release / 'release-readiness.md').write_text('## Operational evidence\n| <script>bad()</script> | x | y | PASS |\n')
+        subprocess.run(cmd + ['--project', str(self.root)], cwd=ROOT / 'runtime', check=True, capture_output=True)
+        output = (self.root / 'report.html').read_text()
+        self.assertIn('Readable ledgers</dt><dd>1 / 2', output)
+        self.assertIn('Review required', output)
+        self.assertIn('pre-release findings', output)
+        self.assertNotIn('<script>bad()', output)
+        for extra in ([], ['--work-id', 'FEAT-001'], ['--focus', 'REQ-001']):
+            result = subprocess.run(cmd + ['--project', str(self.root)] + extra, cwd=ROOT / 'runtime', capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+        demo = workspace_example()
+        self.assertIn(b'3 active paths mentioned', demo)
+        self.assertEqual(demo, (ROOT / 'website/src/public/examples/workspace.html').read_bytes())
 
     def test_tracked(self):
         ledger = copy.deepcopy(SAMPLE_LEDGER)

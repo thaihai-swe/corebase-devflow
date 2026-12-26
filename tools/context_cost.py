@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import tempfile
 from pathlib import Path
 
@@ -214,14 +215,18 @@ def main():
     workflow = workflow_cost(rows)
     installation = host_footprint(encoder)
     session = fixture(ROOT, encoder=encoder) if args.session else None
+    budgets = {'cold_bytes': 24000, 'protocol_bytes': 1500, 'single_protocol_read_bytes': 18500,
+               'all_description_bytes': 1500}
+    exceeded = [f'{name}: {workflow[name]} > {limit}' for name, limit in budgets.items() if workflow[name] > limit]
+    if exceeded:
+        print('Instruction budget exceeded: ' + '; '.join(exceeded), file=sys.stderr)
     ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024
-              for r in handoffs['views']) and workflow['cold_bytes'] <= 24000 and
-          workflow['protocol_bytes'] <= 1500 and workflow['single_protocol_read_bytes'] <= 18500 and
+              for r in handoffs['views']) and not exceeded and
           samples['nested_symbols']['body_copies'] == 1 and
           all(s['complete'] and s['bytes'] <= 2048 for s in samples['policy_responses'].values()) and
           all(s['complete'] and s['correct'] for s in samples['session_reuse'].values()) and
           samples['session_reuse']['repeat']['bytes'] < samples['session_reuse']['cold']['bytes'] and
-          workflow['all_description_bytes'] <= 1500 and len(rows) == 16 and
+          len(rows) == 16 and
           max(r['entry_bytes'] for r in rows) <= 12288 and
           observed['complete'] and observed['explicit_selector_recall'] == 1 and
           observed['deduplicated'] == 3 and not observed['irrelevant_bodies'] and observed['slim_bytes'] <= 1024)

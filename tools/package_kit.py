@@ -11,12 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.common import PROJECT_DOCUMENTS
+from devflow_runtime.dashboard import ASSET_FILES
 
 
 def inventory():
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
     files = {'install.sh', 'tools/install_skills.py', 'runtime/bin/corebase-devflow', 'runtime/bin/corebase-devflow.cmd'}
     starters = {'AGENTS.md', 'shared/policies/skill-document-matrix.md', *('workspace-assets/project-foundation/' + name for name in PROJECT_DOCUMENTS)}
+    files.update('runtime/devflow_runtime/dashboard/assets/' + name for name in ASSET_FILES)
     for path in tracked:
         if (path.startswith('runtime/devflow_runtime/') and path.endswith('.py') or
                 path.startswith(('skills/', 'shared/policies/', 'shared/schemas/')) and path.endswith(('.md', '.json'))):

@@ -5,14 +5,14 @@ import json
 import re
 from pathlib import Path
 
-from ..common import is_starter
-from ..common import markdown_has_content
+from ..workflow.workspace import check_milestone, resolve_task_file, resolve_work
+from ..context.sources import read_source
 from ..common import (
+    is_starter,
+    markdown_has_content,
     document_placeholders,
     document_status,
     json_object,
-    resolve_feature_workspace,
-    resolve_task_file,
     shared_dir,
 )
 from ..errors import INFO, MUST_BLOCK, SHOULD_WARN
@@ -73,124 +73,24 @@ def stage_omissions(root: Path | str, text: str) -> dict:
     return omissions
 
 
-def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False, review=None, observed=None) -> list[dict]:
-    base = Path(root).resolve()
-    findings = []
+def _check_verification(task_data, work, base, trace, record, rel):
+    cache = {}
+    for task in task_data['tasks']:
+        is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work), _cache=cache)
+        if trace is not None:
+            trace.append({'task_id': task['id'], 'ac': task['spec']['ac'], 'tests': task['spec']['tests'],
+                          'changed_files': task['execution']['changed_files'],
+                          'execution': task['execution']['status'],
+                          'verification': task['verification']['status'] if is_fresh else 'stale',
+                          'report': task['verification']['report'],
+                          'checks': [{k: c.get(k) for k in ('id', 'result', 'evidence', 'revision')}
+                                     for c in task['execution']['checks']]})
+        if not is_fresh:
+            detail = '; '.join(f'{r["path"]}: {r["reason"]}' for r in stale_reasons[:3])
+            record(MUST_BLOCK, rel, f'{task["id"]}: stale independent verification ({detail})', 'STALE_VERIFICATION')
 
-    def record(severity: str, path: str, message: str, code: str = 'ARTIFACT_FINDING') -> None:
-        findings.append({'severity': severity, 'code': code, 'path': path, 'message': message})
 
-    try:
-        work = resolve_feature_workspace(base, work_id, milestone_id)
-    except ValueError as exc:
-        record(MUST_BLOCK, 'artifacts/', str(exc), 'WORKSPACE_ERROR')
-        return findings
-
-    rel_base = work.relative_to(base).as_posix()
-    omitted = {}
-    req_path = work / 'requirements.md'
-    planning = None
-    if req_path.is_file() and not req_path.is_symlink():
-        planning = req_path.read_text(encoding='utf-8')
-        try:
-            omitted = stage_omissions(base, planning)
-        except ValueError as exc:
-            record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid stage applicability: ' + str(exc), 'INVALID_OMISSION')
-        from ..workflow.living_specs import parse_delta
-        try:
-            parse_delta(planning, work_id)
-        except ValueError as exc:
-            record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid requirement delta: ' + str(exc), 'INVALID_DELTA')
-
-    expected_headings = load_artifact_headings()
-    texts = {}
-    task_data = None
-    for name in STAGES:
-        f = work / name
-        rel = rel_base + '/' + name
-        if name == 'implementation-tasks.json':
-            try:
-                f = resolve_task_file(work)
-                rel = rel_base + '/' + f.name
-            except ValueError as exc:
-                record(MUST_BLOCK, rel, str(exc), 'AMBIGUOUS_LEDGER')
-                continue
-        if not f.is_file():
-            if name in omitted:
-                record(INFO, rel, 'Stage omitted via valid stage-applicability declaration', 'STAGE_OMITTED')
-                continue
-            record(SHOULD_WARN, rel, 'Missing stage artifact (may be work in progress)', 'MISSING_STAGE')
-            continue
-        if f.is_symlink() or not f.resolve().is_relative_to(work.resolve()):
-            record(MUST_BLOCK, rel, 'Unsafe artifact symlink', 'UNSAFE_SYMLINK')
-            continue
-        if name == 'implementation-tasks.json':
-            try:
-                task_data, _ = load_task_file(f, base)
-                if task_data['work_id'] != work_id:
-                    raise ValueError('Task ledger work ID differs from selected work')
-                if observed is not None:
-                    observed['ledger'] = task_data
-                cache = {}
-                for task in task_data['tasks']:
-                    is_fresh, stale_reasons = freshness_details(task, work, base, _state=(task_data, work), _cache=cache)
-                    if trace is not None:
-                        trace.append({'task_id': task['id'], 'ac': task['spec']['ac'], 'tests': task['spec']['tests'],
-                                      'changed_files': task['execution']['changed_files'],
-                                      'execution': task['execution']['status'],
-                                      'verification': task['verification']['status'] if is_fresh else 'stale',
-                                      'report': task['verification']['report'],
-                                      'checks': [{k: c.get(k) for k in ('id', 'result', 'evidence', 'revision')}
-                                                 for c in task['execution']['checks']]})
-                    if not is_fresh:
-                        detail = '; '.join(f'{r["path"]}: {r["reason"]}' for r in stale_reasons[:3])
-                        record(MUST_BLOCK, rel, f'{task["id"]}: stale independent verification ({detail})', 'STALE_VERIFICATION')
-            except (ValueError, OSError) as exc:
-                record(MUST_BLOCK, rel, str(exc), 'INVALID_TASKS')
-            continue
-        t = planning if name == 'requirements.md' and planning is not None else f.read_text(encoding='utf-8')
-        texts[name] = t
-        meta, status, _, placeholders = document_facts(t)
-        if meta is None:
-            record(SHOULD_WARN, rel, 'Missing YAML frontmatter metadata', 'MISSING_FRONTMATTER')
-        else:
-            cid = meta.get('work_id', 'UNKNOWN')
-            if cid not in (work_id, 'UNKNOWN', 'TBD'):
-                record(MUST_BLOCK, rel, 'work_id does not match selected work', 'WORK_ID_MISMATCH')
-            elif cid in ('UNKNOWN', 'TBD'):
-                record(SHOULD_WARN, rel, 'work_id unresolved', 'UNRESOLVED_ID')
-        for heading in expected_headings.get(name, []):
-            if not re.search(r'^##\s+' + re.escape(heading) + r'\s*$', t, re.M):
-                record(SHOULD_WARN, rel, 'Missing expected section heading: ## ' + heading, 'MISSING_HEADING')
-        unfinished = status == 'NOT_STARTED' or placeholders
-        if unfinished and status in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
-            record(MUST_BLOCK, rel, 'Accepted artifact still contains template placeholders', 'PLACEHOLDER_IN_ACCEPTED')
-        elif unfinished:
-            record(SHOULD_WARN, rel, 'Template placeholders remain; review completeness', 'PLACEHOLDER')
-        blocks = list(CONTEXT_BLOCK.finditer(t))
-        if len(blocks) > 1:
-            record(MUST_BLOCK, rel, 'More than one inline context record is ambiguous', 'DUPLICATE_CONTEXT_BLOCK')
-        for match in blocks:
-            try:
-                ctx = json.loads(match.group(1))
-            except (ValueError, UnicodeError) as exc:
-                record(MUST_BLOCK, rel, 'Invalid inline context JSON: ' + str(exc), 'INVALID_CONTEXT_JSON')
-                continue
-            for sev, msg in check_context_record(ctx, base, work_id, rel):
-                record(sev, rel, msg, 'CONTEXT_RECORD')
-        for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', t):
-            dest = raw.strip('<>').split('#')[0].strip()
-            if not dest or '://' in dest or dest.startswith(('mailto:', '#', '{{')):
-                continue
-            if not (f.parent / dest).exists():
-                record(SHOULD_WARN, rel, 'Broken local Markdown link: ' + dest, 'BROKEN_LINK')
-
-    if spec:
-        from .specification import check_spec
-        summary = check_spec(texts, rel_base, record, task_data)
-        if review is not None:
-            review.update(summary)
-
+def _check_test_coverage(texts, task_data, work, rel_base, record):
     if 'requirements.md' in texts and 'test-specification.md' in texts:
         acs = set(AC.findall(texts['requirements.md']))
         tests = set(AC.findall(texts['test-specification.md']))
@@ -236,6 +136,126 @@ def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | Non
                         record(MUST_BLOCK, rel_base + '/verification-report.md', f'{test} evidence file is empty: {ev_path}', 'EMPTY_EVIDENCE')
                     elif planned and test not in planned:
                         record(MUST_BLOCK, rel_base + '/verification-report.md', 'Passed test missing from planned scenarios: ' + test, 'UNPLANNED_TEST')
+
+
+def check_work_artifacts(root: Path | str, work_id: str, milestone_id: str | None = None, *, trace=None, spec=False, review=None, observed=None) -> list[dict]:
+    base = Path(root).resolve()
+    findings = []
+
+    def record(severity: str, path: str, message: str, code: str = 'ARTIFACT_FINDING') -> None:
+        findings.append({'severity': severity, 'code': code, 'path': path, 'message': message})
+
+    try:
+        work = resolve_work(base, work_id)
+        if milestone_id is not None:
+            check_milestone(base, work, work_id, milestone_id)
+    except ValueError as exc:
+        record(MUST_BLOCK, 'artifacts/', str(exc), 'WORKSPACE_ERROR')
+        return findings
+
+    rel_base = work.relative_to(base).as_posix()
+    omitted = {}
+    req_path = work / 'requirements.md'
+    planning = None
+    if req_path.is_file() and not req_path.is_symlink():
+        try:
+            planning, _ = read_source(base, rel_base + '/requirements.md')
+        except (ValueError, OSError) as exc:
+            record(MUST_BLOCK, rel_base + '/requirements.md', str(exc), 'UNREADABLE_ARTIFACT')
+        else:
+            try:
+                omitted = stage_omissions(base, planning)
+            except ValueError as exc:
+                record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid stage applicability: ' + str(exc), 'INVALID_OMISSION')
+            from ..workflow.living_specs import parse_delta
+            try:
+                parse_delta(planning, work_id)
+            except ValueError as exc:
+                record(MUST_BLOCK, rel_base + '/requirements.md', 'Invalid requirement delta: ' + str(exc), 'INVALID_DELTA')
+
+    expected_headings = load_artifact_headings()
+    texts = {}
+    task_data = None
+    for name in STAGES:
+        f = work / name
+        rel = rel_base + '/' + name
+        if name == 'implementation-tasks.json':
+            try:
+                f = resolve_task_file(work)
+                rel = rel_base + '/' + f.name
+            except ValueError as exc:
+                record(MUST_BLOCK, rel, str(exc), 'AMBIGUOUS_LEDGER')
+                continue
+        if not f.is_file():
+            if name in omitted:
+                record(INFO, rel, 'Stage omitted via valid stage-applicability declaration', 'STAGE_OMITTED')
+                continue
+            record(SHOULD_WARN, rel, 'Missing stage artifact (may be work in progress)', 'MISSING_STAGE')
+            continue
+        if f.is_symlink() or not f.resolve().is_relative_to(work.resolve()):
+            record(MUST_BLOCK, rel, 'Unsafe artifact symlink', 'UNSAFE_SYMLINK')
+            continue
+        if name == 'implementation-tasks.json':
+            try:
+                task_data, _ = load_task_file(f, base)
+                if task_data['work_id'] != work_id:
+                    raise ValueError('Task ledger work ID differs from selected work')
+                if observed is not None:
+                    observed['ledger'] = task_data
+                _check_verification(task_data, work, base, trace, record, rel)
+            except (ValueError, OSError) as exc:
+                record(MUST_BLOCK, rel, str(exc), 'INVALID_TASKS')
+            continue
+        if name == 'requirements.md' and planning is None:
+            continue  # Already reported the read failure above.
+        try:
+            t = planning if name == 'requirements.md' else read_source(base, rel)[0]
+        except (ValueError, OSError) as exc:
+            record(MUST_BLOCK, rel, str(exc), 'UNREADABLE_ARTIFACT')
+            continue
+        texts[name] = t
+        meta, status, _, placeholders = document_facts(t)
+        if meta is None:
+            record(SHOULD_WARN, rel, 'Missing YAML frontmatter metadata', 'MISSING_FRONTMATTER')
+        else:
+            cid = meta.get('work_id', 'UNKNOWN')
+            if cid not in (work_id, 'UNKNOWN', 'TBD'):
+                record(MUST_BLOCK, rel, 'work_id does not match selected work', 'WORK_ID_MISMATCH')
+            elif cid in ('UNKNOWN', 'TBD'):
+                record(SHOULD_WARN, rel, 'work_id unresolved', 'UNRESOLVED_ID')
+        for heading in expected_headings.get(name, []):
+            if not re.search(r'^##\s+' + re.escape(heading) + r'\s*$', t, re.M):
+                record(SHOULD_WARN, rel, 'Missing expected section heading: ## ' + heading, 'MISSING_HEADING')
+        unfinished = status == 'NOT_STARTED' or placeholders
+        if unfinished and status in ('ACCEPTED', 'APPROVED', 'COMPLETED', 'DONE'):
+            record(MUST_BLOCK, rel, 'Accepted artifact still contains template placeholders', 'PLACEHOLDER_IN_ACCEPTED')
+        elif unfinished:
+            record(SHOULD_WARN, rel, 'Template placeholders remain; review completeness', 'PLACEHOLDER')
+        blocks = list(CONTEXT_BLOCK.finditer(t))
+        if len(blocks) > 1:
+            record(MUST_BLOCK, rel, 'More than one inline context record is ambiguous', 'DUPLICATE_CONTEXT_BLOCK')
+        for match in blocks:
+            try:
+                ctx = json.loads(match.group(1))
+            except (ValueError, UnicodeError) as exc:
+                record(MUST_BLOCK, rel, 'Invalid inline context JSON: ' + str(exc), 'INVALID_CONTEXT_JSON')
+                continue
+            for sev, msg in check_context_record(ctx, base, work_id, rel):
+                record(sev, rel, msg, 'CONTEXT_RECORD')
+        for raw in re.findall(r'\[[^\]]*\]\((<[^>]+>|[^)]+)\)', t):
+            dest = raw.strip('<>').split('#')[0].strip()
+            if not dest or '://' in dest or dest.startswith(('mailto:', '#', '{{')):
+                continue
+            if not (f.parent / dest).exists():
+                record(SHOULD_WARN, rel, 'Broken local Markdown link: ' + dest, 'BROKEN_LINK')
+
+    if spec:
+        from .specification import check_spec
+        summary = check_spec(texts, rel_base, record, task_data)
+        if review is not None:
+            review.update(summary)
+
+    _check_test_coverage(texts, task_data, work, rel_base, record)
     return findings
 
 

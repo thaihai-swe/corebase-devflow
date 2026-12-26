@@ -6,7 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from ..common import IDENTIFIER, resolve_task_file
+from ..workflow.workspace import resolve_task_file
+from ..common import IDENTIFIER
 from ..limits import MAX_EVIDENCE_BYTES, MAX_TASK_BYTES
 from ..tasks.lifecycle import selected
 from ..tasks.freshness import verification_freshness

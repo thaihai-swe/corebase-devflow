@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -10,10 +9,12 @@ import time
 from collections import deque
 from pathlib import Path
 
+from .workspace import WORK_ID, active_workspaces, resolve_task_file
 from ..commands import bounded_command
-from ..common import load_project_paths, resolve_task_file, valid_identifier
+from ..frontmatter import parse_yaml_frontmatter
+from ..common import load_project_paths, valid_identifier
 from ..context.formatters import present
-from ..context.sources import _source_reader, git_snapshot, read_source, reference, safe_file
+from ..context.sources import _source_reader, bounded_digest, git_snapshot, read_source, reference, safe_file
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, classify_error, log_telemetry
 from ..limits import (
     IMPACT_MAX_CHANGED_FILES,
@@ -25,9 +26,6 @@ from ..limits import (
 )
 from ..tasks.freshness import verification_freshness
 from ..tasks.store import load_work
-
-_CROSS_WORK_RE = re.compile(r'(?m)^depends_on_work:\s*\[([^\]]*)\]')
-_WORK_TOKEN = re.compile(r'\b(?:FEAT|BUG|EN)-\d+\b')
 
 
 def changed_paths(project: Path | str, base: str) -> tuple[str, list[str]]:
@@ -45,41 +43,32 @@ def changed_paths(project: Path | str, base: str) -> tuple[str, list[str]]:
         return result.stdout
 
     revision = git('rev-parse', '--verify', '--end-of-options', base + '^{commit}').decode().strip()
-    paths = git('diff', '--no-ext-diff', '--no-textconv', '--name-only', '-z', revision, '--').split(b'\0')
+    paths = git('diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-only', '-z', revision, '--').split(b'\0')
     paths += git('ls-files', '--others', '--exclude-standard', '-z').split(b'\0')
     return revision, sorted({p.decode('utf-8') for p in paths if p})
 
 
-def _scan_cross_work_dependents(project: Path, target_work_id: str) -> list[dict]:
-    """Scan other work items' requirements.md for explicit `depends_on_work: [WORK_ID]` declarations (5.8)."""
-    artifacts_rel = load_project_paths(project)['artifacts_root']
-    artifacts_dir = project / artifacts_rel
+def _scan_cross_work_dependents(project: Path, target_work_id: str, unknown: list) -> list[dict]:
+    """Only frontmatter declares dependencies; body examples are not evidence."""
+    artifacts = project / load_project_paths(project)['artifacts_root']
     dependents = []
-    if not artifacts_dir.is_dir() or artifacts_dir.is_symlink():
-        return dependents
-    scan_dirs = [d for d in (artifacts_dir / 'work', artifacts_dir) if d.is_dir() and not d.is_symlink()]
-    entries = []
-    for sd in scan_dirs:
-        entries.extend(sorted(sd.iterdir()))
-    for entry in entries:
-        if entry.name in ('work', 'milestones', 'releases', 'archive') or not entry.is_dir() or entry.is_symlink():
-            continue
+    for wid, entry in active_workspaces(artifacts):
         req = entry / 'requirements.md'
-        if not req.is_file() or req.is_symlink():
+        if wid == target_work_id or not req.is_file():
             continue
+        path = req.relative_to(project).as_posix()
         try:
-            text = req.read_text(encoding='utf-8')
-        except (OSError, UnicodeDecodeError):
+            text, _ = read_source(project, path)
+            metadata, _, error = parse_yaml_frontmatter(text)
+            deps = (metadata or {}).get('depends_on_work', [])
+            if error or not isinstance(deps, list) or not all(
+                    isinstance(dep, str) and WORK_ID.fullmatch(dep) for dep in deps):
+                raise ValueError('Invalid dependency declaration')
+        except (OSError, ValueError):
+            unknown.append('Cannot determine work dependencies: ' + path)
             continue
-        m = _CROSS_WORK_RE.search(text)
-        if not m:
-            continue
-        deps = _WORK_TOKEN.findall(m.group(1))
         if target_work_id in deps:
-            other_id = entry.name.split('-', 1)[0] if '-' in entry.name else entry.name
-            m_id = _WORK_TOKEN.match(entry.name)
-            dependents.append({'work_id': m_id.group(0) if m_id else other_id,
-                               'path': req.relative_to(project).as_posix()})
+            dependents.append({'work_id': wid, 'path': path})
     return dependents
 
 
@@ -89,6 +78,52 @@ def analyze(project: Path | str, work_id: str, changed=(), identifiers=(), base:
 
 def trace_graph(project, work_id):
     return _collect(project, work_id, (), (), None, 4, None, True)
+
+
+def _traverse(edges, starts, depth):
+    adjacency = {}
+    for link in edges:
+        adjacency.setdefault(link['source'], []).append(link)
+    queue = deque((s, 0) for s in starts)
+    distances, reasons, boundary = {}, {}, []
+    while queue:
+        key, dist = queue.popleft()
+        if key in distances:
+            continue
+        distances[key] = dist
+        if dist == depth and adjacency.get(key):
+            boundary.append(key)
+            continue
+        for link in adjacency.get(key, []):
+            reasons.setdefault(link['target'], []).append(link)
+            queue.append((link['target'], dist + 1))
+
+    return adjacency, distances, reasons, boundary
+
+
+def _classify(nodes, edges, starts, depth, previous, unknown):
+    adjacency, distances, reasons, boundary = _traverse(edges, starts, depth)
+    affected = []
+    actions = {'task': ['review', 'require_authorization', 'reimplement_if_needed'],
+               'test': ['rerun_selected_test'], 'verification': ['reverify_evidence'],
+               'execution_evidence': ['recheck_freshness'], 'file': ['reinspect'],
+               'acceptance_criterion': ['review_specification'], 'work': ['notify_downstream_work']}
+    for key, dist in sorted(distances.items(), key=lambda v: (v[1], v[0])):
+        item = dict(nodes.get(key, {'id': key, 'kind': 'unknown'}))
+        item.update(distance=dist, relation='direct' if dist <= 1 else 'transitive',
+                    classification='UNKNOWN' if previous == 'UNKNOWN' else 'POSSIBLY_BREAKING',
+                    evidence=reasons.get(key, []), candidate_actions=actions.get(item['kind'], ['review']))
+        affected.append(item)
+    # Only explicit criterion-to-test edges count. Sharing a task is not a mapping.
+    unlinked = [item['id'] for item in affected if item['kind'] == 'acceptance_criterion'
+                and not any(nodes[link['target']]['kind'] == 'test' for link in adjacency.get(item['id'], ()))]
+    if unlinked:
+        unknown.append('Affected criteria lack direct test links in reviewed sources; inspect the test plan or report')
+    unmapped = [s for s in starts if s not in adjacency and s not in nodes]
+    unknown.extend('No declared relationship: ' + s for s in unmapped)
+    if boundary:
+        unknown.append('Traversal depth reached; additional dependents may exist')
+    return affected, unmapped, unlinked, boundary
 
 
 def _collect(project, work_id, changed, identifiers, base, depth, task_id, trace):
@@ -143,7 +178,70 @@ def _collect(project, work_id, changed, identifiers, base, depth, task_id, trace
         return node('file:' + path, 'file', path=path)
 
     plan = resolve_task_file(work).relative_to(root).as_posix()
-    cross_work = [] if trace else _scan_cross_work_dependents(root, work_id)
+
+    def link_tasks(documents, read):
+        ref_cache = {}
+        for task in data['tasks']:
+            tid = node('task:' + task['id'], 'task', task_id=task['id'],
+                       execution=task['execution']['status'], verification=task['verification']['status'])
+            if 'design' in documents:
+                edge(file_node(documents['design'][0]), tid, 'Governing design source')
+            edge(file_node(plan), tid, 'Canonical task ledger')
+            for dependency in task['spec']['depends_on']:
+                edge(node('task:' + dependency, 'task', task_id=dependency), tid, 'Declared depends_on')
+            for kind in ('ac', 'tests'):
+                for identifier in task['spec'][kind]:
+                    ref = node('id:' + identifier, 'test' if kind == 'tests' else 'acceptance_criterion', reference=identifier)
+                    edge(ref, tid, 'Task references ' + identifier)
+                    if kind == 'tests':
+                        edge(tid, ref, 'Task declares applicable test')
+                    resolved = False
+                    for locator, text in documents.values():
+                        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(identifier) + r'(?![A-Za-z0-9_-])', text):
+                            continue
+                        ckey = (locator, identifier)
+                        if ckey not in ref_cache:
+                            result = reference(root, locator, identifier, _read=read)
+                            if result.get('sha256') != nodes['file:' + locator]['sha256']:
+                                raise ValueError('Source changed during impact analysis; retry: ' + locator)
+                            ref_cache[ckey] = result['status']
+                        status = ref_cache[ckey]
+                        edge(file_node(locator), ref, 'Canonical source mentions ID (' + status + ')')
+                        if status in ('RETRIEVED', 'PARTIAL'):
+                            resolved = True
+                    if not resolved:
+                        unknown.append('Definition missing or ambiguous: ' + identifier)
+            if trace:
+                for path in task['execution']['changed_files']:
+                    edge(tid, file_node(path), 'Recorded change, not proof of authorship')
+            for target in task['spec']['targets']:
+                edge(file_node(target), tid, 'Declared task target prefix')
+                for path in paths:
+                    if path == target or path.startswith(target.rstrip('/') + '/'):
+                        edge(file_node(path), tid, 'Changed path lies in declared target scope')
+            for check in task['execution']['checks']:
+                key = node('check:' + task['id'] + ':' + check['id'], 'execution_evidence',
+                           task_id=task['id'], check_id=check['id'], result=check['result'], revision=check['revision'])
+                edge(tid, key, 'Execution evidence depends on task')
+                if check['evidence'] is not None:
+                    locator = (work / check['evidence']).relative_to(root).as_posix()
+                    edge(file_node(locator), key, 'Recorded evidence file')
+                    p = safe_file(root, locator, False)
+                    evidence_digest = bounded_digest(p, MAX_EVIDENCE_BYTES) if p.is_file() else None
+                    if evidence_digest is None:
+                        nodes[key]['source_state'] = 'MISSING_OR_UNKNOWN'
+                    else:
+                        nodes[key]['source_state'] = 'CURRENT_AS_CHECKED' if evidence_digest.removeprefix('sha256:') == check['sha256'] else 'CHANGED'
+            verification = task['verification']
+            if verification['status'] != 'not_run':
+                vstate, _ = verification_freshness(task, work, root, inspect_path=safe_file)
+                key = node('verification:' + task['id'], 'verification', task_id=task['id'],
+                           status=verification['status'], revision=verification['revision'], source_state=vstate)
+                edge(tid, key, 'Independent verification depends on task revision')
+                if verification['report']:
+                    edge(file_node((work / verification['report']).relative_to(root).as_posix()), key, 'Verification report')
+
+    cross_work = [] if trace else _scan_cross_work_dependents(root, work_id, unknown)
     work_node = node('work:' + work_id, 'work', work_id=work_id)
     for dep in cross_work:
         dep_node = node('work:' + dep['work_id'], 'work', work_id=dep['work_id'], path=dep['path'])
@@ -227,108 +325,14 @@ def _collect(project, work_id, changed, identifiers, base, depth, task_id, trace
                     for other in refs:
                         if (identifier.startswith(('REQ-', 'FR-', 'NFR-')) and other.startswith('AC-')) or (identifier.startswith('AC-') and other.startswith('TEST-')):
                             edge(key, node('id:' + other, 'test' if other.startswith('TEST-') else 'acceptance_criterion', reference=other), 'Same-line traceability reference')
-        ref_cache = {}
-        for task in data['tasks']:
-            tid = node('task:' + task['id'], 'task', task_id=task['id'],
-                       execution=task['execution']['status'], verification=task['verification']['status'])
-            if 'design' in documents:
-                edge(file_node(documents['design'][0]), tid, 'Governing design source')
-            edge(file_node(plan), tid, 'Canonical task ledger')
-            for dependency in task['spec']['depends_on']:
-                edge(node('task:' + dependency, 'task', task_id=dependency), tid, 'Declared depends_on')
-            for kind in ('ac', 'tests'):
-                for identifier in task['spec'][kind]:
-                    ref = node('id:' + identifier, 'test' if kind == 'tests' else 'acceptance_criterion', reference=identifier)
-                    edge(ref, tid, 'Task references ' + identifier)
-                    if kind == 'tests':
-                        edge(tid, ref, 'Task declares applicable test')
-                    resolved = False
-                    for locator, text in documents.values():
-                        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(identifier) + r'(?![A-Za-z0-9_-])', text):
-                            continue
-                        ckey = (locator, identifier)
-                        if ckey not in ref_cache:
-                            result = reference(root, locator, identifier, _read=read)
-                            if result.get('sha256') != nodes['file:' + locator]['sha256']:
-                                raise ValueError('Source changed during impact analysis; retry: ' + locator)
-                            ref_cache[ckey] = result['status']
-                        status = ref_cache[ckey]
-                        edge(file_node(locator), ref, 'Canonical source mentions ID (' + status + ')')
-                        if status in ('RETRIEVED', 'PARTIAL'):
-                            resolved = True
-                    if not resolved:
-                        unknown.append('Definition missing or ambiguous: ' + identifier)
-            if trace:
-                for path in task['execution']['changed_files']:
-                    edge(tid, file_node(path), 'Recorded change, not proof of authorship')
-            for target in task['spec']['targets']:
-                edge(file_node(target), tid, 'Declared task target prefix')
-                for path in paths:
-                    if path == target or path.startswith(target.rstrip('/') + '/'):
-                        edge(file_node(path), tid, 'Changed path lies in declared target scope')
-            for check in task['execution']['checks']:
-                key = node('check:' + task['id'] + ':' + check['id'], 'execution_evidence',
-                           task_id=task['id'], check_id=check['id'], result=check['result'], revision=check['revision'])
-                edge(tid, key, 'Execution evidence depends on task')
-                if check['evidence'] is not None:
-                    locator = (work / check['evidence']).relative_to(root).as_posix()
-                    edge(file_node(locator), key, 'Recorded evidence file')
-                    p = safe_file(root, locator, False)
-                    if not p.is_file() or p.stat().st_size > MAX_EVIDENCE_BYTES:
-                        nodes[key]['source_state'] = 'MISSING_OR_UNKNOWN'
-                    else:
-                        nodes[key]['source_state'] = 'CURRENT_AS_CHECKED' if hashlib.sha256(p.read_bytes()).hexdigest() == check['sha256'] else 'CHANGED'
-            verification = task['verification']
-            if verification['status'] != 'not_run':
-                vstate, _ = verification_freshness(task, work, root, inspect_path=safe_file)
-                key = node('verification:' + task['id'], 'verification', task_id=task['id'],
-                           status=verification['status'], revision=verification['revision'], source_state=vstate)
-                edge(tid, key, 'Independent verification depends on task revision')
-                if verification['report']:
-                    edge(file_node((work / verification['report']).relative_to(root).as_posix()), key, 'Verification report')
+        link_tasks(documents, read)
         unknown.append('Undeclared code callers and external consumers require review')
 
     if trace:
         return nodes, edges, unknown, work
 
     starts = ['file:' + p for p in paths] + ['id:' + i for i in identifiers]
-    adjacency = {}
-    for link in edges:
-        adjacency.setdefault(link['source'], []).append(link)
-    queue = deque((s, 0) for s in starts)
-    distances, reasons, boundary = {}, {}, []
-    while queue:
-        key, dist = queue.popleft()
-        if key in distances:
-            continue
-        distances[key] = dist
-        if dist == depth and adjacency.get(key):
-            boundary.append(key)
-            continue
-        for link in adjacency.get(key, []):
-            reasons.setdefault(link['target'], []).append(link)
-            queue.append((link['target'], dist + 1))
-
-    affected = []
-    actions = {'task': ['review', 'require_authorization', 'reimplement_if_needed'],
-               'test': ['rerun_selected_test'], 'verification': ['reverify_evidence'],
-               'execution_evidence': ['recheck_freshness'], 'file': ['reinspect'],
-               'acceptance_criterion': ['review_specification'], 'work': ['notify_downstream_work']}
-    for key, dist in sorted(distances.items(), key=lambda v: (v[1], v[0])):
-        item = dict(nodes.get(key, {'id': key, 'kind': 'unknown'}))
-        item.update(distance=dist, relation='direct' if dist <= 1 else 'transitive',
-                    classification='UNKNOWN' if previous == 'UNKNOWN' else 'POSSIBLY_BREAKING',
-                    evidence=reasons.get(key, []), candidate_actions=actions.get(item['kind'], ['review']))
-        affected.append(item)
-    # Only explicit criterion-to-test edges count. Sharing a task is not a mapping.
-    unlinked = [item['id'] for item in affected if item['kind'] == 'acceptance_criterion'
-                and not any(nodes[link['target']]['kind'] == 'test' for link in adjacency.get(item['id'], ()))]
-    if unlinked:
-        unknown.append('Affected criteria lack direct test links in reviewed sources; inspect the test plan or report')
-    unmapped = [s for s in starts if s not in adjacency and s not in nodes]
-    unknown.extend('No declared relationship: ' + s for s in unmapped)
-    if boundary:
-        unknown.append('Traversal depth reached; additional dependents may exist')
+    affected, unmapped, unlinked, boundary = _classify(nodes, edges, starts, depth, previous, unknown)
     return {
         **scope, 'schema': 'devflow-impact', 'status': 'REVIEW_REQUIRED' if unknown else 'ANALYZED',
         'work_id': work_id, 'previous_revision': previous, 'source_snapshot': git_snapshot(root),

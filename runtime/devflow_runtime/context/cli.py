@@ -42,8 +42,7 @@ def _reuse_options(args):
     return session, args.shared_delta, args.delta
 
 
-def main(argv=None) -> int:
-    started = time.monotonic()
+def _parse_args(argv):
     ap = argparse.ArgumentParser(
         description='CoreBase DevFlow context harness. Verbs: get, assemble, handoff, metrics.',
     )
@@ -124,7 +123,57 @@ def main(argv=None) -> int:
     # 4. metrics
     commands['metrics'].add_argument('--selection', required=True)
 
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
+
+
+def _get(args, options, overrides):
+    maximum = options['max_response_bytes']
+    if args.git_diff:
+        result = git_diff_context(args.project, args.git_diff, args.lines or options['max_excerpt_lines'])
+    elif args.outline:
+        if not args.file:
+            raise ValueError('context get --outline requires --file PATH')
+        result = outline_source(args.project, args.file)
+    elif args.request:
+        request = bounded_json(args.request)
+        if not isinstance(request, dict) or set(request) - {'sources', 'limits'}:
+            raise ValueError('Source request requires sources and optional limits')
+        options = limits(dict(limits(request.get('limits')), **overrides))
+        result = retrieve_sources(args.project, request.get('sources'), options, with_imports=args.with_imports)
+    elif args.work_id or args.task_id or args.evidence:
+        if not args.work_id or not args.task_id:
+            raise ValueError('Task/evidence retrieval requires both --work-id and --task-id')
+        if args.evidence or args.check_id or args.failed_only or args.history:
+            result = evidence_context(args.project, args.work_id, args.task_id, args.failed_only,
+                                      args.check_id, args.start_line, options, args.history)
+        else:
+            result = task_context(args.project, args.work_id, args.task_id, options)
+            if args.skill:
+                contract = load_contract(args.kit, args.skill)
+                result['selected_skill'] = args.skill
+                result['required_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'required']
+                result['conditional_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'conditional']
+    elif args.file and not (args.id or args.heading or args.symbol or args.policy or args.section):
+        line_count = args.lines if args.lines is not None else options['max_excerpt_lines']
+        result = inspect_excerpt(args.project, args.file, args.start_line, line_count)
+    else:
+        # A single Python definition has an AST end, not a heuristic window.
+        # Spend the available excerpt budget only when no tighter limit applies.
+        if (args.file and args.file.lower().endswith('.py') and len(args.symbol or ()) == 1
+                and not (args.id or args.heading or args.section or args.policy)
+                and args.max_lines is None and args.lines is None
+                and options['max_context_bytes'] >= MAX_EXCERPT_BYTES
+                and maximum >= 2 * MAX_EXCERPT_BYTES):
+            options['max_excerpt_lines'] = CONTEXT_LIMIT_BOUNDS['max_excerpt_lines'][1]
+        result = direct_sources(args.kit, args.project, args.file, args.policy,
+                                args.id, args.heading, options, symbols=args.symbol,
+                                sections=args.section, with_imports=args.with_imports)
+    return result, options
+
+
+def main(argv=None) -> int:
+    started = time.monotonic()
+    args = _parse_args(argv)
     project_arg = getattr(args, 'project', None)
     maximum = DEFAULT_CONTEXT_LIMITS['max_response_bytes']
     try:
@@ -144,47 +193,8 @@ def main(argv=None) -> int:
             maximum = options['max_response_bytes']
 
         if args.command == 'get':
-            if args.git_diff:
-                result = git_diff_context(args.project, args.git_diff, args.lines or options['max_excerpt_lines'])
-            elif args.outline:
-                if not args.file:
-                    raise ValueError('context get --outline requires --file PATH')
-                result = outline_source(args.project, args.file)
-            elif args.request:
-                request = bounded_json(args.request)
-                if not isinstance(request, dict) or set(request) - {'sources', 'limits'}:
-                    raise ValueError('Source request requires sources and optional limits')
-                options = limits(dict(limits(request.get('limits')), **overrides))
-                maximum = options['max_response_bytes']
-                result = retrieve_sources(args.project, request.get('sources'), options, with_imports=args.with_imports)
-            elif args.work_id or args.task_id or args.evidence:
-                if not args.work_id or not args.task_id:
-                    raise ValueError('Task/evidence retrieval requires both --work-id and --task-id')
-                if args.evidence or args.check_id or args.failed_only or args.history:
-                    result = evidence_context(args.project, args.work_id, args.task_id, args.failed_only,
-                                              args.check_id, args.start_line, options, args.history)
-                else:
-                    result = task_context(args.project, args.work_id, args.task_id, options)
-                    if args.skill:
-                        contract = load_contract(args.kit, args.skill)
-                        result['selected_skill'] = args.skill
-                        result['required_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'required']
-                        result['conditional_source_roles'] = [i['id'] for i in contract['inputs'] if i['necessity'] == 'conditional']
-            elif args.file and not (args.id or args.heading or args.symbol or args.policy or args.section):
-                line_count = args.lines if args.lines is not None else options['max_excerpt_lines']
-                result = inspect_excerpt(args.project, args.file, args.start_line, line_count)
-            else:
-                # A single Python definition has an AST end, not a heuristic window.
-                # Spend the available excerpt budget only when no tighter limit applies.
-                if (args.file and args.file.lower().endswith('.py') and len(args.symbol or ()) == 1
-                        and not (args.id or args.heading or args.section or args.policy)
-                        and args.max_lines is None and args.lines is None
-                        and options['max_context_bytes'] >= MAX_EXCERPT_BYTES
-                        and maximum >= 2 * MAX_EXCERPT_BYTES):
-                    options['max_excerpt_lines'] = CONTEXT_LIMIT_BOUNDS['max_excerpt_lines'][1]
-                result = direct_sources(args.kit, args.project, args.file, args.policy,
-                                        args.id, args.heading, options, symbols=args.symbol,
-                                        sections=args.section, with_imports=args.with_imports)
+            result, options = _get(args, options, overrides)
+            maximum = options['max_response_bytes']
         elif args.command == 'assemble':
             session, shared, reuse_requested = _reuse_options(args)
             result = assemble_context(

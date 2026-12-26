@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+from .workspace import active_workspaces, resolve_work, work_lock
 from ..common import document_placeholders, document_status, load_project_paths
 from ..context.sources import read_source, safe_file
 
@@ -275,12 +276,11 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
     import os
     import tempfile
     from datetime import datetime, timezone
-    from ..common import resolve_feature_workspace
 
     if not isinstance(actor, str) or not actor.strip():
         raise ValueError('apply-delta requires an explicit human --actor')
     base = Path(project).resolve()
-    work = resolve_feature_workspace(base, work_id)
+    work = resolve_work(base, work_id)
     req_path = work / 'requirements.md'
     if not req_path.is_file() or req_path.is_symlink():
         raise ValueError('Work requirements.md not found')
@@ -298,17 +298,16 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
     changed_ids = prev.get('changed_ids', [])
     impacted = []
     artifacts_rel = load_project_paths(base)['artifacts_root']
-    work_root = base / artifacts_rel / 'work'
-    if work_root.is_dir() and not work_root.is_symlink() and changed_ids:
-        for entry in sorted(work_root.iterdir()):
-            if entry == work or not entry.is_dir() or entry.is_symlink():
-                continue
-            other_req = entry / 'requirements.md'
-            if other_req.is_file() and not other_req.is_symlink():
-                other_text = other_req.read_text(encoding='utf-8', errors='replace')
-                matched = [rid for rid in changed_ids if re.search(r'\b' + re.escape(rid) + r'\b', other_text)]
-                if matched:
-                    impacted.append({'work': entry.name, 'path': other_req.relative_to(base).as_posix(), 'referenced_ids': matched})
+    artifacts = base / artifacts_rel
+    for _, entry in active_workspaces(artifacts):
+        other_req = entry / 'requirements.md'
+        if entry == work or not other_req.is_file():
+            continue
+        locator_other = other_req.relative_to(base).as_posix()
+        other_text, _ = read_source(base, locator_other)
+        matched = [rid for rid in changed_ids if re.search(r'\b' + re.escape(rid) + r'\b', other_text)]
+        if matched:
+            impacted.append({'work': entry.name, 'path': locator_other, 'referenced_ids': matched})
 
     fd, tmp = tempfile.mkstemp(dir=srs_file.parent, prefix='.srs-', suffix='.tmp')
     try:
@@ -316,11 +315,14 @@ def apply_delta(project: Path | str, work_id: str, actor: str, note: str = '',
             f.write(revised.encode('utf-8'))
             f.flush()
             os.fsync(f.fileno())
-        paths = requirement_paths(base, load_project_paths(base)['docs_root'])
-        if (read_source(base, locator)[1] != proposal_digest
-                or requirement_snapshot(base, paths, prev['path'])[1] != prev['baseline_digests']):
-            raise ValueError('Proposal or SRS changed during application; preview and review again')
-        os.replace(tmp, srs_file)
+        # All baseline documents share one requirement-ID namespace. Serialize the
+        # final snapshot check and publication, not the expensive preview.
+        with work_lock(base):
+            paths = requirement_paths(base, load_project_paths(base)['docs_root'])
+            if (read_source(base, locator)[1] != proposal_digest
+                    or requirement_snapshot(base, paths, prev['path'])[1] != prev['baseline_digests']):
+                raise ValueError('Proposal or SRS changed during application; preview and review again')
+            os.replace(tmp, srs_file)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)

@@ -4,7 +4,7 @@ This is the repository **using** DevFlow, not the [DevFlow source repository](re
 
 ## Full installed tree
 
-This is the complete result of installing **Full** into an empty `my-project/` for Codex: **172 files and 80 subdirectories**. For the default Foundation layout, omit every `Specialized` entry. Comments label the purpose or installation choice; they are not part of the names. Existing application files stay where they are. [Work records](#conditional-engineering-records) are not installed.
+This is the complete result of installing **Full** into an empty `my-project/` for Codex: **172 files and 85 subdirectories**. For the default Foundation layout, omit every `Specialized` entry. Comments label the purpose or installation choice; they are not part of the names. Existing application files stay where they are. [Work records](#conditional-engineering-records) are not installed.
 
 ```bash
 bash install.sh --target ./my-project --host codex --docs full --non-interactive
@@ -13,6 +13,11 @@ bash install.sh --target ./my-project --host codex --docs full --non-interactive
 ```text
 my-project/
 ├── AGENTS.md                                    # Project instructions
+├── artifacts/                                   # Project-owned; empty collections on install
+│   ├── work/
+│   ├── milestones/
+│   ├── releases/
+│   └── archive/
 ├── docs/                                        # Project-owned starters
 │   ├── architecture/
 │   │   ├── decisions/                           # Specialized, empty collection
@@ -188,6 +193,11 @@ my-project/
     │   ├── __init__.py
     │   ├── commands.py
     │   ├── common.py
+    │   ├── dashboard/                          # Offline report renderer and templates
+    │   │   ├── assets/                         # dashboard.html, dashboard.css, dashboard.js
+    │   │   ├── renderer.py
+    │   │   ├── traceability.py
+    │   │   └── workspace.py
     │   ├── context/
     │   │   ├── __init__.py
     │   │   ├── assembly.py
@@ -304,12 +314,13 @@ The logical SRS is routed by `requirements/index.md`. Keep one declaration per R
 
 ## Conditional engineering records
 
-The following are examples of records created only when needed by an explicitly invoked workflow. Installation creates none of them.
+Every install initializes the same four directories, regardless of document selection or host. The configured `artifacts_root` can relocate this tree, not change its internal layout. The examples inside these directories are created only as needed by explicitly selected operations.
 
 ```text
 artifacts/
 ├── work/                          # Active standalone work items
 │   └── FEAT-001-session-timeout/  # {work-id-and-name}; standalone
+│       ├── investigation.md       # When applicable
 │       ├── requirements.md
 │       ├── technical-design.md
 │       ├── test-specification.md
@@ -317,7 +328,7 @@ artifacts/
 │       ├── verification-report.md
 │       └── evidence/              # Optional actual logs or evidence links
 ├── archive/                       # Archived completed work items
-├── milestones/                    # Optional coordination, created on demand
+├── milestones/                    # Optional milestone records
 │   └── M1-core-runtime/
 │       ├── milestone-plan.md
 │       ├── milestone-requirements.md  # Only when needed
@@ -327,21 +338,21 @@ artifacts/
         └── release-readiness.md
 ```
 
-The tree shows possible outputs, not files to scaffold in advance. Use independent IDs such as `FEAT-001`, `BUG-001`, and `EN-001`; preserve established project IDs, including IDs that use an older convention. Adding or changing milestone membership does not rename the work ID or move its folder.
+The tree shows possible outputs, not files to scaffold in advance. Only direct `work/{ID}-{slug}/` children are active. An ID uses `FEAT`, `BUG` or `EN` and a number padded to at least three digits, e.g. `FEAT-001`. The slug starts with a lowercase ASCII letter or digit and contains only those characters and hyphens (maximum 61 characters). IDs are unique across active and archived work and are never recycled. Adding or changing milestone membership does not rename the work ID or move its folder.
 
 For standalone work, manually invoke `devflow-engineering-specify` first to create `artifacts/work/{work-id-and-name}/requirements.md`. Read a project SRS if one exists and applies. Do not invent a project-wide SRS, roadmap, or milestone as a prerequisite. Select the shortest safe flow from the applicable requirements, risks, and existing evidence.
 
 Milestone plans reference canonical work paths and dependencies. They do not own work folders or duplicate work requirements. A milestone-specific requirements record is optional; project-wide requirements belong in the applicable SRS records. Milestone verification assesses the selected scope and integration evidence. Release readiness is a separate assessment in `artifacts/releases/{release-id-and-name}/release-readiness.md`; it can reference work and milestone reports without requiring a milestone.
 
-Existing root `milestones/`, legacy `development-steps/`, and existing `artifacts/` content remain project-owned and unchanged by installation. Existing artifact content is not inherently legacy. Reconcile conflicting sources explicitly; move completed items to `artifacts/archive/` only after `corebase-devflow workflow archive-check --work-id ID` and explicit owner approval.
+Noncanonical folders are never used as alternate workspaces. [Reconcile existing work](../guides/installation-and-setup.md#reconcile-a-noncanonical-workspace) with the owner; move completed items to `artifacts/archive/` only after `corebase-devflow workflow archive-check --work-id ID` and explicit owner approval. Archive checks block direct references to the active path in other work requirements, milestone plans and requirements, and release readiness records. Inspect other links and external consumers separately; no historical evidence is rewritten.
 
 ## Structure invariants for adoption
 
-`docs/` stores durable project-wide truth; `artifacts/work/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `check --work-id` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Avoid migrating existing projects just to match the illustrative tree.
+`docs/` stores durable project-wide truth; `artifacts/work/{work-id-and-name}/` stores scoped requirements, design, tests, task state and evidence. Optional `artifacts/milestones/` and `artifacts/releases/` reference work IDs and do not own or copy feature records. Host-specific skill folders and `.corebase-devflow/` remain installer-managed, while existing application source/test directories retain their native layout. A new read-only `check --work-id` command lives in the managed runtime; it creates no additional project folder or canonical artifact. Application source and test locations are independent of the workspace layout.
 
 ## Living specifications and derived context
 
-No new mandatory project directories are introduced. The requirements index points to applicable SRS records. Proposed and historical deltas belong in the current work folder's `requirements.md`; review and execution evidence use the existing work records. Derived receipts and index metadata stay under the optional managed cache, not under `docs/`. The source kit's CI workflow and regression tests are maintainer-only and are not installed into adopter projects.
+The requirements index points to applicable SRS records. Proposed and historical deltas belong in the current work folder's `requirements.md`; review and execution evidence use the existing work records. Derived receipts and index metadata stay under the optional managed cache, not under `docs/`. The source kit's CI workflow and regression tests are maintainer-only and are not installed into adopter projects.
 
 ## Runtime footprint and ownership
 

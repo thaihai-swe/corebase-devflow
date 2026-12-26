@@ -42,7 +42,8 @@ In a terminal, choose the operation, host and documents by number. Review before
 
 ## Artifact-first work, canonical JSON task ledger & boundaries
 
-- Standalone work lives under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
+- Installation creates `artifacts/work/`, `artifacts/milestones/`, `artifacts/releases/` and `artifacts/archive/` without sample work or placeholder records.
+- Active work lives only under `artifacts/work/{work-id-and-name}/` (`FEAT-001`, `BUG-001`, `EN-001`) without requiring milestones.
 - Structured task plans use `implementation-tasks.json` with deterministic updates, `task approve --actor --note`, `task authorize`, `task next`, `task graph`, `task check --run`, and `task verify --from-report`.
 - Installation adds host skills, `.corebase-devflow/`, and missing project starters including `AGENTS.md`. [Choose foundation (default), full or applicable topics](docs/reference/target-project-structure.md). Product documentation and diagrams stay on the [documentation site](https://thaihai-swe.github.io/corebase-devflow/).
 - Boundaries: DevFlow does not enforce host permissions, auto-invoke skills, manage host context windows, or grant human approval. Structural `PASS` (`exit 0`) is never a production or semantic certification.

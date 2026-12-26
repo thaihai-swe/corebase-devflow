@@ -69,7 +69,12 @@ try {
       env: { PATH: process.env.PATH, DEVFLOW_DOWNLOAD_BASE: downloads }, timeout: 30000,
     });
     const roots = (await readdir(target)).sort();
-    assert.deepEqual(roots, ['.agents', '.corebase-devflow', 'AGENTS.md', 'docs']);
+    assert.deepEqual(roots, ['.agents', '.corebase-devflow', 'AGENTS.md', 'artifacts', 'docs']);
+    const collections = (await readdir(join(target, 'artifacts'))).sort();
+    assert.deepEqual(collections, ['archive', 'milestones', 'releases', 'work']);
+    for (const name of collections) {
+      assert.deepEqual(await readdir(join(target, 'artifacts', name)), []);
+    }
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

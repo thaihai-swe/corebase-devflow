@@ -22,6 +22,60 @@ def run_installer(argv):
 
 
 class InstallerAndDoctorTests(unittest.TestCase):
+    def test_recover_interrupted_managed_install_requires_exact_plan_and_explicit_consent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            args = ['--target', tmp, '--host', 'codex', '--apply']
+            # Process death bypasses the installer's in-process rollback handler.
+            interrupted = subprocess.run([sys.executable, '-c', """
+import os, sys
+import install_skills as installer
+write = installer.atomic_write
+def stop(path, *args, **kwargs):
+    write(path, *args, **kwargs)
+    if '/skills/' in path.as_posix():
+        os._exit(42)
+installer.atomic_write = stop
+installer.install(sys.argv[1])
+""", tmp], cwd=ROOT / 'tools', check=False)
+            self.assertEqual(interrupted.returncode, 42)
+            self.assertIn('--recover', run_installer(args)[1]['stderr'])
+            self.assertNotEqual(run_installer([*args, '--recover', '--docs', 'full'])[0], 0)
+            skill = next((target / '.agents').rglob('SKILL.md'))
+            original = skill.read_bytes()
+            skill.write_bytes(b'Local customization')
+            self.assertNotEqual(run_installer([*args, '--recover'])[0], 0)
+            self.assertEqual(skill.read_bytes(), b'Local customization')
+            skill.write_bytes(original)
+            self.assertEqual(run_installer([*args, '--recover'])[0], 0)
+            self.assertEqual(run_installer(['--target', tmp, '--validate'])[0], 0)
+            self.assertNotEqual(run_installer([*args, '--recover'])[0], 0)
+
+    def test_interrupted_upgrade_retries_without_replacing_custom_docs(self):
+        from unittest.mock import patch
+        from tools import install_skills
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            install_skills.install(target)
+            owner = target / 'AGENTS.md'
+            owner.write_bytes(b'Owner edits')
+            launcher = target / '.corebase-devflow/bin/corebase-devflow'
+            launcher.unlink()  # Force repair of an existing managed path.
+            write = install_skills.atomic_write
+
+            def stop(path, *args, **kwargs):
+                write(path, *args, **kwargs)
+                if path == launcher.resolve():
+                    raise KeyboardInterrupt
+
+            with patch.object(install_skills, 'atomic_write', stop), self.assertRaises(KeyboardInterrupt):
+                install_skills.install(target, mode='upgrade')
+            with self.assertRaisesRegex(ValueError, 'original pending installation'):
+                install_skills.install(target, mode='apply', recover=True)
+            install_skills.install(target, mode='upgrade', recover=True)
+            install_skills.install(target, mode='validate')
+            self.assertEqual(owner.read_bytes(), b'Owner edits')
+
     def test_retired_install_inputs_and_saved_provider_preference(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = ['--target', tmp, '--host', 'codex']
@@ -169,13 +223,13 @@ class InstallerAndDoctorTests(unittest.TestCase):
             (cfg_dir / 'local.json').write_text(json.dumps({
                 'default_format': 'json', 'short_hash': True,
             }), encoding='utf-8')
-            work = p / 'work-items/FEAT-009-custom'
+            work = p / 'work-items/work/FEAT-009-custom'
             work.mkdir(parents=True)
             (work / 'requirements.md').write_text('# Custom\n\n## Scope\nHello\n', encoding='utf-8')
 
             run = subprocess.run(
                 [sys.executable, '-m', 'devflow_runtime.context.cli', 'get',
-                 '--project', tmp, '--file', 'work-items/FEAT-009-custom/requirements.md', '--heading', 'Scope'],
+                 '--project', tmp, '--file', 'work-items/work/FEAT-009-custom/requirements.md', '--heading', 'Scope'],
                 env={'PYTHONPATH': str(ROOT / 'runtime'), 'PATH': '/usr/bin:/bin:/usr/local/bin'},
                 capture_output=True, text=True, check=False,
             )

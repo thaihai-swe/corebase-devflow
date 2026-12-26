@@ -33,7 +33,7 @@ class ExtendedCoverageTests(unittest.TestCase):
     def test_task_authorize_block_refresh_revise_and_workflow_status(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
-            work = p / 'artifacts/FEAT-001-ext'
+            work = p / 'artifacts/work/FEAT-001-ext'
             (work / 'evidence').mkdir(parents=True)
             (p / 'src').mkdir()
             (p / 'src/mod.py').write_text('x = 1\n', encoding='utf-8')
@@ -161,7 +161,7 @@ class ExtendedCoverageTests(unittest.TestCase):
 
     def test_handoff_prompt_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
-            work = Path(tmp) / 'artifacts/FEAT-002-prompt'
+            work = Path(tmp) / 'artifacts/work/FEAT-002-prompt'
             work.mkdir(parents=True)
             (work / 'requirements.md').write_text('---\nwork_id: FEAT-002\nstatus: DRAFT\n---\n# Req\n', encoding='utf-8')
             run = subprocess.run(
@@ -414,6 +414,16 @@ class ExtendedCoverageTests(unittest.TestCase):
             self.assertEqual(rc, 0, observed)
             self.assertFalse(observed['tests_executed'])
             report.write_text(passing + '\n' + observed['block'] + '\n')
+            milestone = p / 'artifacts/milestones/M1-core/milestone-plan.md'
+            milestone.parent.mkdir(parents=True)
+            milestone.write_text(work_dir.relative_to(p).as_posix())
+            rc, blocked = run_mod('devflow_runtime.workflow.cli', [
+                'archive', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--apply',
+            ])
+            self.assertEqual(rc, 3, blocked)
+            self.assertTrue(work_dir.is_dir())
+            self.assertIn('milestone-plan.md', str(blocked['blockers']))
+            milestone.write_text('Completed work: BUG-001 (see archive)')
             rc, arch = run_mod('devflow_runtime.workflow.cli', [
                 'archive', '--project', tmp, '--work-id', 'BUG-001', '--actor', 'Alice', '--apply',
             ])

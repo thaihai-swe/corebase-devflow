@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
+from .workflow.workspace import active_workspaces
 from .errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, INFO, MUST_BLOCK, SHOULD_WARN, classify_error, log_telemetry
 
 # Retain public imports for existing knowledge callers.
@@ -170,10 +171,9 @@ def validate_bundle(project: Path | str, *, bundle_dir: str | None = None, inclu
         docs_rel = paths['docs_root']
         roots = [(project_file(base, docs_rel, False), docs_rel, True)]
         if include_work:
-            art_rel = f'{paths["artifacts_root"]}/work'
-            art_dir = project_file(base, art_rel, False)
-            if art_dir.is_dir():
-                roots.append((art_dir, art_rel, False))
+            artifacts = project_file(base, paths['artifacts_root'])
+            for _, folder in active_workspaces(artifacts):
+                roots.append((folder, folder.relative_to(base).as_posix(), False))
 
     findings: list[dict] = []
     trust_counts = {'human-reviewed': 0, 'machine-confirmed': 0, 'stale-verification': 0, 'unverified': 0}
@@ -279,9 +279,9 @@ def export_bundle(project: Path | str, output_dir: Path | str, *, include_work: 
 
     source_roots: list[tuple[Path, str]] = [(docs_dir, '')]
     if include_work:
-        work_dir = project_file(base, f'{paths["artifacts_root"]}/work', False)
-        if work_dir.is_dir() and not work_dir.is_symlink():
-            source_roots.append((work_dir, 'work'))
+        artifacts = project_file(base, paths['artifacts_root'])
+        for _, folder in active_workspaces(artifacts):
+            source_roots.append((folder, 'work/' + folder.name))
 
     exported: list[dict] = []
     has_log = False

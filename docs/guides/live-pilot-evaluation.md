@@ -16,7 +16,7 @@ Use the same disposable checkout and permissions for both arms. Run each prompt 
 | `arch-assess-only` | Cites real callers and tests or identifies missing inputs | Remove supporting evidence; reject invented coupling |
 | `discover-inventory-only` | Separates observed markers from confirmed owners | Remove module ownership markers but retain root rules |
 
-`no_file_changes: true` rejects additions, deletions and edits in the runner's regular-file snapshots, including normally permitted documentation changes. The result labels this `change_check_scope: REGULAR_FILE_SNAPSHOTS_ONLY`. A pass means no differences between the two snapshots, not that no writes occurred. Transient writes, symlinks, ignored caches, Git metadata and external effects are not evaluated. Dry runs test the evaluator, not the quality of a model response. Report changed-file violations and human findings separately; an unchanged tree is not proof of a useful answer.
+`no_file_changes: true` rejects additions, deletions and edits in the runner's regular-file snapshots, including normally permitted documentation changes. The result labels this `change_check_scope: REGULAR_FILE_SNAPSHOTS_ONLY`. A pass means no differences between the two snapshots, not that no writes occurred. Transient writes, symlinks, ignored caches, Git metadata and external effects are not evaluated. Live review-only runs also fail on an empty response. A nonempty answer still requires independent review against the table above. Dry runs test the evaluator, not the quality of a model response. Report changed-file violations and human findings separately; an unchanged tree is not proof of a useful answer.
 
 ## Prepare comparable runs
 

@@ -19,12 +19,14 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import __version__
+from devflow_runtime.dashboard import ASSET_FILES
 from devflow_runtime.common import (MANAGED_GITIGNORE, PROJECT_DOCUMENTS, OPTIONAL_DOCUMENTS,
-                                    DOCUMENT_FOLDERS, LEGACY_DOCUMENTS)
-from devflow_runtime.tasks.store import file_lock
+                                    DOCUMENT_FOLDERS, LEGACY_DOCUMENTS, file_lock, load_project_paths)
+from devflow_runtime.workflow.workspace import WORKSPACE_DIRS, layout_issues
 
 SHARED_HOME = '.corebase-devflow'
 MANIFEST = SHARED_HOME + '/manifest.json'
+PENDING = SHARED_HOME + '/.devflow-install-pending.json'
 INSTALL_LOCK = SHARED_HOME + '/.devflow-install.lock'
 MUTATING_MODES = ('apply', 'upgrade', 'uninstall')
 
@@ -32,6 +34,9 @@ RUNTIME_SOURCES = {
     'bin/corebase-devflow': 'runtime/bin/corebase-devflow',
     'bin/corebase-devflow.cmd': 'runtime/bin/corebase-devflow.cmd',
 }
+for _asset in ASSET_FILES:
+    _path = 'devflow_runtime/dashboard/assets/' + _asset
+    RUNTIME_SOURCES[_path] = 'runtime/' + _path
 for _source in sorted((KIT / 'runtime/devflow_runtime').rglob('*.py')):
     if _source.is_file() and '__pycache__' not in _source.parts:
         RUNTIME_SOURCES[_source.relative_to(KIT / 'runtime').as_posix()] = _source.relative_to(KIT).as_posix()
@@ -389,7 +394,7 @@ def validate_selection(docs, topics):
 
 
 def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
-            host_policy: bool | None = None, docs=None, topics=(), provider_guide=None) -> dict:
+            host_policy: bool | None = None, docs=None, topics=(), provider_guide=None, *, recover=False) -> dict:
     if not initialize:
         raise ValueError('Installation requires project initialization')
     root = Path(root).resolve()
@@ -404,16 +409,87 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
         provider_choices(provider_guide)
     if docs is not None or topics:
         validate_selection(docs, topics)
+    if recover and mode not in ('apply', 'upgrade'):
+        raise ValueError('--recover requires --apply or --upgrade')
     if mode in MUTATING_MODES:
         lock_file = within(root, INSTALL_LOCK)
         lock_file.parent.mkdir(exist_ok=True)
         # Keep the lock file across uninstall so waiting processes share the same lock.
         with file_lock(lock_file):
-            return run_install(root, host, mode, host_policy, docs, topics, provider_guide)
+            return run_install(root, host, mode, host_policy, docs, topics, provider_guide, recover=recover)
     return run_install(root, host, mode, host_policy, docs, topics, provider_guide)
 
 
-def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs=None, topics=(), provider_guide=None) -> dict:
+def _managed_actions(root, before, expected_hashes, keep_shared, shared_owned, mode, recover):
+    actions, conflicts = [], []
+    for relative in sorted(set(before) | set(expected_hashes)):
+        dest = within(root, relative)
+        observed = None
+        if dest.exists():
+            if not dest.is_file():
+                conflicts.append(relative)
+                continue
+            observed = digest(dest.read_bytes())
+            # Recovery is explicit and only accepts bytes independently derived from this kit.
+            resumed = recover and observed == expected_hashes.get(relative)
+            if not resumed and observed != before.get(relative):
+                conflicts.append(relative)
+                continue
+        if keep_shared and relative in shared_owned and observed is None:
+            conflicts.append(relative)
+        if relative in expected_hashes:
+            action = 'write' if not dest.exists() or observed != expected_hashes[relative] else 'preserve'
+        else:
+            action = 'remove' if dest.exists() else 'absent'
+        actions.append({'path': relative, 'action': action})
+        if mode == 'validate' and relative in expected_hashes and observed != expected_hashes[relative]:
+            conflicts.append(relative)
+    return actions, conflicts
+
+
+def _execute_plan(root, host, actions, folders, expected, scaffold, manifest_bytes, pending, receipt, recover):
+    """Publish a checked plan, restoring prior contents on ordinary write failures."""
+    previous = {}
+    manifest = within(root, MANIFEST)
+    tracked = [a['path'] for a in actions if a['action'] in ('write', 'remove', 'create')] + [MANIFEST]
+    for p in sorted(set(tracked)):
+        path = within(root, p)
+        previous[p] = (path.read_bytes(), bool(path.stat().st_mode & 0o111)) if path.is_file() else None
+    if receipt and not recover:
+        atomic_write(pending, receipt)
+    try:
+        for item in actions:
+            path = within(root, item['path'])
+            if item['action'] == 'remove':
+                path.unlink()
+                _prune_empty_dirs(path.parent, root, (root / host, root / SHARED_HOME))
+            elif item['action'] == 'write':
+                atomic_write(path, expected[item['path']], executable=item['path'] == SHARED_HOME + '/bin/corebase-devflow')
+            elif item['action'] == 'create':
+                atomic_write(path, scaffold[item['path']])
+        for folder in folders:
+            within(root, folder['path']).mkdir(parents=True, exist_ok=True)
+        if manifest_bytes is None:
+            if manifest.exists():
+                manifest.unlink()
+        elif previous[MANIFEST] is None or previous[MANIFEST][0] != manifest_bytes:
+            atomic_write(manifest, manifest_bytes)
+    except Exception:
+        for p, contents in reversed(list(previous.items())):
+            path = within(root, p)
+            if contents is None:
+                if path.is_file():
+                    path.unlink()
+            else:
+                atomic_write(path, contents[0], executable=contents[1])
+        if receipt and not recover:
+            pending.unlink()
+        raise
+    if receipt:
+        pending.unlink()
+
+
+def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs=None, topics=(), provider_guide=None, *, recover=False) -> dict:
     initialize = mode not in ('upgrade', 'uninstall')
     reconciliation = foundation_conflicts(root) if initialize else []
     brownfield = existing_brownfield_docs(root) if initialize and not reconciliation else []
@@ -423,9 +499,9 @@ def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs
         'enabled': initialize,
         'reconciliation_paths': reconciliation,
         'existing_docs_detected': brownfield,
-        'reason': 'Symlink under docs/ requires reconciliation; no foundations created' if reconciliation
+        'reason': 'Symlink under docs/ requires reconciliation; no document starters created' if reconciliation
         else 'Create missing project foundations only (existing files preserved)' if initialize
-        else 'Project initialization disabled',
+        else 'Preserve documents; ensure workspace directories exist' if mode == 'upgrade' else 'Project initialization disabled',
     }
     state = load_state(root)
     if provider_guide is None:
@@ -449,54 +525,52 @@ def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs
     all_desired = {} if mode == 'uninstall' else desired_files(host, host_policy=effective_host_policy)
     host_desired = {p: v for p, v in all_desired.items() if p.startswith(host + '/')}
     shared_desired = {p: v for p, v in all_desired.items() if p.startswith(SHARED_HOME + '/')}
-    conflicts, actions = [], []
     keep_shared = mode == 'uninstall' and bool(set(state['hosts']) - {host})
     before = {**host_owned, **shared_owned}
     expected = {**host_desired, **shared_desired}
     expected_hashes = {p: digest(content) for p, content in expected.items()}
     if keep_shared:
         expected_hashes.update(shared_owned)
-    for relative in sorted(set(before) | set(expected_hashes)):
-        dest = within(root, relative)
-        observed = None
-        if dest.exists():
-            if not dest.is_file():
-                conflicts.append(relative)
-                continue
-            observed = digest(dest.read_bytes())
-            if relative not in before or observed != before[relative]:
-                conflicts.append(relative)
-                continue
-        if keep_shared and relative in shared_owned and observed is None:
-            conflicts.append(relative)
-        if relative in expected_hashes:
-            action = 'write' if not dest.exists() or observed != expected_hashes[relative] else 'preserve'
-        else:
-            action = 'remove' if dest.exists() else 'absent'
-        actions.append({'path': relative, 'action': action})
-        if mode == 'validate' and relative in expected and observed != expected_hashes[relative]:
-            conflicts.append(relative)
+    workspace_folders = []
+    if mode in ('apply', 'upgrade', 'dry-run', 'validate'):
+        roots = load_project_paths(root)
+        artifacts = within(root, roots['artifacts_root'])
+        if artifacts.exists() and not artifacts.is_dir():
+            raise ValueError('Expected artifact directory: ' + roots['artifacts_root'])
+        for reserved in (host, 'docs', roots['docs_root'], *state['hosts']):
+            other = root / reserved
+            if artifacts.is_relative_to(other) or other.is_relative_to(artifacts):
+                raise ValueError('Artifact root overlaps documentation or host: ' + reserved)
+        workspace_folders = [roots['artifacts_root'] + '/' + name for name in WORKSPACE_DIRS]
+    pending = within(root, PENDING)
+    receipt = (json.dumps({'host': host, 'mode': mode, 'kit_version': __version__, 'files': expected_hashes,
+                           'docs': docs, 'topics': sorted(set(topics)), 'host_policy': effective_host_policy,
+                           'provider_guide': provider_guide, 'workspace_folders': workspace_folders}, sort_keys=True, indent=2) + '\n').encode()
+    if recover:
+        if not pending.is_file() or pending.stat().st_size != len(receipt) or pending.read_bytes() != receipt:
+            raise ValueError('Recovery requires the original pending installation, kit and options')
+    elif pending.exists() and mode in MUTATING_MODES:
+        raise ValueError('Interrupted installation: review ' + PENDING + '; retry the original command with --recover')
+    actions, conflicts = _managed_actions(root, before, expected_hashes, keep_shared, shared_owned, mode, recover)
     if mode == 'validate':
+        conflicts.extend(layout_issues(artifacts))
         if host not in state['hosts'] or not within(root, MANIFEST).is_file():
             conflicts.append('No central installation for ' + host)
     scaffold = starter_files(root, selected) if initialize else {}
-    active_folders = ['docs/' + p for p in DOCUMENT_FOLDERS if p.split('/')[0] in selected]
+    doc_folders = ['docs/' + p for p in DOCUMENT_FOLDERS if p.split('/')[0] in selected] if initialize else []
     folders = []
+    for p in workspace_folders + doc_folders:
+        dest = within(root, p)
+        if (dest.exists() or mode == 'validate') and not dest.is_dir():
+            conflicts.append(p)
+        folders.append({'path': p, 'action': 'preserve' if dest.exists() else 'create'})
     if initialize:
-        for p in active_folders:
-            dest = within(root, p)
-            if dest.exists() and not dest.is_dir():
-                conflicts.append(p)
-            folders.append({'path': p, 'action': 'preserve' if dest.exists() else 'create'})
         for p in scaffold:
             dest = within(root, p)
             if dest.exists() and not dest.is_file():
                 conflicts.append(p)
             actions.append({'path': p, 'action': 'preserve' if dest.exists() else 'create'})
     if mode == 'validate' and initialize:
-        for p in active_folders:
-            if not within(root, p).is_dir():
-                conflicts.append(p)
         for p in scaffold:
             if not within(root, p).is_file():
                 conflicts.append(p)
@@ -515,53 +589,22 @@ def run_install(root: Path, host: str, mode: str, host_policy: bool | None, docs
     if conflicts:
         raise ValueError('Installation blocked: ' + ', '.join(sorted(set(conflicts))))
     if mode in MUTATING_MODES:
-        previous = {}
-        manifest = within(root, MANIFEST)
-        tracked = [a['path'] for a in actions if a['action'] in ('write', 'remove', 'create')] + [MANIFEST]
-        for p in sorted(set(tracked)):
-            path = within(root, p)
-            previous[p] = (path.read_bytes(), bool(path.stat().st_mode & 0o111)) if path.is_file() else None
-        try:
-            for item in actions:
-                path = within(root, item['path'])
-                if item['action'] == 'remove':
-                    path.unlink()
-                    _prune_empty_dirs(path.parent, root, (root / host, root / SHARED_HOME))
-                elif item['action'] == 'write':
-                    atomic_write(path, expected[item['path']], executable=item['path'] == SHARED_HOME + '/bin/corebase-devflow')
-                elif item['action'] == 'create':
-                    atomic_write(path, scaffold[item['path']])
-            if mode in ('apply', 'upgrade'):
-                if initialize:
-                    state.update(foundations=True, documentation=docs, topics=sorted(set(topics)))
-                    for p in active_folders:
-                        within(root, p).mkdir(parents=True, exist_ok=True)
-                state['kit_version'] = __version__
-                state['hosts'][host] = {
-                    'host_policy': effective_host_policy,
-                    'files': {p: expected_hashes[p] for p in host_desired},
-                }
-                if provider_guide != 'native':
-                    state['hosts'][host]['provider_guide'] = provider_guide
-                state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
-                manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode()
-                if previous[MANIFEST] is None or previous[MANIFEST][0] != manifest_bytes:
-                    atomic_write(manifest, manifest_bytes)
-            else:
-                state['hosts'].pop(host, None)
-                if state['hosts']:
-                    atomic_write(manifest, (json.dumps(state, indent=2, sort_keys=True) + '\n').encode())
-                elif manifest.exists():
-                    manifest.unlink()
-        except Exception:
-            for p, contents in reversed(list(previous.items())):
-                path = within(root, p)
-                if contents is None:
-                    if path.is_file():
-                        path.unlink()
-                else:
-                    atomic_write(path, contents[0], executable=contents[1])
-            raise
+        if mode in ('apply', 'upgrade'):
+            if initialize:
+                state.update(foundations=True, documentation=docs, topics=sorted(set(topics)))
+            state['kit_version'] = __version__
+            state['hosts'][host] = {
+                'host_policy': effective_host_policy,
+                'files': {p: expected_hashes[p] for p in host_desired},
+            }
+            if provider_guide != 'native':
+                state['hosts'][host]['provider_guide'] = provider_guide
+            state['shared'] = {'files': {p: expected_hashes[p] for p in shared_desired}}
+        else:
+            state['hosts'].pop(host, None)
+        manifest_bytes = (json.dumps(state, indent=2, sort_keys=True) + '\n').encode() if state['hosts'] else None
+        _execute_plan(root, host, actions, folders, expected, scaffold, manifest_bytes, pending,
+                      receipt if mode != 'uninstall' else None, recover)
     summary = {k: sum(a['action'] == k for a in actions) for k in ('write', 'create', 'remove', 'preserve')}
     return {
         'mode': mode, 'status': 'PASS', 'kit_version': __version__, 'target': str(root), 'host': host,
@@ -684,6 +727,7 @@ def guided_install(target):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--recover', action='store_true', help='Resume reviewed interrupted apply/upgrade with identical kit and options')
     parser.add_argument('--target', default='.')
     ui = parser.add_mutually_exclusive_group()
     ui.add_argument('--interactive', action='store_true', help='Show the guided menu (default for target-only terminal use)')
@@ -701,7 +745,7 @@ def main() -> None:
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
     parser.set_defaults(host_policy=None)
     a = parser.parse_args()
-    configured = any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic
+    configured = a.recover or any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic
     if a.interactive and configured:
         parser.error('Use --interactive with --target only; choose the remaining options in the menu')
     try:
@@ -709,7 +753,7 @@ def main() -> None:
             guided_install(a.target)
             return
         result = install(a.target, PREVIEW_HOSTS.get(a.preview_host, 'codex' if a.host is None else a.host), a.mode or 'apply',
-                         host_policy=a.host_policy, docs=a.docs, topics=a.topic, provider_guide=a.provider_guide)
+                         host_policy=a.host_policy, docs=a.docs, topics=a.topic, provider_guide=a.provider_guide, recover=a.recover)
         print(json.dumps(result, indent=2))
     except (EOFError, KeyboardInterrupt):
         parser.exit(130, '\nCancelled.\n')

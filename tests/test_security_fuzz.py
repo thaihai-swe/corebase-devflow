@@ -111,7 +111,7 @@ class SecurityFuzzTests(unittest.TestCase):
     def test_run_check_command_rejects_empty_and_invalid_timeout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            work = root / 'artifacts/FEAT-001-sec'
+            work = root / 'artifacts/work/FEAT-001-sec'
             work.mkdir(parents=True)
             task = {'id': 'T001', 'execution': {'checks': []}}
             with self.assertRaises(ValueError):

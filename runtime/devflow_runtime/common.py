@@ -1,10 +1,12 @@
 """Shared contract identities, path containment, config loaders, and document metadata."""
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 
 from .commands import CommandCapture, bounded_command
@@ -12,7 +14,6 @@ from .limits import MAX_JSON_INPUT_BYTES, MAX_PATH_DEPTH, MAX_PATH_LEN
 
 IDENTIFIER = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}'
 CHECK_RESULTS = ('NOT_RUN', 'PASS', 'FAIL', 'BLOCKED', 'DEFERRED', 'WAIVED')
-TASK_FILENAME = 'implementation-tasks.json'
 MANAGED_GITIGNORE = (
     b'# Managed by CoreBase DevFlow - ignore local environment, caches, and machine-local overrides.\n'
     b'.venv/\n'
@@ -105,18 +106,23 @@ def load_project_paths(root: Path | str) -> dict:
     """Read optional project-owned .corebase-devflow/paths.json overrides."""
     base = Path(root).resolve()
     defaults = {'docs_root': 'docs', 'artifacts_root': 'artifacts'}
-    cfg = base / '.corebase-devflow' / 'paths.json'
-    if not cfg.is_file() or cfg.is_symlink():
+    cfg = project_file(base, '.corebase-devflow/paths.json')
+    if not cfg.exists():
         return defaults
-    try:
-        data = bounded_json(cfg, 16_384)
-        for key in ('docs_root', 'artifacts_root'):
-            val = data.get(key)
-            if isinstance(val, str) and val.strip():
-                relative_parts(val.strip().rstrip('/'))
-                defaults[key] = val.strip().rstrip('/')
-    except (ValueError, OSError):
-        pass
+    if not cfg.is_file():
+        raise ValueError('Expected a regular paths.json file')
+    data = bounded_json(cfg, 16_384)
+    if not isinstance(data, dict):
+        raise ValueError('Expected project roots in paths.json')
+    for key in defaults:
+        val = data.get(key, defaults[key])
+        if not isinstance(val, str):
+            raise ValueError('Invalid project path: ' + key)
+        val = val.strip().rstrip('/')
+        parts = relative_parts(val)
+        if any(part.lower() in ('.git', '.corebase-devflow') for part in parts):
+            raise ValueError('Protected project path: ' + val)
+        defaults[key] = val
     return defaults
 
 
@@ -336,67 +342,34 @@ def bounded_json(path: Path | str, maximum: int = MAX_JSON_INPUT_BYTES) -> dict:
     return json_object(raw)
 
 
-def resolve_task_file(work: Path | str, default_name: str = TASK_FILENAME) -> Path:
-    """Resolve the canonical JSON task ledger path."""
-    return project_file(Path(work), default_name, required=False)
-
-
-def resolve_feature_workspace(root: Path | str, feature_id: str, milestone_id: str | None = None,
-                              include_archive: bool = False) -> Path:
-    """Resolve a standalone work item; optionally check milestone membership or archive."""
-    base = Path(root).resolve()
-    if not valid_identifier(feature_id) or (milestone_id is not None and not valid_identifier(milestone_id)):
-        raise ValueError('Unsafe work or milestone ID')
-    artifacts_rel = load_project_paths(base)['artifacts_root']
-    parent = project_file(base, artifacts_rel, required=False)
-    if parent.is_symlink() or not parent.is_dir():
-        raise ValueError('Artifacts directory not found or unsafe')
-    reserved = {'work', 'milestones', 'releases', 'archive'}
-    matches = []
-    work_root = parent / 'work'
-    if work_root.is_dir() and not work_root.is_symlink():
-        matches.extend(
-            p for p in sorted(work_root.iterdir())
-            if p.name == feature_id or p.name.startswith(feature_id + '-')
-        )
-    if not matches:
-        matches = [
-            p for p in sorted(parent.iterdir())
-            if p.name not in reserved and (p.name == feature_id or p.name.startswith(feature_id + '-'))
-        ]
-    if not matches and include_archive:
-        arch = parent / 'archive'
-        if arch.is_dir() and not arch.is_symlink():
-            matches = [
-                p for p in sorted(arch.iterdir())
-                if p.name == feature_id or p.name.startswith(feature_id + '-')
-            ]
-    if not matches:
-        raise ValueError('Work workspace not found for ' + feature_id)
-    if len(matches) != 1:
-        raise ValueError('Ambiguous work workspace for ' + feature_id)
-    selected = matches[0]
-    if selected.is_symlink() or not selected.is_dir() or not selected.resolve().is_relative_to(base):
-        raise ValueError('Unsafe work workspace')
-    if milestone_id is not None:
-        grouping = parent / 'milestones'
-        if grouping.is_symlink() or not grouping.is_dir():
-            raise ValueError('Selected milestone not found or unsafe')
-        groups = [
-            p for p in sorted(grouping.iterdir())
-            if p.name == milestone_id or p.name.startswith(milestone_id + '-')
-        ]
-        if len(groups) != 1 or groups[0].is_symlink() or not groups[0].is_dir():
-            raise ValueError('Selected milestone missing, ambiguous or unsafe')
-        plan = groups[0] / 'milestone-plan.md'
-        if plan.is_symlink() or not plan.is_file():
-            raise ValueError('Selected milestone plan missing or unsafe')
-        text = plan.read_text(encoding='utf-8')
-        if not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(feature_id) + r'(?![A-Za-z0-9_-])', text):
-            raise ValueError('Milestone plan does not reference work ID ' + feature_id)
-        if selected.relative_to(base).as_posix() not in text:
-            raise ValueError('Milestone plan does not reference canonical work path')
-    return selected
+@contextlib.contextmanager
+def file_lock(lock_file: Path):
+    if lock_file.is_symlink() or (lock_file.exists() and not lock_file.is_file()):
+        raise ValueError('Unsafe lock file')
+    with lock_file.open('a+b') as stream:
+        if os.name == 'nt':
+            import msvcrt
+            deadline = time.monotonic() + 5.0
+            while True:
+                stream.seek(0)
+                try:
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except PermissionError as exc:
+                    if time.monotonic() >= deadline:
+                        raise ValueError('Concurrent update in progress; retry after it finishes') from exc
+                    time.sleep(0.02)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == 'nt':
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def atomic_write(path: Path, raw: bytes, prefix: str = '.devflow-write-') -> None:

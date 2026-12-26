@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from ..common import resolve_feature_workspace, resolve_task_file
+from .workspace import resolve_task_file, resolve_work
 from ..context.sources import read_source, safe_file
 from ..limits import MAX_SOURCE_BYTES
 from ..tasks.evidence import file_digest
@@ -46,7 +46,7 @@ def observations(base, work, wid, paths, text):
 
 def preview(project, wid, paths):
     base = Path(project).resolve()
-    work = resolve_feature_workspace(base, wid)
+    work = resolve_work(base, wid)
     if resolve_task_file(work).is_file():
         raise ValueError('Use task verification for ledger-backed work')
     text, _ = read_source(base, (work / 'verification-report.md').relative_to(base).as_posix())

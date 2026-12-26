@@ -104,7 +104,7 @@ def lightweight_issue(base, work, work_id, findings=None):
             executed.add(key)
             covered.update(ac.strip() for ac in row[1].split(','))
     requirements = work / 'requirements.md'
-    required = set(AC.findall(requirements.read_text(encoding='utf-8'))) if requirements.is_file() else set()
+    required = set(AC.findall(read_source(work, requirements.name)[0])) if requirements.is_file() else set()
     if not required or not executed or not required.issubset(assessed) or not assessed.issubset(covered):
         return failure
     return baseline_issue(base, work, work_id, text)

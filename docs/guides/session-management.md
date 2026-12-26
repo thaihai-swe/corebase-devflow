@@ -9,6 +9,8 @@
 
 Ask the host: “Show `workflow status` without changing anything. Which work needs review, which tasks have stale verification, and where is there no readable ledger?”
 
+The unfiltered slim dashboard lists inconsistent items first, then other work needing review. Its 8 KiB summary reports omitted items; ask for JSON to see every workspace. A malformed requirements file can block continuation even when its ledger is readable. If two paths claim one work ID, inspect both before asking the owner to reconcile them; DevFlow does not pick a winner.
+
 For example, **Verified tasks in readable ledgers: 4/4** alongside **Readable ledgers: 1/2** says nothing about task coverage for the second work item. Inspect its reason and blockers. Work needing review counts continuation flags, not release failures. An empty workspace is not a quality verdict.
 
 For one item, ask for `workflow status --work-id FEAT-001 --engineering` with its actual ID. Inspect open decisions, planned criteria, verification gaps, project knowledge changes and release status separately. Use `--format json` to inspect the underlying records. Missing evidence, a stale result and a failed check require different responses. None of these commands approves work.

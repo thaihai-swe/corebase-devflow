@@ -192,7 +192,7 @@ class ContextAndSlimTests(unittest.TestCase):
     def test_handoff_create_validate_compact_summary_and_embed(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
-            work = p / 'artifacts/FEAT-001-ctx'
+            work = p / 'artifacts/work/FEAT-001-ctx'
             work.mkdir(parents=True)
             req = work / 'requirements.md'
             req.write_text(

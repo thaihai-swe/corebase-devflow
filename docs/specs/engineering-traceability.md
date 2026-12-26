@@ -2,7 +2,7 @@
 
 Generate a standalone HTML report for one work item. Follow a requirement to its tests, inspect a reported result, or see where the evidence stops. The report works offline without a server or external assets.
 
-[Open the payment retry example](../../website/src/public/examples/payment-retry.html) · [Generate your own report](#generate-a-snapshot) · [Technical implementation](#technical-implementation)
+[Open the workspace dashboard](../../website/src/public/examples/workspace.html) · [Open the payment retry example](../../website/src/public/examples/payment-retry.html) · [Generate your own report](#generate-a-snapshot) · [Technical implementation](#technical-implementation)
 
 ## What the reviewer sees
 
@@ -55,10 +55,11 @@ From the target project root, substitute an existing work ID. Use `./.corebase-d
 
 ```bash
 mkdir -p reports
+corebase-devflow trace view --workspace --html reports/workspace.html
 corebase-devflow trace view --work-id FEAT-042 --html reports/FEAT-042.html
 ```
 
-Open `reports/FEAT-042.html` in a browser. Choose a new project-relative `.html` filename in an existing directory outside `evidence/` each time. The command refuses overwrites and symlinks. It does not update the ledger or publish the report. Regenerate after source changes.
+Open `reports/workspace.html` for the whole project or `reports/FEAT-042.html` in a browser. Choose a new project-relative `.html` filename in an existing directory outside `evidence/` each time. The command refuses overwrites and symlinks. It does not update the ledger or publish the report. Regenerate after source changes.
 
 Use `--focus REQ-042` to follow incoming and outgoing paths, or `--focus file:artifacts/work/FEAT-042-payment-retry/requirements.md` for a file node. Gaps remain work-wide. Exit 0 means the HTML was generated, not that verification passed. Treat reports as private: source names and labels may be sensitive.
 
@@ -81,7 +82,8 @@ Use `Trace: ID | short label | upstream IDs separated by spaces` outside code fe
 
 | Source | Responsibility |
 |---|---|
-| [Shared Python renderer](../../runtime/devflow_runtime/workflow/trace.py) | `collect()` combines the bounded work graph with selected Markdown declarations. `render()` builds the HTML using the embedded `STYLE` and `SCRIPT` templates. |
+| [Trace command and collection](../../runtime/devflow_runtime/workflow/trace.py) | `collect()` combines the bounded work graph with selected Markdown declarations. |
+| [HTML dashboard](../../runtime/devflow_runtime/dashboard/traceability.py) | `render()` builds the trace views. The shared [renderer](../../runtime/devflow_runtime/dashboard/renderer.py) embeds local HTML, CSS and JavaScript in each report. |
 | [Example generator](../../tools/example_trace.py) | Creates temporary synthetic payment records and calls the same collection and rendering functions. |
 | [Generated example](../../website/src/public/examples/payment-retry.html) | Standalone output served by the documentation site. Regenerate it rather than editing the HTML directly. |
 | [Report tests](../../tests/test_trace_view.py) | Check the CLI, safe output paths, escaped content, script hash and agreement between the renderer and the saved example. |

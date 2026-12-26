@@ -26,6 +26,7 @@ CoreBase DevFlow separates stable project-owned knowledge (`docs/`), per-work re
 
 ## Stable identifiers and archival
 
+- Installation initializes `work/`, `milestones/`, `releases/` and `archive/` under the artifact root. Only direct `work/{ID}-{slug}/` children are active. IDs are unique across work and archive. Stop on conflicts; never adopt, move or renumber noncanonical work automatically.
 - Standalone work uses independent IDs (`FEAT-001`, `BUG-001`, `EN-001`) under `artifacts/work/{work-id-and-name}/`. Milestones are optional grouping references and never nest or rename work folders.
 - Completed work may be archived to `artifacts/archive/{work-id-and-name}/` after `corebase-devflow workflow archive-check --work-id ID` confirms verification and approval readiness.
 

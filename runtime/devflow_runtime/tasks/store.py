@@ -1,13 +1,11 @@
 """Atomic task persistence with optimistic concurrency, OS file locks, and conflict diffs."""
 from __future__ import annotations
 
-import contextlib
 import hashlib
-import os
-import time
 from pathlib import Path
 
-from ..common import atomic_write, bounded_read, resolve_feature_workspace, resolve_task_file
+from ..workflow.workspace import resolve_task_file, resolve_work
+from ..common import atomic_write, bounded_read, file_lock
 from ..errors import DevFlowError
 from ..limits import MAX_TASK_BYTES
 from .schema import dump, local, parse, validate
@@ -19,36 +17,6 @@ def digest(raw: bytes) -> str:
 
 def atomic(path: Path, raw: bytes) -> None:
     atomic_write(path, raw, prefix='.task-write-')
-
-
-@contextlib.contextmanager
-def file_lock(lock_file: Path):
-    if lock_file.is_symlink() or (lock_file.exists() and not lock_file.is_file()):
-        raise ValueError('Unsafe lock file')
-    with lock_file.open('a+b') as stream:
-        if os.name == 'nt':
-            import msvcrt
-            deadline = time.monotonic() + 5.0
-            while True:
-                stream.seek(0)
-                try:
-                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-                    break
-                except PermissionError as exc:
-                    if time.monotonic() >= deadline:
-                        raise ValueError('Concurrent update in progress; retry after it finishes') from exc
-                    time.sleep(0.02)
-        else:
-            import fcntl
-            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            if os.name == 'nt':
-                stream.seek(0)
-                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def load(path: Path, project: Path | str) -> tuple[dict, str]:
@@ -63,7 +31,7 @@ def load(path: Path, project: Path | str) -> tuple[dict, str]:
 def load_work(project: Path | str, work_id: str) -> tuple[dict | None, str | None, Path]:
     """Resolve the canonical work plan without creating a task artifact."""
     base = Path(project).resolve()
-    work = resolve_feature_workspace(base, work_id)
+    work = resolve_work(base, work_id)
     path = resolve_task_file(work)
     if not path.is_file():
         return None, None, work

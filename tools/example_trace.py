@@ -1,4 +1,5 @@
-"""Reproduce the static website example from synthetic, ledger-free work."""
+"""Reproduce the offline dashboard examples from synthetic work."""
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'runtime'))
 from devflow_runtime.workflow.trace import collect, render
+from devflow_runtime.dashboard.workspace import workspace_page
 
 
 def example():
@@ -40,7 +42,32 @@ Trace: OBS-01 | Retry observed, deployed version unknown
         return render('FEAT-042', dict(revision='Synthetic payment retry', working_tree='Demo'), graph, example=True)
 
 
+def workspace_example():
+    sys.path.insert(0, str(ROOT / 'tests'))
+    from task_support import SAMPLE_LEDGER
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        names = ('FEAT-042-payment-retry', 'BUG-017-duplicate-receipts', 'EN-008-checkout-telemetry',
+                 'FEAT-043-refund-history', 'EN-009-reconcile-transactions')
+        for index, name in enumerate(names):
+            work = root / 'artifacts/work' / name
+            work.mkdir(parents=True)
+            if index >= 3:
+                continue
+            (work / 'requirements.md').write_text('REQ-001: AC-001\nAC-001: Validate.\nTEST-001: AC-001\n')
+            ledger = dict(SAMPLE_LEDGER, work_id='-'.join(name.split('-')[:2]))
+            (work / 'implementation-tasks.json').write_text(json.dumps(ledger))
+        plan = root / 'artifacts/milestones/M1-checkout/milestone-plan.md'
+        plan.parent.mkdir(parents=True)
+        plan.write_text('\n'.join(f'- `artifacts/work/{name}`' for name in names[:3]))
+        release = root / 'artifacts/releases/R1-payments/release-readiness.md'
+        release.parent.mkdir(parents=True)
+        release.write_text('## Operational evidence\n')
+        return workspace_page(root, dict(revision='Synthetic checkout project', working_tree='Demo'), example=True)
+
+
 if __name__ == '__main__':
     output = ROOT / 'website/src/public/examples/payment-retry.html'
     output.parent.mkdir(exist_ok=True)
     output.write_bytes(example())
+    output.with_name('workspace.html').write_bytes(workspace_example())

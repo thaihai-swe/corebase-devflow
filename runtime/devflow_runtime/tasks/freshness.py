@@ -1,7 +1,7 @@
 """Verification freshness and transitive prerequisite checks."""
 from __future__ import annotations
 from pathlib import Path
-from ..common import resolve_task_file
+from ..workflow.workspace import resolve_task_file
 from ..limits import MAX_EVIDENCE_BYTES, MAX_FRESHNESS_ENTRIES, MAX_FRESHNESS_TOTAL_BYTES, MAX_RECEIPT_BYTES
 from .schema import local
 from .authorization import receipt

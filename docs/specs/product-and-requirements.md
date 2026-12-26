@@ -186,6 +186,7 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-CTX-15 | MUST | Verify declared source roles, inclusion/exclusion rationale, digest freshness and blocked context before claiming completion | Current traceability map; scoped coverage only |
 | DF-CTX-16 | MUST | Support read-only resumption against source snapshots without invoking another skill or treating unknown Git state as clean | Current traceability map; scoped coverage only |
 | DF-ART-04 | SHOULD | Record specification deltas and affected/unknown dependency edges in existing artifacts without a shadow change store | Current traceability map; scoped coverage only |
+| DF-ART-05 | MUST | Initialize the four canonical workspace directories; resolve active work only under `work/{ID}-{slug}/`; reserve archived IDs and never auto-migrate project work | Installer and workspace integrity tests |
 | DF-VAL-03 | MUST | Assess specification correctness and engineering correctness separately, requiring evidence for either PASS claim | Current traceability map; scoped coverage only |
 | DF-CTX-17 | SHOULD | Benchmark three comparable context-selection strategies with mandatory coverage, precision and token provenance distinguished from byte proxies | Current traceability map; scoped coverage only |
 | DF-VAL-04 | SHOULD | Report missing specification sources, AC links and planned test oracles when requested | Traceability matrix; offline proxy |
@@ -294,6 +295,7 @@ Shared runtime impact assessment must remain read-only and distinguish explicit 
 **Evidence rule:** a structural pass is not a semantic acceptance or an authorized review. Record test name, environment, revision, expected result, actual result, and remaining gap. `NOT_RUN` is correct when execution was not observed.
 
 | DF-CTX-13..16 | Every required source role accounted for; invalid/stale source selections blocked; AST/text fallback clearly labeled; resumption is read-only | Missing mandatory role, changed SHA-256, scope escape, ambiguous condition and dirty/unknown Git state never silently PASS | Current traceability map; scoped offline coverage, full behavior not established |
+| DF-ART-05 | Fresh installs create four empty collections; active IDs resolve only under `work/` | Invalid roots, misplaced items and duplicate or archived identities cannot become active work | Workspace integrity and installer tests |
 | DF-ART-04, DF-VAL-03 | Spec deltas track affected edges; specification and engineering review statuses are separate | Unknown edges and PASS without evidence fail | Current traceability map; scoped offline coverage, full behavior not established |
 
 The current roadmap adds explicit route escalation, declared living SRS delta validation, bounded assembly with digest checks, and convergence fixtures in `tests/test_workflow_and_check.py`. This supplements existing requirements and does not replace the independent review/evidence requirements.

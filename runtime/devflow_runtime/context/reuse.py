@@ -4,13 +4,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ..workflow.workspace import resolve_task_file, resolve_work
 from ..common import (
     bounded_json,
     document_status,
     load_project_paths,
     markdown_has_content,
-    resolve_feature_workspace,
-    resolve_task_file,
     valid_identifier,
 )
 from ..limits import MAX_SOURCE_BYTES
@@ -37,7 +36,7 @@ QUALITY_GATE_SKILLS = TASK_PLAN_SKILLS | {'devflow-quality-release'}
 
 def _work_folder(project: Path | str, work_id: str) -> str:
     root = Path(project).resolve()
-    return resolve_feature_workspace(root, work_id).relative_to(root).as_posix()
+    return resolve_work(root, work_id).relative_to(root).as_posix()
 
 
 def _receipt_path(project: Path | str, work_id: str, skill: str) -> Path:
@@ -78,6 +77,21 @@ def _hash_source(project: Path | str, path: str, read=None) -> tuple[str, str | 
             pass  # Undecodable references still support digest-only planning.
     digest = bounded_digest(source)
     return ('CURRENT', digest) if digest else ('UNSUPPORTED', None)
+
+
+def _source_decision(prev_state, state, expected, actual, needs_detail):
+    """Conflicts and source drift outrank requests to reuse the same reference."""
+    if prev_state in ('SUPERSEDED', 'CONFLICTED'):
+        return 'BLOCK', 'Previously conflicted or superseded evidence'
+    if state in ('MISSING', 'UNSUPPORTED'):
+        return 'BLOCK', 'Source missing or exceeds bounded inspection limit'
+    if expected != 'UNKNOWN' and actual != expected:
+        return 'REFRESH', 'Source digest changed; downstream conclusions require reassessment'
+    if needs_detail:
+        return 'READ_SECTION', 'Next skill needs source details; digest alone is insufficient'
+    if expected == actual:
+        return 'REUSE_REFERENCE', 'Same bytes observed; semantic applicability remains unverified'
+    return 'READ_SECTION', 'No observed prior digest; inspect selected current source'
 
 
 def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: str,
@@ -170,18 +184,8 @@ def reuse_plan(kit: Path | str, project: Path | str, next_skill: str, work_id: s
             state, actual = observations[path]
             expected = item['expected_digest']
             prev_state = item.get('previous_state', 'UNKNOWN')
-            if prev_state in ('SUPERSEDED', 'CONFLICTED'):
-                verdict, reason = 'BLOCK', 'Previously conflicted or superseded evidence'
-            elif state in ('MISSING', 'UNSUPPORTED'):
-                verdict, reason = 'BLOCK', 'Source missing or exceeds bounded inspection limit'
-            elif expected != 'UNKNOWN' and actual != expected:
-                verdict, reason = 'REFRESH', 'Source digest changed; downstream conclusions require reassessment'
-            elif role in detail_roles or any(k in choice for k in ('heading', 'reference', 'symbol')):
-                verdict, reason = 'READ_SECTION', 'Next skill needs source details; digest alone is insufficient'
-            elif expected == actual:
-                verdict, reason = 'REUSE_REFERENCE', 'Same bytes observed; semantic applicability remains unverified'
-            else:
-                verdict, reason = 'READ_SECTION', 'No observed prior digest; inspect selected current source'
+            needs_detail = role in detail_roles or any(k in choice for k in ('heading', 'reference', 'symbol'))
+            verdict, reason = _source_decision(prev_state, state, expected, actual, needs_detail)
             observed.append({'path': item['path'], 'expected_digest': expected, 'actual_digest': actual,
                              'source_state': state, 'decision': verdict, 'reason': reason})
             if verdict in ('REFRESH', 'READ_SECTION'):

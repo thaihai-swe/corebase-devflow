@@ -55,6 +55,17 @@ From the adopter project root, invoke the local launcher directly:
 
 Windows users can invoke `.\.corebase-devflow\bin\corebase-devflow.cmd`. For an unqualified `corebase-devflow` command in the current shell, opt in with `export PATH="$(pwd)/.corebase-devflow/bin:$PATH"`. The installer never modifies shell profiles.
 
+### Recover an interrupted install or upgrade
+
+If an apply or upgrade stops unexpectedly, stop other writers and inspect the target diff and `.corebase-devflow/.devflow-install-pending.json`. Check the host, file paths and hashes against the trusted kit you ran. Back up local changes. The receipt is not proof of ownership. If the operation is recognized and the listed managed files belong to that install, **explicitly authorize** recovery by repeating the same command with the same kit and options plus `--recover`. For example, after an interrupted first Codex install:
+
+```bash
+bash install.sh --target ./my-project --host codex --apply --recover
+bash install.sh --target ./my-project --host codex --validate
+```
+
+Recovery resumes the managed plan, not a rollback. It accepts already-written kit bytes, preserves existing project documents and blocks conflicting managed files. For a guided install, pass the original selections as flags. A missing or mismatched receipt, changed options or an unrecognized file requires owner review; do not delete files or edit the receipt to bypass it. This does not recover uninstall or unrelated filesystem changes.
+
 ### Project scaffolding and stack detection
 
 ```bash
@@ -65,7 +76,9 @@ bash install.sh --target ./my-project --docs applicable --topic design --topic o
 
 **Full** creates every named starter and collection directory. **Foundation** installs Category A only. **Applicable** installs A plus the Category B areas you select with repeated `--topic`: `project`, `product`, `requirements`, `architecture`, `design`, `engineering`, `delivery`, `operations`, `knowledge`. No applicability is inferred. You can add topics later by reapplying with the desired selection.
 
-One kit, the same 16 skills, and no `artifacts/` at installation. Engineering work creates its own records. The project manifest remembers the choice across hosts. Switching choices never removes files. Delete unused project documents and maintain `docs/index.md` accordingly. Upgrade preserves deletions; applying again restores missing selected starters. Validation checks the selected layout. Existing documents, including customized indexes, are never overwritten.
+Every selection installs the same 16 skills and initializes the [canonical engineering workspace](../reference/target-project-structure.md#conditional-engineering-records). Apply and upgrade add missing `work/`, `milestones/`, `releases/` and `archive/` directories under `artifacts/` (or the configured `artifacts_root`). They never populate them with examples, copy existing work or migrate older layouts. Git does not track empty directories; after cloning, reapply to restore missing folders. `--dry-run` previews them, `--validate` checks them, and uninstall leaves them and their contents intact.
+
+The project manifest remembers the choice across hosts. Switching choices never removes files. Delete unused project documents and maintain `docs/index.md` accordingly. Upgrade preserves deletions; applying again restores missing selected starters. Validation checks the selected layout. Existing documents, including customized indexes, are never overwritten.
 
 See [target project structure](../reference/target-project-structure.md) for the exact inventory. Project knowledge starters begin unapproved.
 
@@ -85,7 +98,7 @@ Keep PR diffs focused on application code and work artifacts by marking generate
 ### Team Git and onboarding checklist
 
 1. Commit `.corebase-devflow/` (excluding `.corebase-devflow/local.json`, ignored via `.corebase-devflow/.gitignore`), `<host>/skills/`, `AGENTS.md`, and `docs/project/`.
-2. Decide per team whether `artifacts/work/<work-id>/` lives on feature branches until merge, stays in `artifacts/work/`, or moves to `artifacts/archive/` after `corebase-devflow workflow archive-check --work-id ID`.
+2. Decide per team whether `artifacts/work/<work-id>-<slug>/` lives on feature branches until merge, stays in `artifacts/work/`, or moves to `artifacts/archive/` after `corebase-devflow workflow archive-check --work-id ID`.
 3. Configure stack checks once with `corebase-devflow quality init --stack python|node|go|rust` (or edit `.corebase-devflow/config/quality-gates.json`).
 4. Run `corebase-devflow doctor` after cloning or upgrading to confirm runtime integrity and kit version alignment across hosts.
 5. For upgrades across teams, one maintainer runs `install.sh --target . --upgrade` for each registered host and commits the resulting diff.
@@ -115,6 +128,12 @@ DevFlow works with native search, editing and project checks alone. Configure op
 2. Replace codebase-memory-mcp indexing with native search or GitNexus where useful. Disable redundant servers in the host only with permission.
 3. OpenCodeReview is not a default integration. If an external review is required, arrange it separately with explicit authorization, including any model cost and data transfer. Cite original findings and evidence; a successful command never implies acceptance.
 4. Replace old discovery calls with host discovery. Remove obsolete project configuration only after maintainer review. If a required check is unavailable, report it as blocked.
+
+## Reconcile a noncanonical workspace
+
+Run `./.corebase-devflow/bin/corebase-devflow doctor` and inspect the reported paths. A work folder directly under the artifact root, an ID without a slug, a nested milestone workspace or an unsupported identifier is not an active workspace. There is no fallback lookup. Resolve duplicate IDs across active and archived work before allocating new IDs.
+
+Before an owner-approved migration, back up the original tree and record the old and proposed paths. Check for destination collisions and review milestone, release, task, source, authorization and evidence references. Do not rewrite historical receipts or hashes. Revalidate affected work after the move; if validation fails, restore the original tree from the backup. Neither the installer nor `doctor --fix-safe` migrates project work.
 
 ## Troubleshooting
 

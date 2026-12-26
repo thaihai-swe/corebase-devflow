@@ -168,7 +168,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             )
             srs.write_text(srs_text, encoding='utf-8')
             base_sha = 'sha256:' + hashlib.sha256(srs_text.encode('utf-8')).hexdigest()
-            work_req = p / 'artifacts/FEAT-001-srs/requirements.md'
+            work_req = p / 'artifacts/work/FEAT-001-srs/requirements.md'
             work_req.parent.mkdir(parents=True)
             work_req.write_text('# Req\n', encoding='utf-8')
 
@@ -184,7 +184,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
                         'before': '- REQ-001: Sessions expire after 90 days.\n  Users must re-authenticate.',
                         'after': '- REQ-001: Sessions expire after 30 days.\n  Users must re-authenticate with MFA.',
                         'reason': 'Tighten session security',
-                        'affected_refs': ['artifacts/FEAT-001-srs/requirements.md'],
+                        'affected_refs': ['artifacts/work/FEAT-001-srs/requirements.md'],
                     }],
                 })
                 + '\n```\n'
@@ -216,8 +216,8 @@ class WorkflowAndCheckTests(unittest.TestCase):
     def test_cross_work_impact_and_quality_init(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
-            w1 = p / 'artifacts/FEAT-001-base'
-            w2 = p / 'artifacts/FEAT-002-child'
+            w1 = p / 'artifacts/work/FEAT-001-base'
+            w2 = p / 'artifacts/work/FEAT-002-child'
             w1.mkdir(parents=True)
             w2.mkdir(parents=True)
             (w1 / 'requirements.md').write_text('---\nwork_id: FEAT-001\n---\n# Base\nAC-001\n', encoding='utf-8')
@@ -299,7 +299,7 @@ class WorkflowAndCheckTests(unittest.TestCase):
             codes = {f['code'] for f in chk['findings']}
             self.assertIn('UNSAFE_EVIDENCE', codes)
 
-            # Regression: quality.check_observed resolves CI receipt against project root base for artifacts/work/<id>
+            # Regression: quality.check_observed resolves CI receipt against project root base for artifacts/work/<id>-<slug>
             import hashlib
             from devflow_runtime.quality import check_observed
             ci_log = work / 'evidence/ci-unit.log'

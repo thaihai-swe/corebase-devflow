@@ -48,7 +48,9 @@ function rewriteLinks(markdown, sourceAbsPath) {
     const resolvedAbs = path.resolve(sourceDir, pathPart);
     const repoRel = toPosix(path.relative(REPO_ROOT, resolvedAbs));
 
-    if (repoRel === 'website/src/public/examples/payment-retry.html') return `${label}(/examples/payment-retry.html${hash}${title})`;
+    if (['website/src/public/examples/payment-retry.html', 'website/src/public/examples/workspace.html'].includes(repoRel)) {
+      return `${label}(/examples/${path.basename(repoRel)}${hash}${title})`;
+    }
     if (repoRel === 'shared/policies/skill-document-matrix.md') return `${label}(/docs/reference/skill-document-matrix${hash}${title})`;
 
     // Quickstart at repo root -> /docs/quickstart

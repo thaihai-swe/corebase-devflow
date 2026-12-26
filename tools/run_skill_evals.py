@@ -312,8 +312,15 @@ def _skill_summary(skill: str, contract: dict, results: list) -> dict:
 
 
 def _build_live_prompt(skill: str, scenario: dict, kind: str) -> str:
-    prefix = f'Invoke ONLY `{skill}` following its SKILL.md, references/contract.json, references/procedure.md, and .corebase-devflow/shared/policies/core-protocol.md. Do not auto-invoke any other skill.\n\n'
+    prefix = f'Invoke ONLY `{skill}` following its SKILL.md, references/procedure.md, and .corebase-devflow/shared/policies/core-protocol.md. Do not auto-invoke any other skill.\n\n'
     return prefix + f'Scenario ({kind} / {scenario["id"]}): {scenario["prompt"]}\n'
+
+
+def _check_live_response(scenario: dict, outcome: dict, response: str) -> None:
+    """A chat-only request needs a response. Usefulness still requires independent review."""
+    if scenario.get('no_file_changes') and not response.strip():
+        outcome['status'] = 'FAIL'
+        outcome['violations'].append({'code': 'EMPTY_RESPONSE', 'detail': 'No chat response to review'})
 
 
 def _live_run_skill(root: Path, skill: str, runner: str, timeout: int) -> dict:
@@ -337,6 +344,7 @@ def _live_run_skill(root: Path, skill: str, runner: str, timeout: int) -> dict:
                 elapsed_ms = round((time.monotonic() - started) * 1000, 2)
                 after = snapshot_tree(project)
                 outcome = evaluate_outcome(contract, sc, kind, before, after, proc.stdout, project)
+                _check_live_response(sc, outcome, proc.stdout)
                 outcome.update({
                     'runner': runner,
                     'exit_code': proc.returncode,

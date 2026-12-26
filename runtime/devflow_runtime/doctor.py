@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .common import (
-    MANAGED_GITIGNORE,
+    MANAGED_GITIGNORE, load_project_paths,
     PROJECT_DOCUMENTS, LEGACY_DOCUMENTS, OPTIONAL_DOCUMENTS,
     atomic_write,
     document_placeholders,
@@ -18,6 +18,7 @@ from .common import (
     project_file,
     update_frontmatter,
 )
+from .workflow.workspace import WORKSPACE_DIRS, layout_issues
 from .errors import EXIT_ERROR, EXIT_OK, INFO, MUST_BLOCK, SHOULD_WARN, classify_error, log_telemetry
 
 STARTERS = {path: owner for path, owner in PROJECT_DOCUMENTS.values()}
@@ -59,6 +60,19 @@ def doctor(root: Path | str, fix_safe: bool = False) -> tuple[list[dict], list[s
                     except (ValueError, UnicodeDecodeError):
                         p.unlink()
                         fixed.append('Removed corrupt disposable cache file: ' + p.relative_to(base).as_posix())
+
+    try:
+        artifacts = project_file(base, load_project_paths(base)['artifacts_root'])
+        for directory in WORKSPACE_DIRS:
+            folder = project_file(artifacts, directory)
+            if not folder.is_dir():
+                findings.append(finding(SHOULD_WARN, 'MISSING_WORKSPACE_DIR', folder.relative_to(base).as_posix(),
+                                        'Missing workspace directory', 'Reapply the installer to create missing folders'))
+        for problem in layout_issues(artifacts):
+            findings.append(finding(MUST_BLOCK, 'WORKSPACE_LAYOUT', artifacts.relative_to(base).as_posix(), problem,
+                                    'Review IDs and references with the owner; only work/{ID}-{slug}/ is active'))
+    except (OSError, ValueError) as exc:
+        findings.append(finding(MUST_BLOCK, 'WORKSPACE_LAYOUT', '.corebase-devflow/paths.json', str(exc)))
 
     check_starters = True  # Older manifests predate optional foundation tracking.
     manifest = project_file(base, '.corebase-devflow/manifest.json', False)

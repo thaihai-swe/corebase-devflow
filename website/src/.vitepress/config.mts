@@ -45,6 +45,9 @@ export default defineConfig({
       const fence = md.renderer.rules.fence!;
       md.renderer.rules.fence = (tokens, idx, options, env, renderer) => {
         const token = tokens[idx];
+        // Custom artifact fences are JSON; Git attributes use plain text.
+        if (token.info.trim() === 'devflow-context-json') token.info = 'json';
+        if (token.info.trim() === 'gitattributes') token.info = 'text';
         if (token.info.trim() !== 'mermaid') return fence(tokens, idx, options, env, renderer);
         const id = createHash('sha256').update(token.content).digest('hex');
         return `<FlowDiagram id="${id}" encoded="${encodeURIComponent(token.content)}" />\n`;

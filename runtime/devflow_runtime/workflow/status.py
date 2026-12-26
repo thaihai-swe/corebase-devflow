@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
-from ..common import load_project_paths, resolve_feature_workspace, resolve_task_file
+from .workspace import resolve_task_file, resolve_work, workspace_inventory
+from ..common import load_project_paths, project_file
 from ..context.sources import git_snapshot, redact
 from ..tasks.projections import next_ready_task, parallel_ready
 from ..tasks.store import load as load_task_file
@@ -12,55 +12,52 @@ from .overview import resume_details
 from .readiness import advise
 
 
+def _task_summary(data, ready):
+    counts = {'pending': 0, 'in_progress': 0, 'implemented': 0, 'blocked': 0, 'verified_passed': 0, 'stale': 0}
+    for t in data['tasks']:
+        ex = t['execution']['status']
+        counts[ex] = counts.get(ex, 0) + 1
+        state = ready['verification_states'].get(t['id'])
+        if state == 'stale':
+            counts['stale'] += 1
+        elif state == 'passed':
+            counts['verified_passed'] += 1
+    mapped = {ac for t in data['tasks'] for ac in t['spec']['ac']}
+    outstanding = {ac for t in data['tasks'] if ready['verification_states'].get(t['id']) != 'passed'
+                   for ac in t['spec']['ac']}
+    counts.update(mapped_acs=len(mapped), mapped_acs_verified=len(mapped - outstanding))
+    return {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
+
+
 def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False, engineering=False, release=None) -> dict:
     """Read-only dashboard summarizing active work items, applicability, task progress, and stale flags."""
     base = Path(project).resolve()
     artifacts_rel = load_project_paths(base)['artifacts_root']
-    artifacts_dir = base / artifacts_rel
+    artifacts_dir = project_file(base, artifacts_rel)
     if engineering and (not work_id or resume):
         raise ValueError('Engineering status requires a single work ID')
     items = []
     if work_id:
-        folders = [resolve_feature_workspace(base, work_id)]
-    elif artifacts_dir.is_dir():
-        candidates = []
-        for scan_dir in (artifacts_dir / 'work', artifacts_dir):
-            if scan_dir.is_dir() and not scan_dir.is_symlink():
-                candidates.extend(
-                    p for p in scan_dir.iterdir()
-                    if p.is_dir() and not p.is_symlink() and p.name not in ('work', 'milestones', 'releases', 'archive')
-                    and re.match(r'^(?:FEAT|BUG|EN)-\d+', p.name)
-                )
-        folders = sorted(candidates, key=lambda p: p.name)
+        folders, issues = [(work_id, resolve_work(base, work_id))], {}
     else:
-        folders = []
-    for folder in folders:
-        m = re.match(r'^((?:FEAT|BUG|EN)-\d+)', folder.name)
-        wid = work_id or (m.group(1) if m else folder.name)
+        folders, _, issues = workspace_inventory(artifacts_dir)
+        unmatched = issues.keys() - {wid for wid, _ in folders}
+        if unmatched:
+            raise ValueError(issues[min(unmatched)])
+    for wid, folder in folders:
         data, details = None, {}
         task_summary = None
         ready = None
         try:
+            if wid in issues:
+                raise ValueError(issues[wid])
             task_path = resolve_task_file(folder)
             if task_path.is_file():
                 data, token = load_task_file(task_path, base)
                 if data['work_id'] != wid:
                     raise ValueError('Task ledger work ID mismatch')
                 ready = next_ready_task(data, folder, base, token)
-                counts = {'pending': 0, 'in_progress': 0, 'implemented': 0, 'blocked': 0, 'verified_passed': 0, 'stale': 0}
-                for t in data['tasks']:
-                    ex = t['execution']['status']
-                    counts[ex] = counts.get(ex, 0) + 1
-                    state = ready['verification_states'].get(t['id'])
-                    if state == 'stale':
-                        counts['stale'] += 1
-                    elif state == 'passed':
-                        counts['verified_passed'] += 1
-                mapped = {ac for t in data['tasks'] for ac in t['spec']['ac']}
-                outstanding = {ac for t in data['tasks'] if ready['verification_states'].get(t['id']) != 'passed'
-                               for ac in t['spec']['ac']}
-                counts.update(mapped_acs=len(mapped), mapped_acs_verified=len(mapped - outstanding))
-                task_summary = {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
+                task_summary = _task_summary(data, ready)
             observations = resume_details(base, folder, wid, data, ready)
             details['recovery'] = observations['recovery']
             details['task_issues'] = observations['task_issues']
@@ -76,7 +73,8 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                                                 for msg in task['execution'].get('blockers', [])]
             nxt = advise(base, folder, wid, ready, observations)
         except (ValueError, OSError) as exc:
-            task_summary = {'error': str(exc)}
+            if task_summary is None:
+                task_summary = {'error': str(exc)}
             nxt = {'delivery_status': 'INCONSISTENT', 'reason': str(exc), 'blockers': [str(exc)]}
         items.append({
             'work_id': wid,
@@ -89,7 +87,7 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
             'recommended_next_manual_skill': nxt.get('recommended_next_manual_skill'),
             'reason': nxt.get('reason'), 'suggested_command': nxt.get('suggested_command'),
         })
-    status = 'OK'
+    status = 'REVIEW_REQUIRED' if issues else 'OK'
     if engineering:
         from .overview import engineering_action, engineering_status
         item = items[0]

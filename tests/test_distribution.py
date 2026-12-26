@@ -33,6 +33,71 @@ class DistributionTests(unittest.TestCase):
     def install(self, project, mode, host='codex'):
         return json.loads(self.run_command(install_command(project, '--host', host, '--' + mode)))
 
+    def assert_empty_workspace(self, project):
+        root = project / 'artifacts'
+        self.assertEqual({p.name for p in root.iterdir()}, {'work', 'archive', 'milestones', 'releases'})
+        for folder in root.iterdir():
+            self.assertEqual(list(folder.iterdir()), [])
+
+    def test_canonical_workspace_lifecycle_with_custom_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = root / '.corebase-devflow/paths.json'
+            cfg.parent.mkdir()
+            cfg.write_text(json.dumps({'artifacts_root': 'engineering/changes'}))
+            artifacts = root / 'engineering/changes'
+            expected = {'work', 'archive', 'milestones', 'releases'}
+            preview = self.install(root, 'dry-run')
+            self.assertEqual({Path(row['path']).name for row in preview['folders']
+                              if row['path'].startswith('engineering/changes/')}, expected)
+            self.assertFalse(artifacts.exists())
+            self.install(root, 'apply')
+            self.assertEqual({p.name for p in artifacts.iterdir()}, expected)
+            self.assertFalse((root / 'artifacts').exists())
+            cli = [sys.executable, '-m', 'devflow_runtime.workflow.cli']
+            env = dict(os.environ, PYTHONPATH=str(cfg.parent), PYTHONDONTWRITEBYTECODE='1')
+            result = subprocess.run([*cli, 'init-work', '--type', 'EN', '--slug', 'cleanup'],
+                                    cwd=root, env=env, capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(result.stdout)['workspace'], 'engineering/changes/work/EN-001-cleanup')
+            owner = artifacts / 'work/EN-001-cleanup/requirements.md'
+            owner.write_text('Project-owned')
+            (artifacts / 'releases').rmdir()
+            self.run_command(install_command(root, '--validate'), expected=1)
+            self.assertFalse((artifacts / 'releases').exists())
+            self.install(root, 'upgrade')
+            self.install(root, 'validate')
+            self.install(root, 'uninstall')
+            self.assertEqual(owner.read_text(), 'Project-owned')
+            self.assertEqual({p.name for p in artifacts.iterdir()}, expected)
+            self.assertFalse((root / 'artifacts').exists())
+
+    def test_workspace_conflicts_do_not_overwrite_or_migrate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = root / 'artifacts/FEAT-001-old/requirements.md'
+            old.parent.mkdir(parents=True)
+            old.write_text('Keep original')
+            conflict = root / 'artifacts/archive'
+            conflict.write_text('Not a folder')
+            self.run_command(install_command(root, '--apply'), expected=1)
+            self.assertEqual(conflict.read_text(), 'Not a folder')
+            self.assertFalse((root / 'artifacts/work').exists())
+            conflict.unlink()
+            self.install(root, 'apply')
+            self.assertEqual(old.read_text(), 'Keep original')
+            self.assertEqual(list((root / 'artifacts/work').iterdir()), [])
+            self.run_command(install_command(root, '--validate'), expected=1)
+
+    def test_invalid_root_never_falls_back_to_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = root / '.corebase-devflow/paths.json'
+            cfg.parent.mkdir()
+            for value in ('../outside', '.git/work', '.corebase-devflow/cache', 'docs/work', '.agents/skills'):
+                cfg.write_text(json.dumps({'artifacts_root': value}))
+                self.run_command(install_command(root, '--apply'), expected=1)
+                self.assertFalse((root / 'artifacts').exists())
+
     @unittest.skipIf(os.name == 'nt', 'Bash bootstrap')
     def test_pinned_archive_integrity(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -160,7 +225,7 @@ class DistributionTests(unittest.TestCase):
             self.assertIn('Python (`pyproject.toml`)', (docs / 'project/project-profile.md').read_text())
             self.assertIn('`src`', (docs / 'project/repository-map.md').read_text())
             self.assertIn('## Regression testing', (docs / 'engineering/testing.md').read_text())
-            self.assertFalse((root / 'artifacts').exists())
+            self.assert_empty_workspace(root)
 
     def test_skip_unreliable_detection(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -220,7 +285,7 @@ class DistributionTests(unittest.TestCase):
                     self.assertIn('docs/index.md', result.stdout)
                 self.assertEqual((project / 'docs/operations/runbooks').is_dir(), count != 15)
                 self.assertEqual((project / 'docs/knowledge/incidents').is_dir(), count == 26)
-                self.assertFalse((project / 'artifacts').exists())
+                self.assert_empty_workspace(project)
                 matrix = project / '.corebase-devflow/shared/policies/skill-document-matrix.md'
                 for skill in (ROOT / 'skills').glob('*/SKILL.md'):
                     self.assertEqual(matrix.read_text().count('`' + skill.parent.name + '`'), 1)
@@ -309,7 +374,7 @@ class DistributionTests(unittest.TestCase):
                         self.assertEqual(hashlib.sha256((project / path).read_bytes()).hexdigest(), expected, path)
                         self.assertNotIn(Path(path).parts[1], ('tools', 'tests', 'evals'))
                 self.assertTrue((project / 'docs/requirements/functional-requirements.md').is_file())
-                self.assertFalse((project / 'artifacts').exists())
+                self.assert_empty_workspace(project)
                 self.assertTrue(owner_file.is_file())
                 for host in ('codex', 'claude'):
                     self.assertEqual(self.install(project, 'uninstall', host)['status'], 'PASS')

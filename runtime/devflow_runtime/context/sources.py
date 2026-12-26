@@ -111,7 +111,11 @@ def _read_source(source: Path, locator: str, maximum: int) -> tuple[str, str]:
     raw = bounded_read(source, maximum + 1)
     if len(raw) > maximum:
         raise ValueError('Source exceeds bounded scan size: ' + locator)
-    return raw.decode('utf-8'), 'sha256:' + hashlib.sha256(raw).hexdigest()
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError as exc:
+        raise ValueError('Invalid UTF-8 source: ' + locator) from exc
+    return text, 'sha256:' + hashlib.sha256(raw).hexdigest()
 
 
 def read_source(project: Path | str, locator: str, maximum: int = MAX_SOURCE_BYTES) -> tuple[str, str]:

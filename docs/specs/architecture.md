@@ -26,6 +26,10 @@ The project documentation/template kit connects these components. Eight source t
 | `docs/`, `artifacts/`, `AGENTS.md` | Project | Create missing scaffolds only | Preserved |
 | Source code/tests and CI | Project | Not touched | Not touched |
 
+### Workspace identity
+
+`runtime/devflow_runtime/workflow/workspace.py` owns the layout, identity, discovery and allocation rules. Only `{artifacts_root}/work/{ID}-{slug}/` is active. Archive is a lifecycle destination, not a lookup fallback. Active and archived IDs cannot overlap. Milestone membership and release coordination reference work rather than containing or renaming it. The installer initializes these four collections without creating work records. See the [target tree](../reference/target-project-structure.md#conditional-engineering-records).
+
 ### Data and sequence
 User explicitly invokes one selected skill → host reads that skill's contract and required project sources, expanding on demand → skill produces or updates its owned project artifact within authorized scope → host runs permitted checks → reviewer evaluates actual evidence → user separately invokes any subsequent skill. Skills never invoke or chain other skills automatically. Separately, explicitly authorized task and quality commands *do* persist bounded lifecycle/evidence updates in canonical project-owned `implementation-tasks.json`; this is not autonomous stage orchestration.
 
@@ -103,7 +107,7 @@ Do not add new orchestration, plugin registries, or release-packaging executable
 
 #### Shared workspace location ownership
 
-`runtime/devflow_runtime/common.py::resolve_feature_workspace` is the canonical work workspace locator used across task storage, workflow, context, and validation modules. Locating a workspace does not validate or authorize its contents. Domain-specific checks remain in their owning modules.
+`runtime/devflow_runtime/workflow/workspace.py::resolve_work` is the canonical work workspace locator used across task storage, workflow, context, and validation modules. Locating a workspace does not validate or authorize its contents. Domain-specific checks remain in their owning modules.
 
 ---
 

@@ -30,7 +30,7 @@ Artifact ownership, templates and project records.
 | Durable finding & cue index | `devflow-system-knowledge` | `docs/knowledge/lessons/{work_id}.md`, `docs/knowledge/INDEX.md` |
 | Kit diagnostics | `devflow-system-maintain` | `docs/project/maintenance/{work_id}/skill-diagnostics.md` |
 
-`{work-root}` is `artifacts/work/{work-id-and-name}`; `{milestone-root}` is `artifacts/milestones/{milestone-id-and-name}`. Work IDs such as `FEAT-001`, `BUG-001`, and `EN-001` are independent of milestones. Preserve existing IDs and authoritative project conventions. Optional evidence lives under `{work-root}/evidence/` when useful.
+`{work-root}` is `artifacts/work/{work-id-and-name}`; `{milestone-root}` is `artifacts/milestones/{milestone-id-and-name}`. Work IDs such as `FEAT-001`, `BUG-001`, and `EN-001` are independent of milestones. Active and archived work share one ID namespace. Only `work/{ID}-{slug}/` under the configured artifact root is active. Optional evidence lives under `{work-root}/evidence/` when useful.
 
 The specify skill can create standalone requirements without a milestone plan or a project SRS. An existing applicable project baseline must still be read. Create only applicable records as work occurs, not placeholder stages. Milestone records reference work paths without owning or moving them. Release readiness is independent of milestone closure and is not an approval. See [verification workflow](../guides/workflows.md).
 

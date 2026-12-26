@@ -9,6 +9,7 @@ import time
 import uuid
 from pathlib import Path
 
+from .workflow.workspace import resolve_task_file
 from .common import (
     atomic_write,
     bounded_command,
@@ -16,7 +17,6 @@ from .common import (
     execution_result,
     json_object,
     project_file,
-    resolve_task_file,
     shared_dir,
     validate_structure,
 )

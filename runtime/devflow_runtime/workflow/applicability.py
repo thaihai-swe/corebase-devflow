@@ -1,5 +1,5 @@
 """Project independent planning needs without granting authority or creating artifacts."""
-from ..common import resolve_task_file
+from .workspace import resolve_task_file
 from ..context.sources import read_source
 from ..validators.artifacts import document_facts, stage_omissions
 

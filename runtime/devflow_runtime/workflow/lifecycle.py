@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from .workspace import active_workspaces, resolve_task_file, resolve_work, work_lock
+from ..context.sources import read_source
 from .applicability import planning_needs
-from ..common import load_project_paths, resolve_feature_workspace, resolve_task_file
+from ..common import load_project_paths, project_file
 from ..validators.artifacts import check_work_artifacts
 from .overview import resume_details
 from .readiness import observation_blockers, lightweight_issue
@@ -12,7 +14,7 @@ from .readiness import observation_blockers, lightweight_issue
 def close_check(project: Path | str, work_id: str, *, engineering=False) -> dict:
     """Pre-merge closure check: all tasks implemented, fresh passing verifications, reconciled deltas, clean workspace (5.7)."""
     base = Path(project).resolve()
-    work = resolve_feature_workspace(base, work_id)
+    work = resolve_work(base, work_id)
     blockers = []
     observed = {}
     findings = check_work_artifacts(base, work_id, observed=observed)
@@ -54,13 +56,42 @@ def close_check(project: Path | str, work_id: str, *, engineering=False) -> dict
     }
 
 
+def _archive_references(base: Path, artifacts: Path, work: Path) -> list[str]:
+    """Flag direct path references in active plans; never rewrite historical evidence."""
+    current = work.relative_to(base).as_posix()
+    blockers = []
+    records = [folder / 'requirements.md' for _, folder in active_workspaces(artifacts) if folder != work]
+    for group, names in (('milestones', ('milestone-plan.md', 'milestone-requirements.md')),
+                         ('releases', ('release-readiness.md',))):
+        root = project_file(artifacts, group)
+        if root.is_dir():
+            for folder in sorted(root.iterdir()):
+                if folder.is_symlink():
+                    blockers.append('Unsafe coordination directory: ' + folder.relative_to(base).as_posix())
+                elif folder.is_dir():
+                    records.extend(folder / name for name in names)
+    for record in records:
+        if not record.is_file() and not record.is_symlink():
+            continue
+        locator = record.relative_to(base).as_posix()
+        try:
+            text, _ = read_source(base, locator)
+        except (OSError, ValueError):
+            blockers.append('Cannot check workspace references in ' + locator)
+            continue
+        if current in text or '../work/' + work.name in text:
+            blockers.append('Review active workspace path before archiving: ' + locator)
+    return blockers
+
+
 def archive_check(project: Path | str, work_id: str) -> dict:
     """Verify whether a work item is eligible to be moved to artifacts/archive/ by its owner (6.7)."""
     res = close_check(project, work_id)
     base = Path(project).resolve()
-    work = resolve_feature_workspace(base, work_id)
+    work = resolve_work(base, work_id)
     artifacts_rel = load_project_paths(base)['artifacts_root']
     dest = f'{artifacts_rel}/archive/{work.name}'
+    res['blockers'].extend(_archive_references(base, base / artifacts_rel, work))
     return {
         'schema': 'devflow-archive-check',
         'status': 'ELIGIBLE_FOR_ARCHIVE' if not res['blockers'] else 'REVIEW_REQUIRED',
@@ -72,7 +103,6 @@ def archive_check(project: Path | str, work_id: str) -> dict:
 
 def archive_work(project: Path | str, work_id: str, actor: str, apply: bool = False) -> dict:
     """Verify archive eligibility and, with explicit --apply and --actor, move work to artifacts/archive/."""
-    import shutil
     from datetime import datetime, timezone
 
     if not isinstance(actor, str) or not actor.strip():
@@ -83,12 +113,15 @@ def archive_work(project: Path | str, work_id: str, actor: str, apply: bool = Fa
     if not apply:
         return dict(chk, archived=False, ready_to_apply=True)
     base = Path(project).resolve()
-    src = base / chk['current_path']
-    dst = base / chk['target_archive_path']
-    if dst.exists():
-        raise ValueError('Archive destination already exists: ' + chk['target_archive_path'])
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(src), str(dst))
+    with work_lock(base):
+        src = resolve_work(base, work_id)
+        if src.relative_to(base).as_posix() != chk['current_path']:
+            raise ValueError('Workspace changed during archive; review again')
+        dst = project_file(base, chk['target_archive_path'])
+        if dst.exists():
+            raise ValueError('Archive destination already exists: ' + chk['target_archive_path'])
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src.rename(dst)
     return {
         'schema': 'devflow-archive',
         'status': 'ARCHIVED',

@@ -120,6 +120,10 @@ class ContractsAndEvalsTests(unittest.TestCase):
             self.assertEqual(clean['status'], 'PASS')
             self.assertEqual(clean['change_check_scope'], 'REGULAR_FILE_SNAPSHOTS_ONLY')
             self.assertEqual(clean['semantic_review'], 'NOT_EVALUATED')
+            self.assertNotIn('contract.json', run_skill_evals._build_live_prompt(skill, scenario, 'negative'))
+            run_skill_evals._check_live_response(scenario, clean, '   ')
+            self.assertEqual(clean['status'], 'FAIL')
+            self.assertEqual(clean['violations'][0]['code'], 'EMPTY_RESPONSE')
             for before, after in [({}, {path: 'a'}), ({path: 'a'}, {}), ({path: 'a'}, {path: 'b'})]:
                 with self.subTest(skill=skill, before=before, after=after):
                     result = run_skill_evals.evaluate_outcome(spec, scenario, 'negative', before, after, '')

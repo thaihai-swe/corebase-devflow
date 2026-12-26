@@ -7,6 +7,7 @@ import re
 import time
 from pathlib import Path
 
+from ..workflow.workspace import resolve_work
 from ..common import bounded_json, valid_identifier
 from ..context.sources import git_snapshot, read_source, safe_file
 from ..errors import (
@@ -87,11 +88,10 @@ def run_check(project: Path | str, work_id: str, *, strict: bool = False,
                              'message': 'Declared change impact requires engineering review'})
     delta = None
     if include_delta:
-        from ..common import resolve_feature_workspace
-        work = resolve_feature_workspace(base, work_id)
+        work = resolve_work(base, work_id)
         req_file = work / 'requirements.md'
         if req_file.is_file():
-            delta = delta_preview(base, work_id, req_file.read_text(encoding='utf-8'))
+            delta = delta_preview(base, work_id, read_source(base, req_file.relative_to(base).as_posix())[0])
             if delta.get('status') not in ('NOT_DECLARED', 'PREVIEW_ONLY', 'MATCHES_PREVIEW_AS_CHECKED'):
                 findings.append({'severity': MUST_BLOCK, 'code': 'DELTA_REVIEW', 'path': req_file.relative_to(base).as_posix(),
                                  'message': 'Requirement delta requires review: ' + str(delta.get('status'))})

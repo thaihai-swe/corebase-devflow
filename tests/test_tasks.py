@@ -33,7 +33,7 @@ class TasksTests(unittest.TestCase):
     def test_slim_updates_preserve_history_and_reject_stale_tokens(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            work = project / 'artifacts/FEAT-001-demo'
+            work = project / 'artifacts/work/FEAT-001-demo'
             (work / 'evidence').mkdir(parents=True)
             (project / 'src').mkdir()
             (project / 'src/app.py').write_text('value = 1\n')
@@ -89,7 +89,7 @@ class TasksTests(unittest.TestCase):
     def test_full_json_task_lifecycle_and_stale_reasons(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            work = project / 'artifacts/FEAT-001-demo'
+            work = project / 'artifacts/work/FEAT-001-demo'
             (work / 'evidence').mkdir(parents=True)
             (project / 'src').mkdir()
             (project / 'src/app.py').write_text('def ok():\n    return True\n', encoding='utf-8')
@@ -126,12 +126,12 @@ class TasksTests(unittest.TestCase):
                 'skill': 'devflow-development-implement',
                 'operations': ['start', 'progress', 'check', 'finish', 'block'],
                 'authority': 'explicit user instruction', 'actor': 'dev-1',
-                'evidence': 'artifacts/FEAT-001-demo/evidence/impl-auth.txt',
+                'evidence': 'artifacts/work/FEAT-001-demo/evidence/impl-auth.txt',
             }), encoding='utf-8')
 
             rc, started = run_task([
                 'start', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--expected', expected, '--authorization', 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json',
             ])
             self.assertEqual(rc, 0, started)
             expected = started['expected']
@@ -139,7 +139,7 @@ class TasksTests(unittest.TestCase):
             # task check --run -- <cmd> (5.1)
             rc, checked = run_task([
                 'check', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--expected', expected, '--authorization', 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json',
                 '--run', '--run-id', 'RUN-001', '--', sys.executable, '-c', 'print("ok")',
             ])
             self.assertEqual(rc, 0, checked)
@@ -150,7 +150,7 @@ class TasksTests(unittest.TestCase):
             original_log = (work / ev_path).read_bytes()
             rc, duplicate = run_task([
                 'check', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--expected', expected, '--authorization', 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json',
                 '--run', '--run-id', 'RUN-001', '--', sys.executable, '-c', 'print("replacement")',
             ])
             self.assertEqual(rc, 1, duplicate)
@@ -159,7 +159,7 @@ class TasksTests(unittest.TestCase):
             rc, prog = run_task([
                 'progress', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
                 '--changed-file', 'src/app.py',
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--expected', expected, '--authorization', 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json',
             ])
             self.assertEqual(rc, 0, prog)
             expected = prog['expected']
@@ -167,7 +167,7 @@ class TasksTests(unittest.TestCase):
             finish_args = [
                 'finish', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
                 '--revision', check_rev,
-                '--expected', expected, '--authorization', 'artifacts/FEAT-001-demo/evidence/impl-auth.json',
+                '--expected', expected, '--authorization', 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json',
             ]
             target = project / 'src/app.py'
             original_source = target.read_bytes()
@@ -197,12 +197,12 @@ class TasksTests(unittest.TestCase):
                 'work_id': 'FEAT-001', 'plan_revision': 1, 'tasks': ['T001'],
                 'skill': 'devflow-quality-verify', 'operations': ['verify', 'refresh'],
                 'authority': 'independent reviewer', 'actor': 'reviewer-2',
-                'evidence': 'artifacts/FEAT-001-demo/evidence/verify-auth.txt',
+                'evidence': 'artifacts/work/FEAT-001-demo/evidence/verify-auth.txt',
             }), encoding='utf-8')
 
             verify_args = [
                 'verify', 'T001', '--project', tmp, '--work-id', 'FEAT-001',
-                '--authorization', 'artifacts/FEAT-001-demo/evidence/verify-auth.json',
+                '--authorization', 'artifacts/work/FEAT-001-demo/evidence/verify-auth.json',
             ]
             def assess(token, verdict=None):
                 args = [*verify_args, '--from-report', '--evidence', ev_path, '--expected', token]
@@ -237,7 +237,7 @@ class TasksTests(unittest.TestCase):
                 return run_task([action, 'T001', '--project', tmp, '--work-id', 'FEAT-001',
                                  '--expected', expected, '--authorization', auth_ref, *extra])
 
-            auth_ref = 'artifacts/FEAT-001-demo/evidence/impl-auth.json'
+            auth_ref = 'artifacts/work/FEAT-001-demo/evidence/impl-auth.json'
             self.assertEqual(change('start')[0], 1)
             rc, grant = run_task([*auth, '--task-id', 'T001', '--rework'])
             self.assertEqual(rc, 0, grant)
@@ -305,7 +305,7 @@ class TasksTests(unittest.TestCase):
     def test_task_next_and_task_graph_dag(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)
-            work = project / 'artifacts/FEAT-002-dag'
+            work = project / 'artifacts/work/FEAT-002-dag'
             work.mkdir(parents=True)
             (work / 'requirements.md').write_text('# Req\nAC-001\nAC-002\n', encoding='utf-8')
             ledger = {
