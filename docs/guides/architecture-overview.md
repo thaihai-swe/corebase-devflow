@@ -30,6 +30,8 @@ The lines show how information travels, not permission to act. The five factory 
 | Execution | Execution environment, delivery management | Project tools run checks. CI builds artifacts. The delivery platform controls deployment and rollback. DevFlow does not hold production credentials. |
 | Assurance and feedback | Engineering assurance, observability, learning and optimization | Reviewers assess evidence. Operators supply observations. Owners decide whether findings change specifications, tests or conventions. |
 
+Follow the [governed factory design](governed-factory.md) from a refund request to independent verification and a reviewed regression. It distinguishes current advisory planning from proposed host execution.
+
 Use [the team adoption guide](team-adoption.md) to connect an existing pipeline and review a change. For instance, a passing test on one revision does not establish the behavior of a different deployed build.
 
 ## How the parts fit together

@@ -4,6 +4,8 @@ This guide defines how to run comparable live host pilots for CoreBase DevFlow. 
 
 ## Compare kit revisions
 
+For saved NVIDIA Tier 1 results, use the [static report comparison](factory-operations.md#compare-nvidia-static-reports-source-kit-only). These are not live trial observations.
+
 Run `python3 tools/evaluate_pilot.py --worksheet devflow_previous devflow` for paired trial forms. Pin each kit revision separately in `method_revision`; keep the target project’s `baseline_revision` identical. Use `project_instructions devflow` to isolate the effect beyond project instructions alone, or `baseline devflow` for the native host comparison. Keep provider settings fixed within each pair. Worksheets and synthetic checks are not live observations.
 
 ## Compare review-only behavior

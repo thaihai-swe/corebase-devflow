@@ -8,7 +8,7 @@ from ..common import load_project_paths, project_file
 from ..context.sources import git_snapshot, redact
 from ..tasks.projections import next_ready_task, parallel_ready
 from ..tasks.store import load as load_task_file
-from .overview import resume_details
+from .overview import factory_summary, resume_details
 from .readiness import advise
 
 
@@ -29,7 +29,8 @@ def _task_summary(data, ready):
     return {'plan_approval': data['plan']['approval'], 'total': len(data['tasks']), **counts}
 
 
-def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False, engineering=False, release=None) -> dict:
+def workspace_status(project: Path | str, work_id: str | None = None, *, resume=False, engineering=False,
+                     release=None, dependencies=False) -> dict:
     """Read-only dashboard summarizing active work items, applicability, task progress, and stale flags."""
     base = Path(project).resolve()
     artifacts_rel = load_project_paths(base)['artifacts_root']
@@ -58,6 +59,8 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
                     raise ValueError('Task ledger work ID mismatch')
                 ready = next_ready_task(data, folder, base, token)
                 task_summary = _task_summary(data, ready)
+                if dependencies:
+                    details['dependencies'] = {t['id']: t['spec']['depends_on'] for t in data['tasks']}
             observations = resume_details(base, folder, wid, data, ready)
             details['recovery'] = observations['recovery']
             details['task_issues'] = observations['task_issues']
@@ -113,6 +116,7 @@ def workspace_status(project: Path | str, work_id: str | None = None, *, resume=
         'artifacts_root': artifacts_rel,
         'work_count': len(items),
         'items': items,
+        **({'factory': factory_summary(items)} if not work_id else {}),
         'approval': 'NOT_EVALUATED',
         'state_mutated': False,
         'next_skill_auto_invoked': False,

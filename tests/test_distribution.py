@@ -146,6 +146,13 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertTrue((project / 'docs/project/project-profile.md').is_file())
                 self.assertFalse((project / 'docs/visualizations').exists())
+                if mode == 'apply':
+                    workflow = [project / '.corebase-devflow/bin/corebase-devflow', 'workflow']
+                    plan = json.loads(self.run_command([*workflow, 'plan', '--intent', 'fix', '--signal', 'localized'], cwd=project))
+                    self.assertEqual(plan['profile'], 'quick')
+                    self.assertFalse(plan['next_skill_auto_invoked'])
+                    proposals = json.loads(self.run_command([*workflow, 'improvements'], cwd=project))
+                    self.assertEqual(proposals['proposals'], [])
 
     @unittest.skipIf(os.name == 'nt', 'POSIX terminal')
     def test_guided_terminal_default(self):

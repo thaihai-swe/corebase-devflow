@@ -75,25 +75,34 @@ def workspace_page(root, snapshot, *, example=False):
     status = workspace_status(root)
     items = sorted(status['items'], key=lambda i: i['continuation_status'] != 'REVIEW_REQUIRED')
     parent = project_file(root, status['artifacts_root'])
-    ledgers = [i['tasks'] for i in items if 'total' in (i['tasks'] or {})]
-    total = sum(t['total'] for t in ledgers)
-    passed = sum(t['verified_passed'] for t in ledgers)
-    review = sum(i['continuation_status'] == 'REVIEW_REQUIRED' for i in items)
-    stats = [('Workspace', len(items), 'Active items'), ('Workspace', f'{passed}/{total}', 'Verified tasks'),
-             ('Workspace', review, 'Need review')]
+    summary = status['factory']
+    tasks = summary['tasks'] or {}
+    verified = f"{tasks['verified_passed']}/{tasks['total']}" if tasks.get('total') else '—'
+    criteria = f"{tasks['mapped_acs_verified']}/{tasks['mapped_acs']}" if tasks.get('mapped_acs') else '—'
+    stats = [('Workspace', len(items), 'Active items'), ('Workspace', verified, 'Verified tasks'),
+             ('Workspace', summary['review_required'], 'Need review')]
+    signals = ''.join(f'<details><summary>{text(key.replace("_", " ").capitalize())} · {len(ids)}</summary>'
+                      f'<div class="info">{", ".join(map(text, ids))}</div></details>'
+                      for key, ids in summary['attention'].items())
     cards = ''.join(map(_work_card, items)) or '<p class="blank">No active work items.</p>'
     content = f'''<section id="Workspace"><div class="intro"><h2>Active work</h2>
 <p>Review flags first. Task counts include readable ledgers only. Expand an item for details.</p></div>
 <div class="layout"><div>{cards}</div><aside>{_work_mix(items)}<div class="panel"><h2>Verification</h2>
-<dl><dt>Readable ledgers</dt><dd>{len(ledgers)} / {len(items)}</dd>
-<dt>Blocked tasks</dt><dd>{sum(t['blocked'] for t in ledgers)}</dd>
-<dt>Stale checks</dt><dd>{sum(t['stale'] for t in ledgers)}</dd></dl>
+<dl><dt>Readable ledgers</dt><dd>{summary['readable_ledgers']} / {len(items)}</dd>
+<dt>Blocked tasks</dt><dd>{tasks.get('blocked', '—')}</dd>
+<dt>Stale tasks</dt><dd>{tasks.get('stale', '—')}</dd>
+<dt>Verified mapped criteria</dt><dd>{criteria}</dd></dl>
+<p>Only ledger-mapped criteria count. A dash means unavailable.</p>
 <a href="#Delivery">Explore delivery →</a></div><div class="panel"><h2>Snapshot</h2>
 <dl><dt>Revision</dt><dd>{text(snapshot['revision'])}</dd><dt>Working tree</dt><dd>{text(snapshot['working_tree'])}</dd></dl>
 <p>Approval not evaluated.</p></div></aside></div></section>
+<section id="Attention"><div class="intro"><h2>Where work needs attention</h2>
+<p>Expand a signal for work IDs. An item can appear more than once. Consult the work record before acting.</p></div>
+{signals or '<p class="blank">No signals recorded.</p>'}
+<p>First-pass acceptance, review duration, rework rate and escaped defects are not measured by this snapshot.</p></section>
 <section id="Delivery"><div class="intro"><h2>Delivery</h2>
 <p>Plan references and pre-release checks only. No evidence verification or release authorization.</p></div>
 <div class="delivery"><div><h3>Milestones</h3>{_delivery(root, parent, 'milestones', items)}</div>
 <div><h3>Releases</h3>{_delivery(root, parent, 'releases', items)}</div></div></section>'''
-    return page('Workspace', 'Engineering dashboard', 'Engineering overview', ('Workspace', 'Delivery'),
+    return page('Workspace', 'Engineering dashboard', 'Engineering overview', ('Workspace', 'Attention', 'Delivery'),
                 stats, content, '<span class="tag warn">Sample data</span>' if example else '')

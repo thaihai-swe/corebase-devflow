@@ -30,6 +30,8 @@ bash /absolute/path/to/corebase-devflow/install.sh --target /path/to/project
 
 In a terminal, choose the operation, host and documents by number. Review before confirming. For scripts, use `--non-interactive`.
 
+- [How a governed AI software factory works](docs/guides/governed-factory.md) — follow a refund request through planning, independent verification and a reviewed improvement.
+- [Inspect factory operations](docs/guides/factory-operations.md) — locate stale evidence, review improvement candidates and preview activities without invoking a skill.
 - [Choose the smallest safe workflow](docs/guides/adaptive-work.md) — start with one intent, resume interrupted work and protect existing projects.
 - [What makes DevFlow different?](docs/guides/what-makes-devflow-different.md) — specification-driven development and how to measure its value.
 - [AI software factory architecture](docs/guides/architecture-overview.md#ai-software-factory-architecture) — what DevFlow owns and what stays with your team, host and delivery tools.

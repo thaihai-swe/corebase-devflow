@@ -94,7 +94,8 @@ New capabilities must have a user need, an accountable contract and measurable a
 |---|---|---|
 | 16 focused, manually invoked skills | `skills/devflow-*/SKILL.md`, procedure, checklist, template and explicit-only Claude/Codex policy assets | Host/model adherence is not proven by offline checks |
 | Structured skill contracts | 16 `references/contract.json` files, shared schema, required/conditional/optional inputs, stage-owned outputs and manual handoff rules | Conditional applicability requires project judgment |
-| Scope-adaptive software workflows | Feature, milestone, brownfield, bug fix, decision/change, verification | No automatic phase transition |
+| Scope-adaptive software workflows | Feature, milestone, brownfield, bug fix, decision/change, verification and [advisory activity plans](../guides/factory-operations.md#plan-without-starting-work) | [No automatic phase transition](factory-execution.md) |
+| [Factory snapshot](../guides/factory-operations.md) | Group active work by review signal and summarize fresh ledger evidence (DF-ART-02) | Not a measure of acceptance, elapsed time or production behavior |
 | Engineering traceability and handoffs | Stable IDs, source refs, stage-owned artifacts, optional inline continuity, evidence state and suggestion-only handoffs | Structural checks cannot prove meaning or authorization |
 | Project context and durable knowledge | Progressive context profiles, source-backed standards and domain indexes, scoped code exemplars, source provenance and compact resumption | Context correctness remains subject to source review; no hosted memory or model-level enforcement |
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |

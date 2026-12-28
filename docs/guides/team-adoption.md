@@ -77,6 +77,8 @@ For a [measured pilot](live-pilot-evaluation.md), compare total AI, execution, r
 
 ## Assess factory readiness
 
+Start with the [factory snapshot](factory-operations.md) to locate missing inputs, pending reviews and stale evidence before selecting a change.
+
 Choose one real change and ask someone outside the implementation to follow it without relying on chat history. Record the source and revision for each answer in the existing review. Mark gaps unknown rather than assigning a maturity score.
 
 | Plane | Evidence to inspect |

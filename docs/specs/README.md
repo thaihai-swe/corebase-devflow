@@ -5,6 +5,7 @@ Use the [repository layout & glossary](../reference/repository-layout.md) to loc
 | Area | Entry point |
 |---|---|
 | Product intent and required behavior | [Product & requirements specification](product-and-requirements.md) and [traceability matrix](requirements-traceability.json) |
+| Governed factory design and execution limits | [Design walkthrough](../guides/governed-factory.md), [Factory operations](../guides/factory-operations.md), [workspace traceability](engineering-traceability.md) and [execution boundary](factory-execution.md) |
 | Handoff formats, freshness and benchmarks | [Handoff optimization](handoff-optimization.md) |
 | Harness and host boundaries | [Architecture specification](architecture.md) |
 | Skill definitions, workflow, context, installation & validation design | [System design specification](system-design.md) and [shared task protocol](../../shared/policies/task-workflow.md) |

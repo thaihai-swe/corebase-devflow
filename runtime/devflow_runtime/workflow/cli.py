@@ -1,4 +1,4 @@
-"""Workflow CLI: route, delta-preview, init-work, next, close-check, archive-check, set-omission, set-delta."""
+"""Inspect work, propose manual activities and manage explicit workflow records."""
 from __future__ import annotations
 
 import argparse
@@ -13,8 +13,8 @@ from .readiness import next_step
 from .status import continuation_prompt, resume, workspace_status
 from .workspace import WORK_TYPES, init_work, resolve_work, set_delta, set_omission
 from .living_specs import apply_delta, preview as delta_preview
-from .router import INTENTS, RISKS, SIGNALS, route
-from .overview import inventory
+from .router import INTENTS, RISKS, SIGNALS, plan, route
+from .overview import improvements, inventory
 
 
 RESUME_LIMIT = 8192
@@ -50,7 +50,7 @@ def _parse_args(argv):
     parser.set_defaults(engineering=False, prompt=False)
     operations = parser.add_subparsers(dest='operation', required=True)
     for name in ('baseline', 'inventory', 'resume', 'route', 'delta-preview', 'apply-delta', 'init-work',
-                 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status'):
+                 'next', 'close-check', 'archive-check', 'archive', 'set-omission', 'set-delta', 'status', 'improvements', 'plan'):
         cmd = operations.add_parser(name, allow_abbrev=False)
         cmd.add_argument('--project', default='.')
         cmd.add_argument('--human', action='store_true')
@@ -64,7 +64,7 @@ def _parse_args(argv):
             cmd.add_argument('--expected-target')
         if name in ('apply-delta', 'archive'):
             cmd.add_argument('--actor')
-        if name == 'route':
+        if name in ('route', 'plan'):
             cmd.add_argument('--intent', choices=tuple(INTENTS))
             cmd.add_argument('--signal', action='append', default=[], choices=tuple(SIGNALS))
             cmd.add_argument('--risk', action='append', default=[], choices=tuple(RISKS))
@@ -95,6 +95,8 @@ def _parse_args(argv):
 
 def _execute(args) -> dict:
     op = args.operation
+    if op in ('plan', 'improvements') and args.work_id == '':
+        raise ValueError('Expected a nonempty work ID')
     if args.engineering and not args.work_id:
         raise ValueError('--engineering requires status or close-check --work-id ID')
     if op == 'status' and args.release is not None and (not args.engineering or not args.release):
@@ -106,6 +108,10 @@ def _execute(args) -> dict:
                        project=args.project, work_id=args.work_id)
     elif op == 'inventory':
         result = inventory(args.project, args.module)
+    elif op == 'plan':
+        result = plan(args.project, args.work_id, args.intent, args.signal, args.risk)
+    elif op == 'improvements':
+        result = improvements(workspace_status(args.project, args.work_id))
     elif op == 'status':
         result = workspace_status(args.project, args.work_id, engineering=args.engineering, release=args.release)
     elif op == 'init-work':
@@ -228,16 +234,19 @@ def _render(args, result: dict) -> str:
         lines = [f'# workflow-status | active={result["work_count"]}',
                  'No action taken. Approval has not been checked.']
         if op == 'status' and not args.work_id and result['work_count']:
-            items = result['items']
-            review = sum(item['continuation_status'] == 'REVIEW_REQUIRED' for item in items)
-            stale = sum(len(item['stale_tasks']) for item in items)
-            ledgers = [item['tasks'] for item in items if 'total' in (item['tasks'] or {})]
-            lines.append(f'Work needing review: {review}/{len(items)} | Stale tasks: {stale} | '
-                         f'Readable ledgers: {len(ledgers)}/{len(items)}')
-            if ledgers:
-                verified = sum(t['verified_passed'] for t in ledgers)
-                total = sum(t['total'] for t in ledgers)
-                lines.append(f'Verified tasks in readable ledgers: {verified}/{total}')
+            summary = result['factory']
+            tasks = summary['tasks']
+            count = summary['active']
+            stale = tasks['stale'] if tasks else 0
+            lines.append(f"Work needing review: {summary['review_required']}/{count} | Stale tasks: {stale} | "
+                         f"Readable ledgers: {summary['readable_ledgers']}/{count}")
+            if tasks:
+                lines.append(f"Verified tasks in readable ledgers: {tasks['verified_passed']}/{tasks['total']}")
+                if tasks['mapped_acs']:
+                    lines.append(f"Verified ledger-mapped criteria: {tasks['mapped_acs_verified']}/{tasks['mapped_acs']}")
+            if summary['attention']:
+                lines.append('Attention (items, overlapping): ' + ' '.join(
+                    f'{key}={len(ids)}' for key, ids in summary['attention'].items()))
         items = result.get('items', [])
         dashboard = op == 'status' and not args.work_id
         if dashboard:

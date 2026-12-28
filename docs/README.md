@@ -16,7 +16,7 @@
 | Define a change | [Write a request](guides/writing-effective-inputs.md) · [Specification](guides/specification-driven-development.md) · [Decide what applies](guides/adaptive-work.md) |
 | Implement and check | [Execution](guides/reliable-execution.md) · [Verification](guides/engineering-assurance.md) · [Recovery](guides/session-management.md) |
 | Find an example | [Engineering cookbook](examples/README.md) · [Playbook](guides/workflows.md) · [Workshop](guides/workshop.md) |
-| Introduce DevFlow to a team | [Onboarding](guides/onboarding.md) · [Build an AI software factory](guides/team-adoption.md) |
+| Introduce DevFlow to a team | [Onboarding](guides/onboarding.md) · [Build an AI software factory](guides/team-adoption.md) · [Governed factory design](guides/governed-factory.md) · [Factory operations](guides/factory-operations.md) |
 | Evaluate results | [Comparison](guides/what-makes-devflow-different.md) · [Pilot scenarios](specs/reference-evaluation.md) · [Live pilot](guides/live-pilot-evaluation.md) |
 
 Kit documentation is not installed into adopter projects.
