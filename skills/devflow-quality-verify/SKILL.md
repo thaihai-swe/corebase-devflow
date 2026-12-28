@@ -1,10 +1,29 @@
 ---
 name: devflow-quality-verify
-description: Verify work-item acceptance against observed evidence.
+description: Use when explicitly asked to independently verify work acceptance.
+metadata:
+  author: CoreBase DevFlow maintainers
+  tags: [verification, evidence]
 ---
 
 # devflow-quality-verify
 
-- **Owns:** `artifacts/work/{work-id-and-name}/verification-report.md`, `artifacts/work/{work-id-and-name}/implementation-tasks.json` · **Avoid:** Do not grant release approval, claim unrun checks passed or modify implementation as part of verification.
-- **Entry:** Include `--task-id` for a selected ledger task on the first call. Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify`. Follow `.corebase-devflow/shared/policies/core-protocol.md`.
-- **Steps & output:** Follow `references/procedure.md` using `templates/verification-report.md`.
+## Purpose
+Assess specification and engineering in `artifacts/work/{work-id-and-name}/verification-report.md`.
+
+## Prerequisites
+Acceptance criteria, implemented change and evidence for claimed results.
+
+## Instructions
+1. Follow `.corebase-devflow/shared/policies/core-protocol.md`.
+2. Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify` with `--check`. For a ledger task, include `--task-id TASK_ID` on this first call.
+3. Follow `references/procedure.md`. Write the report first (template: `templates/verification-report.md`). If `artifacts/work/{work-id-and-name}/implementation-tasks.json` exists, update only its verification fields.
+
+## Limitations
+No code changes, self-review, inferred passes or release approval.
+
+## Examples
+“Verify retries.” Check duplicate writes as well as the response.
+
+## Troubleshooting
+If revision validation fails, request evidence for the reviewed snapshot.

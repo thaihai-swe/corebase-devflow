@@ -2,31 +2,30 @@
 
 ## Required context and entry
 
-Entry: `--check`; with ledger add `--task-id T001` (if unknown: `task list --work-id ID --verification-pending`). Otherwise bind code and evidence. Challenge each AC independently: check negative cases, retries, rollback and side effects, including zero-value writes.
+Unknown task: `task list --work-id ID --verification-pending`. Without ledger bind code and evidence. Challenge each AC independently: negatives, retries, rollback and side effects including zero-value writes.
 
 ## Work method
 
-1. Use `workflow status --work-id ID --engineering` to identify gaps, not as independent evidence.
-   **Fresh-context bias guard:** Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` → `Scope review`. Pin base and snapshot (digest dirty files); reconcile actual vs claimed changes.
-2. **Axis 1 — Specification:** Check accepted requirements against intent and constraints. Link ACs to test IDs and observed evidence paths; detail discrepancies, not copied logs.
-3. **Axis 2 — Risk-First Review:** Order: security/auth/data → constitution (`docs/engineering/conventions.md`) → edge/errors → gate-weakening/Chesterton's Fence → `quality evaluate`/`impact analyze` → style. Tag `BLOCKER|MAJOR|NIT`. Treat separately authorized external findings as advisory. Cite original evidence; never substitute a summary for checks.
-4. For both axes, match commands, exits, logs and revisions to the snapshot. Predict a defect before reading tests; test a real boundary and negative control. Flag surviving defects or missing evidence.
+1. `workflow status --work-id ID --engineering` shows gaps, not independent evidence.
+   Use a fresh authorized session, contract and diff, not author conclusions. Apply `.corebase-devflow/shared/policies/task-workflow.md` → `Scope review`. Pin base and snapshot (digest dirty files); reconcile actual vs claimed changes.
+2. **Axis 1 — Specification:** Check accepted requirements against intent and constraints. Map ACs to tests and evidence paths; report discrepancies without copying logs.
+3. **Axis 2 — Engineering:** Review security/auth/data, `docs/engineering/conventions.md`, edge cases/errors, weakened gates and removed safeguards, `quality evaluate`/`impact analyze`, then style. Tag `BLOCKER|MAJOR|NIT`. Separately authorized external findings are advisory. Cite original evidence, not summaries.
+4. Both axes: match commands, exits, logs and revisions to snapshot. Predict a defect before reading tests. Probe a real boundary and negative control; flag surviving defects and gaps.
 5. Classify every check as `PASS | FAIL | BLOCKED | NOT_RUN | DEFERRED | WAIVED` (missing waiver is never `PASS`).
 6. Write `verification-report.md` first (`task-workflow.md` → `Verification report contract` for row and revision rules). Distinct evaluator: `task authorize --work-id ID --skill devflow-quality-verify --task-id T001 --actor NAME --note TEXT`, then `task verify T001 --work-id ID --from-report --result RESULT --evidence evidence/CHECK.log --expected DIGEST --authorization FILE`.
 7. Leave human approval `NOT_APPROVED`; report SRS delta conflicts to the governing owner.
 
 ## Decision rules and boundaries
 
-- Never edit code, self-verify, grant approval, infer PASS from source or reuse stale evidence. Write the report before updating the ledger.
-- Example: `TEST-001 PASS (python3 -m unittest, exit 0, rev a1b2c3, evidence/t001.log); TEST-002 NOT_RUN -> Verdict: BLOCKED.`
+- Never grant approval, reuse stale evidence or infer `PASS` from source alone. Write the report before updating the ledger.
 
 ## Output and handoff
 
-Write `artifacts/work/{work-id-and-name}/verification-report.md`. No ledger: embed reviewed `workflow baseline --work-id ID --implementation PATH` block. Handoff: axes, AC gaps. `context handoff --create --validate --work-id ID --skill devflow-quality-verify`.
+No ledger: embed reviewed `workflow baseline --work-id ID --implementation PATH` block. Handoff: axes, AC gaps. `context handoff --create --validate --work-id ID --skill devflow-quality-verify`.
 
 ## Acceptance checklist
 
-- [ ] Axis 1 (spec) and Axis 2 (engineering) assessed separately with observed evidence.
+- [ ] Separate evidence for both axes.
 - [ ] Every `PASS` cites cmd, exit code, UTC time, env, rev, and evidence path.
-- [ ] Report written before `task verify --from-report`; distinct evaluator; stale/missing never `PASS`.
+- [ ] Report before `task verify --from-report`; distinct evaluator; stale/missing never `PASS`.
 - [ ] Approval stays `NOT_APPROVED`.
