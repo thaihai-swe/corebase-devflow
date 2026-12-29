@@ -1,4 +1,4 @@
-# devflow-planning-milestone — engineering procedure
+# devflow-planning-milestone
 
 ## Required context and entry
 

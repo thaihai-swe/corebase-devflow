@@ -1,4 +1,4 @@
-# devflow-architecture-design — engineering procedure
+# devflow-architecture-design
 
 ## Required context and entry
 

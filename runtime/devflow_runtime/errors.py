@@ -9,7 +9,6 @@ from pathlib import Path
 # Exit codes: 0=OK, 1=ERROR, 2=CLI_USAGE (argparse), 3=REVIEW_REQUIRED/PARTIAL/BLOCKED
 EXIT_OK = 0
 EXIT_ERROR = 1
-EXIT_USAGE = 2
 EXIT_REVIEW = 3
 
 # 3-tier finding severities

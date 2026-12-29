@@ -1,29 +1,18 @@
 ---
 name: devflow-quality-verify
-description: Use when explicitly asked to independently verify work acceptance.
-metadata:
-  author: CoreBase DevFlow maintainers
-  tags: [verification, evidence]
+description: On explicit request, independently verify work acceptance.
 ---
 
-# devflow-quality-verify
-
-## Purpose
 Assess specification and engineering in `artifacts/work/{work-id-and-name}/verification-report.md`.
 
-## Prerequisites
-Acceptance criteria, change and evidence. Code review requires OCR JSON delegation and Git >= 2.41.
+**Requires:** Acceptance criteria, change and evidence. Code review requires OCR JSON delegation and Git >= 2.41.
 
-## Instructions
 1. Follow `.corebase-devflow/shared/policies/core-protocol.md`.
 2. Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify` with `--check`. For a ledger task, include `--task-id TASK_ID` on this first call.
 3. Follow `references/procedure.md`. Use `templates/verification-report.md` first. In an existing `implementation-tasks.json`, update only verification fields.
 
-## Limitations
-No code changes, self-review, inferred passes or release approval.
+**Limits:** No code changes, self-review, inferred passes or release approval.
 
-## Examples
-“Verify retries.” Check duplicate writes as well as the response.
+**Example:** “Verify retries.” Check duplicate writes as well as the response.
 
-## Troubleshooting
-If revision validation fails, request evidence for the reviewed snapshot.
+**Recovery:** If revision validation fails, request evidence for the reviewed snapshot.

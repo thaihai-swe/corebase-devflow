@@ -1,4 +1,4 @@
-# devflow-development-tasks — engineering procedure
+# devflow-development-tasks
 
 ## Required context and entry
 

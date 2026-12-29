@@ -220,6 +220,10 @@ def render_slim(result: dict, short_hash: bool = True) -> str:
                 lines.append(f'{entry[0]}: {entry[1]}')
         if snippet is not result and snippet.get('continuation'):
             lines.append('# continuation=' + json.dumps(snippet['continuation'], separators=(',', ':'), ensure_ascii=False))
+    elif result.get('schema') == 'devflow-context-continuation':
+        # Status, work, blockers and continuation already have slim fields.
+        lines.append('# truncated=true | next_skill_auto_invoked=false' +
+                     (f' | task_id={result["task_id"]}' if result.get('task_id') else ''))
     else:
         lines.append(json.dumps(prune_empty(result), ensure_ascii=False, separators=(',', ':')))
     continuation = result.get('continuation') or (result.get('retrieval') or {}).get('continuation')
@@ -243,33 +247,24 @@ def present(result: dict, maximum: int = 65_536, human: bool = False, *,
                   'handoff --resume or use --create --no-write --validate with a larger max_response_bytes')
     else:
         action = 'Narrow selected sources/task or increase max_response_bytes'
-    if fmt == 'slim':
-        rendered = render_slim(result, short_hash=short_hash)
-        if len(rendered.encode('utf-8')) > maximum:
-            result = {
-                'schema': 'devflow-context-continuation', 'status': 'PARTIAL',
-                'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
-                'truncated': True, 'mandatory_context_complete': False,
-                'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
-                'continuation': {'action': action,
-                                 'max_response_bytes': maximum},
-                'next_skill_auto_invoked': False,
-            }
-            rendered = render_slim(result, short_hash=short_hash)
-        return result, rendered
-    result = prune_empty(result)
-    encode = lambda value: json.dumps(value, ensure_ascii=False, indent=2 if human else None,
-                                       separators=None if human else (',', ':'))
+
+    def encode(value):
+        if fmt == 'slim':
+            return render_slim(value, short_hash=short_hash)
+        return json.dumps(value, ensure_ascii=False, indent=2 if human else None,
+                          separators=None if human else (',', ':'))
+
+    if fmt == 'json':
+        result = prune_empty(result)
     rendered = encode(result)
-    if len(rendered.encode('utf-8')) > maximum:
-        result = {
-            'schema': 'devflow-context-continuation', 'status': 'PARTIAL',
-            'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
-            'truncated': True, 'mandatory_context_complete': False,
-            'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
-            'continuation': {'action': action,
-                             'max_response_bytes': maximum},
-            'next_skill_auto_invoked': False,
-        }
-        rendered = encode(result)
-    return result, rendered
+    if len(rendered.encode('utf-8')) <= maximum:
+        return result, rendered
+    partial = {
+        'schema': 'devflow-context-continuation', 'status': 'PARTIAL',
+        'work_id': result.get('work_id'), 'task_id': result.get('task_id'),
+        'truncated': True, 'mandatory_context_complete': False,
+        'blockers': ['Response limit exceeded; no completeness claim is valid for this response'],
+        'continuation': {'action': action, 'max_response_bytes': maximum},
+        'next_skill_auto_invoked': False,
+    }
+    return partial, encode(partial)

@@ -9,7 +9,6 @@ import tempfile
 import time
 from pathlib import Path
 
-from .commands import CommandCapture, bounded_command
 from .limits import MAX_JSON_INPUT_BYTES, MAX_PATH_DEPTH, MAX_PATH_LEN
 
 IDENTIFIER = r'[A-Za-z0-9][A-Za-z0-9_.-]{0,100}'

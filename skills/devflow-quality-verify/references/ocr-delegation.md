@@ -55,10 +55,10 @@ For workspace scope, bind HEAD and content digests of reviewed files, relevant c
 
 Apply each rule group and DevFlow's engineering invariants to every entry, even after finding a serious defect. Mark each `(path, status)` as `reviewed` or `skipped`; every skip needs a concrete reason and blocks complete engineering review unless the governing process supplies an explicit waiver. Record excluded entries separately and reconcile exclusions against mandatory scope.
 
-In the verification report's OCR section record:
+In the report, set `Review status: COMPLETE` only after review. Record any authorized exception as an `OCR` check in the waiver table with scope, reason, authority and revisit condition. For docs only, use `Review status: NOT_APPLICABLE` and `Applicability and rationale: NOT_APPLICABLE: <reason>`. Otherwise record:
 
 - Mode `delegation`, comparison, executable/version, repository, base/target or commit, workspace digests, rule/config identity, reviewer session, commands/exits/times and original evidence paths.
-- `total_files` = number of previewed **reviewable entries** (not OCR's total including excluded entries); `reviewed_files`; `skipped_files`; `coverage_rate` = `reviewed_files / total_files * 100`. With zero entries use `N/A`, not 100% or automatic PASS. Require `total_files = reviewed_files + skipped_files`.
+- `total_files` = number of previewed **reviewable entries** (not OCR's total including excluded entries); `reviewed_files`; `skipped_files`; `coverage_rate` = `reviewed_files / total_files * 100`. Round to two decimal places. With zero entries use `N/A`, not 100% or automatic PASS. Require `total_files = reviewed_files + skipped_files`.
 - The complete entry checklist, rule-group references and skipped reasons; excluded entries and reasons separately.
 - Findings with `path`, `content`, optional new-file `start_line`/`end_line`, category and OCR severity (`critical`, `high`, `medium`, `low`). Retain severity and separately map the disposition to DevFlow `BLOCKER|MAJOR|NIT` with rationale. Do not invent new-side line numbers for removed code. Report critical/high findings, contextual medium issues and only valuable low issues; investigate likely false positives.
 - Material behavior changes with affected callers/workflows, before/after behavior and evidence even if intentional and defect-free. Keep these distinct from defects and coverage.

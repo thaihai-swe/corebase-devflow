@@ -375,9 +375,9 @@
     {
       "requirement_id": "DF-REV-01",
       "owner_skill": "devflow-quality-verify",
-      "verification": "tests/test_ocr_setup.py: test_delegation_procedure_is_installed_for_all_supported_hosts; independent live-host OCR delegation review",
+      "verification": "tests/test_ocr_setup.py: test_delegation_procedure_is_installed_for_all_supported_hosts; tests/test_engineering_integrity.py: test_ocr_coverage_reconciliation, test_incomplete_ocr_blocks_lightweight_pass; independent live-host OCR delegation review",
       "verification_kind": "offline-proxy",
-      "limitations": "Installed instruction/template checks do not enforce host compliance or establish semantic coverage, independence, live upstream compatibility or acceptance. Live-host review is NOT_RUN."
+      "limitations": "Passing reports with an OCR section are checked for internal consistency only. Legacy reports without the section remain readable. This does not establish preview completeness, waiver authority, independence, live compatibility or acceptance. Live-host review is NOT_RUN."
     }
   ]
 }

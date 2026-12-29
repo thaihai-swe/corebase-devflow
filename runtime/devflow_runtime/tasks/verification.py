@@ -21,6 +21,70 @@ def passing_assessment(text):
     return True
 
 
+def ocr_coverage_issue(text: str) -> str:
+    """Reconcile declared coverage only. This cannot attest to the upstream preview or reviewer."""
+    sections = re.split(r'^###[ \t]+OCR delegation review[ \t]*$', text, flags=re.M | re.I)
+    if len(sections) == 1:  # Legacy reports do not carry this section.
+        return ''
+    if len(sections) != 2:
+        return 'Expected one OCR delegation review section'
+    section = re.split(r'^#{1,3}[ \t]', sections[1], maxsplit=1, flags=re.M)[0]
+    statuses = re.findall(r'^-[ \t]+Review status:[ \t]*(.*)$', section, re.M | re.I)
+    status = statuses[0].strip().upper() if len(statuses) == 1 else ''
+    if status == 'NOT_APPLICABLE':
+        reason = re.search(r'^- Applicability and rationale:[ \t]*NOT_APPLICABLE\b(.*)$', section, re.M | re.I)
+        if not reason or reason[1].strip(' :—-').upper() in ('', 'UNKNOWN', 'N/A'):
+            return 'Justify the documentation-only OCR exemption'
+        return ''
+    if status not in ('PASS', 'COMPLETE', 'COMPLETED'):
+        return 'Passing verification requires completed OCR review or a justified documentation-only exemption'
+
+    # Only the preview checklist counts. Exclusions and findings are separate tables.
+    missing = ('', 'UNKNOWN', 'N/A', '—', '-')
+    seen = set()
+    reviewed = 0
+    checklist = False
+    for row in report_rows(section):
+        if row[:2] == ['Path', 'Preview status']:
+            checklist = True
+            continue
+        if row[:2] in (['Excluded path', 'Preview status'], ['Path / new-side lines', 'Finding / category']):
+            checklist = False
+        if not checklist or all(re.fullmatch(r':?-{3,}:?', cell) for cell in row):
+            continue
+        # report_rows trims a trailing empty skip reason on reviewed entries.
+        if len(row) == 4:
+            row.append('')
+        if len(row) != 5 or not row[0] or any(value.upper() in missing for value in row[1:3]):
+            return 'Every OCR entry needs a path, preview status and rule group'
+        key = tuple(row[:2])
+        if key in seen:
+            return 'Duplicate OCR (path, status) entry'
+        seen.add(key)
+        if row[3].lower() == 'reviewed':
+            reviewed += 1
+        elif row[3].lower() != 'skipped' or row[4].upper() in missing:
+            return 'Mark each OCR entry reviewed or skipped with a reason'
+
+    total = len(seen)
+    if reviewed < total and not any(
+        len(row) == 4 and 'OCR' in row[0].upper() and row[3].upper() == 'WAIVED'
+        and all(cell.upper() not in missing for cell in row[1:3]) for row in report_rows(text)
+    ):
+        return 'Skipped OCR entries require a recorded OCR waiver with reason and authority'
+    for field, count in [('total_files', total), ('reviewed_files', reviewed), ('skipped_files', total - reviewed)]:
+        values = re.findall(r'\b' + field + r':[ \t]*([^|\n]*)', section)
+        if len(values) != 1 or values[0].strip() != str(count):
+            return f'OCR {field} must match the checklist ({count})'
+    rates = re.findall(r'\bcoverage_rate:[ \t]*([^|\n]*)', section)
+    rate = rates[0].strip() if len(rates) == 1 else ''
+    if total == 0:
+        return '' if rate == 'N/A' else 'OCR coverage_rate must be N/A for zero entries'
+    if not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]+)?%?', rate) or abs(float(rate.rstrip('%')) - 100 * reviewed / total) > 0.005:
+        return 'OCR coverage_rate must equal reviewed_files / total_files as a percentage'
+    return ''
+
+
 def report_outcomes(text: str, work_id: str, task: dict, result: str, evidence_paths: set[str]) -> dict:
     from ..validators.artifacts import AC, TEST_ID, frontmatter
 
@@ -70,7 +134,7 @@ def report_outcomes(text: str, work_id: str, task: dict, result: str, evidence_p
 
 
 def from_report(data, task, work, actor, result, paths, findings):
-    from .lifecycle import file_digest, read_evidence
+    from .evidence import file_digest, read_evidence
     from .store import digest
 
     if not result:

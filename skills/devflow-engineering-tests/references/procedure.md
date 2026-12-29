@@ -1,4 +1,4 @@
-# devflow-engineering-tests — engineering procedure
+# devflow-engineering-tests
 
 ## Required context and entry
 

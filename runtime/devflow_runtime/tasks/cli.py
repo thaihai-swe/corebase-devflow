@@ -11,14 +11,14 @@ from ..workflow.workspace import resolve_task_file, resolve_work
 from ..common import bounded_read
 from ..errors import EXIT_ERROR, EXIT_OK, EXIT_REVIEW, DevFlowError, classify_error, log_telemetry
 from ..limits import MAX_TASK_BYTES
+from .execution import run_check_command
+from .freshness import freshness_details
 from .lifecycle import (
     VERIFY,
     execution_update,
-    freshness_details,
     invalidate,
     revise,
     require_dependencies,
-    run_check_command,
     selected,
     verify,
 )

@@ -1,4 +1,4 @@
-# devflow-development-implement — engineering procedure
+# devflow-development-implement
 
 ## Required context and entry
 

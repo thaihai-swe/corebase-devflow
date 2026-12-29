@@ -20,16 +20,24 @@ DOMAINS = {'product_requirements': 15, 'architecture': 20, 'skill_contracts': 20
            'workflow_design': 15, 'verification_security': 20, 'documentation': 10}
 
 
+def requirement_coverage(baseline: str, mapping: list[dict]) -> tuple[int, int, bool]:
+    # The acceptance map cites requirement IDs again without a priority.
+    ids = re.findall(r'^\| (DF-[A-Z]+-\d+) \| (?:MUST|SHOULD|MAY) \|', baseline, re.M)
+    defined = set(ids)
+    mapped = {row['requirement_id'] for row in mapping}
+    complete = bool(ids) and len(ids) == len(defined) == len(mapping) and defined == mapped
+    return len(defined), len(defined & mapped), complete
+
+
 def assess(root: Path | str) -> dict:
     root = Path(root)
     mapping = json.loads((root / 'docs/specs/requirements-traceability.json').read_text(encoding='utf-8'))['requirements']
     baseline = (root / 'docs/specs/product-and-requirements.md').read_text(encoding='utf-8')
-    defined = set(re.findall(r'^\| (DF-[A-Z]+-\d+) \|', baseline, re.M))
-    actual = [r['requirement_id'] for r in mapping]
+    defined, mapped, complete = requirement_coverage(baseline, mapping)
     skills = sorted((root / 'skills').glob('*/SKILL.md'))
     from devflow_runtime.validators.contracts import check_package
     issues = check_package(root)
-    if len(actual) != len(set(actual)) or set(actual) != defined:
+    if not complete:
         issues.append('Requirement mappings are duplicated, missing or orphaned')
     if len(skills) != 16:
         issues.append('Expected 16 skill contracts')
@@ -80,7 +88,7 @@ def assess(root: Path | str) -> dict:
         issues.append('Unexpected/missing documentation domains: ' + repr(sorted(unsupported | missing)))
     return {
         'schema': 'devflow-offline-assessment', 'scope': 'internal-offline-only',
-        'requirements_defined': len(defined), 'requirements_mapped': len(set(actual) & defined),
+        'requirements_defined': defined, 'requirements_mapped': mapped,
         'skill_contracts': len(skills), 'dimensions': DOMAINS, 'findings': issues,
         'structural_status': 'PASS' if not issues else 'FAIL',
         'quality_gate': 'PASS' if not issues else 'FAIL',

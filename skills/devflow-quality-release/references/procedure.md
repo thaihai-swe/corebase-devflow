@@ -1,4 +1,4 @@
-# devflow-quality-release — engineering procedure
+# devflow-quality-release
 
 ## Required context and entry
 

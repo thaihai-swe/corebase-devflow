@@ -10,9 +10,9 @@ import uuid
 from pathlib import Path
 
 from .workflow.workspace import resolve_task_file
+from .commands import bounded_command
 from .common import (
     atomic_write,
-    bounded_command,
     bounded_json,
     execution_result,
     json_object,

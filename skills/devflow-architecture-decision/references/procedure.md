@@ -1,4 +1,4 @@
-# devflow-architecture-decision — engineering procedure
+# devflow-architecture-decision
 
 ## Required context and entry
 

@@ -64,6 +64,44 @@ Done
         self.assertEqual(next_step(self.base, self.wid)['delivery_status'], 'VERIFICATION_BLOCKED')
         self.assertEqual(resume(self.base, self.wid)['status'], 'REVIEW_REQUIRED')
 
+    def test_ocr_coverage_reconciliation(self):
+        from devflow_runtime.validators.artifacts import check_work_artifacts
+        original = self.report.read_text()
+        template = (ROOT / 'skills/devflow-quality-verify/templates/verification-report.md').read_text()
+        heading = '### OCR delegation review'
+        section = heading + template.split(heading)[1].split('## Independent assessment')[0]
+        section = section.replace('UNKNOWN (code changes require delegation)', 'Required: app.py')
+        section = section.replace('Review status: NOT_RUN', 'Review status: PASS')
+        summary = 'total_files: 2 | reviewed_files: 2 | skipped_files: 0 | coverage_rate: 100%'
+        section = section.replace('total_files: UNKNOWN | reviewed_files: UNKNOWN | skipped_files: UNKNOWN | coverage_rate: UNKNOWN', summary)
+        rows = '| app.py | deleted | group-1 | reviewed | — |\n| app.py | untracked | group-1 | reviewed | — |'
+        section = section.replace('|---|---|---|---|---|', '|---|---|---|---|---|\n' + rows, 1)
+
+        def issues(content):
+            self.report.write_text(original.replace('## Independent assessment', content + '\n## Independent assessment'))
+            return [f for f in check_work_artifacts(self.base, self.wid) if f['code'] == 'OCR_COVERAGE']
+
+        self.assertFalse(issues(section))  # Same path, different preview statuses.
+        empty = section.replace(rows, '').replace(summary, 'total_files: 0 | reviewed_files: 0 | skipped_files: 0 | coverage_rate: N/A')
+        self.assertFalse(issues(empty))
+        self.assertFalse(issues(section.replace('reviewed | — |', 'reviewed | |')))
+        skipped = section.replace('reviewed | —', 'skipped | exception', 1).replace(
+            summary, 'total_files: 2 | reviewed_files: 1 | skipped_files: 1 | coverage_rate: 50%')
+        self.assertTrue(issues(skipped))
+        self.assertFalse(issues('| OCR app.py deleted | exception | reviewer | WAIVED |\n' + skipped))
+        self.assertFalse(issues(heading + '\n- Applicability and rationale: NOT_APPLICABLE: README only\n- Review status: NOT_APPLICABLE'))
+        for bad in (empty.replace('N/A', '100%'), section.replace('untracked', 'deleted'),
+                    section.replace('group-1', 'UNKNOWN'), section.replace('total_files: 2', 'total_files: 1'),
+                    section.replace('100%', '50%'), section.replace('reviewed | —', 'skipped | —'),
+                    section.replace('status: PASS', 'status: BLOCKED'), section.replace(summary, ''), section + section):
+            with self.subTest(review=bad[:120]):
+                self.assertTrue(issues(bad))
+
+    def test_incomplete_ocr_blocks_lightweight_pass(self):
+        block = preview(self.base, self.wid, ['app.py'])['block']
+        self.report.write_text(self.report.read_text() + '### OCR delegation review\n- Review status: NOT_RUN\n' + block)
+        self.blocked()
+
     def test_legacy_and_independent_drift(self):
         self.blocked()
         block = preview(self.base, self.wid, ['app.py'])['block']

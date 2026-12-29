@@ -1,19 +1,19 @@
-# devflow-engineering-specify — engineering procedure
+# devflow-engineering-specify
 
 ## Required context and entry
 
-New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Trace callers, consumers and tests. Assess impact from evidence.
+New: `workflow init-work --type FEAT|BUG|EN --slug NAME` (incident: `--from-incident PATH`). Trace impact through callers, consumers and tests.
 
 ## Work method
 
-1. Inspect artifacts including `investigation.md`. Preserve IDs/paths; allocate unused IDs.
-2. Check scope, failures, contracts, security and `docs/engineering/conventions.md`. Trace actor → permission → state change → retry/rollback. Consult authority first. For material ambiguity, show where alternatives differ in one concrete case. Ask the highest-impact prerequisite question first with trade-offs. Name the owner; block unsafe assumptions.
-3. Record objective, scope, exclusions, dependencies and governing requirements (`NOT_APPLICABLE` + reason if none). Link parent REQ IDs; never copy SRS text.
+1. Inspect artifacts including `investigation.md`. Preserve paths/IDs; allocate only unused IDs.
+2. Check scope, failures, contracts, security and `docs/engineering/conventions.md`. Trace actor → permission → state change → retry/rollback. Check authority first. For material ambiguity, show one differing outcome and trade-offs. Ask the owner the highest-impact prerequisite first. Block unsafe assumptions.
+3. Record objective, scope, exclusions, dependencies and governing REQ links (`NOT_APPLICABLE` + reason if none). Never copy SRS text.
 4. Brownfield: inspect behavior (`context get --file PATH --outline`) and record `ADDED/MODIFIED/REMOVED` deltas separately from observed facts.
 5. Specify observable scenarios, interface/data contracts, edge/negative cases, security/compatibility constraints, and unique testable `AC-*` IDs.
 6. Declare SRS changes (`workflow set-delta` + `workflow delta-preview`); never edit the SRS.
 7. Record bounded design/task omissions with `workflow set-omission`.
-8. Verify AC testability, record risks/unknowns, leave approval `NOT_APPROVED`, and run `check --work-id ID --spec` (legacy: check and review manually).
+8. Record risks/unknowns. Leave `NOT_APPROVED`. Run `check --work-id ID --spec` (legacy: check and review manually).
    Show REQ → AC → tests and gaps. Compare ACs to independently predicted failures; flag contradictions.
 
 ## Decision rules and boundaries
@@ -26,8 +26,8 @@ Handoff: REQ/AC changes. `context handoff --create --validate --work-id ID --ski
 
 ## Acceptance checklist
 
-- [ ] Unused or preserved work ID (`FEAT|BUG|EN-NNN`); no milestone prerequisite imposed.
-- [ ] All required template headings present.
-- [ ] Scenarios, negative/edge cases, contracts and unique `AC-*` IDs covered.
-- [ ] Parent REQ links, no copied SRS or downstream placeholders.
+- [ ] Valid `FEAT|BUG|EN-NNN` ID; milestone optional.
+- [ ] Required headings present.
+- [ ] Testable ACs cover scenarios, boundaries, failures and contracts.
+- [ ] Parent REQ links, no copied SRS.
 - [ ] Approval/evidence state honest.

@@ -10,7 +10,6 @@ from .workspace import active_workspaces, resolve_work, work_lock
 from ..common import document_placeholders, document_status, load_project_paths
 from ..context.sources import read_source, safe_file
 
-SRS = 'docs/requirements/functional-requirements.md'
 BLOCK = re.compile(r'^```devflow-requirement-delta-json[ \t]*\n(.*?)\n```[ \t]*$', re.M | re.S)
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 REQ = re.compile(r'REQ-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')

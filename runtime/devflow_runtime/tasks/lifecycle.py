@@ -10,8 +10,7 @@ from .schema import local, shape, text, validate, validate_changed_file
 from .store import atomic, digest
 from .authorization import authorize, rework_basis
 from .evidence import check_scope, current_checks, evaluation_entries, evidence, file_digest, read_evidence, scope_digest, snapshot
-from .execution import run_check_command
-from .freshness import dependency_problem, freshness, freshness_details, quality_ready, upstream_digest, upstream_problems
+from .freshness import freshness, quality_ready, upstream_digest, upstream_problems
 
 IMPLEMENT = 'devflow-development-implement'
 VERIFY = 'devflow-quality-verify'

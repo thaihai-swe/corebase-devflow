@@ -7,9 +7,9 @@ import re
 import time
 from pathlib import Path
 
+from ..commands import bounded_command
 from ..common import (
     atomic_write,
-    bounded_command,
     bounded_json,
     bounded_read,
     document_status,

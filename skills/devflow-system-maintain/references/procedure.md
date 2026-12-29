@@ -1,4 +1,4 @@
-# devflow-system-maintain — engineering procedure
+# devflow-system-maintain
 
 ## Required context and entry
 

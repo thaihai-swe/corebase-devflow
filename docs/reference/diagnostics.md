@@ -12,6 +12,7 @@ Use the [CLI reference](cli-and-api.md) for arguments. Exit 2 means correct the 
 | `CONTRACT_GAP` | Reconcile contract, producer, consumers, compatibility, criterion and rollout check. |
 | `UNIT_DEPENDENCY` | Check dependency IDs and cycles before scheduling. |
 | `CORRECTION_RECURRED` | Review previous prevention with its owner; do not promote a new rule automatically. |
+| `OCR_COVERAGE` | Reconcile the passing report’s OCR section with the preview: unique path/status pairs, rules, skips, authorized waivers, totals and percentage. Check docs-only rationale. This checks internal consistency, not the raw preview, waiver authority or review quality. |
 | `RELEASE_MISSING` | Identify missing operational evidence; do not substitute planned checks for observations. |
 
 ## Runtime errors

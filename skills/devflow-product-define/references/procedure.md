@@ -1,4 +1,4 @@
-# devflow-product-define — engineering procedure
+# devflow-product-define
 
 ## Required context and entry
 

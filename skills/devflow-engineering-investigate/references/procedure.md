@@ -1,4 +1,4 @@
-# devflow-engineering-investigate — engineering procedure
+# devflow-engineering-investigate
 
 ## Required context and entry
 

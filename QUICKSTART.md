@@ -44,6 +44,6 @@ For an unexplained failure, choose `devflow-engineering-investigate` and provide
 
 Invoke each subsequent skill separately (never auto-chained). If skills do not appear, reopen the host in the project folder and check the [installation & setup guide](docs/guides/installation-and-setup.md).
 
-Try the [orders workshop](docs/guides/workshop.md) in a temporary project without a live model.
+Try the [retry workshop](docs/guides/workshop.md) in a temporary project without a live model.
 
 Try [your first workflow](docs/guides/first-workflow.md) or check [host compatibility](docs/guides/hosts/README.md). Continue with the [onboarding guide](docs/guides/onboarding.md) or [workflow playbook](docs/guides/workflows.md). See the [documentation index](docs/README.md) for reference and maintainer specifications.

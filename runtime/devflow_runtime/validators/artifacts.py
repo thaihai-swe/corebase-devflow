@@ -97,7 +97,7 @@ def _check_test_coverage(texts, task_data, work, rel_base, record):
         for ac in sorted(acs - tests):
             record(SHOULD_WARN, rel_base + '/test-specification.md', 'No planned test reference for ' + ac, 'AC_TEST_GAP')
 
-    from ..tasks.verification import report_rows
+    from ..tasks.verification import ocr_coverage_issue, passing_assessment, report_rows
     planned = set(TEST_ID.findall(texts.get('test-specification.md', '')))
     if task_data:
         implemented = {tid for task in task_data['tasks'] for tid in task['spec']['tests']}
@@ -105,7 +105,12 @@ def _check_test_coverage(texts, task_data, work, rel_base, record):
             record(SHOULD_WARN, rel_base + '/implementation-tasks.json', 'Planned test not linked from any task: ' + test, 'TEST_TASK_GAP')
     seen_tests: dict[str, str] = {}
     utc_re = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$')
-    for fields in report_rows(texts.get('verification-report.md', '')):
+    report = texts.get('verification-report.md', '')
+    if passing_assessment(report):
+        issue = ocr_coverage_issue(report)
+        if issue:
+            record(MUST_BLOCK, rel_base + '/verification-report.md', issue, 'OCR_COVERAGE')
+    for fields in report_rows(report):
         if len(fields) >= 9 and TEST_ID.fullmatch(fields[0]):
             test, _, state, cmd, exitcode, timestamp, environment, revision, ev_path = fields[:9]
             norm_state = state.upper()

@@ -1,4 +1,4 @@
-# devflow-system-knowledge — engineering procedure
+# devflow-system-knowledge
 
 ## Required context and entry
 

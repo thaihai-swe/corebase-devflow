@@ -43,6 +43,6 @@ Before proposing a release, run the suite above, inspect distribution tests and 
 
 - Verify the changed behavior against its owner, including negative cases and previous versions.
 - Compare the skill catalog, profiles, diagnostic codes and example commands with the implementation.
-- Run the five orders checks from the disposable project. Confirm the deliberate regression fails, then restore it.
+- Run the [offline workshop](../guides/workshop.md) in a disposable project. Confirm the inventory finds the original requirement without changing it.
 - Build the site and inspect navigation, local search, heading links, keyboard focus and diagrams at both widths. Confirm GitHub links still resolve without the site.
 - Record checks not run, unresolved decisions and release authority separately. Do not publish results without evidence.

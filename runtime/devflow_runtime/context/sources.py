@@ -7,8 +7,8 @@ import os
 import re
 from pathlib import Path
 
+from ..commands import bounded_command
 from ..common import (
-    bounded_command,
     bounded_read,
     document_placeholders,
     document_status,

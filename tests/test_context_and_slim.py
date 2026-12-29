@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 
 from devflow_runtime.context.retrieval import retrieve_sources  # noqa: E402
-from devflow_runtime.context.formatters import render_slim  # noqa: E402
+from devflow_runtime.context.formatters import present, render_slim  # noqa: E402
 from devflow_runtime.context.sources import outline_source, redact  # noqa: E402
 
 
@@ -72,6 +72,22 @@ class ContextAndSlimTests(unittest.TestCase):
         self.assertIn('"exclude":["db"]', slim)
         self.assertNotIn('preserve', slim)
         self.assertIn('preserve', task['spec'])
+
+    def test_partial_response_has_one_recovery_instruction(self):
+        for schema, hint in [('devflow-task-context', 'Narrow selected sources'),
+                             ('devflow-auto-handoff', 'handoff --resume')]:
+            result = {'schema': schema, 'work_id': 'FEAT-001', 'task_id': 'T001', 'title': 'x' * 4096,
+                      'source_refs': [], 'artifact_refs': [], 'validation_findings': ['x' * 4096]}
+            for fmt in ('slim', 'json'):
+                with self.subTest(schema=schema, fmt=fmt):
+                    partial, text = present(result, 2048, fmt=fmt)
+                    self.assertFalse(partial['mandatory_context_complete'])
+                    self.assertEqual(partial['status'], 'PARTIAL')
+                    for value in ('FEAT-001', 'T001', 'Response limit exceeded', hint):
+                        self.assertEqual(text.count(value), 1)
+                    self.assertNotIn('xxxx', text)
+                    if fmt == 'json':
+                        self.assertEqual(json.loads(text), partial)
 
     def test_transport_and_excerpt_budgets_include_utf8(self):
         with tempfile.TemporaryDirectory() as tmp:

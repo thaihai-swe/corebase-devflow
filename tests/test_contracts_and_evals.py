@@ -129,6 +129,17 @@ class ContractsAndEvalsTests(unittest.TestCase):
                     result = run_skill_evals.evaluate_outcome(spec, scenario, 'negative', before, after, '')
                     self.assertIn('READ_ONLY_SCENARIO_CHANGED_FILE', [v['code'] for v in result['violations']])
 
+    def test_requirement_coverage_is_one_to_one(self):
+        from assess_quality import requirement_coverage
+        row = '| DF-REV-01 | MUST | Review |\n'
+        mapping = [{'requirement_id': 'DF-REV-01'}]
+        citation = '| DF-REV-01 | Verify coverage |\n'
+        self.assertEqual(requirement_coverage(row + citation, mapping), (1, 1, True))
+        self.assertEqual(requirement_coverage(citation, mapping), (0, 0, False))
+        self.assertEqual(requirement_coverage(row * 2, mapping), (1, 1, False))
+        self.assertEqual(requirement_coverage(row, mapping * 2), (1, 1, False))
+        self.assertEqual(requirement_coverage(row.replace('01', '02'), mapping), (1, 0, False))
+
     def test_assess_quality_cli_modes(self):
         for args in (
             [],

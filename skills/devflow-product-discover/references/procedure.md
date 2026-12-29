@@ -1,4 +1,4 @@
-# devflow-product-discover — engineering procedure
+# devflow-product-discover
 
 ## Required context and entry
 

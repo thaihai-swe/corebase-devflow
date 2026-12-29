@@ -214,6 +214,7 @@ class TasksTests(unittest.TestCase):
                             passing.replace(' | PASS | none', ' | FAIL | none'), passing.replace('AC-001 | true', 'missing | true'),
                             passing.replace('assessment: PASS', 'assessment: BLOCKED'), passing.replace(check_rev, 'old'),
                             passing.replace(ev_path, 'evidence/else.log'), passing.replace('PASS | unittest', 'NOT_RUN | unittest'),
+                            passing + '### OCR delegation review\n- Review status: BLOCKED\n',
                             passing.replace('unittest | 0', 'unittest | 1')):
                 report.write_text(invalid, encoding='utf-8')
                 self.assertEqual(assess(expected, 'passed')[0], 1, invalid)

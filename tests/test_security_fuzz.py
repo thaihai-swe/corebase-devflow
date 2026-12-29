@@ -13,9 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'runtime'))
 
-from devflow_runtime.common import bounded_command, json_object, project_file  # noqa: E402
+from devflow_runtime.commands import bounded_command  # noqa: E402
+from devflow_runtime.common import json_object, project_file  # noqa: E402
 from devflow_runtime.context.sources import inspect_excerpt, safe_file  # noqa: E402
-from devflow_runtime.tasks.lifecycle import run_check_command, snapshot  # noqa: E402
+from devflow_runtime.tasks.execution import run_check_command  # noqa: E402
+from devflow_runtime.tasks.evidence import snapshot  # noqa: E402
 from devflow_runtime.tasks.schema import parse as parse_task_json, validate  # noqa: E402
 from task_support import SAMPLE_LEDGER
 

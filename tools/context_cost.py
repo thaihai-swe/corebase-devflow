@@ -215,9 +215,10 @@ def main():
     workflow = workflow_cost(rows)
     installation = host_footprint(encoder)
     session = fixture(ROOT, encoder=encoder) if args.session else None
-    budgets = {'cold_bytes': 24000, 'protocol_bytes': 1500, 'single_protocol_read_bytes': 18500,
-               'all_description_bytes': 1500}
-    exceeded = [f'{name}: {workflow[name]} > {limit}' for name, limit in budgets.items() if workflow[name] > limit]
+    budgets = {'cold_bytes': 23000, 'protocol_bytes': 1500, 'single_protocol_read_bytes': 17500,
+               'all_description_bytes': 1250, 'starter_agents_bytes': 9600}
+    sizes = dict(workflow, starter_agents_bytes=installation['starter_agents_bytes'])
+    exceeded = [f'{name}: {sizes[name]} > {limit}' for name, limit in budgets.items() if sizes[name] > limit]
     if exceeded:
         print('Instruction budget exceeded: ' + '; '.join(exceeded), file=sys.stderr)
     ok = (reads == {'unique_paths': 1, 'repeated_paths': 1} and all(r['create_slim_bytes'] <= 1024 and r['resume_slim_bytes'] <= 1024

@@ -1,4 +1,4 @@
-# devflow-quality-verify — engineering procedure
+# devflow-quality-verify
 
 ## Required context and entry
 

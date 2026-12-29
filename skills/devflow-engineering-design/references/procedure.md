@@ -1,4 +1,4 @@
-# devflow-engineering-design — engineering procedure
+# devflow-engineering-design
 
 ## Required context and entry
 
