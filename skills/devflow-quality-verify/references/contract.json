@@ -40,7 +40,8 @@
       "selected_context_metrics",
       "applicable_project_conventions",
       "change_impact_findings",
-      "review_provider_evidence"
+      "review_provider_evidence",
+      "ocr_delegation_evidence"
     ],
     "source_roles": [
       {

@@ -4,7 +4,7 @@ Complete setup guide covering host installation, configuration, optional tool pr
 
 ## Installation
 
-Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-library Python 3.9 or later is required for the installer, local runtime CLI, and maintainer tests. There are no third-party dependencies (`uv` or `pip install` is not required). Installed Markdown skills do not require Python.
+Run `bash /path/to/kit/install.sh --target /path/to/project`. Plain standard-library Python 3.9 or later is required for the installer, local runtime CLI, and maintainer tests. The Python installer/runtime has no third-party Python dependencies (`uv` or `pip install` is not required). Code-change engineering verification additionally requires the OpenCodeReview CLI and Git; see [OCR delegation setup](#opencodereview-delegation-setup). Installed Markdown skills do not require Python.
 
 ### Guided setup
 
@@ -19,13 +19,14 @@ Use an existing target directory. In a terminal, this opens a numbered menu. Wit
 3. For installation, preview or comparison choose full, foundation or applicable. For applicable, enter comma-separated topic numbers. Previous choices are offered as defaults. Upgrades and uninstall leave documents alone.
 4. For install, preview or upgrade, choose **Native only** (default) or combine **GitNexus**, **Context Mode** and **OpenCodeReview** by entering comma-separated numbers (e.g. `2,3,4`). These choices display setup instructions, not plugin installation. Install and upgrade remember the guide per host. Switching to native hides the guidance; it does not disable existing plugins. Scripts can select `--provider-guide native` or a comma-separated selection such as `--provider-guide gitnexus,context-mode,open-code-review` (legacy `both` still means GitNexus and Context Mode) and read `initialization.provider_steps` in JSON.
 5. For Claude Code choose whether to include its host-specific skill policy when offered.
-6. Review the target and selections. Type `y` to authorize changes. Enter at confirmation declines; `q`, Ctrl+C or EOF cancels the menu.
+6. For install or upgrade, choose OCR CLI setup: install/update the latest package globally, use an existing executable (default), or skip. Before confirmation, the installer shows the npm command, registry, global prefix and package script disclosure. No OCR model credentials are configured.
+7. Review the target and selections. Type `y` to authorize the selected changes, including OCR installation if selected. Enter at confirmation declines; `q`, Ctrl+C or EOF cancels the menu.
 
 For automation use `--non-interactive` for JSON defaults. Providing explicit host, operation, document or policy options also bypasses menus. Local runs without terminal input or output default to JSON. Use `--interactive` with only `--target` to force the menu when feeding answers to the local installer.
 
 ### Installer options
 
-`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--docs`, `--topic`, `--host-policy`, and `--no-host-policy`.
+`--host HOST_OR_DIRECTORY`, `--target PATH`, `--apply`, `--upgrade`, `--dry-run`, `--validate`, `--uninstall`, `--template-diff`, `--docs`, `--topic`, `--host-policy`, `--no-host-policy`, and mutually exclusive `--install-ocr`, `--ocr-executable PATH`, `--skip-ocr`.
 
 - Defaults: `--host codex` (`.agents`), current directory, `--apply`, and `--docs foundation` on first install. Saved selections take precedence on subsequent runs; older manifests without a selection retain Full.
 - Declarative host surfaces (`HOST_SURFACES`): `--host codex` (`.agents`), `--host claude` (`.claude`, injecting `disable-model-invocation: true` and `allowed-tools` derived from each skill's `tool_profile`), `--host opencode` (`.opencode`), or any custom project-relative host directory.
@@ -113,12 +114,46 @@ There is no DevFlow runtime configuration registry. The canonical repository pro
 
 ## Optional providers and host integration
 
-DevFlow works with native search, editing and project checks alone. Configure optional tools **once in the coding host**, never through DevFlow. Review host permissions, versions, storage, network access and retention before enabling them. Respect project restrictions; never auto-install or reindex.
+Most DevFlow work uses native search, editing and project checks. Code-change engineering verification uses OCR delegation as described below. Configure optional plugins **once in the coding host**. Review host permissions, versions, storage, network access and retention before enabling them. Never silently install tools or reindex.
 
 - **[Context Mode](https://github.com/mksglu/context-mode)** — use the local plugin for bulky logs or search results, not for already bounded DevFlow responses. Verify hooks with non-sensitive output and a known failure. Preserve raw evidence, exit codes, approvals, digests and mandatory inputs. Disable hooks in the host if original results are lost. Resume from the current ledger, not transcripts; isolate independent review sessions.
 - **[GitNexus](https://github.com/abhigyanpatwari/GitNexus)** — use host MCP directly for structural exploration. Reuse an existing connection. For authorized local setup, upstream `gitnexus analyze --index-only` avoids injecting agent instructions; the host can launch `gitnexus mcp` over stdio. Verify the repository and index freshness. Use the host’s schema for `query`, `context`, `impact` or `detect_changes` only when useful. Confirm relationships in source and fall back to search and diff if unavailable or stale.
 
-- **[OpenCodeReview](https://github.com/alibaba/open-code-review)** — configure `ocr` separately for local rule checks. Obtain explicit authorization before model use, charges or data transfer. Review findings do not establish acceptance.
+- **[OpenCodeReview](https://github.com/alibaba/open-code-review)** — required delegation CLI for code-change engineering verification, with consent-based setup below. OCR supplies files and rules; the host model reviews the changes. It is not a model-free local rule checker.
+
+### OpenCodeReview delegation setup
+
+**First installation:** the guided installer offers **Install**, **Use existing / provide executable path**, and **Skip**. The existing-executable option checks without updating. Only explicit installation consent installs or updates the global OCR package to latest. Installation consent is separate from selecting `--provider-guide open-code-review`; guide selection alone remains non-executable and does not control review applicability.
+
+```bash
+# Explicit consent: install OCR globally or update it to the latest npm release
+bash install.sh --target ./my-project --host codex --apply --install-ocr
+
+# No installation: check a trusted existing executable
+bash install.sh --target ./my-project --host codex --apply --ocr-executable /absolute/path/to/ocr
+
+# Install the kit without even probing OCR
+bash install.sh --target ./my-project --host codex --apply --skip-ocr
+
+# Preview only: no npm, OCR or Git commands, writes or network access
+bash install.sh --target ./my-project --host codex --dry-run --install-ocr
+```
+
+DevFlow installs or updates OpenCodeReview **only through npm**. The equivalent manual command is:
+
+```bash
+npm install -g @alibaba-group/open-code-review@latest
+```
+
+DevFlow uses `https://registry.npmjs.org` and npm’s configured global prefix. If npm is missing or fails, DevFlow does not try another installer or download a binary directly. The npm package’s own install scripts may fetch a platform binary and checksum from GitHub Releases. `--install-ocr` authorizes those scripts and network access, not a code review. Setup runs outside the target project, clears inherited binary-version overrides so the selected package supplies its matching binary, uses no `sudo`, makes no shell-profile edits, and never installs npm/Node.js automatically. An explicit `--install-ocr` may update a pre-existing global OCR; existing-executable checks never do. Install/upgrade without the flag only checks an existing OCR; it never downloads one. These options are invalid for validate, uninstall and template comparison.
+
+Setup checks `ocr --version`, both delegation subcommands' help/JSON capabilities, and Git >= 2.41. OCR >= 1.9.0 with JSON delegation is required; each installed release must pass the same capability checks. No preview of project files, native `ocr review`, model connectivity test, provider configuration, API-key request, MCP setup or upstream skill installation is performed. `READY` establishes CLI capabilities, **not** a completed review or tested host behavior. Fixture tests do not establish live upstream compatibility.
+
+JSON results separate `kit_status` from `ocr_setup.status`. Missing OCR without an explicit setup request is `UNAVAILABLE`; explicit skip is `SKIPPED`. A failed explicitly requested install/executable check produces overall `PARTIAL`, `kit_status: PASS`, `ocr_setup.status: BLOCKED`, and exit 1. The installed kit remains usable. Timeouts/failures are not retried and may leave a partially installed global package: inspect npm diagnostics and the actual executable before retrying. The kit transaction does not roll back external package-manager changes. Uninstalling DevFlow never removes OCR.
+
+Make the reported executable available on the coding host's PATH, or explicitly supply that trusted path to the reviewer. Executable paths/readiness are environment observations in setup output, not portable manifest configuration; setup does not alter the host's PATH. Recheck in each review environment and after changes. Existing adopter-owned tool documentation is preserved during upgrades; reconcile obsolete local-rule/provider guidance yourself.
+
+**Review behavior:** `devflow-quality-verify` calls `ocr delegate preview --format json` and `ocr delegate rule --format json` for the same workspace/range/commit target. The host model reviews the actual diffs against grouped rules. Every previewed `(path, status)` is accounted for, skips and exclusions are explicit, and evidence is bound to the reviewed snapshot. Missing capabilities, failed commands, incomplete coverage or stale evidence block the affected review. Documentation-only work can record a justified `NOT_APPLICABLE`; specification assessment and unrelated work remain available. Delegation does not replace tests, a fresh independent reviewer session or human approval. The host's normal authentication, costs and data-processing permissions still apply.
 
 ### Migration from the provider CLI
 
@@ -126,7 +161,7 @@ DevFlow works with native search, editing and project checks alone. Configure op
 
 1. Move required commands (including any Ruff checks) into project build scripts or CI. Preserve scope, failure behavior and evidence using authorized task checks. Verify parity before upgrading; do not silently drop required gates.
 2. Replace codebase-memory-mcp indexing with native search or GitNexus where useful. Disable redundant servers in the host only with permission.
-3. OpenCodeReview is not a default integration. If an external review is required, arrange it separately with explicit authorization, including any model cost and data transfer. Cite original findings and evidence; a successful command never implies acceptance.
+3. OpenCodeReview now participates directly in `devflow-quality-verify` through delegation. Set up the CLI below; old provider registry settings do not enable it. Missing OCR blocks code-change engineering review, not other work. No separate OCR provider/API key or upstream review skill is needed. Host authorization, data boundaries, costs, independent review and original evidence remain required.
 4. Replace old discovery calls with host discovery. Remove obsolete project configuration only after maintainer review. If a required check is unavailable, report it as blocked.
 
 ## Reconcile a noncanonical workspace

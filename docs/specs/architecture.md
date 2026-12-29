@@ -135,6 +135,13 @@ The host owns plugin and MCP discovery, setup and permissions. The project owns 
 
 DevFlow’s engineering knowledge map tracks intent, ownership, freshness and verification obligations. GitNexus MCP supplies structural code hints, not another engineering record. Confirm graph results against source. DevFlow assesses effects on requirements, scope, tests, documents and approvals. Local Context Mode may filter bulky output, not select mandatory inputs or decide readiness. Resume from current repository state, not chat history.
 
+### OCR delegation boundary
+Code-change engineering verification uses the OCR delegation protocol inside `devflow-quality-verify`, not a chained upstream skill or restored provider runtime. OCR owns file selection and rule resolution; the host model owns analysis; DevFlow owns requirements mapping, snapshot/coverage evidence and verification reporting. The procedure is [OCR delegation](../../skills/devflow-quality-verify/references/ocr-delegation.md).
+
+With explicit consent, the installer installs or updates the latest OCR CLI globally using npm only. Users can instead reuse an existing executable or skip setup. The standard-library setup helper probes capabilities without reviewing project files or configuring models. External dependency setup occurs after the managed kit transaction; failure leaves the kit installed and reports partial setup. Global OCR remains outside checksum ownership and uninstall. No installation or upgrade is implied by guide selection, executable discovery or the review skill. See [setup and failure semantics](../guides/installation-and-setup.md#opencodereview-delegation-setup).
+
+OCR absence blocks the code-review obligation rather than unrelated work. JSON capability checks and fixture tests do not establish semantic correctness, real-host independence or live upstream interoperability. Host permission enforcement, separate reviewer sessions, test evidence and human approval remain unchanged.
+
 ### Repository boundary
 
 The installer may create missing project foundations; after creation those files are project-owned. The checksum manifest covers installed skills, shared contracts, runtime and dependency metadata. Generated virtual environments and project `artifacts/`, docs, source and tests are outside managed ownership; CI/reviewers are the acceptance enforcement layer.

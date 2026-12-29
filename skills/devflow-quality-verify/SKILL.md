@@ -12,12 +12,12 @@ metadata:
 Assess specification and engineering in `artifacts/work/{work-id-and-name}/verification-report.md`.
 
 ## Prerequisites
-Acceptance criteria, implemented change and evidence for claimed results.
+Acceptance criteria, change and evidence. Code review requires OCR JSON delegation and Git >= 2.41.
 
 ## Instructions
 1. Follow `.corebase-devflow/shared/policies/core-protocol.md`.
 2. Run `corebase-devflow context assemble --work-id ID --skill devflow-quality-verify` with `--check`. For a ledger task, include `--task-id TASK_ID` on this first call.
-3. Follow `references/procedure.md`. Write the report first (template: `templates/verification-report.md`). If `artifacts/work/{work-id-and-name}/implementation-tasks.json` exists, update only its verification fields.
+3. Follow `references/procedure.md`. Use `templates/verification-report.md` first. In an existing `implementation-tasks.json`, update only verification fields.
 
 ## Limitations
 No code changes, self-review, inferred passes or release approval.

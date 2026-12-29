@@ -16,6 +16,8 @@ bash /path/to/corebase-devflow/install.sh --target /path/to/project
 
 In a terminal, choose an operation, coding host and project documents by number. Press Enter for a marked default, then type `y` to confirm changes. Type `q` to cancel. For scripts, pass `--non-interactive` or explicit installer options.
 
+Code-change verification uses **OpenCodeReview delegation** with your coding host’s model. You can install or update the CLI globally via npm, use an existing executable, or skip setup; skipping leaves that review blocked but other work usable. Scripts can opt in with `--install-ocr`. No separate OCR API key is needed. See [OCR setup](docs/guides/installation-and-setup.md#opencodereview-delegation-setup).
+
 ## Start using DevFlow (skills only — no manual CLI required)
 
 Open the target project in your host. Choose a skill explicitly using `$devflow-*` in Codex, `/devflow-*` in Claude Code or OpenCode’s skill interface. The local launcher is `./.corebase-devflow/bin/corebase-devflow`; no global install is needed.

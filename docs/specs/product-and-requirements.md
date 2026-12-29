@@ -70,7 +70,7 @@ See [current requirements](../specs/product-and-requirements.md), [architecture]
 
 ### Included
 
-The kit distributes sixteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. DevFlow does not enable third-party integrations.
+The kit distributes sixteen Markdown skills, each with a procedure, checklist, and template. Shared engineering contracts define project artifact ownership, handoff metadata, source selection, identifiers, change impact, and evidence. An optional Python 3.9+ standard-library installer installs those skills and creates missing project foundations; checks validate package structure and optional generated artifact shape. DevFlow does not silently enable third-party integrations; OCR CLI installation is an explicit consent-based setup option for code-change verification.
 
 ### Excluded
 
@@ -100,7 +100,7 @@ New capabilities must have a user need, an accountable contract and measurable a
 | Context efficiency | Opt-in excerpt measurement, duplicate detection and controlled offline benchmarks | Bytes/chars are not model tokens; effectiveness requires independent evaluation |
 | Install/upgrade/uninstall | Manifest with SHA-256 hashes, dry-run/validate, safe conflicts | No migration of legacy managed files |
 | Host aliases | Codex `.agents/`, Claude `.claude/`, OpenCode `.opencode/`, custom relative root; [preview layouts](../guides/installation-and-setup.md#preview-host-layouts) for Copilot, Cursor and Kiro | Real host discovery is not independently established |
-| Provider integration | Host-native plugin and MCP use | No automatic provider install, authentication or sandbox |
+| Provider integration | Host-native plugin/MCP use; OCR delegation for code-change verification with consent-based CLI setup | No silent installation, OCR model configuration or sandbox |
 | Package and artifact checks | Local-link/skill checks and opt-in generated artifact validator | PASS does not imply tests or approval |
 | Reproducible distribution | Stable ZIP metadata and filtered caches | Reproducibility depends on unchanged input files |
 
@@ -154,6 +154,8 @@ Representative project prompts are in [practical examples](../guides/cli-cookboo
 | DF-INST-01 | MUST | Install managed engineering files and missing project starters by default. Support dry-run, validation and uninstall; never distribute product guides or visualizations to targets or replace existing project documents | Installer unit tests |
 | DF-INST-02 | MUST | Track package ownership with checksums; refuse to overwrite unowned or modified files | Ownership and conflict tests |
 | DF-INST-03 | MUST | Reject unsafe host paths, traversal and symlink escape | Host safety tests |
+| DF-INST-05 | MUST | Offer explicit global installation or update to the latest OCR CLI via npm only, existing-executable checks or skip; never silently install/upgrade, run a review during setup or roll back the kit on dependency failure | OCR setup consent, failure and CLI boundary tests |
+| DF-REV-01 | MUST | Require OCR JSON delegation for code-change engineering review; bind comparison, rules, complete per-entry coverage and findings to an independently reviewed snapshot; missing/incomplete delegation blocks the affected review, not unrelated work | Installed skill contract tests plus independent live-host review |
 | DF-VAL-01 | MUST | Check package skill structure, local documentation links and stale runtime references | `python3 -m devflow_runtime.validators.contracts` |
 | DF-VAL-02 | SHOULD | Offer standalone opt-in inspection of generated artifact metadata and ID mappings with clear warnings vs failures | `corebase-devflow check` and tests |
 | DF-PORT-01 | MUST | Installer and all runtime utilities (including canonical JSON task ledger operations) use Python 3.9+ standard library only with zero third-party dependencies | Static review + runtime unit test suite |
