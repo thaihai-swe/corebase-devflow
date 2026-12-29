@@ -19,6 +19,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KIT / 'runtime'))
 from devflow_runtime import __version__
+from devflow_runtime.ocr_setup import OCR_PACKAGE, install_plan, setup_ocr
 from devflow_runtime.dashboard import ASSET_FILES
 from devflow_runtime.common import (MANAGED_GITIGNORE, PROJECT_DOCUMENTS, OPTIONAL_DOCUMENTS,
                                     DOCUMENT_FOLDERS, LEGACY_DOCUMENTS, file_lock, load_project_paths)
@@ -53,7 +54,7 @@ PROVIDER_GUIDES = {
     'native': 'Native only — repository search, editing and project checks',
     'gitnexus': 'GitNexus — explore code relationships and change impact',
     'context-mode': 'Context Mode — filter bulky logs and search results',
-    'open-code-review': 'OpenCodeReview — review changes against code quality rules',
+    'open-code-review': 'OpenCodeReview delegation — host-model code review (setup offered separately)',
 }
 
 
@@ -77,9 +78,10 @@ def provider_guidance(choice):
         steps.append('Context Mode: configure the plugin in your coding host. Test with non-sensitive output '
                      'and a known failure; preserve raw evidence and exit codes. https://github.com/mksglu/context-mode')
     if 'open-code-review' in names:
-        steps.append('OpenCodeReview: configure ocr separately for local rule checks. Obtain explicit approval '
-                     'before model use, costs or data transfer. Findings are not acceptance. '
-                     'https://github.com/alibaba/open-code-review')
+        steps.append('OpenCodeReview: use OCR delegation in devflow-quality-verify; the host model reviews code. '
+                     'Use --install-ocr for global installation via npm, or reuse an existing OCR. No OCR API key. '
+                     'Host permissions, costs and data boundaries still apply; findings are not acceptance. '
+                     'https://www.npmjs.com/package/@alibaba-group/open-code-review')
     return steps
 
 
@@ -394,7 +396,12 @@ def validate_selection(docs, topics):
 
 
 def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initialize: bool = True,
-            host_policy: bool | None = None, docs=None, topics=(), provider_guide=None, *, recover=False) -> dict:
+            host_policy: bool | None = None, docs=None, topics=(), provider_guide=None, *, recover=False,
+            install_ocr=False, ocr_executable=None, skip_ocr=False) -> dict:
+    if sum((bool(install_ocr), ocr_executable is not None, bool(skip_ocr))) > 1:
+        raise ValueError("Choose only one OCR setup option")
+    if (install_ocr or ocr_executable is not None or skip_ocr) and mode not in ("apply", "upgrade", "dry-run"):
+        raise ValueError("OCR setup options require --apply, --upgrade or --dry-run")
     if not initialize:
         raise ValueError('Installation requires project initialization')
     root = Path(root).resolve()
@@ -416,8 +423,18 @@ def install(root: Path | str, host: str = 'codex', mode: str = 'apply', initiali
         lock_file.parent.mkdir(exist_ok=True)
         # Keep the lock file across uninstall so waiting processes share the same lock.
         with file_lock(lock_file):
-            return run_install(root, host, mode, host_policy, docs, topics, provider_guide, recover=recover)
-    return run_install(root, host, mode, host_policy, docs, topics, provider_guide)
+            result = run_install(root, host, mode, host_policy, docs, topics, provider_guide, recover=recover)
+    else:
+        result = run_install(root, host, mode, host_policy, docs, topics, provider_guide)
+    # External setup is deliberately outside the kit transaction. A dependency failure
+    # never rolls back a successfully installed kit or deletes a global installation.
+    if mode in ('apply', 'upgrade', 'dry-run'):
+        result['kit_status'] = result['status']
+        result['ocr_setup'] = setup_ocr(install=install_ocr, executable=ocr_executable,
+                                      skip=skip_ocr, dry_run=mode == 'dry-run')
+        if result['ocr_setup']['status'] == 'BLOCKED' and (install_ocr or ocr_executable is not None):
+            result['status'] = 'PARTIAL'
+    return result
 
 
 def _managed_actions(root, before, expected_hashes, keep_shared, shared_owned, mode, recover):
@@ -699,6 +716,24 @@ def guided_install(target):
             True: 'Host policy — disable model invocation and include skill tool lists',
             False: 'Plain skill files — omit Claude-specific policy fields',
         }, state['hosts'].get(host, {}).get('host_policy', True))
+    ocr_choice, ocr_executable = 'check', None
+    if mode in ('apply', 'upgrade'):
+        print('\nCode review uses OCR delegation: the host model reviews code. No OCR API key. '
+              'Host usage limits, costs and data permissions still apply.')
+        ocr_choice = choose('OpenCodeReview CLI setup', {
+            'install': 'Install/update ' + OCR_PACKAGE + ' globally with npm',
+            'check': 'Use existing OCR on PATH / provide executable path',
+            'skip': 'Skip for now — code-change review will be BLOCKED',
+        }, 'check')
+        if ocr_choice == 'check':
+            ocr_executable = input('OCR executable (Enter for ocr on PATH; q cancels): ').strip() or None
+            if ocr_executable == 'q':
+                raise EOFError
+        if ocr_choice == 'install':
+            plan = install_plan()
+            print('OCR installation disclosure:', json.dumps(plan, indent=2))
+            if plan['status'] == 'BLOCKED':
+                print('OCR cannot be installed now; kit installation can continue without it.')
     print(f'\nReview: {mode} | {root} | {host}/skills')
     if docs:
         print('Documents:', docs, ', '.join(topics))
@@ -709,8 +744,11 @@ def guided_install(target):
     if mode in MUTATING_MODES:
         if input(f'Confirm {mode}? [y/N] ').strip().lower() not in ('yes', 'y'):
             raise EOFError
-    result = install(root, host, mode, host_policy=policy, docs=docs, topics=topics, provider_guide=guide)
+    result = install(root, host, mode, host_policy=policy, docs=docs, topics=topics, provider_guide=guide,
+                     install_ocr=ocr_choice == 'install', ocr_executable=ocr_executable, skip_ocr=ocr_choice == 'skip')
     print(f"{result['status']} — {mode}")
+    if 'ocr_setup' in result:
+        print('OCR setup:', json.dumps(result['ocr_setup'], indent=2))
     for step in result['initialization'].get('provider_steps', []):
         print('Optional host setup:', step)
     for row in result.get('starter_comparison', []):
@@ -723,6 +761,7 @@ def guided_install(target):
         print('Files:', ', '.join(f'{k}: {v}' for k, v in result['summary'].items()))
     if result['initialization']['reconciliation_paths']:
         print(result['initialization']['reason'])
+    return result
 
 
 def main() -> None:
@@ -741,20 +780,29 @@ def main() -> None:
     parser.add_argument('--docs', choices=('full', 'foundation', 'applicable'), help='Project documents (default: foundation on first install)')
     parser.add_argument('--topic', choices=TOPICS, action='append', default=[], help='Repeat for each applicable documentation area')
     parser.add_argument('--provider-guide', help='Guidance only: native or comma-separated gitnexus,context-mode,open-code-review')
+    ocr = parser.add_mutually_exclusive_group()
+    ocr.add_argument('--install-ocr', action='store_true', help='Install or update OCR globally with npm only (@latest), including package install scripts')
+    ocr.add_argument('--ocr-executable', help='Check an existing OCR executable; never install or upgrade it')
+    ocr.add_argument('--skip-ocr', action='store_true', help='Skip OCR checks and installation; code-change review remains unavailable')
     parser.add_argument('--host-policy', dest='host_policy', action='store_true')
     parser.add_argument('--no-host-policy', dest='host_policy', action='store_false')
     parser.set_defaults(host_policy=None)
     a = parser.parse_args()
-    configured = a.recover or any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic
+    configured = a.recover or a.install_ocr or a.skip_ocr or a.ocr_executable is not None or any(v is not None for v in (a.host, a.preview_host, a.mode, a.docs, a.host_policy, a.provider_guide)) or a.topic
     if a.interactive and configured:
         parser.error('Use --interactive with --target only; choose the remaining options in the menu')
     try:
         if a.interactive or (not configured and not a.non_interactive and sys.stdin.isatty() and sys.stdout.isatty()):
-            guided_install(a.target)
+            result = guided_install(a.target)
+            if result['status'] == 'PARTIAL':
+                parser.exit(1)
             return
         result = install(a.target, PREVIEW_HOSTS.get(a.preview_host, 'codex' if a.host is None else a.host), a.mode or 'apply',
-                         host_policy=a.host_policy, docs=a.docs, topics=a.topic, provider_guide=a.provider_guide, recover=a.recover)
+                         host_policy=a.host_policy, docs=a.docs, topics=a.topic, provider_guide=a.provider_guide, recover=a.recover,
+                         install_ocr=a.install_ocr, ocr_executable=a.ocr_executable, skip_ocr=a.skip_ocr)
         print(json.dumps(result, indent=2))
+        if result['status'] == 'PARTIAL':
+            parser.exit(1)
     except (EOFError, KeyboardInterrupt):
         parser.exit(130, '\nCancelled.\n')
     except (ValueError, OSError) as error:

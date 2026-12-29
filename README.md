@@ -42,6 +42,8 @@ In a terminal, choose the operation, host and documents by number. Review before
 - [Documentation index](docs/README.md) — guides, reference, and diagrams.
 - [Maintainer guide](docs/specs/README.md) — specifications and contract checks.
 
+Code-change verification uses **OpenCodeReview delegation** with your coding host’s model. You can install or update the CLI globally via npm, use an existing executable, or skip setup; skipping leaves that review blocked but other work usable. Scripts can opt in with `--install-ocr`. No separate OCR API key is needed. See [OCR setup](docs/guides/installation-and-setup.md#opencodereview-delegation-setup).
+
 ## Artifact-first work, canonical JSON task ledger & boundaries
 
 - Installation creates `artifacts/work/`, `artifacts/milestones/`, `artifacts/releases/` and `artifacts/archive/` without sample work or placeholder records.

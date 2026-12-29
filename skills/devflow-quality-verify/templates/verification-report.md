@@ -24,6 +24,27 @@ owner_skill: devflow-quality-verify
 | Check | Reason | Waiver authority | Status |
 |---|---|---|---|
 
+### OCR delegation review
+- Applicability and rationale: UNKNOWN (code changes require delegation)
+- Review status: NOT_RUN
+- Mode: delegation | Comparison: workspace / range / commit
+- OCR executable/version, Git version, repository and independent reviewer session: UNKNOWN
+- Base/target/merge-base or commit; workspace and rule/config digests; freshness recheck: UNKNOWN
+- Preview/rule commands, exit codes, UTC times, environment and raw evidence paths: UNKNOWN
+- total_files: UNKNOWN | reviewed_files: UNKNOWN | skipped_files: UNKNOWN | coverage_rate: UNKNOWN
+
+| Path | Preview status | Rule group/evidence | Reviewed or skipped | Skip reason |
+|---|---|---|---|---|
+
+| Excluded path | Preview status | Exclusion reason | Mandatory-scope disposition |
+|---|---|---|---|
+
+| Path / new-side lines | Finding / category | OCR severity | DevFlow disposition and rationale | Evidence |
+|---|---|---|---|---|
+
+- Material behavior changes (affected workflow, before/after, evidence): UNKNOWN
+- Blockers / authorized waivers: UNKNOWN
+
 ## Independent assessment
 ### Axis 1 — Specification correctness
 | Requirement/AC ID | Expected oracle | Test IDs (comma-separated) | Result | Gap / impact |

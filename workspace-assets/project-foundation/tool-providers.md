@@ -18,7 +18,7 @@ Filter bulky logs or search results. Verify that known failures, exit codes and 
 
 ## OpenCodeReview
 
-Use local rule checks for additional findings. Confirm findings against the change and use project checks when unavailable. Obtain explicit authorization for external processing, model use or costs. Findings do not establish acceptance.
+Code-change engineering verification uses OCR delegation: the CLI selects files and resolves rules; the coding host model reviews actual changes. Use the installer’s explicit OCR setup option or a compatible existing CLI; no separate OCR provider/API key or upstream review skill is needed. Missing OCR blocks that review, not unrelated work. Retain scope, rule groups, per-entry coverage, findings and snapshot-bound evidence. Host permissions, costs and data boundaries still apply. Delegation does not establish independence or acceptance.
 
 ## Project decisions
 

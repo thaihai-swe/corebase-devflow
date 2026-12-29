@@ -164,7 +164,8 @@ class DistributionTests(unittest.TestCase):
                 with subprocess.Popen(install_command(tmp), stdin=slave, stdout=slave, stderr=slave) as child:
                     try:
                         for prompt, reply in [(b'Choice:', b''), (b'Choice:', b''), (b'Choice:', b''),
-                                              (b'Numbers separated by commas:', b''), (b'Confirm apply?', b'y'), (b'PASS', None)]:
+                                              (b'Numbers separated by commas:', b''), (b'Choice:', b'3'),
+                                              (b'Confirm apply?', b'y'), (b'PASS', None)]:
                             output = b''
                             while prompt not in output:
                                 self.assertTrue(select.select([master], [], [], 5)[0], output)
@@ -194,7 +195,7 @@ class DistributionTests(unittest.TestCase):
             self.assertIn('PASS', menu('2\n3\n2\n1\n'))
             self.assertIn('MISSING', menu('5\n1\n2\n'))
             self.assertEqual(list(root.iterdir()), [])
-            output = menu('invalid\n1\n2\n3\n\n5,8\n1,4\n2,3,4\n2\ny\n')
+            output = menu('invalid\n1\n2\n3\n\n5,8\n1,4\n2,3,4\n2\n3\ny\n')
             self.assertIn('Enter a listed number', output)
             self.assertIn('Select Native only by itself', output)
             self.assertIn('Optional host setup: OpenCodeReview', output)
@@ -206,7 +207,7 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(manifest['topics'], ['design', 'operations'])
             self.assertIn('PASS', menu('3\n\n'))
             self.assertEqual(manifest['hosts']['.claude']['provider_guide'], 'gitnexus,context-mode,open-code-review')
-            self.assertIn('Optional host setup: Context Mode', menu('4\n\n\n\ny\n'))
+            self.assertIn('Optional host setup: Context Mode', menu('4\n\n\n\n3\ny\n'))
             menu('6\n\nn\n', 130)
             self.assertTrue((root / '.claude/skills').is_dir())
             self.assertIn('PASS', menu('6\n\ny\n'))

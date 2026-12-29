@@ -449,6 +449,9 @@ The installer resolves host roots and places each `SKILL.md` under `<host>/skill
 
 The host discovers and authorizes optional tools. No DevFlow registry, command proxy or second activation state is needed. Project checks use the same task evidence flow regardless of language.
 
+### OCR delegation
+Code-change engineering review in `devflow-quality-verify` requires OCR delegation. `runtime/devflow_runtime/ocr_setup.py` provides consent-based CLI setup and read-only capability probes to the installer; it is not a model runner or review engine. The installed verification procedure directly uses OCR preview/rule JSON, reads diffs with the host tools, accounts for every `(path, status)`, and records freshness, coverage, findings and behavior changes in the existing report. See [OCR trust boundary](architecture.md#ocr-delegation-boundary) and [setup](../guides/installation-and-setup.md#opencodereview-delegation-setup).
+
 ### Trust boundary
 
 A skill cannot grant tool permissions. Do not pass untrusted repository strings as executable instructions, and never assume availability proves provider correctness or MCP compatibility. See [integration architecture](../specs/architecture.md) and [optional integrations guide](../guides/installation-and-setup.md).

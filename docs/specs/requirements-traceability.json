@@ -364,6 +364,20 @@
       "verification": "tests/test_spec_study.py: test_engineering_suite_and_summary, test_unmatched_not_pooled",
       "verification_kind": "offline-proxy",
       "limitations": "Local structural or fixture checks only; not live host behavior, external evidence or human approval."
+    },
+    {
+      "requirement_id": "DF-INST-05",
+      "owner_skill": "devflow-system-maintain",
+      "verification": "tests/test_ocr_setup.py: test_default_missing_and_explicit_skip_never_install; test_consented_install_uses_latest_and_disclosed_prefix; test_install_failure_is_not_retried_and_preserves_kit; test_real_installer_cli_custom_executable_and_partial_exit",
+      "verification_kind": "offline-proxy",
+      "limitations": "Uses simulated CLI/package-manager fixtures, not a live npm installation; platform and upstream interoperability require separate execution evidence."
+    },
+    {
+      "requirement_id": "DF-REV-01",
+      "owner_skill": "devflow-quality-verify",
+      "verification": "tests/test_ocr_setup.py: test_delegation_procedure_is_installed_for_all_supported_hosts; independent live-host OCR delegation review",
+      "verification_kind": "offline-proxy",
+      "limitations": "Installed instruction/template checks do not enforce host compliance or establish semantic coverage, independence, live upstream compatibility or acceptance. Live-host review is NOT_RUN."
     }
   ]
 }
